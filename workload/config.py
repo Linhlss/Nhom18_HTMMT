@@ -6,6 +6,7 @@ Usage: python3 workload/config.py workload/configs/<file>.json   -> exit 0 if va
 import hashlib
 import ipaddress
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -26,6 +27,7 @@ except Exception:  # pragma: no cover - topology is part of the repo
 ID_RE = re.compile(r'^[a-z0-9][a-z0-9_.-]{0,63}$')
 APP_PORT = 8000
 EXEC_LIMIT_SEC = 600
+EXEC_MARGIN_SEC = 30
 BENCHMARK_CONCURRENCY = (1, 2, 4, 8)
 
 
@@ -38,7 +40,7 @@ class ConfigError(ValueError):
 def _num(value, integer=False):
     if isinstance(value, bool):
         return False
-    return isinstance(value, int) if integer else isinstance(value, (int, float))
+    return isinstance(value, int) if integer else isinstance(value, (int, float)) and math.isfinite(value)
 
 
 def validate(cfg):
@@ -46,7 +48,7 @@ def validate(cfg):
     p = []
     if not isinstance(cfg, dict):
         return ['config must be a JSON object']
-    if cfg.get('schema_version') != 1:
+    if not _num(cfg.get('schema_version'), True) or cfg.get('schema_version') != 1:
         p.append('schema_version must be 1')
     if not isinstance(cfg.get('config_id'), str) or not ID_RE.match(cfg['config_id']):
         p.append('config_id must match ^[a-z0-9][a-z0-9_.-]{0,63}$')
@@ -72,6 +74,7 @@ def validate(cfg):
                 continue
             if not isinstance(item['name'], str) or item['name'] in names:
                 p.append(f'{where}.name must be a unique string')
+                continue
             names.add(item['name'])
             try:
                 ipaddress.IPv4Address(item['ip'])
@@ -136,8 +139,8 @@ def validate(cfg):
             p.append('benchmark must be duration-based: max_requests_per_flow must be null')
     if run_kind == 'smoke' and maxreq is None:
         p.append('smoke run requires max_requests_per_flow')
-    if all(_num(x) for x in (warm, dur, tmo)) and warm + dur + tmo / 1000 + 15 > EXEC_LIMIT_SEC:
-        p.append(f'warmup + duration + timeout + 15 s margin must stay below exec limit {EXEC_LIMIT_SEC} s')
+    if all(_num(x) for x in (warm, dur, tmo)) and warm + dur + tmo / 1000 + EXEC_MARGIN_SEC >= EXEC_LIMIT_SEC:
+        p.append(f'warmup + duration + timeout + 30 s margin must stay below exec limit {EXEC_LIMIT_SEC} s')
     if _num(rate) and _num(warm) and _num(dur) and maxreq is not None and _num(maxreq, True) \
             and (maxreq - 1) / rate > warm + dur:
         p.append('max_requests_per_flow cannot be scheduled within warmup_sec + duration_sec at this rate')
@@ -193,3 +196,28 @@ def main(argv):
 
 if __name__ == '__main__':
     sys.exit(main(sys.argv))
+
+
+def canonical_effective(cfg):
+    """Versioned execution semantics. Descriptions, IDs and JSON whitespace are provenance only.
+
+    Seed is recorded for reproducibility. Current constant-size deterministic client uses no RNG.
+    Profile and network condition belong to separate metadata.
+    """
+    problems = validate(cfg)
+    if problems:
+        raise ConfigError(problems)
+    w, e = cfg['workload'], cfg['execution']
+    return {'hash_schema_version': 2, 'protocol': cfg['protocol'], 'run_kind': cfg['run_kind'],
+            'network': cfg['network'],
+            'workload': {k: (float(w[k]) if k in ('rate_rps_per_flow', 'service_delay_ms') else w[k])
+                         for k in ('req_size_bytes', 'resp_size_bytes', 'rate_rps_per_flow',
+                                   'service_delay_ms', 'concurrency')},
+            'execution': {k: (float(e[k]) if k in ('warmup_sec', 'duration_sec') else e[k])
+                          for k in ('warmup_sec', 'duration_sec', 'timeout_ms', 'seed',
+                                    'max_requests_per_flow')}}
+
+
+def effective_hash(cfg):
+    raw = json.dumps(canonical_effective(cfg), sort_keys=True, separators=(',', ':'), allow_nan=False)
+    return hashlib.sha256(raw.encode()).hexdigest()

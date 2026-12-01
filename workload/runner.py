@@ -36,6 +36,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from workload.client import CSV_COLUMNS, Flow, load_check
+from workload.config import load as load_config, flow_plan as canonical_flow_plan, effective_hash, ConfigError
 from workload.framing import HEADER as HEADER_STRUCT, MAX_FRAME_BYTES
 from workload.protocol import MAX_ID_CHARS, MAX_SEQ, min_request_bytes, min_response_bytes
 from workload.server import Server
@@ -385,6 +386,8 @@ def run_single_flow_30col(
                       "max_requests_per_flow": None if args.duration_sec > 0 else args.count,
                       "timeout_ms": args.timeout_ms},
     }
+    if getattr(args, "canonical_config", None):
+        cfg = args.canonical_config
     plan = {"flow_id": flow_cfg["flow_id"],
             "server": {"name": flow_cfg["server_host"], "ip": flow_cfg["target_ip"], "port": flow_cfg["port"]}}
     flow_args = argparse.Namespace(run_id=args.run_id, profile=args.profile, client_name=flow_cfg["client_host"],
@@ -548,6 +551,9 @@ def orchestrate_mininet(
 
     def execute(label, host, command, timeout=exec_timeout):
         try:
+            if args.ownership_dir:
+                command = ["/usr/bin/python3", str(ROOT / 'backend/process_guard.py'),
+                           "--directory", args.ownership_dir, "--label", label, "--", *command]
             rc, out, err = run_networkctl_exec(networkctl_path, host, timeout, command)
             record = {"host": host, "argv": command, "returncode": rc, "stdout": out, "stderr": err}
         except Exception as error:
@@ -581,6 +587,8 @@ def orchestrate_mininet(
                 for name in ("run_id", "config_id", "profile", "run_kind", "req_size_bytes", "resp_size_bytes",
                              "service_delay_ms", "rate_rps", "count", "warmup_sec", "duration_sec", "timeout_ms"):
                     command.extend(["--" + name.replace("_", "-"), str(getattr(args, name))])
+                if args.config:
+                    command.extend(["--config", str(pathlib.Path(args.config).resolve())])
                 clients[host] = pool.submit(execute, host, host, command)
 
             deadline = time.monotonic() + 20
@@ -696,7 +704,8 @@ def save_outputs(
         if (len(flow_summaries) == args.concurrency and all(f["status"] == "OK" for f in flow_summaries) and err_reqs == 0 and total_reqs > 0)
         else "FAILED"
     )
-    workload_hash = compute_workload_config_hash(vars(args))
+    canonical = getattr(args, "canonical_config", None)
+    workload_hash = effective_hash(canonical) if canonical else compute_workload_config_hash(vars(args))
     starts = {flow.get("t0_mono_ns") for flow in flow_summaries}
     start_ns = starts.pop() if len(starts) == 1 else None
     if start_ns is not None and args.duration_sec > 0:
@@ -712,6 +721,8 @@ def save_outputs(
         "run_id": args.run_id,
         "config_id": args.config_id,
         "workload_config_hash": workload_hash,
+        "hash_schema_version": 2 if canonical else 1,
+        "config_sha256": canonical.get("_config_sha256") if canonical else None,
         "data_source": "local_loopback" if args.mode == "local" else "real",
         "network_config_hash": verified_net.get("config_hash"),
         "profile": verified_net["profile"],
@@ -738,7 +749,9 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         description="Nhóm 18 TV2 — Runner điều phối 1/2/4/8 flows chuẩn schema 30 cột & JSON networkctl"
     )
     parser.add_argument("--mode", choices=["mininet", "local"], default="mininet")
-    parser.add_argument("--concurrency", type=int, default=4, choices=VALID_CONCURRENCY)
+    parser.add_argument("--config", help="Validated canonical workload JSON; overrides workload flags")
+    parser.add_argument("--ownership-dir", help=argparse.SUPPRESS)
+    parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--profile", choices=["A", "B"], default="A")
     parser.add_argument("--run-id", default="w3_concurrency_run")
     parser.add_argument("--config-id", default="nhom18_ai_inference_v1")
@@ -770,6 +783,23 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--server-host", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--server-duration", type=float, default=30.0, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    args.canonical_config = None
+    if args.config:
+        try:
+            args.canonical_config = load_config(args.config)
+        except (OSError, ConfigError) as error:
+            parser.error(str(error))
+        cfg = args.canonical_config
+        args.config_id, args.run_kind = cfg['config_id'], cfg['run_kind']
+        for attr, key in (('rate_rps', 'rate_rps_per_flow'), ('concurrency', 'concurrency'),
+                          ('req_size_bytes', 'req_size_bytes'), ('resp_size_bytes', 'resp_size_bytes'),
+                          ('service_delay_ms', 'service_delay_ms')):
+            setattr(args, attr, cfg['workload'][key])
+        for key in ('warmup_sec', 'duration_sec', 'timeout_ms'):
+            setattr(args, key, cfg['execution'][key])
+        args.count = cfg['execution'].get('max_requests_per_flow') or 1
+    elif args.concurrency not in VALID_CONCURRENCY:
+        parser.error('legacy concurrency must be 1, 2, 4, 8')
     for name in ("rate_rps", "service_delay_ms", "warmup_sec", "duration_sec", "timeout_ms", "server_duration"):
         if not math.isfinite(getattr(args, name)):
             parser.error(f"{name} must be finite")
@@ -808,7 +838,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 2
     is_local = args.mode == "local"
     local_ports = [int(p.strip()) for p in args.local_ports.split(",") if p.strip()]
-    plan = build_flow_plan(args.concurrency, local_mode=is_local, local_ports=local_ports)
+    if args.canonical_config:
+        plan = [{"flow_id": f['flow_id'], "client_host": f['client']['name'],
+                 "server_host": f['server']['name'],
+                 "target_ip": '127.0.0.1' if is_local else f['server']['ip'],
+                 "port": local_ports[f['flow_id'] % len(local_ports)] if is_local else f['server']['port']}
+                for f in canonical_flow_plan(args.canonical_config)]
+    else:
+        plan = build_flow_plan(args.concurrency, local_mode=is_local, local_ports=local_ports)
 
     lock_path = (
         pathlib.Path(args.lock_file)

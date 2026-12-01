@@ -130,3 +130,11 @@ Bộ driver thực tế ở evidence/tv2-fixes chạy 1/2/4/8 flow trên A và B
 Đối chiếu source manifest với 31 Git blob xác minh commit 955ee6c cho bộ tích hợp và cc27f7c cho lần kiểm tra parser cuối. Node kiểm tra trực tiếp JSON do Python adapter tạo. Công cụ browser báo `Local browser access is unavailable for this chat`, nên thao tác giao diện trong browser và trên máy Windows còn cần kiểm chứng.
 
 Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [README evidence](https://github.com/Linhlss/Nhom18_HTMMT-backup/blob/codex/tv2-runner-correctness/evidence/tv2-fixes/README.md), [báo cáo đánh giá](review-tv2-integration-2026-12-01.md) và [hướng dẫn runner](runner-guide.md). Các tỷ lệ tiến độ là phép tính từ checklist và thang hệ số công bố trong báo cáo. Backend HTTP, SSE, SQLite, worker allowlist, frontend nối dữ liệu thật, collector per-link và dataset chính thức tiếp tục là đầu việc triển khai theo kế hoạch TV2/TV3.
+
+### 2026-12-01 — TV2-WEB-01 — cấu hình runner chuẩn (đang triển khai)
+
+- Yêu cầu trực tiếp của TV1: duyệt kế hoạch backend web TV2 trong Ubuntu VM, cho phép Codex triển khai, kiểm thử, lưu repo và rà soát frontend. Đây là ngoại lệ theo yêu cầu người dùng so với vai trò reviewer mặc định; không thay thế TV4/TV1 nghiệm thu và merge.
+- Nguồn kế hoạch: https://chatgpt.com/space/page_f131b4fe40508191985e4eb5a0f24014 và tài liệu thiết kế con.
+- Thay đổi đầu tiên: nhận JSON config trong runner, giữ cap/duration/warmup/endpoint order, hash có phiên bản và kiểm tra budget dùng chung giới hạn 600 s.
+- Thực chạy macOS ARM64/Python 3.13: baseline 52 tests exit 0 khi được cấp quyền TCP loopback. Lần chạy sandbox trước đó exit 1 do cấm bind loopback, không phải lỗi chức năng. Canonical regression 5 tests exit 0.
+- VM Ubuntu SSH được xác minh, testbed chưa hoạt động. Chưa ghi nhận integration backend PASS. Nơi nhận: TV2; TV3 review contract, TV4 QA, TV1 duyệt merge.
