@@ -162,3 +162,10 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - Guard bổ sung: nếu mất kết quả một thao tác operator do timeout/transport, job giữ recovery_required thay vì cho phép lặp tác động; acknowledgement chặn khi socket còn tồn tại nhưng chưa đọc được trạng thái. Budget Apply đủ cho cả verify và rollback; có unit fixture mất response.
 
 - Audit metadata cũ: kết quả thiếu measurement windows trả unavailable/measurement_metadata_missing; không coi hai hash thiếu là “cùng cấu hình”. Thêm test chặn Compare khi thiếu hoặc lệch hash schema. Thay đổi chỉ ở adapter đọc kết quả, không thay runner/forwarding.
+
+### 2026-12-01 — TV2-WEB — bàn giao kiểm thử
+
+- Bản cuối: 82 unit trên macOS/Python 3.13 và Ubuntu/Python 3.12 exit 0; 5 concurrency tests exit 0; Node CSV preview exit 0. Lệnh Python hệ thống không cài global FastAPI vẫn đạt (HTTP tests skip rõ ràng), không phá CLI cũ.
+- HTTP benchmark v3 164 assertion exit 0, edge cases 22 assertion exit 0, rollback 18 assertion exit 0; final edge/rollback được chạy lại trên release 7b38455, exit 0. Adapter 429abff được chạy lại full unit và đọc toàn bộ metric của run thành công qua tunnel thật.
+- Reboot giữ 28 run + manifest; 37 file runtime đối chiếu nguồn; 542 artifact backup đúng size/SHA và SQLite integrity=ok. API nonroot, worker root, testbed cuối đã dừng; services giữ chạy trong VM. Minh chứng riêng tư, PR #16 code/test/docs công khai; chưa merge.
+- Giới hạn: chưa browser E2E/Windows, chưa collector/Detect/Recommend/Compare thực của TV3. Tài liệu TV2-WEB-07 phân loại frontend còn thiếu và ca nghiệm thu. Không tự đổi task/gate hay thay TV4 review.
