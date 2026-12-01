@@ -26,7 +26,7 @@ Release đầy đủ đầu tiên eb0f0ea kiểm tra smoke/HTTP/fault recovery. 
 
 ## Nguồn minh chứng và các lần lỗi được giữ
 
-Người dùng đã trực tiếp cho phép upload gói minh chứng; [backup riêng tư](https://github.com/Linhlss/Nhom18_HTMMT-backup/tree/codex/tv2-web-backend/evidence/tv2-web-backend) đã nhận commit 11f1d0c94c4e0b179719f7fb442285aaf941fa07, khớp bản cục bộ. Gói gồm 1.405 file đã kiểm tra SHA256 với Git blob, chứa raw theo run, CSV/server JSONL, summary/config/environment/source manifests, PCAP gốc và bản giải mã, HTTP/SSE, report assertion, service/installation logs, SQLite backup, worker journal, kiểm tra reboot/tunnel và SHA256SUMS. Không upload token, SSH key, socket hay image VM.
+Gói minh chứng đã upload vào nơi lưu riêng tư sau khi người dùng cho phép trực tiếp; commit phía máy chủ đã đối chiếu đúng bản cục bộ. Gói gồm 1.405 file đã kiểm tra SHA256 với Git blob, có raw theo run, CSV/server JSONL, summary/config/environment/source manifests, PCAP gốc và bản giải mã, HTTP/SSE, report assertion, service/installation logs, SQLite backup, worker journal, kiểm tra reboot/tunnel và SHA256SUMS. Không upload token, SSH key, socket hay image VM. Chi tiết nơi lưu và mã commit được gửi riêng cho TV1.
 
 Các lần lỗi có thật vẫn được giữ:
 
