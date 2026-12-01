@@ -34,6 +34,8 @@ class Acceptance:
         self.owned_run = None
         self.report = {'schema_version': 1, 'started_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                        'source_sha': (Path('/opt/nhom18/current/RELEASE_SHA')).read_text().strip(),
+                       'driver_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                       'matrix_kind': 'benchmark' if args.benchmark else 'smoke',
                        'environment': {'platform': sys.platform, 'python': sys.version}, 'steps': self.steps}
 
     def save(self):
@@ -112,12 +114,15 @@ class Acceptance:
         net = self.network()
         return dict(expected_session_id=net['session_id'], expected_network_config_hash=net['config_hash'], actor=actor)
 
-    def config(self, concurrency, duration=2, count=3):
+    def config(self, concurrency, duration=2, count=3, benchmark=False):
         cfg = json.loads((ROOT / 'workload/configs/example-benchmark-4flow.json').read_text())
         cfg.update(config_id='web_acceptance_' + uuid.uuid4().hex[:12], run_kind='smoke')
         cfg['workload'].update(concurrency=concurrency, rate_rps_per_flow=5, req_size_bytes=1024,
                                resp_size_bytes=4096, service_delay_ms=5)
         cfg['execution'].update(warmup_sec=0, duration_sec=duration, max_requests_per_flow=count, timeout_ms=2000)
+        if benchmark:
+            cfg['run_kind'] = 'benchmark'
+            cfg['execution'].update(warmup_sec=2, duration_sec=10, max_requests_per_flow=None)
         code, record, _ = self.http('POST', '/api/v1/configs', cfg)
         self.check('config-created', code == 201, record if code != 201 else None)
         return record
@@ -166,18 +171,27 @@ class Acceptance:
                 applied = self.operation('/api/v1/network/decisions', decision)
                 self.check('apply-profile-B-verified', applied['state'] == 'succeeded' and applied['result']['after']['profile'] == 'B', applied)
             for concurrency in (1, 2, 4, 8):
-                record = self.config(concurrency)
+                record = self.config(concurrency, benchmark=self.args.benchmark)
+                before = self.path_counters()
                 key = uuid.uuid4().hex
                 job, payload = self.start(record, profile, key)
                 replay = self.http('POST', '/api/v1/runs', payload, key)
                 self.check('same-key-replay', replay[0] == 200 and replay[1]['run_id'] == job['run_id'])
                 finished = self.wait(job['run_id'], run=True)
                 self.owned_run = None
-                self.check(f'real-{profile}-{concurrency}-flows', finished['state'] == 'succeeded' and finished['result']['total_requests'] == concurrency * 3
-                           and finished['result']['ok_requests'] == concurrency * 3 and finished['cleanup']['verified'], finished)
+                expected_count = concurrency * (60 if self.args.benchmark else 3)
+                measured_count = concurrency * (50 if self.args.benchmark else 3)
+                self.check(f'real-{profile}-{concurrency}-flows', finished['state'] == 'succeeded' and finished['result']['total_requests'] == expected_count
+                           and finished['result']['ok_requests'] == expected_count and finished['cleanup']['verified'], finished)
+                after = self.path_counters()
+                delta = {k: after[k] - before[k] for k in before}
+                self.check(f'path-counters-{profile}-{concurrency}', delta['spine1'] > 0 and (delta['spine2'] > 0 if profile == 'B' and concurrency >= 2 else delta['spine2'] == 0),
+                           {'interfaces': {'spine1': 'spine1-eth1/rx_bytes', 'spine2': 'spine2-eth1/rx_bytes'}, 'before': before, 'after': after, 'delta': delta})
+                if self.args.benchmark:
+                    self.check('complete-measurement-window', finished['result']['windows']['measurement_window_complete'] is True and finished['result']['load_sustained'] is True, finished['result']['windows'])
                 code, metrics, _ = self.http('GET', f'/api/v1/runs/{job["run_id"]}/metrics')
                 self.check('metrics-backed-by-real-csv', code == 200 and metrics.get('data_source') == 'real'
-                           and metrics.get('data', {}).get('ok_measurement_rows') == concurrency * 3, metrics)
+                           and metrics.get('data', {}).get('ok_measurement_rows') == measured_count, metrics)
                 artifacts = finished['artifacts']
                 self.check('manifest-present', any(a['name'] == 'artifact-manifest.json' for a in artifacts))
                 csv = next(a for a in artifacts if a['name'] == 'requests.csv')
@@ -192,9 +206,37 @@ class Acceptance:
         first = self.stream_event()
         second = self.stream_event(first['sequence'])
         self.check('sse-replay-monotonic', second['sequence'] > first['sequence'])
+        self.negatives(record)
         if self.args.fault_injection:
             self.faults()
         self.report['status'] = 'passed'
+
+    def negatives(self, record):
+        expected = self.expected()
+        payload = dict(config_record_id=record['config_record_id'], profile='B',
+                       expected_session_id=expected['expected_session_id'], expected_network_config_hash=expected['expected_network_config_hash'])
+        key = uuid.uuid4().hex
+        code, job, _ = self.http('POST', '/api/v1/runs', dict(payload, expected_session_id='f' * 16), key)
+        self.check('stale-session-accepted-for-async-preflight', code == 202)
+        self.owned_run = job['run_id']
+        finished = self.wait(job['run_id'], run=True)
+        self.owned_run = None
+        self.check('stale-session-fails-without-side-effects', finished['state'] == 'failed' and finished['error']['code'] == 'network_changed', finished)
+        self.check('same-key-different-payload-conflict', self.http('POST', '/api/v1/runs', payload, key)[0] == 409)
+        self.check('capacity-is-labelled-configured', self.http('GET', '/api/v1/topology')[1].get('capacity_runtime_verified') is False)
+        self.check('compare-provider-missing-503', self.http('POST', '/api/v1/compare', {'run_a_id': job['run_id'], 'run_b_id': job['run_id']})[0] == 503)
+        self.command('api-account-unprivileged', ['runuser', '-u', 'nhom18-api', '--', '/usr/bin/python3', '-c',
+            "import os; assert os.geteuid()!=0; "
+            "from pathlib import Path; p=Path('/run/nhom18/network.sock'); "
+            "assert not os.access(p,os.R_OK|os.W_OK)"])
+        self.command('rpc-peer-isolated', ['runuser', '-u', 'nobody', '--', '/usr/bin/python3', '-c',
+            "import os; from pathlib import Path; p=Path('/run/nhom18-web/worker.sock'); assert not os.access(p,os.R_OK|os.W_OK)"])
+        self.command('release-read-only-to-api', ['runuser', '-u', 'nhom18-api', '--', '/usr/bin/python3', '-c',
+            "import os; assert not os.access('/opt/nhom18/current/workload/runner.py',os.W_OK)"])
+
+    def path_counters(self):
+        return {name: int(Path('/sys/class/net/' + name + '-eth1/statistics/rx_bytes').read_text())
+                for name in ('spine1', 'spine2')}
 
     def faults(self):
         record = self.config(2, duration=20, count=80)
@@ -252,6 +294,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--out', required=True)
     parser.add_argument('--fault-injection', action='store_true')
+    parser.add_argument('--benchmark', action='store_true', help='2 s warmup + 10 s measurement for each matrix run')
     args = parser.parse_args()
     if os.geteuid() != 0 or sys.platform != 'linux':
         parser.error('Run with sudo inside the Ubuntu VM')

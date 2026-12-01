@@ -4,7 +4,7 @@ import hashlib
 import json
 
 from backend.adapters.csv_parser_adapter import parse_csv_file
-from backend.web.common import ServiceError, confined_file
+from backend.web.common import ServiceError, confined_file, dumps, HASH
 
 
 def artifact_file(base, artifact):
@@ -43,27 +43,44 @@ def workload_metrics(base, job):
             'raw_source': {'artifact_id': csv['artifact_id'], 'sha256': csv['sha256']}, 'data': data}
 
 
+def verify_provider_sources(root, sources):
+    if not isinstance(sources, list) or not sources:
+        raise ValueError('raw_source must be a non-empty list of relative_path/sha256 references')
+    for source in sources:
+        if not isinstance(source, dict) or set(source) != {'relative_path', 'sha256'} or not isinstance(source['sha256'], str) or not HASH.fullmatch(source['sha256']):
+            raise ValueError('Invalid provider raw reference')
+        try:
+            path = confined_file(root, source['relative_path'])
+        except (ServiceError, FileNotFoundError, TypeError) as error:
+            raise ValueError('Provider raw source is unavailable or outside its directory') from error
+        if hashlib.sha256(path.read_bytes()).hexdigest() != source['sha256']:
+            raise ValueError('Provider raw source checksum mismatch')
+
+
 def tv3_data(provider_root, job, kind):
     """Version 1 immutable file provider, installed by TV3/operator outside Git.
 
     Missing, invalid and stale are different from a successfully measured empty array.
     Provider directory is read-only to the API service in deployment.
     """
-    if not provider_root:
+    if not provider_root or not provider_root.is_dir():
         return {'schema_version': 1, 'run_id': job['job_id'], 'data_status': 'dependency_unavailable', 'data': None}
     try:
         path = confined_file(provider_root, f'{job["job_id"]}/{kind}.json')
-    except (ServiceError, FileNotFoundError):
+    except FileNotFoundError:
         return {'schema_version': 1, 'run_id': job['job_id'], 'data_status': 'pending', 'data': None}
+    except ServiceError as error:
+        return {'schema_version': 1, 'run_id': job['job_id'], 'data_status': 'pending' if error.code == 'artifact_missing' else 'invalid', 'data': None, 'reason': str(error)}
     try:
         raw = path.read_bytes()
         data = json.loads(raw)
+        dumps(data)  # reject non-finite provider values before constructing an HTTP response
         required = {'schema_version', 'run_id', 'data_source', 'workload_config_hash', 'profile',
                     'network_session_id', 'windows', 'units', 'sample_count', 'validity', 'raw_source', 'data'}
         if not isinstance(data, dict) or not required <= set(data):
             raise ValueError('Required provenance fields missing')
         summary = job.get('result') or {}
-        if data['schema_version'] != 1 or data['data_source'] != 'real':
+        if type(data['schema_version']) is not int or data['schema_version'] != 1 or data['data_source'] != 'real':
             raise ValueError('Unsupported schema or non-real source')
         for key, expected in [('run_id', job['job_id']), ('workload_config_hash', summary.get('workload_config_hash')),
                               ('profile', summary.get('profile')), ('network_session_id', summary.get('network_session_id')),
@@ -72,10 +89,13 @@ def tv3_data(provider_root, job, kind):
                 raise ValueError(f'Provenance mismatch: {key}')
         if type(data['sample_count']) is not int or data['sample_count'] <= 0 or not data['raw_source']:
             raise ValueError('Missing measured samples/raw provenance')
+        if not isinstance(data['units'], dict) or not data['units'] or not isinstance(data['validity'], dict) or data['data'] is None:
+            raise ValueError('Missing units/validity/data')
+        verify_provider_sources(provider_root, data['raw_source'])
         if kind in ('alerts', 'recommendations') and not isinstance(data['data'], list):
             raise ValueError('Expected list')
         return dict(data, data_status='ready', provider_sha256=hashlib.sha256(raw).hexdigest())
-    except (ValueError, TypeError, KeyError) as error:
+    except (ValueError, TypeError, KeyError, OSError) as error:
         return {'schema_version': 1, 'run_id': job['job_id'], 'data_status': 'invalid', 'data': None, 'reason': str(error)}
 
 
@@ -97,12 +117,14 @@ def comparison(provider_root, a, b):
     try:
         raw = path.read_bytes()
         result = json.loads(raw)
+        dumps(result)
         expected = {j['job_id']: {k: j['result'][k] for k in ('workload_config_hash', 'network_config_hash', 'network_session_id', 'profile', 'windows')}
                     for j in (a, b)}
         if result.get('schema_version') != 1 or result.get('data_source') != 'real' or result.get('input_provenance') != expected:
             raise ValueError('Compare provenance does not match the selected runs')
         if result.get('validity', {}).get('network_condition_equivalent') is not True or not result.get('raw_source') or 'data' not in result:
             raise ValueError('TV3 must verify equivalent measured network conditions and supply raw provenance')
+        verify_provider_sources(provider_root, result['raw_source'])
         return dict(result, data_status='ready', provider_sha256=hashlib.sha256(raw).hexdigest())
-    except (ValueError, TypeError, KeyError) as error:
+    except (ValueError, TypeError, KeyError, OSError) as error:
         raise ServiceError('invalid_provider_data', str(error), 409) from error

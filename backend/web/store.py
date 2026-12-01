@@ -154,6 +154,13 @@ class Catalog:
                               (after, job_id, job_id, limit)).fetchall()
         return [dict(json.loads(row['body']), sequence=row['seq']) for row in rows]
 
+    def snapshot(self, kind=None, job_id=None):
+        with self.transaction() as db:
+            rows = db.execute('SELECT body FROM jobs WHERE (? IS NULL OR kind=?) AND (? IS NULL OR id=?) ORDER BY created DESC',
+                              (kind, kind, job_id, job_id)).fetchall()
+            cursor = db.execute('SELECT COALESCE(MAX(seq),0) FROM events').fetchone()[0]
+        return [json.loads(row[0]) for row in rows], cursor
+
     def snapshot_cursor(self):
         with self.transaction() as db:
             return db.execute('SELECT COALESCE(MAX(seq),0) FROM events').fetchone()[0]

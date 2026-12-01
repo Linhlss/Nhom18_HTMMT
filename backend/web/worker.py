@@ -34,6 +34,7 @@ class Worker:
         self.state.mkdir(mode=0o700, parents=True, exist_ok=True)
         os.chmod(self.state, 0o700)
         self.runs.mkdir(mode=0o750, parents=True, exist_ok=True)
+        self.storage_error = None
         self.lock = threading.RLock()
         self.stopping = threading.Event()
         self.lock_file = (self.state / 'worker.lock').open('a')
@@ -47,14 +48,25 @@ class Worker:
         self.recover()
 
     def save(self):
-        atomic_json(self.journal, self.data)
+        try:
+            atomic_json(self.journal, self.data)
+        except OSError as error:
+            self.storage_error = str(error)
+            raise ServiceError('worker_storage_unavailable', 'Worker journal write failed; fix storage and restart worker', 503) from error
 
     def event(self, job, state, **extra):
         with self.lock:
+            if self.storage_error:
+                raise ServiceError('worker_storage_unavailable', 'Worker journal needs recovery', 503)
+            before = copy.deepcopy(self.data)
             job.update(state=state, updated_utc=utc(), **extra)
             self.data['seq'] += 1
             self.data['events'].append({'seq': self.data['seq'], 'type': state, 'job': copy.deepcopy(job)})
-            self.save()
+            try:
+                self.save()
+            except Exception:
+                self.data = before
+                raise
 
     def status(self):
         try:
@@ -75,7 +87,7 @@ class Worker:
         return status
 
     def submit(self, job_id, kind, payload, fingerprint):
-        if not ID.fullmatch(job_id):
+        if not isinstance(job_id, str) or not ID.fullmatch(job_id):
             raise ServiceError('invalid_request', 'Invalid job ID', 422)
         payload = validate_job(kind, payload)
         if fingerprint != digest({'kind': kind, 'payload': payload}):
@@ -339,6 +351,8 @@ class Worker:
                               'details': getattr(error, 'details', None)})
 
     def dispatch(self, data):
+        if self.storage_error:
+            raise ServiceError('worker_storage_unavailable', 'Worker journal write failed; fix storage and restart worker', 503)
         if not isinstance(data, dict):
             raise ServiceError('invalid_request', 'RPC object required', 422)
         shapes = {'ping': {'action'}, 'status': {'action'}, 'submit': {'action', 'job_id', 'kind', 'payload', 'digest'},

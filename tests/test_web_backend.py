@@ -10,9 +10,12 @@ import threading
 import unittest
 from unittest import mock
 
-from fastapi.testclient import TestClient
-
-from backend.web.api import Settings, create_app
+try:
+    from fastapi.testclient import TestClient
+    from backend.web.api import Settings, create_app
+    WEB_AVAILABLE = True
+except ModuleNotFoundError:
+    WEB_AVAILABLE = False
 from backend.web.common import ServiceError, digest, confined_file, validate_job, workload_config
 from backend.web.results import artifact_file, tv3_data, comparison
 from backend.web.store import Catalog
@@ -127,6 +130,17 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(self.db.cursor('worker'), 1)
         self.assertEqual(self.db.job(job['job_id'])['state'], 'running')
 
+    def test_snapshot_cursor_and_v0_migration_preserve_history(self):
+        job, _ = self.db.enqueue('run', run_payload(), 'snapshot')
+        snapshot, cursor = self.db.snapshot(kind='run')
+        self.assertEqual(snapshot[0]['job_id'], job['job_id'])
+        self.assertEqual(cursor, self.db.events()[-1]['sequence'])
+        with sqlite3.connect(self.path) as db:
+            db.execute('PRAGMA user_version=0')
+        migrated = Catalog(self.path)
+        self.assertEqual(migrated.job(job['job_id']), job)
+        self.assertEqual(migrated.snapshot_cursor(), cursor)
+
     def test_future_schema_refuses_destructive_migration(self):
         with sqlite3.connect(self.path) as db:
             db.execute('PRAGMA user_version=99')
@@ -144,6 +158,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(self.db.events(), [])
 
 
+@unittest.skipUnless(WEB_AVAILABLE, 'Install backend/requirements.lock in a venv for HTTP contract tests')
 class ApiTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -193,6 +208,13 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(app2.state.catalog.job(ident)['payload']['config']['execution']['seed'], 0)
         self.assertEqual(len(self.fake.jobs), 1)
 
+    def test_retry_replays_when_worker_is_unavailable(self):
+        original = self.start()
+        self.fake.available = False
+        replay = self.start()
+        self.assertEqual(replay.status_code, 200)
+        self.assertEqual(replay.json()['run_id'], original.json()['run_id'])
+
     def test_worker_down_is_503_and_no_new_job(self):
         self.fake.available = False
         self.assertEqual(self.start().status_code, 503)
@@ -209,6 +231,16 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.client.get(f'/api/v1/runs/{ident}/metrics').json()['data_status'], 'pending')
         self.assertEqual(self.client.post('/api/v1/compare', json={'run_a_id': ident, 'run_b_id': ident}).status_code, 503)
         self.assertEqual(self.client.get('/api/v1/runs/missing/alerts').status_code, 404)
+
+    def test_database_lock_returns_explicit_503(self):
+        connection = sqlite3.connect(self.settings.database, isolation_level=None)
+        self.addCleanup(connection.close)
+        connection.execute('BEGIN IMMEDIATE')
+        response = self.client.get('/api/v1/runs')
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()['error']['code'], 'storage_unavailable')
+        connection.rollback()
+        self.assertEqual(self.client.get('/api/v1/runs').status_code, 200)
 
     def test_cancel_and_openapi(self):
         ident = self.start().json()['run_id']
@@ -281,6 +313,84 @@ class BoundaryTests(unittest.TestCase):
             with self.assertRaises(ServiceError):
                 worker.submit('b' * 32, 'run', p, fingerprint)
 
+    def test_journal_write_failure_never_launches_a_job(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            worker = Worker(ROOT, root / 'state', root / 'runs')
+            self.addCleanup(worker.lock_file.close)
+            original = worker.journal.read_bytes()
+            payload = run_payload()
+            with mock.patch('backend.web.worker.atomic_json', side_effect=OSError('disk full fixture')), \
+                 mock.patch.object(worker, 'execute') as execute:
+                with self.assertRaises(ServiceError):
+                    worker.submit('c' * 32, 'run', payload, digest({'kind': 'run', 'payload': payload}))
+                execute.assert_not_called()
+            self.assertEqual(worker.journal.read_bytes(), original)
+            with self.assertRaises(ServiceError) as error:
+                worker.dispatch({'action': 'ping'})
+            self.assertEqual(error.exception.code, 'worker_storage_unavailable')
+
     def test_user_writable_release_refused(self):
         with self.assertRaises(RuntimeError):
             assert_release(ROOT)
+
+
+class ProviderContractTests(unittest.TestCase):
+    """Synthetic contract fixtures only. These do not certify measured TV3 output."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.ident = 'd' * 32
+        self.job = {'job_id': self.ident, 'state': 'succeeded', 'result': {
+            'profile': 'A', 'workload_config_hash': 'a' * 64, 'network_config_hash': 'b' * 64,
+            'network_session_id': SESSION, 'windows': {'expected_window_s': 10, 'measurement_window_complete': True},
+            'data_source': 'real', 'load_sustained': True}}
+        directory = self.root / self.ident
+        directory.mkdir()
+        (directory / 'raw.txt').write_text('CONTRACT FIXTURE ONLY')
+        self.raw = [{'relative_path': self.ident + '/raw.txt', 'sha256': hashlib.sha256(b'CONTRACT FIXTURE ONLY').hexdigest()}]
+        self.payload = dict(schema_version=1, run_id=self.ident, data_source='real',
+                    workload_config_hash='a' * 64, profile='A', network_session_id=SESSION,
+                    windows=self.job['result']['windows'], units={'utilization': 'percent'}, sample_count=10,
+                    validity={'measurement_window_complete': True}, raw_source=self.raw, data=[])
+
+    def write(self, payload):
+        (self.root / self.ident / 'alerts.json').write_text(json.dumps(payload))
+
+    def test_only_confirmed_empty_alerts_are_empty_arrays(self):
+        self.assertEqual(tv3_data(None, self.job, 'alerts')['data_status'], 'dependency_unavailable')
+        self.assertEqual(tv3_data(self.root, self.job, 'alerts')['data_status'], 'pending')
+        self.write(self.payload)
+        result = tv3_data(self.root, self.job, 'alerts')
+        self.assertEqual(result['data_status'], 'ready')
+        self.assertEqual(result['data'], [])
+        self.assertIn('provider_sha256', result)
+
+    def test_stale_nonfinite_and_tampered_raw_are_rejected(self):
+        for key, value in [('run_id', 'wrong'), ('workload_config_hash', 'bad'), ('sample_count', True),
+                            ('data', [float('nan')]), ('raw_source', []), ('units', {})]:
+            bad = copy.deepcopy(self.payload)
+            bad[key] = value
+            self.write(bad)
+            with self.subTest(key=key):
+                self.assertEqual(tv3_data(self.root, self.job, 'alerts')['data_status'], 'invalid')
+        self.write(self.payload)
+        (self.root / self.ident / 'raw.txt').write_text('changed')
+        self.assertEqual(tv3_data(self.root, self.job, 'alerts')['data_status'], 'invalid')
+
+    def test_compare_requires_verified_provider_provenance(self):
+        b = copy.deepcopy(self.job)
+        b['job_id'] = 'e' * 32
+        b['result']['profile'] = 'B'
+        path = self.root / (self.ident + '--' + b['job_id'])
+        path.mkdir()
+        compare = dict(schema_version=1, data_source='real', input_provenance={
+            j['job_id']: {k: j['result'][k] for k in ('workload_config_hash', 'network_config_hash', 'network_session_id', 'profile', 'windows')}
+            for j in (self.job, b)}, validity={'network_condition_equivalent': True}, raw_source=self.raw,
+            data={'fixture_only': True})
+        (path / 'compare.json').write_text(json.dumps(compare))
+        self.assertEqual(comparison(self.root, self.job, b)['data_status'], 'ready')
+        b['result']['windows']['measurement_window_complete'] = False
+        with self.assertRaises(ServiceError):
+            comparison(self.root, self.job, b)

@@ -22,6 +22,7 @@ from backend.web.common import ServiceError, dumps, validate_job, workload_confi
 from backend.web.results import artifact_file, workload_metrics, tv3_data
 from backend.web.rpc import WorkerClient
 from backend.web.service import Coordinator
+from backend.web.schemas import Job, RunList, ConfigRecord, ArtifactList, ErrorResponse
 from backend.web.store import Catalog
 from workload.config import effective_hash, flow_plan, offered_load_mbps
 
@@ -104,7 +105,8 @@ def create_app(settings=None, worker=None):
         await asyncio.to_thread(thread.join, 6)
 
     app = FastAPI(title='Nhom18 TV2 Web Backend', version='1.0.0', lifespan=lifespan,
-                  docs_url=None, redoc_url=None)
+                  docs_url=None, redoc_url=None,
+                  responses={code: {'model': ErrorResponse} for code in (401, 403, 404, 409, 422, 503)})
     app.state.catalog, app.state.coordinator = catalog, coordinator
 
     def failure(request, code, message, status, details=None):
@@ -208,7 +210,7 @@ def create_app(settings=None, worker=None):
                 'flows': flow_plan(cfg), 'offered_load_app_mbps': offered_load_mbps(cfg),
                 'seed_behavior': 'recorded_provenance_constant_deterministic_workload_no_rng'}
 
-    @app.post('/api/v1/configs', status_code=201)
+    @app.post('/api/v1/configs', status_code=201, response_model=ConfigRecord)
     def save_config(cfg: dict[str, Any]):
         return catalog.add_config(workload_config(cfg))
 
@@ -216,33 +218,34 @@ def create_app(settings=None, worker=None):
     def list_configs():
         return {'configs': catalog.configs()}
 
-    @app.get('/api/v1/configs/{config_record_id}')
+    @app.get('/api/v1/configs/{config_record_id}', response_model=ConfigRecord)
     def get_config(config_record_id: str):
         return catalog.config(config_record_id)
 
-    @app.post('/api/v1/runs')
+    @app.post('/api/v1/runs', responses={202: {'model': Job}, 200: {'model': Job}})
     def start_run(body: RunRequest, idempotency_key: str | None = Header(default=None)):
         payload = body.model_dump()
         payload['config'] = catalog.config(body.config_record_id)['config']
         return enqueue('run', payload, idempotency_key)
 
-    @app.get('/api/v1/runs')
+    @app.get('/api/v1/runs', response_model=RunList)
     def list_runs():
-        # Snapshot + cursor are returned under one coordinator lock to avoid event import races.
-        with coordinator.lock:
-            return {'runs': catalog.jobs('run'), 'event_cursor': catalog.snapshot_cursor()}
+        jobs, cursor = catalog.snapshot(kind='run')
+        return {'runs': jobs, 'event_cursor': cursor}
 
-    @app.get('/api/v1/runs/{run_id}')
+    @app.get('/api/v1/runs/{run_id}', response_model=Job)
     def get_run(run_id: str):
-        with coordinator.lock:
-            return dict(run(run_id), event_cursor=catalog.snapshot_cursor())
+        jobs, cursor = catalog.snapshot(kind='run', job_id=run_id)
+        if not jobs:
+            raise ServiceError('not_found', 'Run not found', 404)
+        return dict(jobs[0], event_cursor=cursor)
 
-    @app.post('/api/v1/runs/{run_id}/cancel', status_code=202)
+    @app.post('/api/v1/runs/{run_id}/cancel', status_code=202, response_model=Job)
     def cancel_run(run_id: str):
         run(run_id)
         return catalog.request_cancel(run_id)
 
-    @app.get('/api/v1/runs/{run_id}/artifacts')
+    @app.get('/api/v1/runs/{run_id}/artifacts', response_model=ArtifactList)
     def list_artifacts(run_id: str):
         return {'run_id': run_id, 'artifacts': run(run_id)['artifacts']}
 
@@ -281,19 +284,19 @@ def create_app(settings=None, worker=None):
         from backend.web.results import comparison
         return comparison(settings.provider_root, a, b)
 
-    @app.post('/api/v1/network/start')
+    @app.post('/api/v1/network/start', responses={202: {'model': Job}, 200: {'model': Job}})
     def start_network(body: StartRequest, idempotency_key: str | None = Header(default=None)):
         return enqueue('start', body.model_dump(), idempotency_key)
 
-    @app.post('/api/v1/network/stop')
+    @app.post('/api/v1/network/stop', responses={202: {'model': Job}, 200: {'model': Job}})
     def stop_network(body: NetworkRequest, idempotency_key: str | None = Header(default=None)):
         return enqueue('stop', body.model_dump(), idempotency_key)
 
-    @app.post('/api/v1/network/verify')
+    @app.post('/api/v1/network/verify', responses={202: {'model': Job}, 200: {'model': Job}})
     def verify_network(body: NetworkRequest, idempotency_key: str | None = Header(default=None)):
         return enqueue('verify', body.model_dump(), idempotency_key)
 
-    @app.post('/api/v1/network/decisions')
+    @app.post('/api/v1/network/decisions', responses={202: {'model': Job}, 200: {'model': Job}})
     def decision(body: DecisionRequest, idempotency_key: str | None = Header(default=None)):
         return enqueue('decision', body.model_dump(), idempotency_key)
 
@@ -301,7 +304,7 @@ def create_app(settings=None, worker=None):
     def list_operations():
         return {'operations': [j for j in catalog.jobs() if j['kind'] != 'run']}
 
-    @app.get('/api/v1/operations/{operation_id}')
+    @app.get('/api/v1/operations/{operation_id}', response_model=Job)
     def operation(operation_id: str):
         job = catalog.job(operation_id)
         if job['kind'] == 'run':
@@ -339,4 +342,18 @@ def create_app(settings=None, worker=None):
         return StreamingResponse(stream(), media_type='text/event-stream',
                                  headers={'X-Accel-Buffering': 'no', 'Cache-Control': 'no-cache, no-transform'})
 
+    from fastapi.openapi.utils import get_openapi
+
+    def openapi():
+        if not app.openapi_schema:
+            schema = get_openapi(title=app.title, version=app.version, routes=app.routes,
+                                 description='Local Ubuntu VM service. Use Bearer token and Idempotency-Key for side effects. SSE uses authenticated fetch streaming.')
+            schema.setdefault('components', {}).setdefault('securitySchemes', {})['LocalBearer'] = {'type': 'http', 'scheme': 'bearer'}
+            schema['security'] = [{'LocalBearer': []}]
+            for path, methods in schema['paths'].items():
+                if path == '/api/v1/health/live':
+                    methods['get']['security'] = []
+            app.openapi_schema = schema
+        return app.openapi_schema
+    app.openapi = openapi
     return app
