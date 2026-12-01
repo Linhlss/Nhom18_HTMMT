@@ -323,6 +323,35 @@ class BoundaryTests(unittest.TestCase):
             with self.assertRaises(ServiceError):
                 worker.submit('b' * 32, 'run', p, fingerprint)
 
+    def test_lost_operator_result_requires_reconciliation_not_retry(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            worker = Worker(ROOT, root / 'state', root / 'runs')
+            self.addCleanup(worker.lock_file.close)
+            payload = dict(expected_session_id=SESSION, expected_network_config_hash=config_hash('A'),
+                           actor='fixture', profile='B', decision='apply', confirmed=True)
+            fingerprint = digest({'kind': 'decision', 'payload': payload})
+            with mock.patch.object(worker, 'execute'):
+                job = worker.submit('e' * 32, 'decision', payload, fingerprint)
+            job = worker.data['jobs'][job['job_id']]
+            with mock.patch.object(worker, 'execute_operation', side_effect=TimeoutError('lost response fixture')):
+                worker.execute(job)
+            self.assertEqual(job['state'], 'recovery_required')
+            with mock.patch.object(worker, 'execute') as execute:
+                worker.submit(job['job_id'], 'decision', payload, fingerprint)
+                execute.assert_not_called()
+            with mock.patch.object(worker, 'status', return_value={'available': False}), \
+                 mock.patch.object(__import__('control.networkctl', fromlist=['SOCKET']), 'SOCKET') as socket:
+                socket.exists.return_value = True
+                with self.assertRaises(ServiceError) as error:
+                    worker.resolve(job['job_id'], True, 'operator')
+                self.assertEqual(error.exception.status, 503)
+            self.assertEqual(job['state'], 'recovery_required')
+            with mock.patch.object(worker, 'status', return_value={'available': True, 'active_commands': 0}):
+                resolved = worker.resolve(job['job_id'], True, 'operator')
+            self.assertEqual(resolved['state'], 'failed')
+            self.assertTrue(resolved['recovery_acknowledgement']['confirmed'])
+
     def test_journal_write_failure_never_launches_a_job(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

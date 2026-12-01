@@ -110,7 +110,7 @@ def create_app(settings=None, worker=None):
 
     app = FastAPI(title='Nhom18 TV2 Web Backend', version='1.0.0', lifespan=lifespan,
                   docs_url=None, redoc_url=None,
-                  responses={code: {'model': ErrorResponse} for code in (401, 403, 404, 409, 422, 503)})
+                  responses={code: {'model': ErrorResponse, 'description': description} for code, description in {401: 'Bearer token required', 403: 'Host or origin forbidden', 404: 'Resource not found', 409: 'State or idempotency conflict', 422: 'Request validation failed', 503: 'Local service or dependency unavailable'}.items()})
     app.state.catalog, app.state.coordinator = catalog, coordinator
 
     def failure(request, code, message, status, details=None):

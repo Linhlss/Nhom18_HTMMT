@@ -133,6 +133,8 @@ class Worker:
             if any(matches(r) for r in self.records(job)):
                 raise ServiceError('busy', 'Owned processes are still alive; inspect before acknowledging')
             status = self.status()
+            if not status.get('available') and networkctl.SOCKET.exists():
+                raise ServiceError('network_status_unavailable', 'Network action may still be in progress; inspect before acknowledgement', 503)
             if status.get('active_commands', 0):
                 raise ServiceError('busy', 'Namespace commands still active; no resources were stopped')
             self.event(job, 'failed', cleanup=cleanup,
@@ -315,11 +317,11 @@ class Worker:
             self.data['owned_session_id'] = None
             self.save()
         elif kind == 'verify':
-            result = networkctl.request({'action': 'verify', **{k: p[k] for k in ('expected_session_id', 'expected_network_config_hash')}}, timeout=60)
+            result = networkctl.request({'action': 'verify', **{k: p[k] for k in ('expected_session_id', 'expected_network_config_hash')}}, timeout=90)
         else:
             result = networkctl.request({'action': 'apply', 'profile': p['profile'], 'decision': p['decision'],
                                          'confirmed': p['confirmed'], 'actor': p['actor'],
-                                         **{k: p[k] for k in ('expected_session_id', 'expected_network_config_hash')}}, timeout=60)
+                                         **{k: p[k] for k in ('expected_session_id', 'expected_network_config_hash')}}, timeout=180)
         return {'before': before, 'outcome': result, 'after': self.status(),
                 'success': result.get('success') is True, 'actor': p['actor'],
                 'actor_identity': 'declared_label_authenticated_by_service_token'}
@@ -345,7 +347,8 @@ class Worker:
         except Exception as error:
             cleanup = self.cleanup(job, graceful=1) if job['kind'] == 'run' else None
             self.permissions(job)
-            self.event(job, 'recovery_required' if cleanup and not cleanup['verified'] else 'failed',
+            interrupted_operation = job['kind'] != 'run' and not isinstance(error, ServiceError)
+            self.event(job, 'recovery_required' if interrupted_operation or cleanup and not cleanup['verified'] else 'failed',
                        cleanup=cleanup, artifacts=self.finalize_artifacts(job) if job['kind'] == 'run' else [],
                        error={'code': getattr(error, 'code', 'execution_failed'), 'message': str(error),
                               'details': getattr(error, 'details', None)})
