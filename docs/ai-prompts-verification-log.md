@@ -154,3 +154,5 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - Rà soát frontend bằng source/OpenAPI trong docs/frontend-gap-report.md. Chưa xác minh browser E2E/Windows. TV2 nhận phần nối UI; TV3 nhận review schema/provider; TV4 kiểm chứng độc lập, TV1 duyệt merge.
 
 - VM benchmark v2: workload A/1 flow đạt; assertion “spine2 interface delta=0” thất bại do counter chứa 230 byte lưu lượng nền. Log failure giữ nguyên và session tự tạo đã dọn. Driver chuyển sang PCAP IPv4 TCP/8000 cho path assertion; kernel byte counter vẫn ghi lại để đối chiếu, không sửa topology hay số đo để ép PASS.
+
+- Audit rollback phát hiện Stop API cần chấp nhận network_config_hash=null khi networkctl báo profile unknown sau rollback thất bại. Đã bổ sung StopRequest riêng và guard chỉ cho stop; run/Apply/Verify vẫn cần hash biết rõ. Thêm unit test và driver VM rollback-success/rollback-failure, chỉ tác động session do driver tự tạo.

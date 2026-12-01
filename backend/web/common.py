@@ -87,6 +87,8 @@ def validate_job(kind, payload):
     if 'profile' in p and p['profile'] not in ('A', 'B'):
         raise ServiceError('invalid_request', 'Profile must be A or B', 422)
     for key, pattern in (('expected_session_id', SESSION), ('expected_network_config_hash', HASH), ('config_record_id', ID)):
+        if key == 'expected_network_config_hash' and kind == 'stop' and p.get(key) is None:
+            continue
         if key in p and (not isinstance(p[key], str) or not pattern.fullmatch(p[key])):
             raise ServiceError('invalid_request', f'Invalid {key}', 422)
     if 'actor' in p and (not isinstance(p['actor'], str) or not 1 <= len(p['actor']) <= 64 or not p['actor'].isprintable()):

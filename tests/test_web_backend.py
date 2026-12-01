@@ -254,6 +254,16 @@ class ApiTests(unittest.TestCase):
 
 
 class BoundaryTests(unittest.TestCase):
+    def test_unknown_profile_can_only_be_stopped_with_null_hash(self):
+        payload = dict(expected_session_id=SESSION, expected_network_config_hash=None, actor='operator')
+        self.assertEqual(validate_job('stop', payload), payload)
+        with self.assertRaises(ServiceError):
+            validate_job('verify', payload)
+        with self.assertRaises(ServiceError):
+            validate_job('decision', dict(payload, profile='A', decision='apply', confirmed=True))
+        fake = type('Network', (), {'session_id': SESSION, 'profile': None})()
+        check_expected_state(fake, payload)
+
     def test_revalidates_rpc_and_config(self):
         for payload in (dict(run_payload(), argv=['sh']), dict(run_payload(), expected_session_id='../../tmp')):
             with self.assertRaises(ServiceError):

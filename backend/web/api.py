@@ -74,6 +74,10 @@ class NetworkRequest(StrictBody):
     actor: str
 
 
+class StopRequest(NetworkRequest):
+    expected_network_config_hash: str | None
+
+
 class DecisionRequest(NetworkRequest):
     profile: Literal['A', 'B']
     decision: Literal['apply', 'ignore']
@@ -289,7 +293,7 @@ def create_app(settings=None, worker=None):
         return enqueue('start', body.model_dump(), idempotency_key)
 
     @app.post('/api/v1/network/stop', responses={202: {'model': Job}, 200: {'model': Job}})
-    def stop_network(body: NetworkRequest, idempotency_key: str | None = Header(default=None)):
+    def stop_network(body: StopRequest, idempotency_key: str | None = Header(default=None)):
         return enqueue('stop', body.model_dump(), idempotency_key)
 
     @app.post('/api/v1/network/verify', responses={202: {'model': Job}, 200: {'model': Job}})

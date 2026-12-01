@@ -1775,7 +1775,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NetworkRequest"
+                "$ref": "#/components/schemas/StopRequest"
               }
             }
           }
@@ -2985,6 +2985,37 @@
           "actor"
         ],
         "title": "StartRequest"
+      },
+      "StopRequest": {
+        "properties": {
+          "expected_session_id": {
+            "type": "string",
+            "title": "Expected Session Id"
+          },
+          "expected_network_config_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Network Config Hash"
+          },
+          "actor": {
+            "type": "string",
+            "title": "Actor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_session_id",
+          "expected_network_config_hash",
+          "actor"
+        ],
+        "title": "StopRequest"
       }
     },
     "securitySchemes": {
