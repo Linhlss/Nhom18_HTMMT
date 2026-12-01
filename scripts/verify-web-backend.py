@@ -32,6 +32,7 @@ class Acceptance:
         self.steps = []
         self.owned_session = None
         self.owned_run = None
+        self.pcaps = []
         self.report = {'schema_version': 1, 'started_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                        'source_sha': (Path('/opt/nhom18/current/RELEASE_SHA')).read_text().strip(),
                        'driver_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -173,6 +174,7 @@ class Acceptance:
             for concurrency in (1, 2, 4, 8):
                 record = self.config(concurrency, benchmark=self.args.benchmark)
                 before = self.path_counters()
+                self.start_captures(profile, concurrency)
                 key = uuid.uuid4().hex
                 job, payload = self.start(record, profile, key)
                 replay = self.http('POST', '/api/v1/runs', payload, key)
@@ -183,10 +185,12 @@ class Acceptance:
                 measured_count = concurrency * (50 if self.args.benchmark else 3)
                 self.check(f'real-{profile}-{concurrency}-flows', finished['state'] == 'succeeded' and finished['result']['total_requests'] == expected_count
                            and finished['result']['ok_requests'] == expected_count and finished['cleanup']['verified'], finished)
+                observed = self.stop_captures()
                 after = self.path_counters()
                 delta = {k: after[k] - before[k] for k in before}
-                self.check(f'path-counters-{profile}-{concurrency}', delta['spine1'] > 0 and (delta['spine2'] > 0 if profile == 'B' and concurrency >= 2 else delta['spine2'] == 0),
-                           {'interfaces': {'spine1': 'spine1-eth1/rx_bytes', 'spine2': 'spine2-eth1/rx_bytes'}, 'before': before, 'after': after, 'delta': delta})
+                self.check(f'path-counters-{profile}-{concurrency}', observed['spine1'] > 0 and (observed['spine2'] > 0 if profile == 'B' and concurrency >= 2 else observed['spine2'] == 0),
+                           {'interfaces': {'spine1': 'spine1-eth1/rx_bytes', 'spine2': 'spine2-eth1/rx_bytes'}, 'before': before, 'after': after, 'delta': delta, 'observed_application_packets': observed,
+                            'path_method': 'tcpdump IPv4 TCP port 8000; interface byte counters include background traffic'})
                 if self.args.benchmark:
                     self.check('complete-measurement-window', finished['result']['windows']['measurement_window_complete'] is True and finished['result']['load_sustained'] is True, finished['result']['windows'])
                 code, metrics, _ = self.http('GET', f'/api/v1/runs/{job["run_id"]}/metrics')
@@ -210,6 +214,38 @@ class Acceptance:
         if self.args.fault_injection:
             self.faults()
         self.report['status'] = 'passed'
+
+    def start_captures(self, profile, concurrency):
+        for name in ('spine1', 'spine2'):
+            path = self.directory / f'{profile}-{concurrency}-{name}.pcap'
+            log = self.directory / f'{profile}-{concurrency}-{name}-tcpdump.log'
+            with log.open('xb') as stream:
+                process = subprocess.Popen(['tcpdump', '-n', '-U', '-i', name + '-eth1',
+                                           '-w', str(path), 'ip and tcp port 8000'],
+                                           stdout=stream, stderr=stream, start_new_session=True)
+            self.pcaps.append((name, path, process))
+        deadline = time.monotonic() + 3
+        while time.monotonic() < deadline:
+            if all(p.exists() and p.stat().st_size >= 24 for _, p, _ in self.pcaps):
+                return
+            if any(process.poll() is not None for _, _, process in self.pcaps):
+                raise RuntimeError('tcpdump failed before workload; inspect capture logs')
+            time.sleep(.05)
+        raise RuntimeError('tcpdump capture did not become ready')
+
+    def stop_captures(self):
+        observed = {}
+        captures, self.pcaps = self.pcaps, []
+        for name, path, process in captures:
+            if process.poll() is None:
+                process.send_signal(signal.SIGINT)
+            process.wait(timeout=5)
+            result = subprocess.run(['tcpdump', '-n', '-r', str(path), 'ip and tcp port 8000'], capture_output=True, text=True, timeout=10)
+            if result.returncode:
+                raise RuntimeError('Cannot read recorded PCAP: ' + result.stderr)
+            observed[name] = len(result.stdout.splitlines())
+            path.with_suffix('.decoded.txt').write_text(result.stdout)
+        return observed
 
     def negatives(self, record):
         expected = self.expected()
@@ -279,6 +315,8 @@ class Acceptance:
             self.assert_idle()
 
     def finish(self):
+        if self.pcaps:
+            self.stop_captures()
         if self.owned_run:
             self.http('POST', f'/api/v1/runs/{self.owned_run}/cancel')
             self.wait(self.owned_run, run=True)

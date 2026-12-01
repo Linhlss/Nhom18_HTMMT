@@ -73,3 +73,7 @@ sudo /usr/bin/python3 scripts/verify-network.py --label tv2-local
 N18-001 đã được TV4 nghiệm thu theo xác nhận của người dùng ngày 16/11/2026. Các task hạ tầng N18-005/009/013/017/021/025/029/033/037 đã được TV4 review và chuyển **Hoàn thành** theo xác nhận của nhóm trưởng TV1 ngày 18/11/2026; N18-041 vẫn **Đang làm**. G1 đã chốt; các gate sau vẫn phụ thuộc đầu ra tương ứng của cả nhóm. [Bài thử tuần 1](evidence/week1/README.md) được giữ nguyên log gốc.
 
 VM, image, seed, SSH key và runtime không nằm trong Git. Bản kiểm thử trên VM TV1 không thay thế việc TV2 tự chạy lại trên máy của mình. Các phép đo iperf3 trong evidence là kiểm tra hạ tầng, chưa phải kết quả benchmark AI inference.
+
+## Backend web TV2 trong Ubuntu VM
+
+Backend localhost gồm FastAPI không root, worker RPC đặc quyền, Start/Cancel bền vững, lịch sử/artifact/SSE và thao tác operator có Confirm. Xem [hướng dẫn cài đặt và API](docs/web-backend-guide.md), [OpenAPI](backend/openapi.json) và [các phần frontend còn cần nối](docs/frontend-gap-report.md). HTML hiện có vẫn ở chế độ minh họa/offline preview. Nguồn collector/Detect/Recommend/Compare TV3 được giữ theo hợp đồng riêng.

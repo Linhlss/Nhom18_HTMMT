@@ -145,3 +145,12 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - Unit contract dùng fixture có nhãn, không coi là measurement. 15 tests backend đầu tiên exit 0 trên macOS. Năm test cấu hình chuẩn exit 0. Lỗi SQL số placeholder trong lần test đầu đã được sửa trước cài đặt VM; không dùng kết quả lỗi đó làm PASS.
 - Thêm CAS session/hash trong networkctl để thao tác operator không đổi phiên mạng sau preflight. Root socket không được expose, worker không nhận argv/path từ HTTP.
 - Có service/install script tách API account và root release. Còn phải kiểm chứng thực tế VM, fault injection, rà soát contract/frontend và độc lập TV4; task/gate không đổi trạng thái.
+
+### 2026-12-01 — TV2-WEB-03…07 — integration v1 và tăng cường contract
+
+- Release eb0f0ea được cài trong Ubuntu 24.04 ARM64, Python 3.12.3, API chạy user nhom18-api và worker root. Driver v1 HTTP/Mininet exit 0: A/B × 1/2/4/8 flows, duration 2 s/cap 3, artifact SHA, metrics, SSE replay, Confirm/Ignore/Verify, Cancel, API restart, SIGKILL runner/worker; cleanup active_commands=0 và chỉ stop session tự tạo.
+- Unit VM lần đầu gọi từ sai cwd exit 1 do module path; chạy lại từ checkout đúng đạt 72 tests exit 0. Giữ cả log lỗi và log sửa. Không coi log lỗi là PASS.
+- Bổ sung schema OpenAPI, snapshot/cursor cùng transaction, replay khi worker down, v0 catalog migration, provider raw-source checksum, journal write failure và DB lock tests. 22 backend contracts exit 0 trên macOS. Vòng full regression và VM benchmark warmup/window đang được thực hiện; không dùng fixture để chứng nhận TV3 measurement.
+- Rà soát frontend bằng source/OpenAPI trong docs/frontend-gap-report.md. Chưa xác minh browser E2E/Windows. TV2 nhận phần nối UI; TV3 nhận review schema/provider; TV4 kiểm chứng độc lập, TV1 duyệt merge.
+
+- VM benchmark v2: workload A/1 flow đạt; assertion “spine2 interface delta=0” thất bại do counter chứa 230 byte lưu lượng nền. Log failure giữ nguyên và session tự tạo đã dọn. Driver chuyển sang PCAP IPv4 TCP/8000 cho path assertion; kernel byte counter vẫn ghi lại để đối chiếu, không sửa topology hay số đo để ép PASS.
