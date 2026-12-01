@@ -17,7 +17,7 @@ try:
 except ModuleNotFoundError:
     WEB_AVAILABLE = False
 from backend.web.common import ServiceError, digest, confined_file, validate_job, workload_config
-from backend.web.results import artifact_file, tv3_data, comparison
+from backend.web.results import artifact_file, tv3_data, comparison, workload_metrics
 from backend.web.store import Catalog
 from backend.web.worker import Worker, assert_release
 from control.networkctl import check_expected_state
@@ -382,7 +382,7 @@ class ProviderContractTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         self.ident = 'd' * 32
         self.job = {'job_id': self.ident, 'state': 'succeeded', 'result': {
-            'profile': 'A', 'workload_config_hash': 'a' * 64, 'network_config_hash': 'b' * 64,
+            'profile': 'A', 'workload_config_hash': 'a' * 64, 'hash_schema_version': 2, 'network_config_hash': 'b' * 64,
             'network_session_id': SESSION, 'windows': {'expected_window_s': 10, 'measurement_window_complete': True},
             'data_source': 'real', 'load_sustained': True}}
         directory = self.root / self.ident
@@ -417,6 +417,22 @@ class ProviderContractTests(unittest.TestCase):
         self.write(self.payload)
         (self.root / self.ident / 'raw.txt').write_text('changed')
         self.assertEqual(tv3_data(self.root, self.job, 'alerts')['data_status'], 'invalid')
+
+    def test_legacy_missing_metadata_is_explicit_and_not_comparable(self):
+        result = workload_metrics(self.root, dict(self.job, result={'status': 'OK'}))
+        self.assertEqual(result['data_status'], 'unavailable')
+        self.assertEqual(result['reason'], 'measurement_metadata_missing')
+        b = copy.deepcopy(self.job)
+        b['job_id'] = 'e' * 32
+        b['result']['profile'] = 'B'
+        for key in ('workload_config_hash', 'hash_schema_version'):
+            a = copy.deepcopy(self.job)
+            bad_b = copy.deepcopy(b)
+            a['result'].pop(key)
+            bad_b['result'].pop(key)
+            with self.assertRaises(ServiceError) as error:
+                comparison(self.root, a, bad_b)
+            self.assertEqual(error.exception.code, 'invalid_pair')
 
     def test_compare_requires_verified_provider_provenance(self):
         b = copy.deepcopy(self.job)

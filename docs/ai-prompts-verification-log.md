@@ -160,3 +160,5 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - VM rollback exit 0: Apply B với Spine2 bị ngắt rollback về A thành công; chặn ICMP có kiểm soát làm verify/rollback thất bại, API báo profile/hash null và Stop đúng session với null hash đạt. Rule/link test đã phục hồi, topology tự tạo đã dọn.
 - Reboot VM exit 0: API user nhom18-api và worker root tự khởi động, 26 run và toàn bộ artifact manifest giữ nguyên; 37 file runtime khớp HEAD tại thời điểm probe. Tunnel Mac→VM truy cập được. So schema phát hiện khác reason phrase 422 giữa Python 3.12/3.13; đã cố định mô tả lỗi trong OpenAPI để xuất nhất quán.
 - Guard bổ sung: nếu mất kết quả một thao tác operator do timeout/transport, job giữ recovery_required thay vì cho phép lặp tác động; acknowledgement chặn khi socket còn tồn tại nhưng chưa đọc được trạng thái. Budget Apply đủ cho cả verify và rollback; có unit fixture mất response.
+
+- Audit metadata cũ: kết quả thiếu measurement windows trả unavailable/measurement_metadata_missing; không coi hai hash thiếu là “cùng cấu hình”. Thêm test chặn Compare khi thiếu hoặc lệch hash schema. Thay đổi chỉ ở adapter đọc kết quả, không thay runner/forwarding.

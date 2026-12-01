@@ -17,8 +17,10 @@ def artifact_file(base, artifact):
 
 def workload_metrics(base, job):
     summary = job.get('result')
-    if not summary or not isinstance(summary, dict) or 'windows' not in summary:
-        return {'schema_version': 1, 'data_status': 'pending' if job['state'] not in ('failed', 'cancelled') else 'unavailable', 'data': None}
+    if not summary or not isinstance(summary, dict):
+        return {'schema_version': 1, 'data_status': 'pending' if job['state'] in ('queued', 'preparing', 'running', 'cancelling', 'finalizing') else 'unavailable', 'data': None, 'reason': 'runner_result_not_available'}
+    if 'windows' not in summary:
+        return {'schema_version': 1, 'data_status': 'unavailable', 'data': None, 'reason': 'measurement_metadata_missing'}
     artifacts = job.get('artifacts', [])
     csv = next((a for a in artifacts if a['name'] == 'requests.csv'), None)
     if not csv:
@@ -108,6 +110,8 @@ def comparison(provider_root, a, b):
     if sa.get('profile') != 'A' or sb.get('profile') != 'B' or sa.get('workload_config_hash') != sb.get('workload_config_hash'):
         raise ServiceError('invalid_pair', 'A/B pair must have the same workload hash and ordered profiles A/B')
     for summary in (sa, sb):
+        if not isinstance(summary.get('workload_config_hash'), str) or not HASH.fullmatch(summary['workload_config_hash']) or summary.get('hash_schema_version') not in (1, 2) or sa.get('hash_schema_version') != sb.get('hash_schema_version'):
+            raise ServiceError('invalid_pair', 'A/B comparison requires known workload hashes using the same supported hash schema')
         if summary.get('data_source') != 'real' or summary.get('load_sustained') is not True or summary.get('windows', {}).get('measurement_window_complete') is not True:
             raise ServiceError('invalid_pair', 'Real, sustained load and complete measurement windows are required')
     try:
