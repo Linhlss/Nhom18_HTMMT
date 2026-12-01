@@ -114,3 +114,19 @@ Các dòng trên tóm tắt yêu cầu và quyết định, không phải bản 
 - Người dùng (nhóm trưởng TV1) xác nhận mọi review tuần 1 đã đạt: TV3 review N18-002, TV1 review N18-003, TV2 review N18-004, TV1 phê duyệt phạm vi/rubric; TV4 review 9 task hạ tầng của TV1. Review được thực hiện ngoài repository; phiên AI chỉ ghi nhận theo xác nhận này, không tự điền thay chữ ký.
 - Tracker: 12 task `Chờ kiểm tra` → `Hoàn thành`; E01, E02, E07 → `Hoàn thành`; giá trị tổng hợp của sheet `Tổng quan` được tính lại từ dữ liệu (13/48 P0) và bật `fullCalcOnLoad` để Excel/LibreOffice tính lại công thức khi mở. Kiểm tra lại bằng so sánh XML: chỉ các ô trạng thái/ghi chú/cờ hoàn thành và giá trị cache của công thức thay đổi; số ô mỗi sheet không đổi.
 - Việc chạy lại bài thử trên máy từng thành viên vẫn để mở, thuộc kiểm tra tái lập (E09).
+
+## Bổ sung ngày 01/12/2026 — sửa lỗi TV2 và đánh giá tích hợp
+
+Yêu cầu trực tiếp của TV1 là sửa các lỗi còn tồn đọng, kiểm tra lại phần TV2 đã làm, đánh giá backend/frontend/kết nối và bộ đo, viết báo cáo chi tiết kèm tỷ lệ phần trăm. Theo yêu cầu mới này, Codex trực tiếp sửa mã trên nhánh `codex/tv2-runner-correctness`. Phần kiểm tra trong lượt này là tự xác minh kỹ thuật của tác giả. TV3/TV4 tiếp tục review độc lập và TV1 quyết định merge/nghiệm thu.
+
+Nguồn ban đầu gồm main e55d0f3, runner ở PR #14 d5cc227, CSV adapter ở PR #13 5166fa5 và HTML ở PR #12 ff8dfe2. Tích hợp các đầu ra vào nhánh sửa, giữ client/server tuần 1, dùng lại Flow/Server/framing và các helper evidence của repo.
+
+Các lỗi đã tái hiện trước khi sửa gồm response 83 byte được ghi OK dù yêu cầu 4096 byte và lịch gửi 50 request/s bị response 100 ms kéo xuống khoảng 10 request/s. Bản sửa kiểm tra ID/size, giữ lịch open-loop, đồng bộ c1/c2, bảo vệ raw, hỗ trợ hủy lượt, ghi config/network state và sửa parser/HTML xem trước. Test đối chứng open-loop buộc server nhận đủ ba request trước khi trả bất kỳ response nào.
+
+Các lệnh thực sự đã chạy trên macOS và Ubuntu VM của TV1 gồm `python3 -m unittest discover -s tests -v` đạt 52 test, mã 0; `python3 -m unittest discover -s workload -p test_concurrency.py -v` đạt 5 test, mã 0. `node tests/test_ui_csv_preview.js` đạt trên macOS. Trên Ubuntu dùng `/usr/bin/python3`, Python 3.12.3, kernel 6.8.0-149-generic, Mininet 2.3.0-1.1 và OVS 3.3.9-0ubuntu0.24.04.1.
+
+Bộ driver thực tế ở evidence/tv2-fixes chạy 1/2/4/8 flow trên A và B, hai lượt duration 240/240 response, smoke âm tính, baseline ping/iperf3 và ca profile lệch/thiếu server/Ctrl+C. Mã 1, 1, 130 của ba ca âm tính đúng kỳ vọng. Trạng thái active_commands về 0 và cleanup chỉ dọn phiên do lượt kiểm tra tạo. Lượt đầu gọi probe trên B bị từ chối đúng precondition; giữ nguyên raw, sửa trình tự sang A và chạy lại.
+
+Đối chiếu source manifest với 31 Git blob xác minh commit 955ee6c cho bộ tích hợp và cc27f7c cho lần kiểm tra parser cuối. Node kiểm tra trực tiếp JSON do Python adapter tạo. Công cụ browser báo `Local browser access is unavailable for this chat`, nên thao tác giao diện trong browser và trên máy Windows còn cần kiểm chứng.
+
+Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [README evidence](https://github.com/Linhlss/Nhom18_HTMMT-backup/blob/codex/tv2-runner-correctness/evidence/tv2-fixes/README.md), [báo cáo đánh giá](review-tv2-integration-2026-12-01.md) và [hướng dẫn runner](runner-guide.md). Các tỷ lệ tiến độ là phép tính từ checklist và thang hệ số công bố trong báo cáo. Backend HTTP, SSE, SQLite, worker allowlist, frontend nối dữ liệu thật, collector per-link và dataset chính thức tiếp tục là đầu việc triển khai theo kế hoạch TV2/TV3.
