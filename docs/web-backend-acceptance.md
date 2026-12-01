@@ -26,7 +26,7 @@ Release đầy đủ đầu tiên eb0f0ea kiểm tra smoke/HTTP/fault recovery. 
 
 ## Nguồn minh chứng và các lần lỗi được giữ
 
-Gói minh chứng đã commit cục bộ trong checkout backup riêng tư. Đích dự kiến là [repo backup riêng tư](https://github.com/Linhlss/Nhom18_HTMMT-backup); upload đang chờ ủy quyền bổ sung vì phê duyệt tự động đã từ chối sensitive egress cho raw/log/PCAP và snapshot DB/journal. Gói chứa raw theo run, CSV/server JSONL, summary/config/environment/source manifests, PCAP gốc và bản giải mã, HTTP/SSE, report assertion, service/installation logs, SQLite backup, worker journal, kiểm tra reboot/tunnel và SHA256SUMS. Không upload token, SSH key, socket hay image VM.
+Người dùng đã trực tiếp cho phép upload gói minh chứng; [backup riêng tư](https://github.com/Linhlss/Nhom18_HTMMT-backup/tree/codex/tv2-web-backend/evidence/tv2-web-backend) đã nhận commit 11f1d0c94c4e0b179719f7fb442285aaf941fa07, khớp bản cục bộ. Gói gồm 1.405 file đã kiểm tra SHA256 với Git blob, chứa raw theo run, CSV/server JSONL, summary/config/environment/source manifests, PCAP gốc và bản giải mã, HTTP/SSE, report assertion, service/installation logs, SQLite backup, worker journal, kiểm tra reboot/tunnel và SHA256SUMS. Không upload token, SSH key, socket hay image VM.
 
 Các lần lỗi có thật vẫn được giữ:
 
