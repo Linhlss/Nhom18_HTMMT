@@ -138,3 +138,10 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - Thay đổi đầu tiên: nhận JSON config trong runner, giữ cap/duration/warmup/endpoint order, hash có phiên bản và kiểm tra budget dùng chung giới hạn 600 s.
 - Thực chạy macOS ARM64/Python 3.13: baseline 52 tests exit 0 khi được cấp quyền TCP loopback. Lần chạy sandbox trước đó exit 1 do cấm bind loopback, không phải lỗi chức năng. Canonical regression 5 tests exit 0.
 - VM Ubuntu SSH được xác minh, testbed chưa hoạt động. Chưa ghi nhận integration backend PASS. Nơi nhận: TV2; TV3 review contract, TV4 QA, TV1 duyệt merge.
+
+### 2026-12-01 — TV2-WEB-02…06 — bản backend đầu tiên, chuẩn bị VM
+
+- Thực hiện theo kế hoạch đã duyệt: FastAPI localhost/token/origin, cấu hình bất biến, SQLite outbox + replay sự kiện worker, RPC allowlist riêng, ownership journal và process guard, Start/Cancel/operator, artifact SHA256, SSE và nguồn TV3 có trạng thái rõ.
+- Unit contract dùng fixture có nhãn, không coi là measurement. 15 tests backend đầu tiên exit 0 trên macOS. Năm test cấu hình chuẩn exit 0. Lỗi SQL số placeholder trong lần test đầu đã được sửa trước cài đặt VM; không dùng kết quả lỗi đó làm PASS.
+- Thêm CAS session/hash trong networkctl để thao tác operator không đổi phiên mạng sau preflight. Root socket không được expose, worker không nhận argv/path từ HTTP.
+- Có service/install script tách API account và root release. Còn phải kiểm chứng thực tế VM, fault injection, rà soát contract/frontend và độc lập TV4; task/gate không đổi trạng thái.

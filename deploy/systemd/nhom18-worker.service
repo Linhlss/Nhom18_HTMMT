@@ -1,0 +1,20 @@
+[Unit]
+Description=Nhom18 privileged typed workload worker
+After=openvswitch-switch.service
+Requires=openvswitch-switch.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+UMask=0027
+ExecStart=/usr/bin/python3 -m backend.web.worker --state /var/lib/nhom18-worker/state --runs /var/lib/nhom18-worker/runs --socket /run/nhom18-web/worker.sock --api-user nhom18-api
+WorkingDirectory=/opt/nhom18/current
+Restart=on-failure
+RestartSec=2
+TimeoutStopSec=15
+KillMode=process
+# Namespace children survive an executor failure so the journal can identify and clean them.
+
+[Install]
+WantedBy=multi-user.target

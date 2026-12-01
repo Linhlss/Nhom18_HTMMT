@@ -51,6 +51,14 @@ def request(payload, timeout=30):
     return result
 
 
+def check_expected_state(network, data):
+    """Optional CAS guard for typed local clients. Called under network.lock."""
+    for expected, actual in (('expected_session_id', network.session_id),
+                             ('expected_network_config_hash', config_hash(network.profile) if network.profile else None)):
+        if expected in data and data[expected] != actual:
+            raise RuntimeError('Network session/configuration changed before operation')
+
+
 def serve(profile):
     from topology.runtime import Network
     RUNTIME.mkdir(mode=0o700, exist_ok=True)
@@ -83,6 +91,7 @@ def serve(profile):
                                 network.active_commands -= 1
                     else:
                         with network.lock:
+                            check_expected_state(network, data)
                             if action == 'status':
                                 result = network.status()
                             elif action == 'verify':

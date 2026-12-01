@@ -537,6 +537,9 @@ def orchestrate_mininet(
     verified_net = validate_network_status_before_run(net_status, args.profile)
     if net_status.get("active_commands", 0):
         raise RuntimeError("Testbed already has active commands. Finish their run before starting another.")
+    for key, actual in (("expected_session_id", "session_id"), ("expected_network_config_hash", "config_hash")):
+        if getattr(args, key, None) is not None and getattr(args, key) != net_status.get(actual):
+            raise RuntimeError("Network changed before runner admission")
     sync = run_dir / "sync"
     sync.mkdir()
     work_sec = args.warmup_sec + args.duration_sec if args.duration_sec > 0 else args.count / args.rate_rps
@@ -751,6 +754,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--mode", choices=["mininet", "local"], default="mininet")
     parser.add_argument("--config", help="Validated canonical workload JSON; overrides workload flags")
     parser.add_argument("--ownership-dir", help=argparse.SUPPRESS)
+    parser.add_argument("--expected-session-id", help=argparse.SUPPRESS)
+    parser.add_argument("--expected-network-config-hash", help=argparse.SUPPRESS)
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--profile", choices=["A", "B"], default="A")
     parser.add_argument("--run-id", default="w3_concurrency_run")
