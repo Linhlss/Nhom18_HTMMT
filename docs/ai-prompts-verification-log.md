@@ -175,3 +175,10 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - Người dùng sau đó trả lời trực tiếp: “Cho phép upload gói này vào repo backup riêng tư”, xác định gói 1.405 file raw/log/PCAP/metadata/SQLite/journal, repo PRIVATE kho minh chứng riêng tư và nhánh codex/tv2-web-backend. Push thực hiện sau ủy quyền này thành công, exit 0. GitHub private HEAD (tham chiếu giữ riêng) khớp cục bộ; không upload token/key/image VM. Trạng thái chờ upload trước đó đã được giải quyết, giữ lại lịch sử từ chối trong log này.
 
 - Automatic review không cho đưa định danh/link/commit của kho riêng tư vào PR công khai; dùng mô tả backup tổng quát trên public docs/PR và bàn giao chi tiết riêng cho TV1. Không đổi quyền truy cập kho hoặc công khai raw.
+
+### 2026-12-02 — TV2 dashboard ↔ backend web (Claude Code, implementer)
+
+- Yêu cầu của người dùng: lập kế hoạch nối backend với dashboard hiện tại, sửa để chức năng không thiếu/thừa, rồi báo cáo. Người dùng chốt: chỉ giữ dashboard mới, bỏ fixture (giữ xem trước CSV offline có nhãn), sẽ tự bật VM và tunnel để thử thật.
+- Đã làm: thêm `ui/api-client.js` + `tests/test_ui_api_client.js`; viết lại script `he_thong/index.html` theo API; xoá trang Studio cũ; sửa CORS cho phản hồi lỗi sớm ở `backend/web/api.py` kèm test. `openapi.json` không đổi.
+- Kiểm chứng đã chạy trên macOS: unittest 83 tests OK exit 0; Node CSV preview exit 0; Node API client exit 0. Kiểm thử trình duyệt với harness local (worker giả lập, `data_source=simulated`, không commit, không phải số đo) đi qua 5 màn hình và các ca 401/503/recovery/cancel/double-start. Trong lúc thử phát hiện và sửa 3 lỗi: CORS 401, hiển thị recovery_required, vòng lặp reconnect khi 503.
+- Chưa xác minh: Ubuntu VM thật, ca 409 busy của worker thật, nguồn TV3, Windows/TV4. Chi tiết trong `docs/frontend-integration-report.md`. Chưa có Codex review; không push/merge.

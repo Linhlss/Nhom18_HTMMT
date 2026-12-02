@@ -185,6 +185,17 @@ class ApiTests(unittest.TestCase):
                          decision='apply', confirmed=False), headers={'Idempotency-Key': 'unconfirmed'}).status_code, 422)
         self.assertEqual(self.client.get('/api/v1/exec').status_code, 404)
 
+    def test_browser_can_read_rejections_from_allowed_origin(self):
+        origin = self.settings.origins[0]
+        denied = self.client.get('/api/v1/runs', headers={'Authorization': '', 'Origin': origin})
+        self.assertEqual(denied.status_code, 401)
+        self.assertEqual(denied.headers['Access-Control-Allow-Origin'], origin)
+        self.assertEqual(denied.headers['Access-Control-Expose-Headers'], 'X-Request-ID')
+        self.assertEqual(denied.json()['error']['request_id'], denied.headers['X-Request-ID'])
+        forbidden = self.client.get('/api/v1/runs', headers={'Origin': 'http://evil.example'})
+        self.assertEqual(forbidden.status_code, 403)
+        self.assertNotIn('Access-Control-Allow-Origin', forbidden.headers)
+
     def start(self, key='start'):
         return self.client.post('/api/v1/runs', json=dict(config_record_id=self.record['config_record_id'],
                    profile='A', expected_session_id=SESSION, expected_network_config_hash=config_hash('A')),

@@ -59,7 +59,22 @@ with urllib.request.urlopen(req) as response:
 PY
 ```
 
-Frontend hiện có vẫn là mô hình/offline preview. Việc mở HTML chưa tạo workload thật. Danh sách cần nối nằm trong `docs/frontend-gap-report.md`.
+### Mở dashboard điều khiển
+
+Dashboard `he_thong/index.html` gọi API thật qua `ui/api-client.js`. Không mở bằng `file://` vì backend từ chối Origin null. Phục vụ tĩnh từ gốc repo trên máy chạy trình duyệt:
+
+```bash
+python3 -m http.server 8081 --bind 127.0.0.1
+```
+
+Trong VM, đặt `NHOM18_ORIGINS=http://127.0.0.1:8081,http://localhost:8081` trong `/etc/nhom18/api.env` rồi `sudo systemctl restart nhom18-api`. Giữ tunnel 8080 ở trên, mở `http://127.0.0.1:8081/he_thong/index.html`, bấm **Kết nối backend**, giữ base URL `http://127.0.0.1:8080/api/v1` và tự dán token.
+
+- Token chỉ nằm trong bộ nhớ tab. Tải lại trang thì nhập lại. localStorage chỉ giữ base URL, actor và run_id đang theo dõi.
+- Huy hiệu kết nối phân biệt `SẴN SÀNG`, `TOKEN SAI (401)`, `ORIGIN BỊ CHẶN (403)`, `BACKEND: 503` (chỉ đọc lịch sử, khoá thao tác mới, tự kiểm tra lại mỗi 15 s) và `MẤT KẾT NỐI`.
+- Trạng thái run/operation đến từ SSE (`fetch` stream có Bearer, nhớ cursor); các số đo đến từ `/runs/{id}/metrics`; dữ liệu TV3 hiện đúng `data_status` của provider.
+- Ô "Xem trước CSV offline" ở màn So sánh chỉ đọc file trên máy, không dùng để nghiệm thu.
+
+Kết quả nối và kiểm thử ghi trong `docs/frontend-integration-report.md`.
 
 ## 4. API v1
 

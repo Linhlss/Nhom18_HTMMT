@@ -117,37 +117,41 @@ def create_app(settings=None, worker=None):
         return JSONResponse({'error': {'code': code, 'message': message,
                              'request_id': getattr(request.state, 'request_id', None), 'details': details}}, status_code=status)
 
-    @app.middleware('http')
-    async def access(request, call_next):
-        request.state.request_id = uuid.uuid4().hex
+    async def guarded(request, call_next, origin):
         host = urlsplit('//' + request.headers.get('host', '')).hostname
         if host not in settings.hosts:
             return failure(request, 'forbidden_host', 'Use the configured localhost SSH tunnel', 403)
-        origin = request.headers.get('origin')
         if origin and origin not in settings.origins:
             return failure(request, 'forbidden_origin', 'Origin is not allowed', 403)
         if request.method == 'OPTIONS':
-            response = Response(status_code=204)
-        else:
-            if request.url.path != '/api/v1/health/live':
-                auth = request.headers.get('authorization', '')
-                if not hmac.compare_digest(auth, 'Bearer ' + settings.token):
-                    return failure(request, 'unauthorized', 'Bearer token required', 401)
-            length = request.headers.get('content-length')
-            if request.method == 'POST' and (length is None or request.headers.get('transfer-encoding')):
-                return failure(request, 'length_required', 'POST requests require Content-Length and no Transfer-Encoding', 411)
-            if length and (not length.isdigit() or int(length) > 262144):
-                return failure(request, 'request_too_large', 'Request exceeds 256 KiB', 413)
-            try:
-                response = await call_next(request)
-            except ServiceError as error:
-                response = failure(request, error.code, str(error), error.status, error.details)
-            except (sqlite3.Error, OSError):
-                response = failure(request, 'storage_unavailable', 'Local storage is unavailable; retry using the same idempotency key', 503)
+            return Response(status_code=204)
+        if request.url.path != '/api/v1/health/live':
+            auth = request.headers.get('authorization', '')
+            if not hmac.compare_digest(auth, 'Bearer ' + settings.token):
+                return failure(request, 'unauthorized', 'Bearer token required', 401)
+        length = request.headers.get('content-length')
+        if request.method == 'POST' and (length is None or request.headers.get('transfer-encoding')):
+            return failure(request, 'length_required', 'POST requests require Content-Length and no Transfer-Encoding', 411)
+        if length and (not length.isdigit() or int(length) > 262144):
+            return failure(request, 'request_too_large', 'Request exceeds 256 KiB', 413)
+        try:
+            return await call_next(request)
+        except ServiceError as error:
+            return failure(request, error.code, str(error), error.status, error.details)
+        except (sqlite3.Error, OSError):
+            return failure(request, 'storage_unavailable', 'Local storage is unavailable; retry using the same idempotency key', 503)
+
+    @app.middleware('http')
+    async def access(request, call_next):
+        request.state.request_id = uuid.uuid4().hex
+        origin = request.headers.get('origin')
+        # Rejections (401/411/413...) carry the same headers as successes, so a browser on an
+        # allowed origin can read the error body and request_id instead of seeing a CORS failure.
+        response = await guarded(request, call_next, origin)
         response.headers['X-Request-ID'] = request.state.request_id
         response.headers['Cache-Control'] = 'no-store'
         response.headers['X-Content-Type-Options'] = 'nosniff'
-        if origin:
+        if origin and origin in settings.origins:
             response.headers.update({'Access-Control-Allow-Origin': origin, 'Vary': 'Origin',
                                      'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
                                      'Access-Control-Allow-Headers': 'Authorization,Content-Type,Idempotency-Key,Last-Event-ID',

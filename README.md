@@ -76,4 +76,4 @@ VM, image, seed, SSH key và runtime không nằm trong Git. Bản kiểm thử 
 
 ## Backend web TV2 trong Ubuntu VM
 
-Backend localhost gồm FastAPI không root, worker RPC đặc quyền, Start/Cancel bền vững, lịch sử/artifact/SSE và thao tác operator có Confirm. Xem [hướng dẫn cài đặt và API](docs/web-backend-guide.md), [OpenAPI](backend/openapi.json) và [các phần frontend còn cần nối](docs/frontend-gap-report.md). HTML hiện có vẫn ở chế độ minh họa/offline preview. Nguồn collector/Detect/Recommend/Compare TV3 được giữ theo hợp đồng riêng.
+Backend localhost gồm FastAPI không root, worker RPC đặc quyền, Start/Cancel bền vững, lịch sử/artifact/SSE và thao tác operator có Confirm. Xem [hướng dẫn cài đặt và API](docs/web-backend-guide.md), [OpenAPI](backend/openapi.json) và [báo cáo nối dashboard](docs/frontend-integration-report.md). Dashboard `he_thong/index.html` gọi API thật qua SSH tunnel (cách mở ở mục 3 của hướng dẫn); trang Studio minh họa cũ đã bỏ. Nguồn collector/Detect/Recommend/Compare TV3 được giữ theo hợp đồng riêng.

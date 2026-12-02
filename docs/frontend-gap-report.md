@@ -1,5 +1,18 @@
 # Frontend sau khi có backend web TV2
 
+> **Cập nhật 02/12/2026 (nhánh `claude/tv2-dashboard-integration`).** Trang Studio minh họa đã bị xoá; dashboard `he_thong/index.html` (từ PR #17) được nối với API qua `ui/api-client.js`. Bảng dưới đây giữ nguyên bản rà soát ngày 01/12 để truy vết; số dòng HTML trong đó trỏ tới file Studio cũ. Trạng thái từng mục sau khi nối:
+>
+> | Mục | Trạng thái |
+> |---|---|
+> | FE-01, 02, 03, 07, 08, 09, 13, 15 | Đã nối; đạt kiểm thử trình duyệt với harness local (worker giả lập). **Chưa chạy trên VM thật.** |
+> | FE-04 | Apply/Ignore/Verify đã nối và đạt với harness. Ca 409 khi đang có workload phụ thuộc worker thật, chờ thử trên VM. |
+> | FE-05, 11, 12 | Phần workload metric đã nối. Telemetry/alerts/recommendations hiện `data_status` của provider; chờ TV3 bàn giao nguồn. |
+> | FE-06 | POST /compare đã nối, hiện 503/invalid_pair đúng lý do; kết luận chờ TV3. Bảng số đo hai run ghi rõ không phải kết luận. |
+> | FE-10 | Dashboard không còn điều khiển mô hình (thêm node/đổi capacity); chỉ có profile A/B và cấu hình 1/2/4/8 luồng. |
+> | FE-14 | Checkbox xác nhận có nhãn truy cập; chưa audit bàn phím/Windows, chờ TV4. |
+>
+> Chi tiết và giới hạn: `docs/frontend-integration-report.md`.
+
 Task TV2-WEB-07, rà soát source ngày 01/12/2026. Phạm vi kiểm tra là HTML/JavaScript trong repo và đối chiếu OpenAPI/backend. Chưa có browser E2E hoặc kiểm chứng giao diện trên Windows trong môi trường này. Không coi kiểm thử HTTP/Node là bằng chứng thao tác trình duyệt đã đạt.
 
 ## Kết luận và phần đã dùng được

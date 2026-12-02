@@ -3,25 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nhóm 18 — Spine–Leaf Monitoring &amp; Operator Dashboard (MI4060)</title>
+  <title>Nhóm 18 — Spine–Leaf Operator Dashboard</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="../ui/api-client.js"></script>
+  <script src="../ui/csv-preview.js"></script>
   <style>
     :root {
       --bg-paper: #f2eee5;
       --bg-card: #fcfaf5;
-      --bg-panel: #f7f3ea;
       --ink: #24201c;
-      --ink-muted: #665f55;
       --border: #2e2a25;
-      --border-soft: #d9d1c3;
-      --sage: #cde7be;
-      --sage-deep: #2b5926;
-      --amber: #f4c68b;
-      --lavender: #d8cbf2;
-      --sky: #b7daf5;
-      --coral: #f3a198;
-      --coral-deep: #b82b1d;
     }
     * { box-sizing: border-box; }
     body {
@@ -44,56 +36,49 @@
       transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.12s ease;
       cursor: pointer;
     }
-    .sketch-btn:hover:not(:disabled) {
-      transform: translateY(-1px);
-      box-shadow: 1.5px 1.5px 0 rgba(36, 32, 28, 0.16);
-    }
+    .sketch-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 1.5px 1.5px 0 rgba(36, 32, 28, 0.16); }
     .sketch-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .nav-tab.active { background: var(--sage); font-weight: 700; }
-    .seg-btn.active { background: var(--amber); font-weight: 700; }
-    .pulse-warn { animation: pulseWarn 1.2s infinite ease-in-out; }
-    @keyframes pulseWarn { 0%, 100% { opacity: 1; } 50% { opacity: 0.42; } }
+    .sketch-btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+    .nav-tab.active { background: #cde7be; font-weight: 700; }
+    .seg-btn.active { background: #f4c68b; font-weight: 700; }
     .node-clickable { cursor: pointer; }
     .node-clickable:hover { opacity: 0.88; }
+    .field { width: 100%; border-radius: 8px; border: 1px solid #2e2a25; background: #fcfaf5; padding: 6px 10px; }
+    .kv { display: flex; justify-content: space-between; gap: 8px; }
+    .kv > span:first-child { color: #665f55; }
+    .kv > span:last-child { font-weight: 600; text-align: right; word-break: break-all; }
+    .card-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #665f55; padding-bottom: 6px; border-bottom: 1px solid #d9d1c3; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #ccc3b3; border-radius: 99px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP NAVIGATION BAR (5 Mandatory Screens + API/Mode Indicator) -->
+  <!-- TOP NAVIGATION -->
   <header class="sticky top-0 z-30 bg-[#eae4d7] border-b-[1.5px] border-[#2e2a25] px-4 py-2">
     <div class="max-w-[1460px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-[#cde7be] border-[1.5px] border-[#2e2a25] flex items-center justify-center font-bold text-xs shadow-[1.5px_1.5px_0_rgba(36,32,28,0.18)]">
-          N18
-        </div>
+        <div class="w-8 h-8 rounded-lg bg-[#cde7be] border-[1.5px] border-[#2e2a25] flex items-center justify-center font-bold text-xs">N18</div>
         <div>
           <div class="text-sm font-bold leading-tight tracking-tight">Spine–Leaf Operator Dashboard</div>
-          <div class="text-[10.5px] font-mono-tech text-[#665f55]">HUST MI4060 • 10 Nodes / 10 Links • TCP/8000</div>
+          <div class="text-[10.5px] font-mono-tech text-[#665f55]">HUST MI4060 • 10 nút / 10 liên kết • TCP/8000</div>
         </div>
       </div>
-
-      <nav class="flex flex-wrap items-center gap-1.5" aria-label="5 màn hình chính">
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="Màn hình">
         <button id="tab-overview" class="nav-tab active sketch-btn px-3 py-1.5 text-xs bg-[#fcfaf5]" data-screen="overview">1. Tổng quan</button>
         <button id="tab-experiment" class="nav-tab sketch-btn px-3 py-1.5 text-xs bg-[#fcfaf5]" data-screen="experiment">2. Thực nghiệm</button>
-        <button id="tab-monitor" class="nav-tab sketch-btn px-3 py-1.5 text-xs bg-[#fcfaf5]" data-screen="monitor">3. Giám sát &amp; Live Map</button>
-        <button id="tab-compare" class="nav-tab sketch-btn px-3 py-1.5 text-xs bg-[#fcfaf5]" data-screen="compare">4. Điều chỉnh &amp; Compare</button>
+        <button id="tab-monitor" class="nav-tab sketch-btn px-3 py-1.5 text-xs bg-[#fcfaf5]" data-screen="monitor">3. Giám sát</button>
+        <button id="tab-compare" class="nav-tab sketch-btn px-3 py-1.5 text-xs bg-[#fcfaf5]" data-screen="compare">4. Điều chỉnh &amp; So sánh</button>
         <button id="tab-history" class="nav-tab sketch-btn px-3 py-1.5 text-xs bg-[#fcfaf5]" data-screen="history">5. Lịch sử</button>
       </nav>
-
       <div class="flex items-center gap-2 text-xs">
-        <span id="hdr-source-badge" class="px-2.5 py-1 rounded-md bg-[#f4c68b] border border-[#2e2a25] font-mono-tech font-semibold">
-          CHẾ ĐỘ MINH HỌA (FIXTURE)
-        </span>
-        <button id="btn-open-api-modal" class="sketch-btn px-2.5 py-1 text-xs bg-[#fcfaf5] font-semibold">
-          Kết nối Backend TV1
-        </button>
+        <span id="hdr-conn-badge" class="px-2.5 py-1 rounded-md bg-[#eae4d7] border border-[#2e2a25] font-mono-tech font-semibold">CHƯA KẾT NỐI</span>
+        <button id="btn-open-api-modal" class="sketch-btn px-2.5 py-1 text-xs bg-[#fcfaf5] font-semibold">Kết nối backend</button>
       </div>
     </div>
   </header>
 
-  <!-- GLOBAL STATUS BANNER (Disconnected / Stale / Replay / Mode Notice) -->
+  <!-- GLOBAL BANNER: disconnected / stale / replay -->
   <div id="global-banner" class="hidden border-b border-[#2e2a25] px-4 py-1.5 text-xs font-mono-tech">
     <div class="max-w-[1460px] mx-auto flex flex-wrap items-center justify-between gap-2">
       <span id="global-banner-text"></span>
@@ -104,1446 +89,1299 @@
     </div>
   </div>
 
-  <!-- TOAST -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-md sketch-card px-4 py-2.5 text-xs font-medium bg-[#fcfaf5]"></div>
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-4 right-4 z-50 hidden max-w-md sketch-card px-4 py-2.5 text-xs font-medium bg-[#fcfaf5]"></div>
 
-  <!-- ===================================================================== -->
-  <!-- SCREEN 1: TỔNG QUAN (10 NODE / 10 LINK TOPOLOGY + INSPECTOR)          -->
-  <!-- ===================================================================== -->
+  <!-- ===================== SCREEN 1: TỔNG QUAN ===================== -->
   <main id="screen-overview" class="flex-1 max-w-[1460px] w-full mx-auto p-3 md:p-4 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-    <!-- Left Sidebar: Session Status + UX State Preview (for QA/Playwright) -->
     <aside class="lg:col-span-3 xl:col-span-2 flex flex-col gap-3">
       <div class="sketch-card p-3 space-y-2.5">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#665f55] pb-1.5 border-b border-[#d9d1c3]">
-          Trạng thái phiên thật
-        </div>
+        <div class="card-title">Phiên testbed (networkctl)</div>
         <div class="space-y-1.5 text-xs font-mono-tech">
-          <div class="flex justify-between"><span class="text-[#665f55]">Session:</span><span id="ov-session" class="font-bold">sess-tv1-01</span></div>
-          <div class="flex justify-between"><span class="text-[#665f55]">Profile:</span><span id="ov-profile" class="font-bold">A (Single-path)</span></div>
-          <div class="flex justify-between"><span class="text-[#665f55]">Topology:</span><span class="font-bold">10 node / 10 link</span></div>
-          <div class="flex justify-between"><span class="text-[#665f55]">Protocol:</span><span class="font-bold">tcp-binary-v1</span></div>
-          <div class="flex justify-between"><span class="text-[#665f55]">Cổng FW:</span><span class="font-bold">TCP/8000</span></div>
-          <div class="flex justify-between"><span class="text-[#665f55]">Chế độ:</span><span id="ov-view-mode" class="font-bold">LIVE</span></div>
+          <div class="kv"><span>Trạng thái:</span><span id="ov-net-state">—</span></div>
+          <div class="kv"><span>Session:</span><span id="ov-session">—</span></div>
+          <div class="kv"><span>Profile:</span><span id="ov-profile">—</span></div>
+          <div class="kv"><span>Config hash:</span><span id="ov-net-hash">—</span></div>
+          <div class="kv"><span>Lệnh đang chạy:</span><span id="ov-active-cmds">—</span></div>
+          <div class="kv"><span>Chế độ xem:</span><span id="ov-view-mode">LIVE</span></div>
         </div>
       </div>
-
       <div class="sketch-card p-3 space-y-2">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-[#665f55] pb-1.5 border-b border-[#d9d1c3]">
-          Kiểm thử trạng thái UI
+        <div class="card-title">Điều khiển testbed</div>
+        <label class="block text-[11px] font-semibold" for="tb-profile">Profile khi khởi động</label>
+        <select id="tb-profile" class="field text-xs font-mono-tech">
+          <option value="A">A — mọi luồng qua Spine 1</option>
+          <option value="B">B — chia tĩnh theo subnet client</option>
+        </select>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-tb-start" class="sketch-btn py-1.5 text-xs font-bold bg-[#cde7be]">Khởi động</button>
+          <button id="btn-tb-stop" class="sketch-btn py-1.5 text-xs font-bold bg-[#f3a198]">Dừng</button>
         </div>
-        <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-          <button class="ux-state-btn seg-btn active sketch-btn py-1 bg-[#fcfaf5]" data-ux="normal">Bình thường</button>
-          <button class="ux-state-btn seg-btn sketch-btn py-1 bg-[#fcfaf5]" data-ux="loading">Loading</button>
-          <button class="ux-state-btn seg-btn sketch-btn py-1 bg-[#fcfaf5]" data-ux="empty">Rỗng</button>
-          <button class="ux-state-btn seg-btn sketch-btn py-1 bg-[#fcfaf5]" data-ux="disconnected">Mất kết nối</button>
-          <button class="ux-state-btn seg-btn sketch-btn py-1 bg-[#fcfaf5] col-span-2" data-ux="stale">Dữ liệu quá cũ (Stale)</button>
-        </div>
-        <p class="text-[10.5px] text-[#665f55] leading-snug">
-          Khi mất metric hoặc đường chưa xác minh, hoạt họa trên topology tự động dừng và báo trạng thái.
-        </p>
+        <p class="text-[10.5px] text-[#665f55] leading-snug">Worker chỉ dừng được phiên do chính nó khởi động. Thao tác được ghi vào nhật ký operator.</p>
       </div>
     </aside>
 
-    <!-- Center: Isometric 10-Node / 10-Link Animated Topology -->
     <section class="lg:col-span-6 xl:col-span-7 flex flex-col gap-3">
       <div class="sketch-card p-4 flex flex-col flex-1">
         <div class="flex flex-wrap items-start justify-between gap-2 mb-2.5">
           <div>
             <div class="flex items-center gap-2 text-[10.5px] font-mono-tech text-[#665f55]">
-              <span>TOPOLOGY THẬT 10 NODE / 10 LINK</span>
-              <span>|</span>
-              <span id="ov-anim-badge" class="font-bold text-[#2b5926]">HOẠT HỌA: ĐANG CHẠY</span>
+              <span>TOPOLOGY 10 NÚT / 10 LIÊN KẾT</span><span>|</span>
+              <span id="ov-anim-badge" class="font-bold">HOẠT HOẠ: TẠM DỪNG</span>
             </div>
-            <h1 class="text-lg font-bold tracking-tight mt-0.5">Giám sát Đường đi Lưu lượng Spine–Leaf 2×2</h1>
+            <h1 class="text-lg font-bold tracking-tight mt-0.5">Đường đi lưu lượng Spine–Leaf 2×2</h1>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="btn-ov-pause" class="sketch-btn px-2.5 py-1 text-xs bg-[#f7f3ea] font-medium">Pause</button>
+            <button id="btn-ov-pause" class="sketch-btn px-2.5 py-1 text-xs bg-[#f7f3ea] font-medium">Tạm dừng hoạt hoạ</button>
             <button id="btn-ov-refresh" class="sketch-btn px-2.5 py-1 text-xs bg-[#f7f3ea] font-medium">Làm mới</button>
           </div>
         </div>
-
-        <!-- 4 KPI Readouts (Strict terminology: directional goodput & network_residual_est_ms) -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-          <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] px-2.5 py-1.5">
-            <div class="text-[9.5px] font-mono-tech uppercase text-[#665f55]">APP RESPONSE (MEAN / P95)</div>
-            <div id="ov-kpi-app" class="text-xs font-bold font-mono-tech mt-0.5">Chưa có dữ liệu</div>
-          </div>
-          <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] px-2.5 py-1.5">
-            <div class="text-[9.5px] font-mono-tech uppercase text-[#665f55]">PHẦN DƯ ƯỚC LƯỢNG MẠNG</div>
-            <div id="ov-kpi-res" class="text-xs font-bold font-mono-tech mt-0.5">Chưa có dữ liệu</div>
-          </div>
-          <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] px-2.5 py-1.5">
-            <div class="text-[9.5px] font-mono-tech uppercase text-[#665f55]">GOODPUT S2C / C2S</div>
-            <div id="ov-kpi-gp" class="text-xs font-bold font-mono-tech mt-0.5">Chưa có dữ liệu</div>
-          </div>
-          <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] px-2.5 py-1.5">
-            <div class="text-[9.5px] font-mono-tech uppercase text-[#665f55]">PEAK SPINE UTIL</div>
-            <div id="ov-kpi-util" class="text-xs font-bold font-mono-tech mt-0.5">Chưa có dữ liệu</div>
-          </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-1.5">
+          <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-2"><div class="text-[10px] font-bold text-[#665f55]">APP RESPONSE (MEAN / P95)</div><div id="ov-kpi-app" class="text-sm font-bold font-mono-tech">—</div></div>
+          <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-2"><div class="text-[10px] font-bold text-[#665f55]">PHẦN DƯ ƯỚC LƯỢNG (MEAN)</div><div id="ov-kpi-res" class="text-sm font-bold font-mono-tech">—</div></div>
+          <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-2"><div class="text-[10px] font-bold text-[#665f55]">GOODPUT S2C / C2S</div><div id="ov-kpi-gp" class="text-sm font-bold font-mono-tech">—</div></div>
+          <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-2"><div class="text-[10px] font-bold text-[#665f55]">MỨC SỬ DỤNG LIÊN KẾT (TV3)</div><div id="ov-kpi-util" class="text-sm font-bold font-mono-tech">—</div></div>
         </div>
-
-        <!-- Isometric 10-Node SVG Canvas -->
-        <div class="relative rounded-xl border border-[#d9d1c3] bg-[#faf7f0] overflow-hidden flex-1 min-h-[370px] flex items-center justify-center">
-          <!-- Loading / Empty / Error Overlay -->
-          <div id="ov-overlay" class="hidden absolute inset-0 z-10 bg-[#faf7f0]/90 flex flex-col items-center justify-center p-6 text-center">
+        <div id="ov-kpi-src" class="text-[10.5px] font-mono-tech text-[#665f55] mb-2">—</div>
+        <div class="relative flex-1 min-h-[300px] rounded-lg border border-[#d9d1c3] bg-[#fcfaf5] overflow-x-auto">
+          <div id="ov-overlay" class="hidden absolute inset-0 z-10 bg-[#fcfaf5]/90 flex flex-col items-center justify-center text-center p-6 gap-2">
             <div id="ov-overlay-title" class="text-sm font-bold"></div>
-            <div id="ov-overlay-desc" class="text-xs text-[#665f55] mt-1 max-w-md"></div>
-            <button id="btn-overlay-retry" class="hidden mt-3 sketch-btn px-3 py-1.5 text-xs font-bold bg-[#cde7be]">Thử lại kết nối</button>
+            <div id="ov-overlay-desc" class="text-xs text-[#665f55] max-w-md"></div>
+            <button id="btn-overlay-action" class="hidden sketch-btn px-3 py-1 text-xs bg-[#cde7be] font-bold"></button>
           </div>
-
-          <svg id="ov-svg" viewBox="0 0 840 430" class="w-full h-auto max-h-[450px] select-none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="ov-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1" fill="#d9d1c3" />
-              </pattern>
-            </defs>
+          <svg id="ov-svg" viewBox="0 0 840 430" class="w-full min-w-[640px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
+            <defs><pattern id="ov-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#d9d1c3" /></pattern></defs>
             <rect x="0" y="0" width="840" height="430" fill="url(#ov-dots)" />
             <text x="80" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#7c756a" font-family="monospace">CLIENTS (c1, c2)</text>
             <text x="255" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#7c756a" font-family="monospace">EDGE (gw, fw:8000)</text>
-            <text x="520" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#7c756a" font-family="monospace">LEAF–SPINE 2×2 (25 Mbps / 1 ms)</text>
+            <text x="520" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#7c756a" font-family="monospace">LEAF–SPINE 2×2 (25 Mbit/s cấu hình / 1 ms)</text>
             <text x="760" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="#7c756a" font-family="monospace">AI SERVERS (a1, a2)</text>
-
-            <g id="ov-links"></g>
-            <g id="ov-pills"></g>
-            <g id="ov-nodes"></g>
-            <g id="ov-packets"></g>
+            <g id="ov-links"></g><g id="ov-pills"></g><g id="ov-nodes"></g><g id="ov-packets"></g>
           </svg>
         </div>
-
         <div class="mt-2.5 pt-2 border-t border-[#d9d1c3] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#665f55]">
           <div class="flex flex-wrap items-center gap-3">
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6] border border-[#24201c]"></span>Luồng c1 (qua s1)</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#8b5cf6] border border-[#24201c]"></span>Luồng c2 (s1 ở A / s2 ở B)</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#3b82f6] border border-[#24201c]"></span>Luồng từ c1</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#8b5cf6] border border-[#24201c]"></span>Luồng từ c2</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#22c55e] border border-[#24201c]"></span>Chiều phản hồi s2c</span>
-            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#d94c3d] border border-[#24201c]"></span>Link bão hòa (&gt;85%)</span>
           </div>
-          <span class="font-mono-tech text-[10.5px]">Lưu ý: Hoạt họa biểu diễn lưu lượng theo metric, không phải từng gói PCAP.</span>
+          <span class="font-mono-tech text-[10.5px]">Hoạt hoạ chỉ chạy khi có lượt đo ở trạng thái running; không biểu diễn từng gói tin.</span>
         </div>
       </div>
     </section>
 
-    <!-- Right Column: Node / Link Directional Inspector -->
     <aside class="lg:col-span-3 flex flex-col gap-3">
       <div class="sketch-card p-3.5 flex-1 flex flex-col justify-between gap-3">
         <div class="space-y-3">
           <div class="flex items-center justify-between pb-2 border-b border-[#d9d1c3]">
             <div>
-              <div id="insp-title" class="text-sm font-bold font-mono-tech">l1-s1 (Spine 1 Link)</div>
-              <div id="insp-subtitle" class="text-[11px] text-[#665f55]">Bấm vào bất kỳ node hoặc link nào trên sơ đồ</div>
+              <div id="insp-title" class="text-sm font-bold font-mono-tech">—</div>
+              <div id="insp-subtitle" class="text-[10.5px] text-[#665f55]">Bấm vào nút hoặc liên kết trên sơ đồ</div>
             </div>
-            <span id="insp-badge" class="px-2 py-0.5 rounded text-[10px] font-mono-tech font-bold border border-[#2e2a25] bg-[#fde4e1]">CONGESTED</span>
           </div>
-
-          <div id="insp-rows" class="space-y-2 text-xs"></div>
-
-          <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-2.5 space-y-1.5">
-            <div class="text-[10.5px] font-mono-tech font-bold uppercase text-[#665f55]">
-              Cảnh báo &amp; Khuyến nghị (Nguồn: TV3)
-            </div>
-            <div id="ov-tv3-alert" class="text-xs leading-relaxed"></div>
+          <div id="insp-rows" class="space-y-1.5 text-xs"></div>
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#665f55]">Cảnh báo &amp; khuyến nghị (nguồn TV3)</div>
+            <div id="ov-tv3-alert" class="text-xs leading-snug rounded-lg border border-[#d9d1c3] bg-[#f7f3ea] p-2">—</div>
           </div>
         </div>
-
-        <div class="pt-2 border-t border-[#d9d1c3] text-[10.5px] font-mono-tech text-[#665f55] space-y-1">
-          <div class="flex justify-between"><span>Cập nhật lúc:</span><span id="ov-updated-at">—</span></div>
-          <div class="flex justify-between"><span>Nguồn metric:</span><span id="ov-metric-src">Fixture (Minh họa)</span></div>
+        <div class="text-[10.5px] font-mono-tech text-[#665f55] space-y-0.5 pt-2 border-t border-[#d9d1c3]">
+          <div class="kv"><span>Cập nhật lúc:</span><span id="ov-updated-at">—</span></div>
+          <div class="kv"><span>Run đang hiển thị:</span><span id="ov-focus-run">—</span></div>
         </div>
       </div>
     </aside>
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- SCREEN 2: THỰC NGHIỆM (CONFIG, OFFERED LOAD, START/CANCEL, 4 PHASES)  -->
-  <!-- ===================================================================== -->
+  <!-- ===================== SCREEN 2: THỰC NGHIỆM ===================== -->
   <section id="screen-experiment" class="hidden flex-1 max-w-[1360px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
-    <div class="lg:col-span-5 sketch-card p-4 space-y-3.5">
-      <div class="pb-2 border-b border-[#d9d1c3]">
-        <h2 class="text-base font-bold">Cấu hình lượt thực nghiệm (Workload Config)</h2>
-        <p class="text-xs text-[#665f55]">Chọn cấu hình đã khóa; tính riêng Offered Load chiều c2s và s2c.</p>
-      </div>
-
-      <div class="space-y-2.5 text-xs">
-        <div>
-          <label class="block font-semibold mb-1">Chọn file cấu hình (`workload/configs/`)</label>
-          <select id="exp-config-select" class="w-full rounded-lg border border-[#2e2a25] bg-[#fcfaf5] px-2.5 py-1.5 font-mono-tech text-xs">
-            <option value="nhom18_ai_inference_v1">nhom18_ai_inference_v1 (64 KiB, 8.6 rps, 5 ms)</option>
-            <option value="pilot_low_v1">pilot_low_v1 (32 KiB, 6.0 rps, 5 ms)</option>
-          </select>
+    <div class="lg:col-span-5 flex flex-col gap-4">
+      <div class="sketch-card p-4 space-y-3">
+        <div class="pb-2 border-b border-[#d9d1c3]">
+          <h2 class="text-base font-bold">Cấu hình workload đã lưu</h2>
+          <p class="text-xs text-[#665f55]">Bản ghi bất biến trên server. Run luôn dùng snapshot của bản ghi được chọn.</p>
         </div>
-
-        <div>
-          <label class="block font-semibold mb-1">Số luồng đồng thời (Concurrency)</label>
-          <div class="grid grid-cols-4 gap-1.5">
-            <button class="exp-flow-btn seg-btn sketch-btn py-1.5 text-xs bg-[#fcfaf5]" data-flows="1">1 flow</button>
-            <button class="exp-flow-btn seg-btn sketch-btn py-1.5 text-xs bg-[#fcfaf5]" data-flows="2">2 flows</button>
-            <button class="exp-flow-btn seg-btn sketch-btn py-1.5 text-xs bg-[#fcfaf5]" data-flows="4">4 flows</button>
-            <button class="exp-flow-btn seg-btn active sketch-btn py-1.5 text-xs bg-[#fcfaf5]" data-flows="8">8 flows</button>
-          </div>
-        </div>
-
-        <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-3 font-mono-tech space-y-1.5">
-          <div class="flex justify-between"><span>Config Hash (tách profile):</span><span id="exp-cfg-hash" class="font-bold">43a1a60d5cc8</span></div>
-          <div class="flex justify-between"><span>Profile testbed hiện tại:</span><span id="exp-cur-profile" class="font-bold">A</span></div>
-          <div class="flex justify-between"><span>Offered Load chiều c2s (Req):</span><span id="exp-load-c2s" class="font-bold">1.13 Mbps</span></div>
-          <div class="flex justify-between"><span>Offered Load chiều s2c (Resp):</span><span id="exp-load-s2c" class="font-bold">34.94 Mbps</span></div>
-          <div class="flex justify-between"><span>Cửa sổ đo (Warmup + Đo):</span><span class="font-bold">5s + 30s</span></div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-1">
+        <select id="exp-config-select" class="field text-xs font-mono-tech" aria-label="Cấu hình đã lưu"></select>
+        <div id="exp-config-detail" class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-3 font-mono-tech text-xs space-y-1.5">—</div>
+        <div class="grid grid-cols-2 gap-2">
           <button id="btn-exp-start" class="sketch-btn py-2 text-xs font-bold bg-[#cde7be]">Start Run</button>
           <button id="btn-exp-cancel" class="sketch-btn py-2 text-xs font-bold bg-[#f3a198]" disabled>Cancel Run</button>
         </div>
+        <p class="text-[10.5px] text-[#665f55]">Start dùng profile, session và hash của testbed đang chạy. Backend từ chối nếu testbed đổi trong lúc chờ.</p>
+      </div>
+
+      <div class="sketch-card p-4 space-y-2.5 text-xs">
+        <div class="pb-2 border-b border-[#d9d1c3]">
+          <h2 class="text-base font-bold">Tạo cấu hình mới</h2>
+          <p class="text-xs text-[#665f55]">Từ mẫu trong <code>workload/configs/</code>; server kiểm tra và tính hash, tải đưa vào.</p>
+        </div>
+        <label class="block font-semibold" for="new-template">Mẫu</label>
+        <select id="new-template" class="field font-mono-tech">
+          <option value="smoke-c1-a1.json">smoke-c1-a1.json (smoke, c1→a1)</option>
+          <option value="example-benchmark-4flow.json">example-benchmark-4flow.json (benchmark, c1/c2→a1/a2)</option>
+        </select>
+        <div>
+          <div class="font-semibold mb-1">Số luồng đồng thời</div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button class="new-flow-btn seg-btn sketch-btn py-1.5 bg-[#fcfaf5]" data-flows="1">1</button>
+            <button class="new-flow-btn seg-btn sketch-btn py-1.5 bg-[#fcfaf5]" data-flows="2">2</button>
+            <button class="new-flow-btn seg-btn sketch-btn py-1.5 bg-[#fcfaf5]" data-flows="4">4</button>
+            <button class="new-flow-btn seg-btn sketch-btn py-1.5 bg-[#fcfaf5]" data-flows="8">8</button>
+          </div>
+        </div>
+        <label class="block font-semibold" for="new-config-id">config_id</label>
+        <input id="new-config-id" class="field font-mono-tech" maxlength="64" />
+        <div id="new-validate-result" class="rounded-lg border border-[#d9d1c3] bg-[#f7f3ea] p-2.5 font-mono-tech space-y-1">Chưa kiểm tra.</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-new-validate" class="sketch-btn py-1.5 font-bold bg-[#fcfaf5]">Kiểm tra</button>
+          <button id="btn-new-save" class="sketch-btn py-1.5 font-bold bg-[#cde7be]" disabled>Lưu cấu hình</button>
+        </div>
       </div>
     </div>
 
-    <div class="lg:col-span-7 sketch-card p-4 flex flex-col justify-between gap-4">
-      <div class="space-y-3">
-        <div class="flex items-center justify-between pb-2 border-b border-[#d9d1c3]">
-          <div>
-            <h2 class="text-base font-bold">Tiến độ thực thi &amp; Vòng đời lượt chạy</h2>
-            <div id="exp-run-id-label" class="text-xs font-mono-tech text-[#665f55]">Chưa có lượt nào đang chạy.</div>
-          </div>
-          <span id="exp-status-pill" class="px-2.5 py-1 rounded text-[11px] font-mono-tech font-bold border border-[#2e2a25] bg-[#eae4d7]">IDLE</span>
+    <div class="lg:col-span-7 sketch-card p-4 flex flex-col gap-4">
+      <div class="flex items-center justify-between pb-2 border-b border-[#d9d1c3]">
+        <div>
+          <h2 class="text-base font-bold">Vòng đời lượt chạy</h2>
+          <div id="exp-run-id-label" class="text-xs font-mono-tech text-[#665f55]">Chưa có lượt nào đang chạy.</div>
         </div>
-
-        <!-- 4 Mandatory Phases -->
-        <div class="grid grid-cols-4 gap-2" id="exp-phases">
-          <div class="phase-box rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-2.5 text-center" data-phase="prepare">
-            <div class="text-[10px] font-mono-tech text-[#665f55]">PHA 1</div>
-            <div class="text-xs font-bold mt-0.5">Chuẩn bị</div>
-          </div>
-          <div class="phase-box rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-2.5 text-center" data-phase="warmup">
-            <div class="text-[10px] font-mono-tech text-[#665f55]">PHA 2</div>
-            <div class="text-xs font-bold mt-0.5">Warmup</div>
-          </div>
-          <div class="phase-box rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-2.5 text-center" data-phase="measurement">
-            <div class="text-[10px] font-mono-tech text-[#665f55]">PHA 3</div>
-            <div class="text-xs font-bold mt-0.5">Đo chính thức</div>
-          </div>
-          <div class="phase-box rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-2.5 text-center" data-phase="draining">
-            <div class="text-[10px] font-mono-tech text-[#665f55]">PHA 4</div>
-            <div class="text-xs font-bold mt-0.5">Draining</div>
-          </div>
-        </div>
-
-        <div class="w-full h-2.5 rounded-full bg-[#eae4d7] border border-[#2e2a25] overflow-hidden">
-          <div id="exp-progress-bar" class="h-full bg-[#8cc474] transition-all duration-300" style="width: 0%;"></div>
-        </div>
-
-        <!-- Run Result Summary -->
-        <div id="exp-result-card" class="rounded-lg border border-[#d9d1c3] bg-[#faf7f0] p-3 text-xs font-mono-tech space-y-1">
-          <div class="text-[#665f55]">Nhấn <b>Start Run</b> để chạy mô phỏng vòng đời (hoặc gọi <code>POST /api/v1/runs</code> khi nối Backend TV1). Trạng thái được lưu chống mất khi tải lại trang (F5).</div>
-        </div>
+        <span id="exp-status-pill" class="px-2.5 py-1 rounded-md border border-[#2e2a25] bg-[#eae4d7] text-xs font-mono-tech font-bold">IDLE</span>
       </div>
-
+      <div id="exp-states" class="grid grid-cols-5 gap-1.5 text-center text-[11px]">
+        <div class="state-box rounded-lg border border-[#2e2a25] p-2" data-state="queued"><div class="font-bold">queued</div><div>Đã ghi nhận</div></div>
+        <div class="state-box rounded-lg border border-[#2e2a25] p-2" data-state="preparing"><div class="font-bold">preparing</div><div>Kiểm tra testbed</div></div>
+        <div class="state-box rounded-lg border border-[#2e2a25] p-2" data-state="running"><div class="font-bold">running</div><div>Warmup + đo</div></div>
+        <div class="state-box rounded-lg border border-[#2e2a25] p-2" data-state="finalizing"><div class="font-bold">finalizing</div><div>Dọn tiến trình, ghi artifact</div></div>
+        <div class="state-box rounded-lg border border-[#2e2a25] p-2" data-state="terminal"><div class="font-bold" id="exp-terminal-label">kết thúc</div><div>succeeded / failed / cancelled</div></div>
+      </div>
+      <div id="exp-elapsed" class="text-xs font-mono-tech text-[#665f55]">—</div>
+      <div id="exp-result-card" class="rounded-lg border border-[#d9d1c3] bg-[#faf7f0] p-3 text-xs font-mono-tech space-y-1">Chọn cấu hình rồi bấm Start Run. HTTP 202 chỉ nghĩa là backend đã ghi nhận yêu cầu.</div>
+      <div id="exp-recovery" class="hidden rounded-lg border border-[#b82b1d] bg-[#fde4e1] p-3 text-xs space-y-2">
+        <div><b>recovery_required:</b> worker chưa xác nhận được cleanup hoặc kết quả. Hãy kiểm tra trạng thái mạng và tiến trình trong VM trước khi xác nhận.</div>
+        <label class="flex items-center gap-2"><input id="exp-recovery-chk" type="checkbox" aria-label="Tôi đã kiểm tra trong VM" /> Tôi đã kiểm tra trong VM.</label>
+        <button id="btn-exp-recovery" class="sketch-btn px-3 py-1 font-bold bg-[#fcfaf5]">Xác nhận đã kiểm tra</button>
+      </div>
       <div class="text-[11px] text-[#665f55] font-mono-tech border-t border-[#d9d1c3] pt-2">
-        Quy tắc load_sustained: actual_rate >= 95% mục tiêu và P95(send_lag_ms) &lt;= 0.5 × interval.
+        load_sustained do runner tính: tốc độ thực ≥ 95% mục tiêu và P95(send_lag_ms) ≤ 0,5 × khoảng gửi.
       </div>
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- SCREEN 3: GIÁM SÁT & LIVE MAP (RECHARTS-STYLE CHART.JS + RIBBON MAP)  -->
-  <!-- ===================================================================== -->
-  <section id="screen-monitor" class="hidden flex-1 max-w-[1460px] w-full mx-auto p-4 space-y-4">
-    <!-- Live Routing Ribbon Map (From user's second screenshot) -->
-    <div class="sketch-card p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#d9d1c3]">
+  <!-- ===================== SCREEN 3: GIÁM SÁT ===================== -->
+  <section id="screen-monitor" class="hidden flex-1 max-w-[1460px] w-full mx-auto p-4 flex flex-col gap-4">
+    <div class="sketch-card p-4">
+      <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
         <div>
-          <h2 class="text-base font-bold">Live Routing Map (Clients → Spine Fabric → AI Servers)</h2>
-          <div class="text-[11px] font-mono-tech text-[#665f55]">
-            Cửa sổ: 30s | Nguồn: <span id="mon-src-label">Fixture (Minh họa)</span> | Cập nhật: <span id="mon-ts-label">—</span>
-          </div>
+          <h2 class="text-base font-bold">Bản đồ đường đi (Clients → Spine → AI servers)</h2>
+          <div class="text-[10.5px] font-mono-tech text-[#665f55]">Profile: <span id="mon-profile">—</span> | Run: <span id="mon-run">—</span></div>
         </div>
         <div id="mon-live-stats" class="flex flex-wrap gap-3 text-xs font-mono-tech"></div>
       </div>
-      <div class="rounded-xl border border-[#d9d1c3] bg-[#faf7f0] overflow-x-auto">
+      <div class="overflow-x-auto">
         <svg id="mon-ribbon-svg" viewBox="0 0 1080 280" class="w-full min-w-[740px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
           <text x="120" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#665f55" font-family="monospace">CLIENTS / SUBNETS</text>
-          <text x="495" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#665f55" font-family="monospace">SPINE SWITCHES (25 Mbps)</text>
-          <text x="900" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#665f55" font-family="monospace">AI SERVERS (SLOTS)</text>
-          <g id="mon-ribbons"></g>
-          <g id="mon-boxes"></g>
+          <text x="495" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#665f55" font-family="monospace">SPINE (25 Mbit/s cấu hình)</text>
+          <text x="900" y="22" text-anchor="middle" font-size="10" font-weight="700" fill="#665f55" font-family="monospace">AI SERVERS</text>
+          <g id="mon-ribbons"></g><g id="mon-boxes"></g>
         </svg>
       </div>
     </div>
-
-    <!-- Bottom Row: Time-Series Charts with Units/Window/Source + TV3 Alerts -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
       <div class="lg:col-span-4 sketch-card p-4">
-        <div class="text-sm font-bold">App Response &amp; Phần dư ước lượng mạng (ms)</div>
-        <div class="text-[10.5px] font-mono-tech text-[#665f55] mb-2">Đơn vị: ms | Cửa sổ: 30s | Nguồn: TV3</div>
-        <div class="relative h-60"><canvas id="chart-latency"></canvas></div>
+        <div class="text-sm font-bold">App response P95 &amp; phần dư (ms) theo từng run</div>
+        <div class="text-[10.5px] font-mono-tech text-[#665f55] mb-2">Nguồn: /runs/{id}/metrics (CSV thật, đã loại warmup) | tối đa 10 run thành công gần nhất</div>
+        <div class="relative h-60"><canvas id="chart-latency"></canvas><div id="chart-latency-empty" class="hidden absolute inset-0 flex items-center justify-center text-xs text-[#665f55]">Chưa có run thành công.</div></div>
       </div>
       <div class="lg:col-span-4 sketch-card p-4">
-        <div class="text-sm font-bold">Link Utilization theo Spine (%)</div>
-        <div class="text-[10.5px] font-mono-tech text-[#665f55] mb-2">Đơn vị: % capacity (25 Mbps) | Cửa sổ: 30s | Nguồn: TV3</div>
-        <div class="relative h-60"><canvas id="chart-util"></canvas></div>
+        <div class="text-sm font-bold">Telemetry theo liên kết (TV3)</div>
+        <div class="text-[10.5px] font-mono-tech text-[#665f55] mb-2">Nguồn: /runs/{id}/telemetry — không tự ước lượng mức sử dụng</div>
+        <div id="mon-telemetry" class="h-60 overflow-auto text-xs font-mono-tech rounded-lg border border-[#d9d1c3] bg-[#f7f3ea] p-2">—</div>
       </div>
-      <div class="lg:col-span-4 sketch-card p-4 flex flex-col justify-between gap-3">
-        <div>
-          <div class="text-sm font-bold pb-2 border-b border-[#d9d1c3]">Cảnh báo &amp; Khuyến nghị TV3</div>
-          <div id="mon-alert-detail" class="mt-2.5 rounded-lg border border-[#2e2a25] p-3 text-xs space-y-1.5"></div>
-        </div>
-        <div class="text-[10.5px] font-mono-tech text-[#665f55] border-t border-[#d9d1c3] pt-2">
-          Ràng buộc N18-031: Nếu cả 2 Spine đều bão hòa, hệ thống cảnh báo rõ không hứa Profile B giải quyết triệt để.
-        </div>
+      <div class="lg:col-span-4 sketch-card p-4 flex flex-col gap-2">
+        <div class="text-sm font-bold">Cảnh báo &amp; khuyến nghị (TV3)</div>
+        <div id="mon-alert-detail" class="flex-1 overflow-auto text-xs leading-snug rounded-lg border border-[#d9d1c3] bg-[#f7f3ea] p-2">—</div>
+        <div class="text-[10.5px] text-[#665f55]">Nếu cả hai spine cùng bão hòa, không có căn cứ để hứa profile B giải quyết nghẽn.</div>
       </div>
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- SCREEN 4: ĐIỀU CHỈNH & COMPARE (OPERATOR APPLY/IGNORE + R2-01 CSV)    -->
-  <!-- ===================================================================== -->
-  <section id="screen-compare" class="hidden flex-1 max-w-[1400px] w-full mx-auto p-4 space-y-4">
-    <!-- Top: Operator Human-in-the-Loop Control -->
+  <!-- ===================== SCREEN 4: ĐIỀU CHỈNH & SO SÁNH ===================== -->
+  <section id="screen-compare" class="hidden flex-1 max-w-[1460px] w-full mx-auto p-4 flex flex-col gap-4">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div class="lg:col-span-6 sketch-card p-4 space-y-3">
+      <div class="lg:col-span-5 sketch-card p-4 space-y-3 text-xs">
         <div class="pb-2 border-b border-[#d9d1c3]">
-          <h2 class="text-base font-bold">Điều chỉnh Profile mạng (Human-in-the-Loop — E07)</h2>
-          <p class="text-xs text-[#665f55]">Chỉ Apply sau khi dừng toàn bộ workload và có xác nhận của Operator. Ignore không đổi luật OVS.</p>
+          <h2 class="text-base font-bold">Điều chỉnh profile mạng (có xác nhận)</h2>
+          <p class="text-[#665f55]">Backend chặn Apply khi còn workload hoặc lệnh đang chạy. Ignore giữ nguyên luật OVS.</p>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div>
-            <label class="block font-semibold mb-1">Người thao tác (Actor)</label>
-            <input id="op-actor" type="text" value="TV2" class="w-full rounded border border-[#2e2a25] bg-[#fcfaf5] px-2.5 py-1 font-mono-tech" />
-          </div>
-          <div>
-            <label class="block font-semibold mb-1">Profile mục tiêu</label>
-            <select id="op-target-profile" class="w-full rounded border border-[#2e2a25] bg-[#fcfaf5] px-2.5 py-1 font-mono-tech">
-              <option value="B">Profile B (Static subnet split c1/c2)</option>
-              <option value="A">Profile A (Single-path Spine 1)</option>
-            </select>
-          </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="block font-semibold mb-1" for="op-actor">Người thao tác (actor)</label><input id="op-actor" class="field font-mono-tech" maxlength="64" /></div>
+          <div><label class="block font-semibold mb-1" for="op-target-profile">Profile mục tiêu</label>
+            <select id="op-target-profile" class="field font-mono-tech"><option value="B">B — chia tĩnh theo subnet</option><option value="A">A — mọi luồng qua Spine 1</option></select></div>
         </div>
-        <label class="flex items-start gap-2 text-xs cursor-pointer select-none">
-          <input id="op-confirm-chk" type="checkbox" class="mt-0.5 accent-[#24201c]" />
-          <span>Tôi xác nhận toàn bộ workload đã dừng và đồng ý gửi yêu cầu Apply tới Privileged Worker.</span>
-        </label>
+        <div class="font-mono-tech text-[11px] text-[#665f55]">Testbed hiện tại: <span id="op-current">—</span></div>
+        <label class="flex items-start gap-2"><input id="op-confirm-chk" type="checkbox" class="mt-0.5" aria-label="Xác nhận đã dừng workload trước khi Apply" /><span>Tôi xác nhận đã dừng workload và đồng ý gửi yêu cầu Apply tới worker.</span></label>
         <div class="grid grid-cols-3 gap-2">
-          <button id="btn-op-apply" class="sketch-btn py-1.5 text-xs font-bold bg-[#cde7be]">Confirm &amp; Apply</button>
-          <button id="btn-op-ignore" class="sketch-btn py-1.5 text-xs font-semibold bg-[#fcfaf5]">Ignore</button>
-          <button id="btn-op-verify" class="sketch-btn py-1.5 text-xs font-semibold bg-[#f4c68b]">Verify Run</button>
+          <button id="btn-op-apply" class="sketch-btn py-2 font-bold bg-[#cde7be]">Xác nhận &amp; Apply</button>
+          <button id="btn-op-ignore" class="sketch-btn py-2 font-bold bg-[#eae4d7]">Ignore</button>
+          <button id="btn-op-verify" class="sketch-btn py-2 font-bold bg-[#b7daf5]">Verify mạng</button>
         </div>
+        <div id="op-last" class="rounded-lg border border-[#d9d1c3] bg-[#f7f3ea] p-2 font-mono-tech">Chưa có thao tác trong phiên trình duyệt này.</div>
       </div>
-
-      <div class="lg:col-span-6 sketch-card p-4 flex flex-col justify-between">
-        <div>
-          <div class="flex justify-between items-center pb-2 border-b border-[#d9d1c3]">
-            <h2 class="text-base font-bold">Nhật ký quyết định Operator (Audit Log)</h2>
-            <span id="op-audit-cnt" class="text-xs font-mono-tech text-[#665f55]">0 bản ghi</span>
-          </div>
-          <div id="op-audit-list" class="mt-2 max-h-36 overflow-y-auto space-y-1.5 text-[11px] font-mono-tech">
-            <div class="text-[#665f55]">Chưa có quyết định Apply/Ignore nào.</div>
-          </div>
+      <div class="lg:col-span-7 sketch-card p-4 flex flex-col">
+        <div class="flex items-center justify-between pb-2 border-b border-[#d9d1c3] mb-2">
+          <h2 class="text-base font-bold">Nhật ký thao tác mạng (GET /operations)</h2>
+          <span id="op-audit-cnt" class="text-xs font-mono-tech">0 bản ghi</span>
         </div>
+        <div id="op-audit-list" class="flex-1 max-h-72 overflow-auto space-y-1.5 text-xs font-mono-tech"></div>
       </div>
     </div>
 
-    <!-- Bottom: Compare A/B (R2-01 Compliant CSV Parser + Pair Validation) -->
     <div class="sketch-card p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#d9d1c3]">
-        <div>
-          <h2 class="text-base font-bold">Đối chiếu A/B (Đúng chuẩn R2-01: 30 cột, Nearest-Rank P95, Goodput từng chiều)</h2>
-          <p class="text-xs text-[#665f55]">Ở chế độ Live API, bảng này trình bày trực tiếp kết quả Compare của TV3. Tại đây bạn cũng có thể kiểm thử nhập 2 file <code>client-requests.csv</code> chuẩn 30 cột.</p>
-        </div>
-        <button id="btn-cmp-load-fixture" class="sketch-btn px-3 py-1.5 text-xs font-semibold bg-[#f4c68b]">Nạp cặp minh họa (Fixture)</button>
+      <div class="pb-2 border-b border-[#d9d1c3]">
+        <h2 class="text-base font-bold">So sánh A/B từ hai run thật</h2>
+        <p class="text-xs text-[#665f55]">Chọn run profile A và run profile B đã thành công. Kết luận chính thức do TV3 cung cấp qua POST /compare; bảng số đo dưới đây chỉ đặt hai kết quả workload cạnh nhau.</p>
       </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-        <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-3">
-          <label class="block font-bold mb-1">1. Lượt A (`client-requests.csv` chuẩn 30 cột)</label>
-          <input id="cmp-file-a" type="file" accept=".csv" class="block w-full text-xs" />
-          <div id="cmp-meta-a" class="mt-1.5 font-mono-tech text-[11px] text-[#665f55]">Chưa có dữ liệu</div>
-        </div>
-        <div class="rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-3">
-          <label class="block font-bold mb-1">2. Lượt B (`client-requests.csv` chuẩn 30 cột)</label>
-          <input id="cmp-file-b" type="file" accept=".csv" class="block w-full text-xs" />
-          <div id="cmp-meta-b" class="mt-1.5 font-mono-tech text-[11px] text-[#665f55]">Chưa có dữ liệu</div>
-        </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs items-end">
+        <div><label class="block font-semibold mb-1" for="cmp-run-a">Run A (profile A)</label><select id="cmp-run-a" class="field font-mono-tech"></select></div>
+        <div><label class="block font-semibold mb-1" for="cmp-run-b">Run B (profile B)</label><select id="cmp-run-b" class="field font-mono-tech"></select></div>
+        <button id="btn-cmp-run" class="sketch-btn py-2 font-bold bg-[#cde7be]">So sánh</button>
       </div>
-
-      <div id="cmp-pair-banner" class="hidden rounded-lg border border-[#2e2a25] p-2.5 text-xs font-medium"></div>
-
-      <div class="overflow-x-auto rounded-lg border border-[#2e2a25]">
-        <table class="w-full text-xs text-left border-collapse">
-          <thead class="bg-[#eae4d7] border-b border-[#2e2a25] font-mono-tech">
-            <tr>
-              <th class="p-2.5">Chỉ số (Theo docs/metrics-spec.md)</th>
-              <th class="p-2.5 text-right">Lượt A</th>
-              <th class="p-2.5 text-right">Lượt B</th>
-              <th class="p-2.5 text-right">Chênh lệch</th>
-              <th class="p-2.5 text-right">% Thay đổi</th>
-            </tr>
-          </thead>
-          <tbody id="cmp-tbody" class="divide-y divide-[#d9d1c3] bg-[#fcfaf5]">
-            <tr><td colspan="5" class="p-4 text-center text-[#665f55] font-mono-tech">Chưa có dữ liệu đối chiếu. Hãy tải 2 file CSV 30 cột hoặc bấm Nạp cặp minh họa.</td></tr>
-          </tbody>
+      <div id="cmp-pair-banner" class="hidden rounded-lg border border-[#2e2a25] p-2 text-xs font-mono-tech"></div>
+      <div id="cmp-tv3" class="hidden rounded-lg border border-[#2e2a25] p-2 text-xs font-mono-tech"></div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead class="bg-[#eae4d7]"><tr>
+            <th class="p-2.5 text-left">Chỉ số (docs/metrics-spec.md)</th><th class="p-2.5 text-right">Run A</th><th class="p-2.5 text-right">Run B</th><th class="p-2.5 text-right">B − A</th>
+          </tr></thead>
+          <tbody id="cmp-tbody" class="divide-y divide-[#d9d1c3]"><tr><td colspan="4" class="p-3 text-center text-[#665f55]">Chưa chọn cặp run.</td></tr></tbody>
         </table>
       </div>
     </div>
+
+    <details class="sketch-card p-4 text-xs">
+      <summary class="font-bold cursor-pointer">Xem trước CSV offline (không dùng nghiệm thu)</summary>
+      <p class="text-[#665f55] my-2">Mở hai file <code>requests.csv</code> trên máy để xem nhanh. Goodput ở đây suy từ khoảng thời gian trong file, khác cửa sổ đo chính thức của server.</p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <div><label class="block font-semibold mb-1" for="cmp-file-a">File 1</label><input id="cmp-file-a" type="file" accept=".csv" /><div id="cmp-meta-a" class="font-mono-tech text-[#665f55] mt-1">—</div></div>
+        <div><label class="block font-semibold mb-1" for="cmp-file-b">File 2</label><input id="cmp-file-b" type="file" accept=".csv" /><div id="cmp-meta-b" class="font-mono-tech text-[#665f55] mt-1">—</div></div>
+      </div>
+      <table class="w-full mt-2 border-collapse"><tbody id="cmp-offline-tbody" class="divide-y divide-[#d9d1c3]"></tbody></table>
+    </details>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- SCREEN 5: LỊCH SỬ (SEARCH, RAW/SUMMARY, DOWNLOAD, REPLAY)             -->
-  <!-- ===================================================================== -->
-  <section id="screen-history" class="hidden flex-1 max-w-[1400px] w-full mx-auto p-4 space-y-4">
+  <!-- ===================== SCREEN 5: LỊCH SỬ ===================== -->
+  <section id="screen-history" class="hidden flex-1 max-w-[1460px] w-full mx-auto p-4">
     <div class="sketch-card p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#d9d1c3]">
+      <div class="flex flex-wrap items-end justify-between gap-2 pb-2 border-b border-[#d9d1c3]">
         <div>
-          <h2 class="text-base font-bold">Lịch sử các lượt chạy (SQLite Catalog &amp; Raw Checksum)</h2>
-          <p class="text-xs text-[#665f55]">Tìm kiếm theo run_id/profile, xem cấu hình &amp; summary, tải minh chứng hoặc phát lại trên Topology.</p>
+          <h2 class="text-base font-bold">Lịch sử lượt chạy (SQLite catalog)</h2>
+          <p class="text-xs text-[#665f55]">Tìm theo run_id/config_id, xem chi tiết, tải artifact có kiểm SHA-256 hoặc phát lại số đo lên Tổng quan.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <input id="hist-search" type="text" placeholder="Tìm run_id, config_id..." class="rounded border border-[#2e2a25] bg-[#fcfaf5] px-2.5 py-1 text-xs font-mono-tech" />
-          <select id="hist-filter-profile" class="rounded border border-[#2e2a25] bg-[#fcfaf5] px-2 py-1 text-xs font-mono-tech">
-            <option value="ALL">Tất cả Profile</option>
-            <option value="A">Profile A</option>
-            <option value="B">Profile B</option>
-          </select>
+        <div class="flex gap-2 text-xs">
+          <input id="hist-search" class="field font-mono-tech w-48" placeholder="Tìm run_id, config_id..." aria-label="Tìm kiếm" />
+          <select id="hist-filter-profile" class="field font-mono-tech w-32" aria-label="Lọc profile"><option value="ALL">Mọi profile</option><option value="A">Profile A</option><option value="B">Profile B</option></select>
         </div>
       </div>
-
-      <div class="overflow-x-auto rounded-lg border border-[#2e2a25]">
-        <table class="w-full text-xs text-left border-collapse">
-          <thead class="bg-[#eae4d7] border-b border-[#2e2a25] font-mono-tech">
-            <tr>
-              <th class="p-2.5">run_id</th>
-              <th class="p-2.5">Profile</th>
-              <th class="p-2.5">Flows</th>
-              <th class="p-2.5">config_hash</th>
-              <th class="p-2.5">load_sustained</th>
-              <th class="p-2.5">App P95 / Res Mean</th>
-              <th class="p-2.5">Checksum Raw</th>
-              <th class="p-2.5 text-right">Thao tác</th>
-            </tr>
-          </thead>
-          <tbody id="hist-tbody" class="divide-y divide-[#d9d1c3] bg-[#fcfaf5]"></tbody>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs border-collapse">
+          <thead class="bg-[#eae4d7]"><tr>
+            <th class="p-2.5 text-left">run_id</th><th class="p-2.5 text-left">Tạo lúc (UTC)</th><th class="p-2.5 text-left">State</th><th class="p-2.5 text-left">Profile</th><th class="p-2.5 text-left">Luồng</th>
+            <th class="p-2.5 text-left">config_id</th><th class="p-2.5 text-left">load_sustained</th><th class="p-2.5 text-left">App P95 / phần dư mean</th><th class="p-2.5 text-right">Thao tác</th>
+          </tr></thead>
+          <tbody id="hist-tbody" class="divide-y divide-[#d9d1c3]"></tbody>
         </table>
       </div>
-
-      <div id="hist-detail-box" class="hidden rounded-lg border border-[#2e2a25] bg-[#f7f3ea] p-3 text-xs font-mono-tech"></div>
+      <div id="hist-detail-box" class="hidden space-y-2"></div>
     </div>
   </section>
 
-  <!-- API CONNECTION MODAL (Contract Sync with TV1 Backend) -->
-  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
-    <div class="sketch-card w-full max-w-lg p-4 space-y-3 bg-[#fcfaf5]">
+  <!-- CONNECTION MODAL -->
+  <div id="api-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+    <div class="sketch-card w-full max-w-lg p-4 space-y-3 bg-[#fcfaf5] text-xs">
       <div class="flex items-center justify-between pb-2 border-b border-[#d9d1c3]">
-        <h3 class="text-sm font-bold">Cấu hình kết nối Backend FastAPI (TV1)</h3>
-        <button id="btn-close-api-modal" class="sketch-btn px-2 py-0.5 text-xs bg-[#f7f3ea]">Đóng</button>
+        <h3 id="api-modal-title" class="text-sm font-bold">Kết nối backend TV2 (Ubuntu VM qua SSH tunnel)</h3>
+        <button id="btn-close-api-modal" class="sketch-btn px-2 py-0.5 bg-[#f7f3ea]">Đóng</button>
       </div>
-      <div class="space-y-2.5 text-xs">
-        <div>
-          <label class="block font-semibold mb-1">Chế độ nguồn dữ liệu</label>
-          <select id="api-mode-select" class="w-full rounded border border-[#2e2a25] bg-[#fcfaf5] px-2.5 py-1.5 font-mono-tech">
-            <option value="fixture">Chế độ Minh họa (Fixture — tách biệt khỏi nghiệm thu)</option>
-            <option value="live">Chế độ Thực (Kết nối FastAPI Backend của TV1)</option>
-          </select>
-        </div>
-        <div>
-          <label class="block font-semibold mb-1">API Base URL (khi chạy cùng Backend TV1 trên Ubuntu VM)</label>
-          <input id="api-base-url" type="text" placeholder="Ví dụ: /api/v1 hoặc https://..." class="w-full rounded border border-[#2e2a25] bg-[#fcfaf5] px-2.5 py-1.5 font-mono-tech" />
-        </div>
-        <div class="rounded-lg border border-[#d9d1c3] bg-[#f7f3ea] p-2.5 font-mono-tech text-[10.5px] space-y-1">
-          <div class="font-bold text-[#24201c]">Hợp đồng Endpoint (/api/v1) dùng chung với TV1:</div>
-          <div>GET /topology • GET /configs • GET /runs • GET /runs/{id}</div>
-          <div>POST /runs • POST /runs/{id}/cancel • SSE /runs/{id}/events</div>
-          <div>GET /alerts • POST /operator/decision • GET /compare</div>
-        </div>
-        <div class="flex justify-end gap-2 pt-1">
-          <button id="btn-save-api-cfg" class="sketch-btn px-3 py-1.5 text-xs font-bold bg-[#cde7be]">Lưu cấu hình</button>
-        </div>
-      </div>
+      <div><label class="block font-semibold mb-1" for="api-base-url">API base URL</label><input id="api-base-url" class="field font-mono-tech" /></div>
+      <div><label class="block font-semibold mb-1" for="api-token">Bearer token</label><input id="api-token" type="password" autocomplete="off" class="field font-mono-tech" placeholder="Lấy từ /etc/nhom18/api.token trong VM" />
+        <div class="text-[10.5px] text-[#665f55] mt-1">Token chỉ giữ trong bộ nhớ của tab này; tải lại trang sẽ phải nhập lại.</div></div>
+      <div><label class="block font-semibold mb-1" for="api-actor">Nhãn người thao tác (actor)</label><input id="api-actor" class="field font-mono-tech" maxlength="64" /></div>
+      <div id="api-check-result" class="rounded-lg border border-[#d9d1c3] bg-[#f7f3ea] p-2 font-mono-tech">—</div>
+      <div class="flex justify-end gap-2"><button id="btn-save-api-cfg" class="sketch-btn px-3 py-1.5 font-bold bg-[#cde7be]">Kết nối &amp; kiểm tra</button></div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // 1. API ADAPTER & STATE (Decoupled so TV1 FastAPI plugs in cleanly)
-    // =========================================================================
-    const EMPTY_TEXT = "Chưa có dữ liệu";
-    const REQUIRED_CSV_COLS = [
-      "app_response_ms", "server_proc_ms", "server_service_ms",
-      "network_residual_est_ms", "residual_valid",
-      "send_mono_ns", "recv_mono_ns", "req_bytes_sent", "resp_bytes_received"
-    ];
+  (function () {
+    "use strict";
+    const EMPTY = "Chưa có dữ liệu";
+    const TERMINAL = ["succeeded", "failed", "cancelled"];
+    const ACTIVE = ["queued", "preparing", "running", "cancelling", "finalizing", "recovery_required"];
+    const LS = { base: "n18_api_base_url", actor: "n18_actor", activeRun: "n18_active_run_id" };
 
-    const FIXTURE_HISTORY = [
-      {
-        run_id: "fixture_pA_f8_rep1",
-        config_id: "nhom18_ai_inference_v1",
-        config_hash: "43a1a60d5cc8",
-        profile: "A",
-        concurrency: 8,
-        network_condition: "10node-25M-1ms",
-        load_sustained: true,
-        window_s: 30,
-        sample_count: 2040,
-        app_response_mean_ms: 63.42,
-        app_response_p95_ms: 97.30,
-        server_service_mean_ms: 5.05,
-        network_residual_est_mean_ms: 58.37,
-        req_c2s_mbps: 1.12,
-        resp_s2c_mbps: 24.18,
-        s1_util_pct: 100.0,
-        s2_util_pct: 0.0,
-        raw_sha256: "9a7c2e1f84b0",
-        data_source: "fixture",
-        ts_utc: "2026-12-01T08:15:00Z",
-      },
-      {
-        run_id: "fixture_pB_f8_rep1",
-        config_id: "nhom18_ai_inference_v1",
-        config_hash: "43a1a60d5cc8",
-        profile: "B",
-        concurrency: 8,
-        network_condition: "10node-25M-1ms",
-        load_sustained: true,
-        window_s: 30,
-        sample_count: 2064,
-        app_response_mean_ms: 19.24,
-        app_response_p95_ms: 25.10,
-        server_service_mean_ms: 5.04,
-        network_residual_est_mean_ms: 14.20,
-        req_c2s_mbps: 1.13,
-        resp_s2c_mbps: 34.92,
-        s1_util_pct: 72.1,
-        s2_util_pct: 72.1,
-        raw_sha256: "3d8b41c0e2a7",
-        data_source: "fixture",
-        ts_utc: "2026-12-01T08:22:00Z",
-      },
-      {
-        run_id: "fixture_pA_f4_rep1",
-        config_id: "nhom18_ai_inference_v1",
-        config_hash: "43a1a60d5cc8",
-        profile: "A",
-        concurrency: 4,
-        network_condition: "10node-25M-1ms",
-        load_sustained: true,
-        window_s: 30,
-        sample_count: 1032,
-        app_response_mean_ms: 18.85,
-        app_response_p95_ms: 24.40,
-        server_service_mean_ms: 5.02,
-        network_residual_est_mean_ms: 13.83,
-        req_c2s_mbps: 0.56,
-        resp_s2c_mbps: 17.46,
-        s1_util_pct: 72.1,
-        s2_util_pct: 0.0,
-        raw_sha256: "7f11a9d4c601",
-        data_source: "fixture",
-        ts_utc: "2026-12-01T08:05:00Z",
-      },
-    ];
+    const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+    const lsSet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
+    const $ = (id) => document.getElementById(id);
+    const esc = (v) => String(v === null || v === undefined ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const short = (v, n = 12) => (v ? String(v).slice(0, n) : "—");
+    const fmt = (v, unit = "", d = 2) => (v === null || v === undefined || !Number.isFinite(Number(v)) ? EMPTY : `${Number(v).toFixed(d)}${unit ? " " + unit : ""}`);
+    const describeError = (e) => e && e.status !== undefined
+      ? `${e.status || "mạng"} ${e.code}: ${e.message}${e.requestId ? " (request_id " + e.requestId + ")" : ""}`
+      : String(e && e.message || e);
+
+    const client = N18Api.createClient({ baseUrl: lsGet(LS.base) || "http://127.0.0.1:8080/api/v1" });
+    const intents = new N18Api.IntentKeys();
 
     const state = {
       screen: "overview",
-      apiMode: "fixture",     // 'fixture' | 'live'
-      apiBaseUrl: "/api/v1",
-      uxState: "normal",      // 'normal' | 'loading' | 'empty' | 'disconnected' | 'stale'
-      viewMode: "LIVE",       // 'LIVE' | 'REPLAY'
-      replayRun: null,
-      profile: "A",
-      flows: 8,
-      paused: false,
-      selectedItem: { kind: "link", id: "l1-s1" },
-      auditLog: [],
-      history: [...FIXTURE_HISTORY],
-      activeRun: null,        // Persisted across F5 reload
-      cmpA: null,
-      cmpB: null,
+      conn: { status: "unconfigured", message: "Chưa nhập token." },
+      actor: lsGet(LS.actor) || "operator",
+      network: null,
+      runs: [], configs: [], operations: [],
+      metrics: {}, tv3: {},
+      activeRunId: lsGet(LS.activeRun),
+      selectedConfigId: null, configInfo: {},
+      draft: { template: "smoke-c1-a1.json", flows: 1, validated: null, body: null },
+      viewMode: "LIVE", replayRunId: null,
+      paused: false, selectedItem: { kind: "link", id: "l1-s1" },
+      stream: null, streamStatus: "idle", lastAlive: 0,
+      lastOperation: null, busy: {},
+      offline: { a: null, b: null },
     };
 
-    try {
-      const saved = localStorage.getItem("n18_dashboard_state_v2");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.activeRun) state.activeRun = parsed.activeRun;
-        if (parsed.profile) state.profile = parsed.profile;
-        if (Array.isArray(parsed.auditLog)) state.auditLog = parsed.auditLog;
-      }
-    } catch (_) {}
+    // ------------------------------------------------------------------ helpers
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 4500);
+    }
+    function requireReady() {
+      if (state.conn.status === "ready") return true;
+      toast("Chưa kết nối backend. Mở 'Kết nối backend' và nhập token.");
+      return false;
+    }
+    async function guarded(name, fn) {
+      if (state.busy[name]) return;
+      state.busy[name] = true;
+      renderButtons();
+      try { await fn(); } finally { state.busy[name] = false; renderButtons(); }
+    }
+    const runConcurrency = (r) => r && r.payload && r.payload.config ? r.payload.config.workload.concurrency : null;
+    const runConfigId = (r) => r && r.payload && r.payload.config ? r.payload.config.config_id : null;
+    const activeRun = () => state.runs.find((r) => r.job_id === state.activeRunId) || null;
+    const latestSucceeded = () => state.runs.find((r) => r.state === "succeeded") || null;
+    function focusRun() {
+      if (state.viewMode === "REPLAY" && state.replayRunId) return state.runs.find((r) => r.job_id === state.replayRunId) || null;
+      const a = activeRun();
+      if (a && a.state === "succeeded") return a;
+      return latestSucceeded();
+    }
+    const metricsData = (r) => { const m = r && state.metrics[r.job_id]; return m && m.data_status === "ready" ? m : null; };
 
-    function persistState() {
+    // ------------------------------------------------------------------ data loading
+    async function refreshNetwork() {
+      try { state.network = await client.networkStatus(); } catch (e) { state.network = null; handleConnError(e); }
+    }
+    async function refreshRuns() {
+      const res = await client.listRuns();
+      state.runs = res.runs;
+      return res.event_cursor;
+    }
+    async function refreshConfigs() { state.configs = (await client.listConfigs()).configs; }
+    async function refreshOperations() { state.operations = (await client.listOperations()).operations; }
+
+    async function loadMetrics(run, force) {
+      if (!run || (!force && state.metrics[run.job_id] && state.metrics[run.job_id].data_status === "ready")) return;
+      try { state.metrics[run.job_id] = await client.metrics(run.job_id); }
+      catch (e) { state.metrics[run.job_id] = { data_status: "error", error: describeError(e) }; }
+    }
+    async function loadTv3(run) {
+      if (!run) return;
+      const out = {};
+      for (const kind of ["telemetry", "alerts", "recommendations"]) {
+        try { out[kind] = await client[kind](run.job_id); }
+        catch (e) { out[kind] = { data_status: "error", reason: describeError(e), data: null }; }
+      }
+      state.tv3[run.job_id] = out;
+    }
+
+    async function loadAll() {
+      const cursor = await refreshRuns();
+      await Promise.all([refreshNetwork(), refreshConfigs(), refreshOperations()]);
+      const recent = state.runs.filter((r) => r.state === "succeeded").slice(0, 10);
+      await Promise.all(recent.map((r) => loadMetrics(r)));
+      await loadTv3(focusRun());
+      startStream(cursor);
+      renderAll();
+    }
+
+    function handleConnError(e) {
+      if (!e || e.status === undefined) return;
+      if (e.status === 401) setConn("unauthorized", "Token sai hoặc thiếu (401).");
+      else if (e.status === 403) setConn("forbidden", "Origin/host bị từ chối (403). Thêm origin của trang này vào NHOM18_ORIGINS.");
+      else if (e.status === 0) setConn("unreachable", "Không tới được API. Kiểm tra SSH tunnel và dịch vụ nhom18-api.");
+    }
+    function setConn(status, message) {
+      state.conn = { status, message };
+      renderConn();
+      renderBanner();
+    }
+
+    const RECONNECT_MIN_MS = 15000;
+    async function connect() {
+      // One check at a time; SSE "open" and the periodic retry both come through here.
+      if (state.connecting) return;
+      state.connecting = true;
+      state.lastReconnect = Date.now();
+      setConn("checking", "Đang kiểm tra /health/ready...");
       try {
-        localStorage.setItem(
-          "n18_dashboard_state_v2",
-          JSON.stringify({ activeRun: state.activeRun, profile: state.profile, auditLog: state.auditLog })
-        );
-      } catch (_) {}
+        const ready = await client.ready();
+        setConn("ready", `Sẵn sàng. Worker ${short(ready.worker && ready.worker.worker_id, 8)}, cursor ${ready.event_cursor}.`);
+        await loadAll();
+      } catch (e) {
+        if (e.status === 503) {
+          // Read-only history still works when the worker is down.
+          setConn("degraded", `Backend trả 503 ${e.code}: ${e.message}. Có thể xem lịch sử; thao tác mới sẽ bị từ chối.`);
+          try { await loadAll(); } catch (_) {}
+        } else {
+          handleConnError(e);
+          if (!["unauthorized", "forbidden", "unreachable"].includes(state.conn.status)) setConn("error", describeError(e));
+        }
+      } finally {
+        state.connecting = false;
+      }
+      $("api-check-result").textContent = state.conn.message;
+    }
+    function reconnectDue() {
+      return ["unreachable", "degraded"].includes(state.conn.status) && !state.connecting && Date.now() - (state.lastReconnect || 0) >= RECONNECT_MIN_MS;
     }
 
-    // Unified API Adapter (TV1 plugs FastAPI here)
-    const ApiClient = {
-      async request(path, options = {}) {
-        if (state.apiMode !== "live") return null;
-        const url = `${state.apiBaseUrl.replace(/\/$/, "")}${path}`;
-        const res = await fetch(url, {
-          headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-          ...options,
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      },
-      async getTopology() { return this.request("/topology"); },
-      async submitDecision(body) { return this.request("/operator/decision", { method: "POST", body: JSON.stringify(body) }); },
+    // ------------------------------------------------------------------ SSE
+    function startStream(cursor) {
+      if (state.stream) state.stream.stop();
+      state.stream = client.streamEvents({
+        cursor,
+        onStatus: (s, err) => {
+          state.streamStatus = s;
+          if (s === "open" || s === "alive") {
+            state.lastAlive = Date.now();
+            if (s === "open" && reconnectDue()) connect();
+          }
+          if (s === "error") handleConnError(err);
+          renderBanner();
+        },
+        onEvent: onEvent,
+      });
+    }
+
+    let refreshTimer = null;
+    function onEvent(ev) {
+      const data = ev.data || {};
+      const job = data.data && data.data.job_id && data.data.state ? data.data : null;
+      if (job) upsertJob(job);
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(async () => {
+        try {
+          if (!job) { await refreshRuns(); await refreshOperations(); }
+          const kind = job ? job.kind : null;
+          if (kind && kind !== "run") { await refreshOperations(); await refreshNetwork(); }
+          if (kind === "run" && TERMINAL.includes(job.state)) {
+            await loadMetrics(job, true);
+            await loadTv3(job);
+            await refreshNetwork();
+          }
+          if (kind === "run" && job.state === "preparing") await refreshNetwork();
+        } catch (e) { handleConnError(e); }
+        renderAll();
+      }, 150);
+      renderAll();
+    }
+    function upsertJob(job) {
+      const list = job.kind === "run" ? state.runs : state.operations;
+      const i = list.findIndex((j) => j.job_id === job.job_id);
+      if (i >= 0) list[i] = Object.assign({}, list[i], job); else list.unshift(job);
+      if (job.kind === "run" && !TERMINAL.includes(job.state) && !state.activeRunId) setActiveRun(job.job_id);
+      if (state.lastOperation && state.lastOperation.job_id === job.job_id) state.lastOperation = job;
+    }
+    function setActiveRun(id) { state.activeRunId = id; lsSet(LS.activeRun, id); }
+
+    // ------------------------------------------------------------------ actions
+    function networkGuard() {
+      const n = state.network;
+      if (!n || !n.available) { toast("Testbed chưa chạy. Khởi động testbed ở màn hình Tổng quan."); return null; }
+      return { expected_session_id: n.session_id, expected_network_config_hash: n.config_hash };
+    }
+    async function submitOperation(intent, call, body, label) {
+      const key = intents.keyFor(intent, body);
+      try {
+        const job = await call(body, key);
+        intents.settle(intent);
+        state.lastOperation = job;
+        upsertJob(job);
+        toast(`${label}: backend đã ghi nhận (${job.replayed ? "trả lại job cũ" : "job mới"} ${short(job.job_id, 8)}). Theo dõi trạng thái trong nhật ký.`);
+      } catch (e) {
+        if (!e.outcomeUnknown) intents.settle(intent);
+        toast(`${label} bị từ chối — ${describeError(e)}${e.outcomeUnknown ? ". Bấm lại sẽ dùng cùng Idempotency-Key." : ""}`);
+        handleConnError(e);
+      }
+      renderAll();
+    }
+
+    const actions = {
+      tbStart: () => guarded("tb", async () => {
+        if (!requireReady()) return;
+        await submitOperation("net-start", client.networkStart, { profile: $("tb-profile").value, actor: state.actor }, "Khởi động testbed");
+      }),
+      tbStop: () => guarded("tb", async () => {
+        if (!requireReady()) return;
+        const n = state.network;
+        if (!n || !n.available) { toast("Testbed không chạy."); return; }
+        const btn = $("btn-tb-stop");
+        if (!btn.dataset.armed) {
+          btn.dataset.armed = "1"; btn.textContent = "Bấm lần nữa để dừng";
+          setTimeout(() => { delete btn.dataset.armed; btn.textContent = "Dừng"; }, 5000);
+          return;
+        }
+        delete btn.dataset.armed; btn.textContent = "Dừng";
+        await submitOperation("net-stop", client.networkStop, { expected_session_id: n.session_id, expected_network_config_hash: n.config_hash, actor: state.actor }, "Dừng testbed");
+      }),
+      decision: (decision) => guarded("op", async () => {
+        if (!requireReady()) return;
+        const g = networkGuard(); if (!g) return;
+        const confirmed = $("op-confirm-chk").checked;
+        if (decision === "apply" && !confirmed) { toast("Cần tick xác nhận trước khi Apply."); return; }
+        const body = Object.assign({}, g, { actor: state.actor, profile: $("op-target-profile").value, decision, confirmed });
+        await submitOperation("decision-" + decision, client.decision, body, decision === "apply" ? "Apply" : "Ignore");
+        $("op-confirm-chk").checked = false;
+      }),
+      verify: () => guarded("op", async () => {
+        if (!requireReady()) return;
+        const g = networkGuard(); if (!g) return;
+        await submitOperation("net-verify", client.networkVerify, Object.assign({}, g, { actor: state.actor }), "Verify mạng");
+      }),
+      startRun: () => guarded("run", async () => {
+        if (!requireReady()) return;
+        const g = networkGuard(); if (!g) return;
+        if (!state.selectedConfigId) { toast("Chọn một cấu hình đã lưu."); return; }
+        const body = Object.assign({ config_record_id: state.selectedConfigId, profile: state.network.profile }, g);
+        const key = intents.keyFor("start-run", body);
+        try {
+          const job = await client.startRun(body, key);
+          intents.settle("start-run");
+          setActiveRun(job.job_id);
+          upsertJob(job);
+          toast(job.replayed ? `Yêu cầu trùng: backend trả lại run ${short(job.job_id, 8)} đã có.` : `Đã ghi nhận run ${short(job.job_id, 8)} (HTTP 202).`);
+        } catch (e) {
+          if (!e.outcomeUnknown) intents.settle("start-run");
+          toast(`Start bị từ chối — ${describeError(e)}${e.outcomeUnknown ? ". Bấm lại sẽ dùng cùng Idempotency-Key." : ""}`);
+          handleConnError(e);
+        }
+        renderAll();
+      }),
+      cancelRun: () => guarded("cancel", async () => {
+        const r = activeRun(); if (!r || !requireReady()) return;
+        try { upsertJob(await client.cancelRun(r.job_id)); toast("Đã gửi yêu cầu huỷ. Run chỉ thành cancelled sau khi worker dọn xong."); }
+        catch (e) { toast("Huỷ thất bại — " + describeError(e)); }
+        renderAll();
+      }),
+      acknowledge: () => guarded("ack", async () => {
+        const r = activeRun(); if (!r || !requireReady()) return;
+        if (!$("exp-recovery-chk").checked) { toast("Tick xác nhận đã kiểm tra trong VM."); return; }
+        try { await client.acknowledgeRecovery(r.job_id, { actor: state.actor, confirmed: true }); toast("Đã gửi xác nhận phục hồi."); await refreshRuns(); }
+        catch (e) { toast("Xác nhận thất bại — " + describeError(e)); }
+        renderAll();
+      }),
     };
 
-    // =========================================================================
-    // 2. R2-01 COMPLIANT CSV PARSER (RFC 4180 Quotes, Nearest-Rank P95, No Fallback)
-    // =========================================================================
-    function parseCsvLineRFC4180(line) {
-      const cells = [];
-      let cur = "";
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-          else inQuotes = !inQuotes;
-        } else if (ch === "," && !inQuotes) {
-          cells.push(cur);
-          cur = "";
-        } else {
-          cur += ch;
-        }
+    // ---- config draft
+    const templateCache = {};
+    async function loadTemplate(name) {
+      if (templateCache[name]) return JSON.parse(JSON.stringify(templateCache[name]));
+      const res = await fetch("../workload/configs/" + encodeURIComponent(name), { cache: "no-store" });
+      if (!res.ok) throw new Error(`Không đọc được mẫu ${name} (HTTP ${res.status}). Hãy phục vụ trang từ gốc repo.`);
+      templateCache[name] = await res.json();
+      return JSON.parse(JSON.stringify(templateCache[name]));
+    }
+    async function draftBody() {
+      const cfg = await loadTemplate(state.draft.template);
+      cfg.workload.concurrency = state.draft.flows;
+      cfg.config_id = $("new-config-id").value.trim();
+      return cfg;
+    }
+    async function resetDraftId() {
+      try {
+        const t = await loadTemplate(state.draft.template);
+        $("new-config-id").value = `${t.config_id.replace(/_v\d+$/, "")}_c${state.draft.flows}`.slice(0, 64);
+      } catch (e) { $("new-validate-result").textContent = e.message; }
+      state.draft.validated = null;
+      renderDraft();
+    }
+    function loadLine(v) {
+      const o = v.offered_load_app_mbps || {};
+      return `c2s ${fmt(o.client_to_server_mbps, "Mbit/s", 3)} • s2c ${fmt(o.server_to_client_mbps, "Mbit/s", 3)}`;
+    }
+    async function validateDraft() {
+      if (!requireReady()) return;
+      try {
+        const body = await draftBody();
+        const v = await client.validateConfig(body);
+        state.draft.validated = v; state.draft.body = body;
+        $("new-validate-result").innerHTML =
+          `<div class="kv"><span>Hợp lệ</span><span>có</span></div>
+           <div class="kv"><span>workload hash</span><span>${esc(short(v.workload_config_hash, 16))}</span></div>
+           <div class="kv"><span>Tải đưa vào (ứng dụng)</span><span>${esc(loadLine(v))}</span></div>
+           <div class="kv"><span>Cửa sổ</span><span>warmup ${esc(body.execution.warmup_sec)} s + đo ${esc(body.execution.duration_sec)} s</span></div>
+           <div class="kv"><span>Luồng</span><span>${esc(v.flows.map((f) => f.client.name + "→" + f.server.name).join(", "))}</span></div>`;
+      } catch (e) {
+        state.draft.validated = null;
+        const details = e.details ? (Array.isArray(e.details) ? e.details.map((d) => d.message || d).join("; ") : JSON.stringify(e.details)) : "";
+        $("new-validate-result").innerHTML = `<b class="text-[#b82b1d]">Không hợp lệ:</b> ${esc(e.message)} ${esc(details)}`;
       }
-      cells.push(cur);
-      return cells;
+      renderDraft();
+    }
+    async function saveDraft() {
+      if (!requireReady() || !state.draft.validated) return;
+      try {
+        const rec = await client.saveConfig(state.draft.body);
+        await refreshConfigs();
+        state.selectedConfigId = rec.config_record_id;
+        toast(`Đã lưu ${rec.config_id} v${rec.version}.`);
+        state.draft.validated = null;
+        $("new-validate-result").textContent = "Đã lưu. Có thể tạo cấu hình khác.";
+      } catch (e) { toast("Lưu thất bại — " + describeError(e)); }
+      renderAll();
+    }
+    async function describeConfig(rec) {
+      if (!rec || state.configInfo[rec.config_record_id] || state.conn.status !== "ready") return;
+      try { state.configInfo[rec.config_record_id] = await client.validateConfig(rec.config); }
+      catch (e) { state.configInfo[rec.config_record_id] = { error: describeError(e) }; }
+      renderExperiment();
     }
 
-    function nearestRankPercentile(vals, p) {
-      if (!vals.length) return null;
-      const s = [...vals].sort((a, b) => a - b);
-      const rank = Math.ceil((p / 100) * s.length);
-      return s[Math.max(0, Math.min(s.length - 1, rank - 1))];
+    // ---- compare
+    async function runCompare() {
+      if (!requireReady()) return;
+      const a = state.runs.find((r) => r.job_id === $("cmp-run-a").value);
+      const b = state.runs.find((r) => r.job_id === $("cmp-run-b").value);
+      if (!a || !b) { toast("Chọn đủ run A và run B."); return; }
+      await Promise.all([loadMetrics(a), loadMetrics(b)]);
+      renderCompareTable(a, b);
+      const box = $("cmp-tv3");
+      box.classList.remove("hidden");
+      try {
+        const res = await client.compare(a.job_id, b.job_id);
+        box.style.backgroundColor = "#e5f3dc";
+        box.innerHTML = `<b>Kết quả TV3 (provider ${esc(short(res.provider_sha256, 12))}):</b><pre class="whitespace-pre-wrap">${esc(JSON.stringify(res.data, null, 2))}</pre>`;
+      } catch (e) {
+        box.style.backgroundColor = "#fef3db";
+        box.innerHTML = e.code === "dependency_unavailable"
+          ? `<b>Chưa có kết luận TV3</b> (503 dependency_unavailable): ${esc(e.message)}. Bảng dưới chỉ là số đo workload, chưa phải kết luận so sánh.`
+          : `<b>POST /compare bị từ chối</b> — ${esc(describeError(e))}`;
+      }
     }
 
-    function parseClientRequestsCsv(text, filename) {
-      const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((l) => l.trim().length > 0);
-      if (lines.length < 1) throw new Error("Tệp CSV rỗng.");
-      const headers = parseCsvLineRFC4180(lines[0]).map((h) => h.trim());
-      const hSet = new Set(headers);
-      const missing = REQUIRED_CSV_COLS.filter((c) => !hSet.has(c));
-      if (missing.length) {
-        throw new Error(`Thiếu cột bắt buộc theo schema 30 cột: ${missing.join(", ")}`);
-      }
+    // ---- artifacts
+    async function downloadArtifact(runId, artifactId) {
+      const r = state.runs.find((x) => x.job_id === runId);
+      const art = r && r.artifacts.find((a) => a.artifact_id === artifactId);
+      if (!art) return;
+      try {
+        const res = await client.downloadArtifact(art);
+        const out = $("art-" + artifactId);
+        if (out) out.innerHTML = res.verified ? `<span class="text-[#2b5926] font-bold">SHA-256 khớp</span>` : `<span class="text-[#b82b1d] font-bold">SHA-256 KHÔNG khớp (${esc(short(res.sha256, 16))})</span>`;
+        if (!res.verified) { toast("Artifact không khớp manifest; không lưu file."); return; }
+        const url = URL.createObjectURL(new Blob([res.buffer], { type: res.mediaType }));
+        const a = document.createElement("a");
+        a.href = url; a.download = art.name.split("/").pop();
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+      } catch (e) { toast("Tải artifact thất bại — " + describeError(e)); }
+    }
 
-      const rawRows = [];
-      for (let i = 1; i < lines.length; i++) {
-        const vals = parseCsvLineRFC4180(lines[i]);
-        const row = {};
-        headers.forEach((h, idx) => (row[h] = (vals[idx] || "").trim()));
-        rawRows.push(row);
-      }
-
-      // Loại warmup hoàn toàn — KHÔNG fallback về toàn bộ tập khi chỉ có warmup
-      const meas = rawRows.filter((r) => !["1", "true", "yes"].includes((r.is_warmup || "0").toLowerCase()));
-      const okMeas = meas.filter((r) => (r.status || "OK") === "OK");
-
-      const toNum = (v) => {
-        if (v === "" || v === undefined || v === null) return null;
-        const n = Number(v);
-        return Number.isFinite(n) ? n : null;
+    // ------------------------------------------------------------------ rendering
+    function renderConn() {
+      const b = $("hdr-conn-badge");
+      const map = {
+        ready: ["KẾT NỐI: SẴN SÀNG", "#cde7be"], degraded: ["BACKEND: 503", "#f4c68b"], checking: ["ĐANG KIỂM TRA", "#eae4d7"],
+        unauthorized: ["TOKEN SAI (401)", "#f3a198"], forbidden: ["ORIGIN BỊ CHẶN (403)", "#f3a198"],
+        unreachable: ["MẤT KẾT NỐI", "#f3a198"], error: ["LỖI KẾT NỐI", "#f3a198"], unconfigured: ["CHƯA KẾT NỐI", "#eae4d7"],
       };
-      const mean = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
-
-      const appVals = okMeas.map((r) => toNum(r.app_response_ms)).filter((v) => v !== null);
-      const svcVals = okMeas.map((r) => toNum(r.server_service_ms)).filter((v) => v !== null);
-      const validResiduals = okMeas
-        .filter((r) => ["1", "true", "yes"].includes((r.residual_valid || "").toLowerCase()))
-        .map((r) => toNum(r.network_residual_est_ms))
-        .filter((v) => v !== null && v >= 0);
-
-      const sendMono = meas.map((r) => toNum(r.send_mono_ns)).filter((v) => v !== null);
-      const recvMono = meas.map((r) => toNum(r.recv_mono_ns)).filter((v) => v !== null);
-      const winS = sendMono.length && recvMono.length ? (Math.max(...recvMono) - Math.min(...sendMono)) / 1e9 : null;
-      const reqBytes = okMeas.reduce((acc, r) => acc + (toNum(r.req_bytes_sent) || 0), 0);
-      const respBytes = okMeas.reduce((acc, r) => acc + (toNum(r.resp_bytes_received) || 0), 0);
-
-      const first = meas[0] || rawRows[0] || {};
-      return {
-        run_id: first.run_id || filename,
-        config_id: first.config_id || "unknown",
-        config_hash: first.config_hash || "csv_upload",
-        profile: (first.profile || "?").toUpperCase(),
-        network_condition: "10node-25M-1ms",
-        load_sustained: meas.length > 0 ? true : null,
-        window_s: winS && winS > 0 ? winS : null,
-        sample_count: okMeas.length,
-        data_source: "real",
-        app_response_mean_ms: mean(appVals),
-        app_response_p95_ms: nearestRankPercentile(appVals, 95),
-        server_service_mean_ms: mean(svcVals),
-        network_residual_est_mean_ms: mean(validResiduals),
-        network_residual_est_p95_ms: nearestRankPercentile(validResiduals, 95),
-        req_c2s_mbps: winS && winS > 0 && okMeas.length ? (reqBytes * 8) / (winS * 1e6) : null,
-        resp_s2c_mbps: winS && winS > 0 && okMeas.length ? (respBytes * 8) / (winS * 1e6) : null,
-      };
+      const [text, color] = map[state.conn.status] || map.error;
+      b.textContent = text; b.style.backgroundColor = color; b.title = state.conn.message;
     }
-
-    function fmt(val, unit = "", dec = 2) {
-      if (val === null || val === undefined || Number.isNaN(val)) return EMPTY_TEXT;
-      return `${Number(val).toFixed(dec)}${unit ? " " + unit : ""}`;
-    }
-
-    // =========================================================================
-    // 3. CURRENT TELEMETRY SNAPSHOT (Fixture / Replay / Live)
-    // =========================================================================
-    function getCurrentTelemetry() {
-      if (state.uxState === "empty" || state.uxState === "disconnected" || state.uxState === "loading") {
-        return null;
+    function renderBanner() {
+      const b = $("global-banner"), txt = $("global-banner-text"), retry = $("btn-banner-retry"), exit = $("btn-exit-replay");
+      retry.classList.add("hidden"); exit.classList.add("hidden");
+      const a = activeRun();
+      const stale = a && a.state === "running" && state.lastAlive && Date.now() - state.lastAlive > 30000;
+      let msg = null, color = null;
+      if (["unreachable", "unauthorized", "forbidden", "error"].includes(state.conn.status)) {
+        msg = "MẤT KẾT NỐI BACKEND: " + state.conn.message + " Dữ liệu trên trang có thể đã cũ."; color = "#fde4e1"; retry.classList.remove("hidden");
+      } else if (state.streamStatus === "error") {
+        msg = "Luồng sự kiện SSE bị ngắt, đang tự nối lại từ cursor đã nhận..."; color = "#fef3db"; retry.classList.remove("hidden");
+      } else if (stale) {
+        msg = "Không nhận được sự kiện nào trong hơn 30 s khi run đang chạy. Trạng thái có thể đã cũ."; color = "#fef3db"; retry.classList.remove("hidden");
+      } else if (state.viewMode === "REPLAY" && state.replayRunId) {
+        msg = `CHẾ ĐỘ PHÁT LẠI: đang xem số đo của run ${short(state.replayRunId, 12)}.`; color = "#ede9fe"; exit.classList.remove("hidden");
       }
-      if (state.viewMode === "REPLAY" && state.replayRun) {
-        return state.replayRun;
-      }
-      const match = state.history.find((h) => h.profile === state.profile && h.concurrency === state.flows);
-      if (match) return match;
-      return state.profile === "B" ? FIXTURE_HISTORY[1] : FIXTURE_HISTORY[0];
+      b.classList.toggle("hidden", !msg);
+      if (msg) { txt.textContent = msg; b.style.backgroundColor = color; }
+    }
+    function renderButtons() {
+      const ready = state.conn.status === "ready";
+      const net = state.network && state.network.available;
+      const a = activeRun();
+      const runActive = a && ACTIVE.includes(a.state);
+      $("btn-tb-start").disabled = !ready || net || state.busy.tb;
+      $("btn-tb-stop").disabled = !ready || !net || state.busy.tb;
+      $("btn-exp-start").disabled = !ready || !net || runActive || !state.selectedConfigId || state.busy.run;
+      $("btn-exp-cancel").disabled = !ready || !a || !["queued", "preparing", "running"].includes(a.state) || a.cancel_requested || state.busy.cancel;
+      ["btn-op-apply", "btn-op-ignore", "btn-op-verify"].forEach((id) => ($(id).disabled = !ready || !net || state.busy.op));
+      $("btn-new-validate").disabled = !ready;
+      $("btn-new-save").disabled = !ready || !state.draft.validated;
+      $("btn-cmp-run").disabled = !ready;
     }
 
-    // =========================================================================
-    // 4. SVG ISOMETRIC 10-NODE / 10-LINK TOPOLOGY & ANIMATION
-    // =========================================================================
-    function svgEl(tag, attrs = {}) {
+    function svgEl(tag, attrs) {
       const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
-      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
       return el;
     }
-
-    let ovPackets = [];
-    let animFrame = null;
-    let prevTs = 0;
-
+    let ovPackets = [], prevTs = 0;
     function samplePoly(pts, t) {
-      let total = 0;
-      const segs = [];
+      let total = 0; const segs = [];
       for (let i = 0; i < pts.length - 1; i++) {
-        const dx = pts[i + 1][0] - pts[i][0];
-        const dy = pts[i + 1][1] - pts[i][1];
-        const len = Math.hypot(dx, dy);
-        segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len });
-        total += len;
+        const dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], len = Math.hypot(dx, dy);
+        segs.push({ x1: pts[i][0], y1: pts[i][1], dx, dy, len }); total += len;
       }
       let target = Math.max(0, Math.min(1, t)) * total;
       for (const s of segs) {
-        if (target <= s.len || s === segs[segs.length - 1]) {
-          const r = s.len > 0 ? target / s.len : 0;
-          return [s.x1 + s.dx * r, s.y1 + s.dy * r];
-        }
+        if (target <= s.len || s === segs[segs.length - 1]) { const r = s.len > 0 ? target / s.len : 0; return [s.x1 + s.dx * r, s.y1 + s.dy * r]; }
         target -= s.len;
       }
       return pts[pts.length - 1];
     }
 
-    function renderOverviewTopology() {
-      const t = getCurrentTelemetry();
-      const overlay = document.getElementById("ov-overlay");
-      const retryBtn = document.getElementById("btn-overlay-retry");
-      const animBadge = document.getElementById("ov-anim-badge");
+    function renderOverview() {
+      const n = state.network;
+      const netOk = n && n.available;
+      $("ov-net-state").textContent = !n ? "—" : netOk ? "đang chạy" : "chưa chạy";
+      $("ov-session").textContent = netOk ? n.session_id : "—";
+      $("ov-profile").textContent = netOk ? `${n.profile} (${n.profile === "A" ? "một đường qua Spine 1" : "chia theo subnet"})` : "—";
+      $("ov-net-hash").textContent = netOk ? short(n.config_hash, 12) : "—";
+      $("ov-active-cmds").textContent = netOk ? String(n.active_commands) : "—";
+      $("ov-view-mode").textContent = state.viewMode;
 
-      if (state.uxState === "loading") {
-        overlay.classList.remove("hidden");
-        document.getElementById("ov-overlay-title").textContent = "Đang tải trạng thái topology và metric...";
-        document.getElementById("ov-overlay-desc").textContent = "Đang đồng bộ phiên Mininet từ Backend API.";
-        retryBtn.classList.add("hidden");
-      } else if (state.uxState === "empty") {
-        overlay.classList.remove("hidden");
-        document.getElementById("ov-overlay-title").textContent = EMPTY_TEXT;
-        document.getElementById("ov-overlay-desc").textContent = "Chưa có lượt chạy nào trong phiên hiện tại. Chuyển sang màn hình Thực nghiệm để bắt đầu.";
-        retryBtn.classList.add("hidden");
-      } else if (state.uxState === "disconnected") {
-        overlay.classList.remove("hidden");
-        document.getElementById("ov-overlay-title").textContent = "Mất kết nối tới Backend — Hoạt họa đã tạm dừng";
-        document.getElementById("ov-overlay-desc").textContent = "Không nhận được metric từ TV1/TV3. Vui lòng kiểm tra dịch vụ FastAPI hoặc nhấn Thử lại.";
-        retryBtn.classList.remove("hidden");
-      } else {
-        overlay.classList.add("hidden");
+      const f = focusRun();
+      const m = metricsData(f);
+      const md = m ? m.data : null;
+      $("ov-kpi-app").textContent = md ? `${fmt(md.app_response_mean_ms, "ms")} / ${fmt(md.app_response_p95_ms, "ms")}` : EMPTY;
+      $("ov-kpi-res").textContent = md ? fmt(md.network_residual_est_mean_ms, "ms") : EMPTY;
+      $("ov-kpi-gp").textContent = md && md.goodput ? `${fmt(md.goodput.resp_s2c_mbps, "Mbit/s")} / ${fmt(md.goodput.req_c2s_mbps, "Mbit/s")}` : EMPTY;
+      const tel = f && state.tv3[f.job_id] ? state.tv3[f.job_id].telemetry : null;
+      $("ov-kpi-util").textContent = tel ? (tel.data_status === "ready" ? "sẵn sàng (xem Giám sát)" : tel.data_status) : EMPTY;
+      $("ov-kpi-src").textContent = f
+        ? `Run ${short(f.job_id, 12)} • profile ${f.result ? f.result.profile : "?"} • ${runConcurrency(f)} luồng • load_sustained=${f.result ? f.result.load_sustained : "?"} • mẫu hợp lệ ${m ? m.validity.sample_count : "?"}${m && !m.validity.measurement_window_complete ? " • CỬA SỔ ĐO CHƯA ĐỦ" : ""}`
+        : "Chưa có run thành công để hiển thị số đo.";
+      $("ov-updated-at").textContent = f ? f.updated_utc : "—";
+      $("ov-focus-run").textContent = f ? short(f.job_id, 12) : "—";
+
+      // overlay
+      const ov = $("ov-overlay"), act = $("btn-overlay-action");
+      let title = null, desc = "", btn = null;
+      if (state.conn.status !== "ready" && state.conn.status !== "degraded") { title = "Chưa kết nối backend"; desc = state.conn.message; btn = ["Kết nối backend", openModal]; }
+      else if (!netOk) { title = "Testbed chưa chạy"; desc = "Sơ đồ hiển thị cấu trúc theo topology/model.py. Khởi động testbed ở cột trái để bắt đầu."; }
+      ov.classList.toggle("hidden", !title);
+      if (title) {
+        $("ov-overlay-title").textContent = title; $("ov-overlay-desc").textContent = desc;
+        act.classList.toggle("hidden", !btn);
+        if (btn) { act.textContent = btn[0]; act.onclick = btn[1]; }
       }
+      drawTopology();
+      renderInspector();
+    }
 
-      const activeAnim = Boolean(t) && !state.paused && state.uxState !== "stale";
-      animBadge.textContent = activeAnim ? "HOẠT HỌA: ĐANG CHẠY" : "HOẠT HỌA: TẠM DỪNG";
-      animBadge.style.color = activeAnim ? "#2b5926" : "#b82b1d";
-
-      // KPIs
-      document.getElementById("ov-profile").textContent = t ? `${t.profile} (${t.profile === "A" ? "Single-path" : "Subnet Split"})` : EMPTY_TEXT;
-      document.getElementById("ov-view-mode").textContent = state.viewMode;
-      document.getElementById("ov-kpi-app").textContent = t ? `${fmt(t.app_response_mean_ms, "ms")} / ${fmt(t.app_response_p95_ms, "ms")}` : EMPTY_TEXT;
-      document.getElementById("ov-kpi-res").textContent = t ? fmt(t.network_residual_est_mean_ms, "ms") : EMPTY_TEXT;
-      document.getElementById("ov-kpi-gp").textContent = t ? `${fmt(t.resp_s2c_mbps, "M")} / ${fmt(t.req_c2s_mbps, "M")}` : EMPTY_TEXT;
-      const peakU = t ? Math.max(t.s1_util_pct, t.s2_util_pct) : null;
-      document.getElementById("ov-kpi-util").textContent = peakU !== null ? `${peakU.toFixed(1)}%${peakU > 85 ? " (NGHẼN)" : ""}` : EMPTY_TEXT;
-      document.getElementById("ov-kpi-util").style.color = peakU && peakU > 85 ? "#b82b1d" : "#24201c";
-      document.getElementById("ov-updated-at").textContent = t ? t.ts_utc : EMPTY_TEXT;
-      document.getElementById("ov-metric-src").textContent = state.apiMode === "live" ? "Backend FastAPI (TV1/TV3)" : "Fixture (Minh họa)";
-
-      // Draw 10-node / 10-link SVG
-      const linksG = document.getElementById("ov-links");
-      const pillsG = document.getElementById("ov-pills");
-      const nodesG = document.getElementById("ov-nodes");
-      const pktsG = document.getElementById("ov-packets");
-      linksG.innerHTML = "";
-      pillsG.innerHTML = "";
-      nodesG.innerHTML = "";
-      pktsG.innerHTML = "";
+    function drawTopology() {
+      const n = state.network, profile = n && n.available ? n.profile : null;
+      const run = activeRun();
+      const running = run && run.state === "running";
+      const anim = running && !state.paused;
+      const badge = $("ov-anim-badge");
+      badge.textContent = anim ? "HOẠT HOẠ: RUN ĐANG CHẠY" : state.paused ? "HOẠT HOẠ: TẠM DỪNG" : "HOẠT HOẠ: KHÔNG CÓ RUN ĐANG CHẠY";
+      badge.style.color = anim ? "#2b5926" : "#665f55";
+      const linksG = $("ov-links"), pillsG = $("ov-pills"), nodesG = $("ov-nodes"), pktsG = $("ov-packets");
+      linksG.innerHTML = pillsG.innerHTML = nodesG.innerHTML = pktsG.innerHTML = "";
       ovPackets = [];
-
-      const s1U = t ? t.s1_util_pct : 0;
-      const s2U = t ? t.s2_util_pct : 0;
-      const s1Cong = s1U > 85;
-      const s2Act = Boolean(t) && t.profile === "B" && t.concurrency >= 2;
-
-      const linkDefs = [
-        { id: "c1-gw", d: "M 114 132 L 198 214", col: "#4a453e", w: 2.2 },
-        { id: "c2-gw", d: "M 114 294 L 198 224", col: "#4a453e", w: 2.2 },
-        { id: "gw-fw", d: "M 250 218 L 292 218", col: "#4a453e", w: 2.4 },
-        { id: "fw-l1", d: "M 346 218 L 392 218", col: "#4a453e", w: 2.4 },
-        { id: "l1-s1", d: "M 434 202 L 494 122", col: s1Cong ? "#d94c3d" : "#3b82f6", w: s1Cong ? 4.2 : 3.2 },
-        { id: "s1-l2", d: "M 548 122 L 608 202", col: s1Cong ? "#d94c3d" : "#3b82f6", w: s1Cong ? 4.2 : 3.2 },
-        { id: "l1-s2", d: "M 434 234 L 494 314", col: s2Act ? "#8b5cf6" : "#a69e90", w: s2Act ? 3.2 : 2.1, dash: !s2Act },
-        { id: "s2-l2", d: "M 548 314 L 608 234", col: s2Act ? "#8b5cf6" : "#a69e90", w: s2Act ? 3.2 : 2.1, dash: !s2Act },
-        { id: "l2-a1", d: "M 650 206 L 728 132", col: "#4a453e", w: 2.2 },
-        { id: "l2-a2", d: "M 650 230 L 728 294", col: "#4a453e", w: 2.2 },
+      const s2Used = profile === "B";
+      const s1Col = profile ? "#3b82f6" : "#a69e90";
+      const links = [
+        { id: "c1-gw", d: "M 114 132 L 198 214" }, { id: "c2-gw", d: "M 114 294 L 198 224" },
+        { id: "gw-fw", d: "M 250 218 L 292 218" }, { id: "fw-l1", d: "M 346 218 L 392 218" },
+        { id: "l1-s1", d: "M 434 202 L 494 122", col: s1Col, w: 3.2 }, { id: "s1-l2", d: "M 548 122 L 608 202", col: s1Col, w: 3.2 },
+        { id: "l1-s2", d: "M 434 234 L 494 314", col: s2Used ? "#8b5cf6" : "#a69e90", w: s2Used ? 3.2 : 2.1, dash: !s2Used },
+        { id: "s2-l2", d: "M 548 314 L 608 234", col: s2Used ? "#8b5cf6" : "#a69e90", w: s2Used ? 3.2 : 2.1, dash: !s2Used },
+        { id: "l2-a1", d: "M 650 206 L 728 132" }, { id: "l2-a2", d: "M 650 230 L 728 294" },
       ];
-
-      linkDefs.forEach((lk) => {
-        const p = svgEl("path", {
-          d: lk.d, stroke: lk.col, "stroke-width": lk.w, fill: "none",
-          "stroke-linecap": "round", class: "node-clickable",
-          ...(lk.dash ? { "stroke-dasharray": "6 5" } : {}),
-        });
-        p.addEventListener("click", () => { state.selectedItem = { kind: "link", id: lk.id }; renderOverviewInspector(t); });
+      links.forEach((lk) => {
+        const p = svgEl("path", { d: lk.d, stroke: lk.col || "#4a453e", "stroke-width": lk.w || 2.2, fill: "none", "stroke-linecap": "round", class: "node-clickable", ...(lk.dash ? { "stroke-dasharray": "6 5" } : {}) });
+        p.addEventListener("click", () => { state.selectedItem = { kind: "link", id: lk.id }; renderInspector(); });
         linksG.appendChild(p);
       });
-
-      // Utilization pills
-      const mkPill = (x, y, text, fill, stroke, txtCol, pulse = false) => {
+      const pill = (x, y, text, fill) => {
         const g = svgEl("g", { transform: `translate(${x}, ${y})` });
-        const r = svgEl("rect", { x: "-76", y: "-12", width: "152", height: "22", rx: "11", fill, stroke, "stroke-width": "1.3" });
-        if (pulse) r.classList.add("pulse-warn");
-        g.appendChild(r);
-        const tx = svgEl("text", { x: "0", y: "2.5", "text-anchor": "middle", "font-size": "10", "font-weight": "700", fill: txtCol, "font-family": "monospace" });
-        tx.textContent = text;
-        g.appendChild(tx);
-        pillsG.appendChild(g);
+        g.appendChild(svgEl("rect", { x: -86, y: -12, width: 172, height: 22, rx: 11, fill, stroke: "#2e2a25", "stroke-width": 1.3 }));
+        const t = svgEl("text", { x: 0, y: 2.5, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#24201c", "font-family": "monospace" });
+        t.textContent = text; g.appendChild(t); pillsG.appendChild(g);
       };
-      mkPill(520, 62, t ? `s1: ${s1U.toFixed(0)}%${s1Cong ? " BÃO HÒA" : " OK"}` : "s1: Chưa có dữ liệu", s1Cong ? "#f3a198" : "#fcfaf5", s1Cong ? "#b82b1d" : "#2e2a25", s1Cong ? "#7f1d1d" : "#24201c", s1Cong);
-      mkPill(520, 376, t ? (s2Act ? `s2: ${s2U.toFixed(0)}% OK` : "s2: Idle (0%)") : "s2: Chưa có dữ liệu", s2Act ? "#cde7be" : "#f2eee5", s2Act ? "#2e2a25" : "#8a8275", s2Act ? "#24201c" : "#665f55");
+      pill(520, 62, !profile ? "s1: testbed chưa chạy" : profile === "A" ? "s1: đường của c1 và c2" : "s1: đường của c1", profile ? "#fcfaf5" : "#f2eee5");
+      pill(520, 376, !profile ? "s2: testbed chưa chạy" : profile === "A" ? "s2: không dùng ở profile A" : "s2: đường của c2", s2Used ? "#cde7be" : "#f2eee5");
 
-      // Draw 10 Isometric Nodes
-      const drawLaptop = (id, x, y, label, ip, fill) => {
+      const onNode = (g, id) => { g.addEventListener("click", () => { state.selectedItem = { kind: "node", id }; renderInspector(); }); nodesG.appendChild(g); };
+      const laptop = (id, x, y, label, fill) => {
         const g = svgEl("g", { transform: `translate(${x}, ${y})`, class: "node-clickable" });
-        g.appendChild(svgEl("polygon", { points: "-30,11 0,-3 34,11 4,25", fill: "#e8e2d5", stroke: "#24201c", "stroke-width": "1.5" }));
-        g.appendChild(svgEl("polygon", { points: "-22,4 -22,-22 8,-33 8,-7", fill, stroke: "#24201c", "stroke-width": "1.5" }));
-        g.appendChild(svgEl("rect", { x: "-38", y: "29", width: "78", height: "18", rx: "5", fill: "#fcfaf5", stroke: "#24201c", "stroke-width": "1.2" }));
-        const tx = svgEl("text", { x: "1", y: "41", "text-anchor": "middle", "font-size": "9.5", "font-weight": "700", fill: "#24201c", "font-family": "monospace" });
-        tx.textContent = `${label} • ${ip}`;
-        g.appendChild(tx);
-        g.addEventListener("click", () => { state.selectedItem = { kind: "node", id }; renderOverviewInspector(t); });
-        nodesG.appendChild(g);
+        g.appendChild(svgEl("polygon", { points: "-30,11 0,-3 34,11 4,25", fill: "#e8e2d5", stroke: "#24201c", "stroke-width": 1.5 }));
+        g.appendChild(svgEl("polygon", { points: "-22,4 -22,-22 8,-33 8,-7", fill, stroke: "#24201c", "stroke-width": 1.5 }));
+        g.appendChild(svgEl("rect", { x: -38, y: 29, width: 78, height: 18, rx: 5, fill: "#fcfaf5", stroke: "#24201c", "stroke-width": 1.2 }));
+        const t = svgEl("text", { x: 1, y: 41, "text-anchor": "middle", "font-size": 9.5, "font-weight": 700, fill: "#24201c", "font-family": "monospace" }); t.textContent = label; g.appendChild(t);
+        onNode(g, id);
       };
-      const drawSwitch = (id, x, y, label, bf, tf, sc = "#24201c") => {
+      const sw = (id, x, y, label, bf, tf, sc) => {
         const g = svgEl("g", { transform: `translate(${x}, ${y})`, class: "node-clickable" });
-        g.appendChild(svgEl("polygon", { points: "0,-23 28,-10 28,12 0,25 -28,12 -28,-10", fill: bf, stroke: sc, "stroke-width": "1.6" }));
-        g.appendChild(svgEl("polygon", { points: "0,-23 28,-10 0,3 -28,-10", fill: tf, stroke: sc, "stroke-width": "1.2" }));
-        const tx = svgEl("text", { x: "0", y: "15", "text-anchor": "middle", "font-size": "10.5", "font-weight": "700", fill: "#24201c", "font-family": "monospace" });
-        tx.textContent = label;
-        g.appendChild(tx);
-        g.addEventListener("click", () => { state.selectedItem = { kind: "node", id }; renderOverviewInspector(t); });
-        nodesG.appendChild(g);
+        g.appendChild(svgEl("polygon", { points: "0,-23 28,-10 28,12 0,25 -28,12 -28,-10", fill: bf, stroke: sc || "#24201c", "stroke-width": 1.6 }));
+        g.appendChild(svgEl("polygon", { points: "0,-23 28,-10 0,3 -28,-10", fill: tf, stroke: sc || "#24201c", "stroke-width": 1.2 }));
+        const t = svgEl("text", { x: 0, y: 15, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, fill: "#24201c", "font-family": "monospace" }); t.textContent = label; g.appendChild(t);
+        onNode(g, id);
       };
-      const drawServer = (id, x, y, label, ip) => {
+      const server = (id, x, y, label, ip) => {
         const g = svgEl("g", { transform: `translate(${x}, ${y})`, class: "node-clickable" });
-        g.appendChild(svgEl("path", { d: "M -22,-16 L -22,15 A 22 9 0 0 0 22,15 L 22,-16 Z", fill: "#d8cbf2", stroke: "#24201c", "stroke-width": "1.5" }));
-        g.appendChild(svgEl("ellipse", { cx: "0", cy: "-16", rx: "22", ry: "9", fill: "#ece5fa", stroke: "#24201c", "stroke-width": "1.5" }));
-        const t1 = svgEl("text", { x: "0", y: "7", "text-anchor": "middle", "font-size": "10", "font-weight": "700", fill: "#24201c", "font-family": "monospace" });
-        t1.textContent = label;
-        g.appendChild(t1);
-        g.appendChild(svgEl("rect", { x: "-40", y: "26", width: "80", height: "18", rx: "5", fill: "#fcfaf5", stroke: "#24201c", "stroke-width": "1.2" }));
-        const t2 = svgEl("text", { x: "0", y: "38", "text-anchor": "middle", "font-size": "9", "font-weight": "700", fill: "#24201c", "font-family": "monospace" });
-        t2.textContent = `${ip}:8000`;
-        g.appendChild(t2);
-        g.addEventListener("click", () => { state.selectedItem = { kind: "node", id }; renderOverviewInspector(t); });
-        nodesG.appendChild(g);
+        g.appendChild(svgEl("path", { d: "M -22,-16 L -22,15 A 22 9 0 0 0 22,15 L 22,-16 Z", fill: "#d8cbf2", stroke: "#24201c", "stroke-width": 1.5 }));
+        g.appendChild(svgEl("ellipse", { cx: 0, cy: -16, rx: 22, ry: 9, fill: "#ece5fa", stroke: "#24201c", "stroke-width": 1.5 }));
+        const t1 = svgEl("text", { x: 0, y: 7, "text-anchor": "middle", "font-size": 10, "font-weight": 700, fill: "#24201c", "font-family": "monospace" }); t1.textContent = label; g.appendChild(t1);
+        g.appendChild(svgEl("rect", { x: -40, y: 26, width: 80, height: 18, rx: 5, fill: "#fcfaf5", stroke: "#24201c", "stroke-width": 1.2 }));
+        const t2 = svgEl("text", { x: 0, y: 38, "text-anchor": "middle", "font-size": 9, "font-weight": 700, fill: "#24201c", "font-family": "monospace" }); t2.textContent = `${ip}:8000`; g.appendChild(t2);
+        onNode(g, id);
       };
+      laptop("c1", 80, 128, "c1 • .1.10", "#b7daf5");
+      laptop("c2", 80, 290, "c2 • .2.10", "#d8cbf2");
+      sw("gw", 224, 218, "gw", "#f7f3ea", "#e8e2d5");
+      sw("fw", 320, 218, "fw", "#f4c68b", "#fae0be");
+      sw("l1", 418, 218, "l1", "#cde7be", "#e5f3dc");
+      sw("s1", 520, 114, "s1", "#f4c68b", "#fae2c3");
+      sw("s2", 520, 322, "s2", s2Used ? "#cde7be" : "#e8e2d5", s2Used ? "#e5f3dc" : "#f5f1e8", s2Used ? "#24201c" : "#8a8275");
+      sw("l2", 624, 218, "l2", "#cde7be", "#e5f3dc");
+      server("a1", 760, 128, "AI a1", ".3.11");
+      server("a2", 760, 290, "AI a2", ".3.12");
 
-      drawLaptop("c1", 80, 128, "c1", ".1.10", "#b7daf5");
-      drawLaptop("c2", 80, 290, "c2", ".2.10", "#d8cbf2");
-      drawSwitch("gw", 224, 218, "gw", "#f7f3ea", "#e8e2d5");
-      drawSwitch("fw", 320, 218, "fw", "#f4c68b", "#fae0be");
-      drawSwitch("l1", 418, 218, "l1", "#cde7be", "#e5f3dc");
-      drawSwitch("s1", 520, 114, "s1", s1Cong ? "#f3a198" : "#f4c68b", s1Cong ? "#fad0cb" : "#fae2c3");
-      drawSwitch("s2", 520, 322, "s2", s2Act ? "#cde7be" : "#e8e2d5", s2Act ? "#e5f3dc" : "#f5f1e8", s2Act ? "#24201c" : "#8a8275");
-      drawSwitch("l2", 624, 218, "l2", "#cde7be", "#e5f3dc");
-      drawServer("a1", 760, 128, "AI a1", ".3.11");
-      drawServer("a2", 760, 290, "AI a2", ".3.12");
-
-      // Animated traffic particles only when telemetry is verified & active
-      if (activeAnim && t) {
-        const r1 = [[112, 132], [224, 218], [320, 218], [418, 218], [520, 114], [624, 218], [736, 132]];
-        const r2 = s2Act
-          ? [[112, 294], [224, 218], [320, 218], [418, 218], [520, 322], [624, 218], [736, 294]]
-          : [[112, 294], [224, 218], [320, 218], [418, 218], [520, 114], [624, 218], [736, 294]];
-
-        const spd = s1Cong ? 0.14 : 0.28;
-        const perClient = Math.max(1, Math.min(4, Math.ceil(t.concurrency / 2)));
-        for (let i = 0; i < perClient; i++) {
-          const p = i / perClient;
-          const e1 = svgEl("circle", { r: "5", fill: s1Cong ? "#d94c3d" : "#3b82f6", stroke: "#24201c", "stroke-width": "1.2" });
-          pktsG.appendChild(e1);
-          ovPackets.push({ el: e1, route: r1, t: p, speed: spd });
-
-          const er1 = svgEl("circle", { r: "4.2", fill: "#22c55e", stroke: "#24201c", "stroke-width": "1.1" });
-          pktsG.appendChild(er1);
-          ovPackets.push({ el: er1, route: [...r1].reverse(), t: (p + 0.5) % 1, speed: spd * 0.92 });
-
-          if (t.concurrency >= 2) {
-            const e2 = svgEl("circle", { r: "5", fill: (!s2Act && s1Cong) ? "#d94c3d" : "#8b5cf6", stroke: "#24201c", "stroke-width": "1.2" });
-            pktsG.appendChild(e2);
-            ovPackets.push({ el: e2, route: r2, t: (p + 0.18) % 1, speed: spd });
-
-            const er2 = svgEl("circle", { r: "4.2", fill: "#22c55e", stroke: "#24201c", "stroke-width": "1.1" });
-            pktsG.appendChild(er2);
-            ovPackets.push({ el: er2, route: [...r2].reverse(), t: (p + 0.68) % 1, speed: spd * 0.92 });
-          }
+      if (anim && run.payload && run.payload.config) {
+        const cfg = run.payload.config, nc = cfg.network.clients.length, ns = cfg.network.servers.length;
+        const pos = { c1: [112, 132], c2: [112, 294], a1: [736, 132], a2: [736, 294] };
+        for (let i = 0; i < cfg.workload.concurrency; i++) {
+          const c = cfg.network.clients[i % nc].name, s = cfg.network.servers[i % ns].name;
+          const spine = profile === "B" && c === "c2" ? [520, 322] : [520, 114];
+          const route = [pos[c], [224, 218], [320, 218], [418, 218], spine, [624, 218], pos[s]];
+          const color = c === "c1" ? "#3b82f6" : "#8b5cf6";
+          const fwd = svgEl("circle", { r: 5, fill: color, stroke: "#24201c", "stroke-width": 1.2 });
+          const back = svgEl("circle", { r: 4.2, fill: "#22c55e", stroke: "#24201c", "stroke-width": 1.1 });
+          pktsG.appendChild(fwd); pktsG.appendChild(back);
+          ovPackets.push({ el: fwd, route, t: i / cfg.workload.concurrency, speed: 0.22 });
+          ovPackets.push({ el: back, route: route.slice().reverse(), t: (i / cfg.workload.concurrency + 0.5) % 1, speed: 0.2 });
         }
       }
-
-      renderOverviewInspector(t);
     }
 
-    function renderOverviewInspector(t) {
+    const NODE_INFO = {
+      c1: ["c1 (client 1)", "10.18.1.10/24 • gateway 10.18.1.1"],
+      c2: ["c2 (client 2)", "10.18.2.10/24 • gateway 10.18.2.1"],
+      gw: ["gw (gateway)", "10.18.1.1, 10.18.2.1, 10.18.254.1/30"],
+      fw: ["fw (firewall)", "FORWARD cho phép TCP/8000 và 5201–5208 • 10.18.3.1/24"],
+      l1: ["l1 (leaf1)", "Open vSwitch, luật OpenFlow tĩnh theo profile"],
+      s1: ["s1 (spine1)", "Liên kết lên leaf: 25 Mbit/s cấu hình, 1 ms, hàng đợi 100 gói"],
+      s2: ["s2 (spine2)", "Liên kết lên leaf: 25 Mbit/s cấu hình, 1 ms, hàng đợi 100 gói"],
+      l2: ["l2 (leaf2)", "Open vSwitch, nối a1 và a2"],
+      a1: ["a1 (AI server 1)", "10.18.3.11:8000 • máy chủ suy luận giả lập"],
+      a2: ["a2 (AI server 2)", "10.18.3.12:8000 • máy chủ suy luận giả lập"],
+    };
+    function renderInspector() {
       const sel = state.selectedItem;
-      const titleEl = document.getElementById("insp-title");
-      const subEl = document.getElementById("insp-subtitle");
-      const badgeEl = document.getElementById("insp-badge");
-      const rowsEl = document.getElementById("insp-rows");
-
-      const nodeMeta = {
-        c1: ["c1 (Client 1)", "IP: 10.18.1.10/24 • Subnet c1 → s1"],
-        c2: ["c2 (Client 2)", "IP: 10.18.2.10/24 • Subnet c2 → s1(A) / s2(B)"],
-        gw: ["gw (Gateway)", "Biên 100 Mbps / 0 ms"],
-        fw: ["fw (Firewall)", "FORWARD ALLOW TCP/8000 & 5201–5208"],
-        l1: ["l1 (Leaf 1)", "Open vSwitch 3.3.9 • Static OpenFlow"],
-        s1: ["s1 (Spine 1)", "Uplink 25 Mbps / 1 ms • Queue 100 pkts"],
-        s2: ["s2 (Spine 2)", "Uplink 25 Mbps / 1 ms • Queue 100 pkts"],
-        l2: ["l2 (Leaf 2)", "Open vSwitch 3.3.9 • Server Leaf"],
-        a1: ["a1 (AI Server 1)", "IP: 10.18.3.11:8000 • Service delay 5 ms"],
-        a2: ["a2 (AI Server 2)", "IP: 10.18.3.12:8000 • Service delay 5 ms"],
-      };
-
-      if (sel.kind === "node" && nodeMeta[sel.id]) {
-        titleEl.textContent = nodeMeta[sel.id][0];
-        subEl.textContent = nodeMeta[sel.id][1];
-      } else {
-        const isSpineLink = sel.id.includes("s1") || sel.id.includes("s2");
-        titleEl.textContent = `Link ${sel.id}`;
-        subEl.textContent = isSpineLink ? "Capacity một chiều: 25 Mbps • Delay: 1 ms" : "Capacity biên: 100 Mbps • Delay: 0 ms";
+      if (sel.kind === "node") { $("insp-title").textContent = NODE_INFO[sel.id][0]; $("insp-subtitle").textContent = NODE_INFO[sel.id][1]; }
+      else {
+        const spine = /s[12]/.test(sel.id);
+        $("insp-title").textContent = "Liên kết " + sel.id;
+        $("insp-subtitle").textContent = spine ? "Cấu hình tc: 25 Mbit/s mỗi chiều, 1 ms (chưa đo kiểm runtime)" : "Cấu hình tc: 100 Mbit/s, 0 ms";
       }
-
-      const isCong = t && (sel.id.includes("s1") ? t.s1_util_pct > 85 : false);
-      badgeEl.textContent = !t ? "NO DATA" : (isCong ? "CONGESTED" : "HEALTHY");
-      badgeEl.style.backgroundColor = !t ? "#eae4d7" : (isCong ? "#fde4e1" : "#cde7be");
-
+      const f = focusRun(), m = metricsData(f), md = m ? m.data : null;
       const rows = [
-        ["run_id", t ? t.run_id : EMPTY_TEXT],
-        ["Số mẫu hợp lệ", t ? String(t.sample_count) : EMPTY_TEXT],
-        ["Goodput chiều s2c", t ? fmt(t.resp_s2c_mbps, "Mbps") : EMPTY_TEXT],
-        ["Goodput chiều c2s", t ? fmt(t.req_c2s_mbps, "Mbps") : EMPTY_TEXT],
-        ["Utilization s1 / s2", t ? `${t.s1_util_pct.toFixed(1)}% / ${t.s2_util_pct.toFixed(1)}%` : EMPTY_TEXT],
-        ["load_sustained", t ? String(t.load_sustained) : EMPTY_TEXT],
+        ["run", f ? short(f.job_id, 12) : EMPTY],
+        ["Mẫu hợp lệ (sau warmup)", m ? String(m.validity.sample_count) : EMPTY],
+        ["Goodput s2c (cả run)", md ? fmt(md.goodput.resp_s2c_mbps, "Mbit/s") : EMPTY],
+        ["Goodput c2s (cả run)", md ? fmt(md.goodput.req_c2s_mbps, "Mbit/s") : EMPTY],
+        ["Server service mean", md ? fmt(md.server_service_mean_ms, "ms") : EMPTY],
+        ["load_sustained", m ? String(m.load_sustained) : EMPTY],
+        ["Số đo theo liên kết", "chờ telemetry TV3"],
       ];
-      rowsEl.innerHTML = rows.map(([k, v]) => `<div class="flex justify-between gap-2"><span class="text-[#665f55]">${k}</span><span class="font-mono-tech font-semibold text-right">${v}</span></div>`).join("");
+      $("insp-rows").innerHTML = rows.map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><span class="font-mono-tech">${esc(v)}</span></div>`).join("");
+      $("ov-tv3-alert").innerHTML = tv3Summary(f);
+    }
+    function tv3Line(label, res) {
+      if (!res) return `<div><b>${label}:</b> ${EMPTY}</div>`;
+      if (res.data_status !== "ready") return `<div><b>${label}:</b> ${esc(res.data_status)}${res.reason ? " — " + esc(res.reason) : ""}</div>`;
+      const items = Array.isArray(res.data) ? res.data : [res.data];
+      if (!items.length) return `<div><b>${label}:</b> TV3 xác nhận không có mục nào.</div>`;
+      return `<div><b>${label}:</b><pre class="whitespace-pre-wrap">${esc(JSON.stringify(res.data, null, 2))}</pre></div>`;
+    }
+    function tv3Summary(run) {
+      if (!run) return EMPTY;
+      const t = state.tv3[run.job_id];
+      if (!t) return "Đang tải...";
+      const note = t.alerts && t.alerts.data_status === "dependency_unavailable" ? `<div class="text-[#665f55] mt-1">TV3 chưa cấu hình provider; giao diện không tự suy ra cảnh báo.</div>` : "";
+      return tv3Line("Cảnh báo", t.alerts) + tv3Line("Khuyến nghị", t.recommendations) + note;
+    }
 
-      const alertEl = document.getElementById("ov-tv3-alert");
-      if (!t) {
-        alertEl.textContent = EMPTY_TEXT;
-      } else if (t.s1_util_pct > 85 && t.s2_util_pct < 20) {
-        alertEl.innerHTML = `<b class="text-[#b82b1d]">[WARNING] Link l1-s1 bão hòa (${t.s1_util_pct.toFixed(1)}%).</b> Nhánh s2 còn dư 100%. TV3 khuyến nghị xác nhận chuyển sang <b>Profile B</b> ở màn hình Điều chỉnh &amp; Compare.`;
-      } else if (t.s1_util_pct > 85 && t.s2_util_pct > 85) {
-        alertEl.innerHTML = `<b class="text-[#b82b1d]">[CRITICAL] Cả 2 Spine đều bão hòa.</b> Không hứa Profile B giải quyết hết nghẽn (ràng buộc N18-031).`;
-      } else {
-        alertEl.innerHTML = `<b class="text-[#2b5926]">[OK] Không phát hiện điểm nghẽn.</b> Lưu lượng nằm trong ngưỡng an toàn của cấu hình hiện tại.`;
+    function renderExperiment() {
+      const sel = $("exp-config-select");
+      const opts = state.configs.map((c) => `<option value="${esc(c.config_record_id)}">${esc(c.config_id)} v${esc(c.version)} • ${esc(c.config.run_kind)} • ${esc(c.config.workload.concurrency)} luồng • ${esc(short(c.workload_config_hash, 8))}</option>`);
+      sel.innerHTML = opts.length ? opts.join("") : `<option value="">Chưa có cấu hình nào trên server</option>`;
+      if (!state.configs.some((c) => c.config_record_id === state.selectedConfigId)) state.selectedConfigId = state.configs.length ? state.configs[0].config_record_id : null;
+      if (state.selectedConfigId) sel.value = state.selectedConfigId;
+      const rec = state.configs.find((c) => c.config_record_id === state.selectedConfigId);
+      const info = rec && state.configInfo[rec.config_record_id];
+      if (rec && !info) describeConfig(rec);
+      const n = state.network;
+      $("exp-config-detail").innerHTML = rec ? `
+        <div class="kv"><span>config_record_id</span><span>${esc(short(rec.config_record_id, 16))}</span></div>
+        <div class="kv"><span>workload hash (schema 2)</span><span>${esc(short(rec.workload_config_hash, 16))}</span></div>
+        <div class="kv"><span>Kích thước req / resp</span><span>${esc(rec.config.workload.req_size_bytes)} B / ${esc(rec.config.workload.resp_size_bytes)} B</span></div>
+        <div class="kv"><span>Tốc độ mỗi luồng</span><span>${esc(rec.config.workload.rate_rps_per_flow)} req/s</span></div>
+        <div class="kv"><span>Tải đưa vào (ứng dụng)</span><span>${info ? (info.error ? esc(info.error) : esc(loadLine(info))) : "đang tính..."}</span></div>
+        <div class="kv"><span>Cửa sổ</span><span>warmup ${esc(rec.config.execution.warmup_sec)} s + đo ${esc(rec.config.execution.duration_sec)} s</span></div>
+        <div class="kv"><span>Profile testbed hiện tại</span><span>${n && n.available ? esc(n.profile) : "testbed chưa chạy"}</span></div>` : "Chưa có cấu hình. Tạo ở khung bên dưới.";
+
+      const r = activeRun();
+      $("exp-run-id-label").textContent = r ? `Run ${r.job_id} • profile ${r.payload.profile} • ${runConcurrency(r)} luồng • ${runConfigId(r)}` : "Chưa có lượt nào đang chạy.";
+      $("exp-status-pill").textContent = r ? (r.cancel_requested && !TERMINAL.includes(r.state) ? r.state + " (đã yêu cầu huỷ)" : r.state).toUpperCase() : "IDLE";
+      const order = ["queued", "preparing", "running", "finalizing", "terminal"];
+      const stopped = r && (TERMINAL.includes(r.state) || r.state === "recovery_required");
+      const cur = r ? (stopped ? 4 : r.state === "cancelling" ? 2 : order.indexOf(r.state)) : -1;
+      document.querySelectorAll(".state-box").forEach((box, idx) => {
+        box.style.backgroundColor = !r ? "#f7f3ea" : idx < cur ? "#cde7be" : idx === cur ? (r.state === "failed" || r.state === "recovery_required" ? "#f3a198" : r.state === "succeeded" ? "#cde7be" : "#f4c68b") : "#f7f3ea";
+      });
+      $("exp-terminal-label").textContent = stopped ? r.state : "kết thúc";
+      $("exp-elapsed").textContent = r ? `Tạo lúc ${r.created_utc} • cập nhật ${r.updated_utc}${!stopped ? ` • đã ${Math.max(0, Math.round((Date.now() - Date.parse(r.created_utc)) / 1000))} s` : ""}` : "—";
+      $("exp-recovery").classList.toggle("hidden", !(r && r.state === "recovery_required"));
+
+      const card = $("exp-result-card");
+      if (stopped) {
+        const m = state.metrics[r.job_id];
+        const md = m && m.data_status === "ready" ? m.data : null;
+        card.innerHTML = `
+          <div><b>${esc(r.state)}</b> • run ${esc(r.job_id)}</div>
+          ${r.error ? `<div class="text-[#b82b1d]">Lỗi: ${esc(r.error.code)} — ${esc(r.error.message)}</div>` : ""}
+          <div>runner status: ${esc(r.result ? r.result.status : "—")} • load_sustained: ${esc(r.result ? r.result.load_sustained : "—")} • request OK ${esc(r.result ? r.result.ok_requests : "—")}/${esc(r.result ? r.result.total_requests : "—")}</div>
+          <div>cleanup verified: ${esc(r.cleanup ? r.cleanup.verified : "—")} • artifact: ${esc(r.artifacts.length)}</div>
+          ${md ? `<div>App mean/P95: ${fmt(md.app_response_mean_ms, "ms")} / ${fmt(md.app_response_p95_ms, "ms")} • phần dư mean ${fmt(md.network_residual_est_mean_ms, "ms")} • goodput s2c ${fmt(md.goodput.resp_s2c_mbps, "Mbit/s")}</div>` : `<div>Metrics: ${esc(m ? m.data_status + (m.reason ? " (" + m.reason + ")" : "") : r.state === "recovery_required" ? "chưa tải — chờ xác nhận phục hồi" : "đang tải")}</div>`}`;
+      } else if (r) {
+        card.textContent = "Đang chờ worker. Trạng thái cập nhật qua SSE; tải lại trang không huỷ run.";
       }
     }
 
-    // =========================================================================
-    // 5. SCREEN 3: MONITORING & LIVE RIBBON MAP + CHARTS
-    // =========================================================================
-    let latChart = null;
-    let utilChart = null;
-
-    function renderMonitorScreen() {
-      const t = getCurrentTelemetry();
-      document.getElementById("mon-src-label").textContent = state.apiMode === "live" ? "Backend FastAPI (TV3)" : "Fixture (Minh họa)";
-      document.getElementById("mon-ts-label").textContent = t ? t.ts_utc : EMPTY_TEXT;
-      document.getElementById("mon-live-stats").innerHTML = t
-        ? `<span><b>${t.concurrency}</b> flows</span><span><b>${fmt(t.resp_s2c_mbps, "Mbps")}</b> s2c</span><span><b>${fmt(t.app_response_p95_ms, "ms")}</b> P95</span>`
-        : `<span>${EMPTY_TEXT}</span>`;
-
-      // Render Ribbon Map
-      const ribG = document.getElementById("mon-ribbons");
-      const boxG = document.getElementById("mon-boxes");
-      ribG.innerHTML = "";
-      boxG.innerHTML = "";
-
-      const s1Cong = t && t.s1_util_pct > 85;
-      const s2Act = t && t.profile === "B" && t.concurrency >= 2;
-      const ribbons = [
-        ["M 210 95 C 300 95, 310 95, 390 95", t ? "#cbd5e1" : "#e5dfd3", t ? 12 : 3],
-        [s2Act ? "M 210 195 C 300 195, 310 195, 390 195" : "M 210 195 C 300 195, 310 105, 390 105", t ? "#cbd5e1" : "#e5dfd3", t ? 12 : 3],
-        ["M 600 95 C 680 95, 690 95, 765 95", s1Cong ? "#f3a198" : "#c4b5fd", t ? 14 : 3],
-        [s2Act ? "M 600 195 C 680 195, 690 195, 765 195" : "M 600 105 C 680 105, 690 195, 765 195", s1Cong ? "#f3a198" : "#c4b5fd", t ? 14 : 3],
-      ];
-      ribbons.forEach(([d, col, w]) => ribG.appendChild(svgEl("path", { d, stroke: col, "stroke-width": w, fill: "none", opacity: "0.8" })));
-
-      const mkBox = (x, y, w, h, title, sub, stroke = "#2e2a25", fill = "#fcfaf5") => {
-        const g = svgEl("g", { transform: `translate(${x}, ${y})` });
-        g.appendChild(svgEl("rect", { width: w, height: h, rx: "8", fill, stroke, "stroke-width": "1.4" }));
-        const t1 = svgEl("text", { x: "12", y: "22", "font-size": "11", "font-weight": "700", fill: "#24201c", "font-family": "monospace" });
-        t1.textContent = title;
-        g.appendChild(t1);
-        const t2 = svgEl("text", { x: "12", y: "41", "font-size": "9.8", fill: "#665f55", "font-family": "monospace" });
-        t2.textContent = sub;
-        g.appendChild(t2);
-        boxG.appendChild(g);
-      };
-
-      mkBox(30, 65, 180, 56, "c1 • 10.18.1.10", t ? `${Math.ceil(t.concurrency / 2)} flows • c2s ${fmt(t.req_c2s_mbps / 2, "M")}` : EMPTY_TEXT);
-      mkBox(30, 165, 180, 56, "c2 • 10.18.2.10", t ? `${Math.floor(t.concurrency / 2)} flows • c2s ${fmt(t.req_c2s_mbps / 2, "M")}` : EMPTY_TEXT);
-      mkBox(390, 65, 210, 56, "s1 (Spine 1 • 25 Mbps)", t ? `Util: ${t.s1_util_pct.toFixed(1)}%` : EMPTY_TEXT, s1Cong ? "#b82b1d" : "#2e2a25", s1Cong ? "#fff1f0" : "#fcfaf5");
-      mkBox(390, 165, 210, 56, "s2 (Spine 2 • 25 Mbps)", t ? `Util: ${t.s2_util_pct.toFixed(1)}%` : EMPTY_TEXT);
-
-      // AI Server cards with Busy/Free slot grid
-      [0, 1].forEach((idx) => {
-        const y = idx === 0 ? 60 : 160;
-        const busy = t ? Math.min(12, Math.ceil(t.concurrency / 2) * 2) : 0;
-        const g = svgEl("g", { transform: `translate(765, ${y})` });
-        g.appendChild(svgEl("rect", { width: "285", height: "66", rx: "8", fill: "#fcfaf5", stroke: "#2e2a25", "stroke-width": "1.4" }));
-        const t1 = svgEl("text", { x: "12", y: "20", "font-size": "11", "font-weight": "700", fill: "#24201c", "font-family": "monospace" });
-        t1.textContent = `ai-server-a${idx + 1} (.3.1${idx + 1}:8000)`;
-        g.appendChild(t1);
-        for (let k = 0; k < 12; k++) {
-          g.appendChild(svgEl("rect", { x: 12 + k * 15, y: 29, width: 11, height: 10, rx: "2", fill: k < busy ? "#3b82f6" : "#fcfaf5", stroke: k < busy ? "#1d4ed8" : "#cbd5e1", "stroke-width": "1" }));
-        }
-        const t2 = svgEl("text", { x: "12", y: "55", "font-size": "9.5", fill: "#665f55", "font-family": "monospace" });
-        t2.textContent = t ? `${busy}/12 slots • svc ${t.server_service_mean_ms} ms • P95 ${t.app_response_p95_ms} ms` : EMPTY_TEXT;
-        g.appendChild(t2);
-        boxG.appendChild(g);
-      });
-
-      // Charts (Chart.js)
-      const labels = ["t-25s", "t-20s", "t-15s", "t-10s", "t-5s", "now"];
-      const appSeries = t ? [0.92, 0.96, 1.0, 1.03, 0.98, 1.0].map((m) => +(t.app_response_mean_ms * m).toFixed(2)) : [];
-      const resSeries = t ? [0.91, 0.95, 1.0, 1.04, 0.98, 1.0].map((m) => +(t.network_residual_est_mean_ms * m).toFixed(2)) : [];
-
-      if (latChart) latChart.destroy();
-      latChart = new Chart(document.getElementById("chart-latency"), {
-        type: "line",
-        data: {
-          labels,
-          datasets: [
-            { label: "app_response_ms", data: appSeries, borderColor: "#24201c", backgroundColor: "#24201c", tension: 0.25 },
-            { label: "network_residual_est_ms", data: resSeries, borderColor: "#3b82f6", backgroundColor: "#3b82f6", tension: 0.25 },
-          ],
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } },
-      });
-
-      if (utilChart) utilChart.destroy();
-      utilChart = new Chart(document.getElementById("chart-util"), {
-        type: "bar",
-        data: {
-          labels: ["Spine 1 (l1-s1)", "Spine 2 (l1-s2)"],
-          datasets: [
-            { label: "Link Utilization (%)", data: t ? [t.s1_util_pct, t.s2_util_pct] : [0, 0], backgroundColor: [s1Cong ? "#d94c3d" : "#8cc474", "#8b5cf6"] },
-          ],
-        },
-        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 110 } }, plugins: { legend: { display: false } } },
-      });
-
-      document.getElementById("mon-alert-detail").innerHTML = document.getElementById("ov-tv3-alert").innerHTML;
+    function renderDraft() {
+      document.querySelectorAll(".new-flow-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.flows) === state.draft.flows));
+      $("new-template").value = state.draft.template;
+      renderButtons();
     }
 
-    // =========================================================================
-    // 6. SCREEN 4: COMPARE TABLE & PAIR VALIDATION (R2-01)
-    // =========================================================================
-    function renderCompareTable() {
-      const a = state.cmpA;
-      const b = state.cmpB;
-      if (a) document.getElementById("cmp-meta-a").textContent = `${a.run_id} | Profile ${a.profile} | mẫu=${a.sample_count} | nguồn=${a.data_source}`;
-      if (b) document.getElementById("cmp-meta-b").textContent = `${b.run_id} | Profile ${b.profile} | mẫu=${b.sample_count} | nguồn=${b.data_source}`;
-      if (!a || !b) return;
+    let latChart = null;
+    function renderMonitor() {
+      const n = state.network, profile = n && n.available ? n.profile : null;
+      const f = activeRun() && !TERMINAL.includes(activeRun().state) ? activeRun() : focusRun();
+      $("mon-profile").textContent = profile || "testbed chưa chạy";
+      $("mon-run").textContent = f ? `${short(f.job_id, 12)} (${f.state})` : "—";
+      const m = metricsData(f), md = m ? m.data : null;
+      $("mon-live-stats").innerHTML = f
+        ? `<span><b>${esc(runConcurrency(f))}</b> luồng</span><span>s2c <b>${md ? fmt(md.goodput.resp_s2c_mbps, "Mbit/s") : "—"}</b></span><span>P95 <b>${md ? fmt(md.app_response_p95_ms, "ms") : "—"}</b></span>`
+        : `<span>${EMPTY}</span>`;
 
+      const ribG = $("mon-ribbons"), boxG = $("mon-boxes");
+      ribG.innerHTML = boxG.innerHTML = "";
+      const cfg = f && f.payload ? f.payload.config : null;
+      const count = { c1: 0, c2: 0, a1: 0, a2: 0, s1: 0, s2: 0 };
+      if (cfg) {
+        for (let i = 0; i < cfg.workload.concurrency; i++) {
+          const c = cfg.network.clients[i % cfg.network.clients.length].name, s = cfg.network.servers[i % cfg.network.servers.length].name;
+          const runProfile = f.payload.profile;
+          count[c]++; count[s]++; count[runProfile === "B" && c === "c2" ? "s2" : "s1"]++;
+        }
+      }
+      const y = { c1: 95, c2: 195, s1: 95, s2: 195, a1: 95, a2: 195 };
+      const ribbonProfile = f && f.payload ? f.payload.profile : profile;
+      if (cfg) {
+        ["c1", "c2"].forEach((c) => {
+          if (!count[c]) return;
+          const sp = ribbonProfile === "B" && c === "c2" ? "s2" : "s1";
+          ribG.appendChild(svgEl("path", { d: `M 210 ${y[c]} C 300 ${y[c]}, 310 ${y[sp]}, 390 ${y[sp]}`, stroke: c === "c1" ? "#93c5fd" : "#c4b5fd", "stroke-width": 4 + 3 * count[c], fill: "none", opacity: 0.8 }));
+        });
+        ["s1", "s2"].forEach((sp) => {
+          if (!count[sp]) return;
+          ["a1", "a2"].forEach((s) => { if (count[s]) ribG.appendChild(svgEl("path", { d: `M 600 ${y[sp]} C 680 ${y[sp]}, 690 ${y[s]}, 765 ${y[s]}`, stroke: "#cbd5e1", "stroke-width": 4 + 2 * Math.min(count[sp], count[s]), fill: "none", opacity: 0.8 })); });
+        });
+      }
+      const box = (x, yy, w, title, sub) => {
+        const g = svgEl("g", { transform: `translate(${x}, ${yy})` });
+        g.appendChild(svgEl("rect", { width: w, height: 56, rx: 8, fill: "#fcfaf5", stroke: "#2e2a25", "stroke-width": 1.4 }));
+        const t1 = svgEl("text", { x: 12, y: 22, "font-size": 11, "font-weight": 700, fill: "#24201c", "font-family": "monospace" }); t1.textContent = title; g.appendChild(t1);
+        const t2 = svgEl("text", { x: 12, y: 41, "font-size": 9.8, fill: "#665f55", "font-family": "monospace" }); t2.textContent = sub; g.appendChild(t2);
+        boxG.appendChild(g);
+      };
+      box(30, 67, 180, "c1 • 10.18.1.10", cfg ? `${count.c1} luồng` : EMPTY);
+      box(30, 167, 180, "c2 • 10.18.2.10", cfg ? `${count.c2} luồng` : EMPTY);
+      box(390, 67, 210, "s1 (spine1)", cfg ? `${count.s1} luồng đi qua` : EMPTY);
+      box(390, 167, 210, "s2 (spine2)", cfg ? `${count.s2} luồng đi qua` : EMPTY);
+      box(765, 67, 285, "a1 • 10.18.3.11:8000", cfg ? `${count.a1} luồng được gán (round robin)` : EMPTY);
+      box(765, 167, 285, "a2 • 10.18.3.12:8000", cfg ? `${count.a2} luồng được gán (round robin)` : EMPTY);
+
+      const series = state.runs.filter((r) => r.state === "succeeded" && metricsData(r)).slice(0, 10).reverse();
+      $("chart-latency-empty").classList.toggle("hidden", series.length > 0);
+      if (latChart) { latChart.destroy(); latChart = null; }
+      if (series.length && window.Chart) {
+        latChart = new Chart($("chart-latency"), {
+          type: "bar",
+          data: {
+            labels: series.map((r) => `${short(r.job_id, 6)} ${r.payload.profile}/${runConcurrency(r)}`),
+            datasets: [
+              { label: "app_response P95 (ms)", data: series.map((r) => metricsData(r).data.app_response_p95_ms), backgroundColor: "#24201c" },
+              { label: "network_residual_est mean (ms)", data: series.map((r) => metricsData(r).data.network_residual_est_mean_ms), backgroundColor: "#3b82f6" },
+            ],
+          },
+          options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { position: "bottom" } } },
+        });
+      }
+      const t = f && state.tv3[f.job_id];
+      $("mon-telemetry").innerHTML = !f ? EMPTY : !t ? "Đang tải..." : tv3Line("Telemetry", t.telemetry);
+      $("mon-alert-detail").innerHTML = tv3Summary(f);
+    }
+
+    function renderCompare() {
+      const n = state.network;
+      $("op-current").textContent = n && n.available ? `profile ${n.profile} • session ${n.session_id} • hash ${short(n.config_hash, 12)}` : "testbed chưa chạy";
+      $("op-actor").value = state.actor;
+      const ops = state.operations;
+      $("op-audit-cnt").textContent = `${ops.length} bản ghi`;
+      $("op-audit-list").innerHTML = ops.length ? ops.map((o) => {
+        const p = o.payload || {}, res = o.result || {};
+        const before = res.before ? res.before.profile : null, after = res.after ? res.after.profile : null;
+        const color = o.state === "succeeded" ? "#cde7be" : o.state === "failed" || o.state === "recovery_required" ? "#fde4e1" : "#fef3db";
+        return `<div class="p-1.5 rounded border border-[#d9d1c3]" style="background:${color}">
+          <b>[${esc(o.kind.toUpperCase())}${p.decision ? " " + esc(p.decision) : ""}]</b> ${esc(o.state)} • actor=${esc(p.actor)}${p.profile ? " • profile " + esc(p.profile) : ""}
+          ${before || after ? ` • trước ${esc(before || "?")} → sau ${esc(after || "?")}` : ""} • ${esc(o.created_utc)} • ${esc(short(o.job_id, 8))}
+          ${o.error ? `<div class="text-[#b82b1d]">${esc(o.error.code)}: ${esc(o.error.message)}</div>` : ""}</div>`;
+      }).join("") : `<div class="text-[#665f55]">Chưa có thao tác nào.</div>`;
+      const lo = state.lastOperation;
+      if (lo) $("op-last").textContent = `Thao tác gần nhất: ${lo.kind}${lo.payload && lo.payload.decision ? " " + lo.payload.decision : ""} • ${lo.state} • ${short(lo.job_id, 8)}${lo.error ? " • " + lo.error.code : ""}`;
+
+      const ok = state.runs.filter((r) => r.state === "succeeded");
+      const fill = (id, profile) => {
+        const sel = $(id), prev = sel.value;
+        const list = ok.filter((r) => r.payload.profile === profile);
+        sel.innerHTML = list.length ? list.map((r) => `<option value="${esc(r.job_id)}">${esc(short(r.job_id, 10))} • ${esc(runConfigId(r))} • ${esc(runConcurrency(r))} luồng • ${esc(r.created_utc.slice(0, 19))}</option>`).join("") : `<option value="">Chưa có run profile ${profile} thành công</option>`;
+        if (list.some((r) => r.job_id === prev)) sel.value = prev;
+      };
+      fill("cmp-run-a", "A"); fill("cmp-run-b", "B");
+    }
+
+    function renderCompareTable(a, b) {
+      const ma = metricsData(a), mb = metricsData(b);
       const reasons = [];
-      if (a.data_source !== "real" || b.data_source !== "real") reasons.push("Đang dùng dữ liệu minh họa (fixture) — không xuất thành kết quả nghiệm thu.");
-      if (a.config_id !== b.config_id) reasons.push(`Lệch config_id (${a.config_id} vs ${b.config_id}).`);
-      if (a.config_hash !== b.config_hash) reasons.push(`Lệch config_hash (${a.config_hash} vs ${b.config_hash}).`);
-      if (a.load_sustained !== true || b.load_sustained !== true) reasons.push("Chưa đạt load_sustained=true ở cả hai lượt.");
-      if (a.profile === b.profile) reasons.push(`Trùng Profile ${a.profile}.`);
-
-      const banner = document.getElementById("cmp-pair-banner");
+      if (!ma || !mb) reasons.push("Thiếu metrics ready của một trong hai run.");
+      if (ma && mb && ma.workload_config_hash !== mb.workload_config_hash) reasons.push("Khác workload hash.");
+      if (!(a.result && a.result.load_sustained === true && b.result && b.result.load_sustained === true)) reasons.push("Chưa đạt load_sustained=true ở cả hai run.");
+      if (ma && mb && !(ma.validity.measurement_window_complete && mb.validity.measurement_window_complete)) reasons.push("Cửa sổ đo chưa đủ.");
+      const banner = $("cmp-pair-banner");
       banner.classList.remove("hidden");
       banner.style.backgroundColor = reasons.length ? "#fde4e1" : "#e5f3dc";
-      banner.textContent = reasons.length
-        ? "Điều kiện ghép cặp chưa đạt nghiệm thu: " + reasons.join(" ")
-        : `Đạt đủ điều kiện ghép cặp A/B: cùng config_id (${a.config_id}), cùng config_hash (${a.config_hash}), load_sustained=true.`;
-
-      const rowSpec = [
-        ["App Response Mean (ms)", a.app_response_mean_ms, b.app_response_mean_ms],
-        ["App Response P95 — nearest-rank (ms)", a.app_response_p95_ms, b.app_response_p95_ms],
-        ["Server Service Mean (ms)", a.server_service_mean_ms, b.server_service_mean_ms],
-        ["Phần dư ước lượng mạng Mean (ms)", a.network_residual_est_mean_ms, b.network_residual_est_mean_ms],
-        ["Goodput chiều s2c — Response (Mbps)", a.resp_s2c_mbps, b.resp_s2c_mbps],
-        ["Goodput chiều c2s — Request (Mbps)", a.req_c2s_mbps, b.req_c2s_mbps],
+      banner.textContent = reasons.length ? "Cặp chưa đủ điều kiện so sánh: " + reasons.join(" ") : "Cặp hợp lệ về workload hash, load_sustained và cửa sổ đo. Điều kiện mạng tương đương vẫn do TV3 xác minh.";
+      const da = ma ? ma.data : {}, db = mb ? mb.data : {};
+      const rows = [
+        ["App response mean (ms)", da.app_response_mean_ms, db.app_response_mean_ms],
+        ["App response P95, nearest-rank (ms)", da.app_response_p95_ms, db.app_response_p95_ms],
+        ["Server service mean (ms)", da.server_service_mean_ms, db.server_service_mean_ms],
+        ["Phần dư ước lượng mean (ms)", da.network_residual_est_mean_ms, db.network_residual_est_mean_ms],
+        ["Goodput s2c (Mbit/s)", da.goodput && da.goodput.resp_s2c_mbps, db.goodput && db.goodput.resp_s2c_mbps],
+        ["Goodput c2s (Mbit/s)", da.goodput && da.goodput.req_c2s_mbps, db.goodput && db.goodput.req_c2s_mbps],
+        ["Mẫu hợp lệ", ma && ma.validity.sample_count, mb && mb.validity.sample_count],
       ];
-
-      document.getElementById("cmp-tbody").innerHTML = rowSpec.map(([name, v1, v2]) => {
-        const hasBoth = v1 !== null && v1 !== undefined && v2 !== null && v2 !== undefined;
-        const delta = hasBoth ? (v2 - v1) : null;
-        const pct = hasBoth && v1 !== 0 ? ((v2 - v1) / Math.abs(v1)) * 100 : null;
-        return `<tr>
-          <td class="p-2.5 font-medium">${name}</td>
-          <td class="p-2.5 text-right font-mono-tech">${fmt(v1)}</td>
-          <td class="p-2.5 text-right font-mono-tech">${fmt(v2)}</td>
-          <td class="p-2.5 text-right font-mono-tech">${delta !== null ? `${delta >= 0 ? "+" : ""}${delta.toFixed(2)}` : EMPTY_TEXT}</td>
-          <td class="p-2.5 text-right font-mono-tech">${pct !== null ? `${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%` : EMPTY_TEXT}</td>
-        </tr>`;
+      $("cmp-tbody").innerHTML = rows.map(([name, x, y]) => {
+        const both = Number.isFinite(x) && Number.isFinite(y);
+        return `<tr><td class="p-2.5">${esc(name)}</td><td class="p-2.5 text-right font-mono-tech">${fmt(x)}</td><td class="p-2.5 text-right font-mono-tech">${fmt(y)}</td><td class="p-2.5 text-right font-mono-tech">${both ? (y - x >= 0 ? "+" : "") + (y - x).toFixed(2) : EMPTY}</td></tr>`;
       }).join("");
     }
 
-    // =========================================================================
-    // 7. SCREEN 5: HISTORY & REPLAY
-    // =========================================================================
+    function renderOffline() {
+      const a = state.offline.a, b = state.offline.b;
+      const meta = (p) => p ? `${p.label} • profile ${p.profile} • ${p.concurrency} luồng • nguồn ${p.data_source}` : "—";
+      $("cmp-meta-a").textContent = meta(a); $("cmp-meta-b").textContent = meta(b);
+      const rows = [["App mean (ms)", "avg_app_rtt_ms"], ["Phần dư mean (ms)", "avg_net_rtt_ms"], ["Phần dư P95 (ms)", "p95_net_rtt_ms"], ["Service mean (ms)", "avg_service_ms"], ["Goodput s2c ước lượng (Mbit/s)", "throughput_mbps"], ["Goodput c2s ước lượng (Mbit/s)", "req_c2s_mbps"], ["Tỷ lệ OK (%)", "ok_rate_pct"]];
+      $("cmp-offline-tbody").innerHTML = (a || b) ? rows.map(([n, k]) => `<tr><td class="p-2">${n}</td><td class="p-2 text-right font-mono-tech">${fmt(a && a[k])}</td><td class="p-2 text-right font-mono-tech">${fmt(b && b[k])}</td></tr>`).join("") : "";
+    }
+
     function renderHistory() {
-      const q = document.getElementById("hist-search").value.trim().toLowerCase();
-      const pf = document.getElementById("hist-filter-profile").value;
-      const filtered = state.history.filter((r) => {
-        if (pf !== "ALL" && r.profile !== pf) return false;
-        if (q && !(`${r.run_id} ${r.config_id} ${r.config_hash}`).toLowerCase().includes(q)) return false;
-        return true;
-      });
-
-      const tbody = document.getElementById("hist-tbody");
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-[#665f55] font-mono-tech">${EMPTY_TEXT}</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map((r) => `<tr>
-        <td class="p-2.5 font-mono-tech font-semibold">${r.run_id}</td>
-        <td class="p-2.5 font-mono-tech">${r.profile}</td>
-        <td class="p-2.5 font-mono-tech">${r.concurrency}</td>
-        <td class="p-2.5 font-mono-tech">${r.config_hash}</td>
-        <td class="p-2.5 font-mono-tech">${String(r.load_sustained)}</td>
-        <td class="p-2.5 font-mono-tech">${fmt(r.app_response_p95_ms, "ms")} / ${fmt(r.network_residual_est_mean_ms, "ms")}</td>
-        <td class="p-2.5 font-mono-tech">${r.raw_sha256}</td>
-        <td class="p-2.5 text-right space-x-1">
-          <button class="hist-view-btn sketch-btn px-2 py-0.5 text-[11px] bg-[#fcfaf5]" data-id="${r.run_id}">Xem JSON</button>
-          <button class="hist-replay-btn sketch-btn px-2 py-0.5 text-[11px] bg-[#cde7be] font-semibold" data-id="${r.run_id}">Phát lại</button>
-        </td>
-      </tr>`).join("");
-
-      tbody.querySelectorAll(".hist-view-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = state.history.find((x) => x.run_id === btn.dataset.id);
-          const box = document.getElementById("hist-detail-box");
-          box.classList.remove("hidden");
-          box.textContent = JSON.stringify(item, null, 2);
-        });
-      });
-      tbody.querySelectorAll(".hist-replay-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const item = state.history.find((x) => x.run_id === btn.dataset.id);
-          state.viewMode = "REPLAY";
-          state.replayRun = item;
-          updateGlobalBanner();
-          switchScreen("overview");
-          showToast(`Đang phát lại lượt đã lưu: ${item.run_id}`);
-        });
-      });
+      const q = $("hist-search").value.trim().toLowerCase(), pf = $("hist-filter-profile").value;
+      const list = state.runs.filter((r) => (pf === "ALL" || r.payload.profile === pf) && (!q || `${r.job_id} ${runConfigId(r)}`.toLowerCase().includes(q)));
+      $("hist-tbody").innerHTML = list.length ? list.map((r) => {
+        const m = metricsData(r);
+        return `<tr>
+          <td class="p-2.5 font-mono-tech font-semibold">${esc(short(r.job_id, 12))}</td>
+          <td class="p-2.5 font-mono-tech">${esc(r.created_utc.slice(0, 19))}</td>
+          <td class="p-2.5 font-mono-tech">${esc(r.state)}</td>
+          <td class="p-2.5 font-mono-tech">${esc(r.payload.profile)}</td>
+          <td class="p-2.5 font-mono-tech">${esc(runConcurrency(r))}</td>
+          <td class="p-2.5 font-mono-tech">${esc(runConfigId(r))}</td>
+          <td class="p-2.5 font-mono-tech">${esc(r.result ? r.result.load_sustained : "—")}</td>
+          <td class="p-2.5 font-mono-tech">${m ? `${fmt(m.data.app_response_p95_ms, "ms")} / ${fmt(m.data.network_residual_est_mean_ms, "ms")}` : r.state === "succeeded" ? "mở chi tiết" : "—"}</td>
+          <td class="p-2.5 text-right whitespace-nowrap">
+            <button class="hist-view-btn sketch-btn px-2 py-0.5 text-[11px] bg-[#fcfaf5]" data-id="${esc(r.job_id)}">Chi tiết</button>
+            <button class="hist-replay-btn sketch-btn px-2 py-0.5 text-[11px] bg-[#cde7be] font-semibold" data-id="${esc(r.job_id)}" ${r.state === "succeeded" ? "" : "disabled"}>Phát lại</button>
+          </td></tr>`;
+      }).join("") : `<tr><td colspan="9" class="p-4 text-center text-[#665f55] font-mono-tech">${state.conn.status === "ready" || state.conn.status === "degraded" ? "Chưa có run nào." : "Chưa kết nối backend."}</td></tr>`;
+    }
+    async function showHistoryDetail(id) {
+      const r = state.runs.find((x) => x.job_id === id);
+      if (!r) return;
+      if (r.state === "succeeded") await loadMetrics(r);
+      const m = state.metrics[r.job_id];
+      const box = $("hist-detail-box");
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="text-sm font-bold">Run ${esc(r.job_id)}</div>
+        <div class="text-xs"><b>Artifacts</b> (tải về sẽ kiểm SHA-256 trong trình duyệt):</div>
+        <div class="text-xs font-mono-tech space-y-1">${r.artifacts.length ? r.artifacts.map((a) => `
+          <div class="flex flex-wrap items-center gap-2"><button class="art-dl-btn sketch-btn px-2 py-0.5 bg-[#fcfaf5]" data-run="${esc(r.job_id)}" data-art="${esc(a.artifact_id)}">Tải</button>
+          ${esc(a.name)} • ${esc(a.size_bytes)} B • ${esc(a.status)} • sha256 ${esc(short(a.sha256, 16))} <span id="art-${esc(a.artifact_id)}"></span></div>`).join("") : "Không có artifact."}</div>
+        <details class="text-xs"><summary class="cursor-pointer font-bold">JSON của run</summary><pre class="whitespace-pre-wrap font-mono-tech bg-[#f7f3ea] p-2 rounded">${esc(JSON.stringify(r, null, 2))}</pre></details>
+        <details class="text-xs"><summary class="cursor-pointer font-bold">Metrics (${esc(m ? m.data_status : "chưa tải")})</summary><pre class="whitespace-pre-wrap font-mono-tech bg-[#f7f3ea] p-2 rounded">${esc(JSON.stringify(m || null, null, 2))}</pre></details>`;
+      box.querySelectorAll(".art-dl-btn").forEach((b) => b.addEventListener("click", () => downloadArtifact(b.dataset.run, b.dataset.art)));
+      renderHistory();
     }
 
-    // =========================================================================
-    // 8. EXPERIMENT RUNNER SIMULATION & F5 RECOVERY
-    // =========================================================================
-    let expTimer = null;
-
-    function updateExperimentConfigUI() {
-      const isLow = document.getElementById("exp-config-select").value === "pilot_low_v1";
-      const reqB = isLow ? 1024 : 2048;
-      const respB = isLow ? 31744 : 63488;
-      const rps = isLow ? 6.0 : 8.6;
-      const c2s = (state.flows * rps * reqB * 8) / 1e6;
-      const s2c = (state.flows * rps * respB * 8) / 1e6;
-      document.getElementById("exp-cfg-hash").textContent = isLow ? "91bc44d2a10f" : "43a1a60d5cc8";
-      document.getElementById("exp-cur-profile").textContent = state.profile;
-      document.getElementById("exp-load-c2s").textContent = `${c2s.toFixed(2)} Mbps`;
-      document.getElementById("exp-load-s2c").textContent = `${s2c.toFixed(2)} Mbps`;
-      document.querySelectorAll(".exp-flow-btn").forEach((b) => b.classList.toggle("active", Number(b.dataset.flows) === state.flows));
+    function renderAll() {
+      renderConn(); renderBanner();
+      if (state.screen === "overview") renderOverview();
+      if (state.screen === "experiment") renderExperiment();
+      if (state.screen === "monitor") renderMonitor();
+      if (state.screen === "compare") renderCompare();
+      if (state.screen === "history") renderHistory();
+      renderButtons();
     }
-
-    function renderActiveRunUI() {
-      const r = state.activeRun;
-      const phases = ["prepare", "warmup", "measurement", "draining"];
-      document.querySelectorAll(".phase-box").forEach((box) => {
-        const idx = phases.indexOf(box.dataset.phase);
-        const cur = r ? phases.indexOf(r.phase) : -1;
-        box.style.backgroundColor = r && idx < cur ? "#cde7be" : (r && idx === cur ? "#f4c68b" : "#f7f3ea");
-      });
-      if (!r) {
-        document.getElementById("exp-status-pill").textContent = "IDLE";
-        document.getElementById("exp-progress-bar").style.width = "0%";
-        document.getElementById("btn-exp-start").disabled = false;
-        document.getElementById("btn-exp-cancel").disabled = true;
-        return;
-      }
-      document.getElementById("exp-run-id-label").textContent = `Run đang hoạt động: ${r.run_id} (Profile ${r.profile}, ${r.flows} flows)`;
-      document.getElementById("exp-status-pill").textContent = r.phase.toUpperCase();
-      document.getElementById("exp-progress-bar").style.width = `${r.progress}%`;
-      document.getElementById("btn-exp-start").disabled = true;
-      document.getElementById("btn-exp-cancel").disabled = false;
-    }
-
-    function startExperimentRun() {
-      if (state.activeRun) return;
-      const runId = `run_p${state.profile}_f${state.flows}_${Date.now().toString().slice(-5)}`;
-      state.activeRun = { run_id: runId, profile: state.profile, flows: state.flows, phase: "prepare", progress: 15 };
-      persistState();
-      renderActiveRunUI();
-
-      const steps = [
-        { phase: "warmup", progress: 40 },
-        { phase: "measurement", progress: 75 },
-        { phase: "draining", progress: 95 },
-      ];
-      let i = 0;
-      clearInterval(expTimer);
-      expTimer = setInterval(() => {
-        if (!state.activeRun) { clearInterval(expTimer); return; }
-        if (i < steps.length) {
-          state.activeRun.phase = steps[i].phase;
-          state.activeRun.progress = steps[i].progress;
-          persistState();
-          renderActiveRunUI();
-          i++;
-        } else {
-          clearInterval(expTimer);
-          const done = state.activeRun;
-          state.activeRun = null;
-          persistState();
-          renderActiveRunUI();
-          document.getElementById("exp-result-card").innerHTML = `<div><b>Hoàn tất ${done.run_id}</b> (Profile ${done.profile}, ${done.flows} flows) — load_sustained: <b>true</b>, status: <b>OK</b>.</div>`;
-          showToast(`Hoàn tất lượt thực nghiệm ${done.run_id}`);
-        }
-      }, 900);
-    }
-
-    // =========================================================================
-    // 9. NAVIGATION, BANNERS & EVENTS
-    // =========================================================================
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add("hidden"), 3200);
-    }
-
-    function updateGlobalBanner() {
-      const b = document.getElementById("global-banner");
-      const txt = document.getElementById("global-banner-text");
-      const retry = document.getElementById("btn-banner-retry");
-      const exitRep = document.getElementById("btn-exit-replay");
-      retry.classList.add("hidden");
-      exitRep.classList.add("hidden");
-
-      if (state.uxState === "disconnected") {
-        b.classList.remove("hidden");
-        b.style.backgroundColor = "#fde4e1";
-        txt.textContent = "MẤT KẾT NỐI BACKEND: Dữ liệu trực tiếp tạm dừng, hoạt họa đã ngắt để tránh hiển thị sai.";
-        retry.classList.remove("hidden");
-      } else if (state.uxState === "stale") {
-        b.classList.remove("hidden");
-        b.style.backgroundColor = "#fef3db";
-        txt.textContent = "DỮ LIỆU QUÁ CŨ (STALE > 30s): Hoạt họa đã tạm dừng, vui lòng làm mới phiên đo.";
-        retry.classList.remove("hidden");
-      } else if (state.viewMode === "REPLAY" && state.replayRun) {
-        b.classList.remove("hidden");
-        b.style.backgroundColor = "#ede9fe";
-        txt.textContent = `CHẾ ĐỘ PHÁT LẠI (REPLAY): Đang xem lượt đã lưu ${state.replayRun.run_id} (Profile ${state.replayRun.profile}).`;
-        exitRep.classList.remove("hidden");
-      } else {
-        b.classList.add("hidden");
-      }
-    }
-
     function switchScreen(sc) {
       state.screen = sc;
       ["overview", "experiment", "monitor", "compare", "history"].forEach((s) => {
-        document.getElementById(`screen-${s}`).classList.toggle("hidden", s !== sc);
-        document.getElementById(`tab-${s}`).classList.toggle("active", s === sc);
+        $(`screen-${s}`).classList.toggle("hidden", s !== sc);
+        $(`tab-${s}`).classList.toggle("active", s === sc);
       });
-      if (sc === "overview") renderOverviewTopology();
-      if (sc === "experiment") { updateExperimentConfigUI(); renderActiveRunUI(); }
-      if (sc === "monitor") renderMonitorScreen();
-      if (sc === "compare") renderCompareTable();
-      if (sc === "history") renderHistory();
-    }
-
-    function renderAudit() {
-      document.getElementById("op-audit-cnt").textContent = `${state.auditLog.length} bản ghi`;
-      const el = document.getElementById("op-audit-list");
-      if (!state.auditLog.length) {
-        el.innerHTML = `<div class="text-[#665f55]">Chưa có quyết định Apply/Ignore nào.</div>`;
-        return;
-      }
-      el.innerHTML = state.auditLog.slice().reverse().map((x) =>
-        `<div class="p-1.5 rounded border border-[#d9d1c3] ${x.decision === "apply" ? "bg-[#cde7be]" : "bg-[#eae4d7]"}"><b>[${x.decision.toUpperCase()}]</b> actor=${x.actor} → Profile ${x.target} | changed=${x.changed} (${x.time})</div>`
-      ).join("");
+      renderAll();
     }
 
     function tick(ts) {
-      if (!prevTs) prevTs = ts;
-      const dt = Math.min(0.05, (ts - prevTs) / 1000);
+      const dt = prevTs ? Math.min(0.05, (ts - prevTs) / 1000) : 0;
       prevTs = ts;
-      if (!state.paused && state.screen === "overview" && state.uxState === "normal") {
+      if (state.screen === "overview") {
         for (const p of ovPackets) {
           p.t = (p.t + p.speed * dt) % 1;
           const [x, y] = samplePoly(p.route, p.t);
-          p.el.setAttribute("cx", x.toFixed(1));
-          p.el.setAttribute("cy", y.toFixed(1));
+          p.el.setAttribute("cx", x.toFixed(1)); p.el.setAttribute("cy", y.toFixed(1));
         }
       }
-      animFrame = requestAnimationFrame(tick);
+      requestAnimationFrame(tick);
     }
 
-    // Event Wiring
+    // ------------------------------------------------------------------ modal + events
+    function openModal() {
+      $("api-base-url").value = client.baseUrl;
+      $("api-actor").value = state.actor;
+      $("api-check-result").textContent = state.conn.message;
+      $("api-modal").classList.remove("hidden");
+      $("api-token").focus();
+    }
+    function setActor(v) {
+      v = (v || "").trim().slice(0, 64);
+      if (!v) return;
+      state.actor = v; lsSet(LS.actor, v);
+    }
+
     document.querySelectorAll(".nav-tab").forEach((b) => b.addEventListener("click", () => switchScreen(b.dataset.screen)));
-    document.querySelectorAll(".ux-state-btn").forEach((b) => {
-      b.addEventListener("click", () => {
-        state.uxState = b.dataset.ux;
-        document.querySelectorAll(".ux-state-btn").forEach((x) => x.classList.toggle("active", x === b));
-        updateGlobalBanner();
-        renderOverviewTopology();
+    $("btn-open-api-modal").addEventListener("click", openModal);
+    $("btn-close-api-modal").addEventListener("click", () => $("api-modal").classList.add("hidden"));
+    $("api-modal").addEventListener("keydown", (e) => { if (e.key === "Escape") $("api-modal").classList.add("hidden"); });
+    $("btn-save-api-cfg").addEventListener("click", async () => {
+      const url = $("api-base-url").value.trim();
+      client.setBaseUrl(url); lsSet(LS.base, url);
+      const tok = $("api-token").value.trim();
+      if (tok) client.setToken(tok);
+      $("api-token").value = "";
+      setActor($("api-actor").value);
+      await connect();
+      if (state.conn.status === "ready" || state.conn.status === "degraded") $("api-modal").classList.add("hidden");
+    });
+    $("btn-banner-retry").addEventListener("click", connect);
+    $("btn-exit-replay").addEventListener("click", () => { state.viewMode = "LIVE"; state.replayRunId = null; loadTv3(focusRun()).then(renderAll); renderAll(); });
+    $("btn-ov-pause").addEventListener("click", (e) => { state.paused = !state.paused; e.target.textContent = state.paused ? "Chạy hoạt hoạ" : "Tạm dừng hoạt hoạ"; renderAll(); });
+    $("btn-ov-refresh").addEventListener("click", () => (state.conn.status === "unconfigured" ? openModal() : connect()));
+    $("btn-tb-start").addEventListener("click", actions.tbStart);
+    $("btn-tb-stop").addEventListener("click", actions.tbStop);
+
+    $("exp-config-select").addEventListener("change", (e) => { state.selectedConfigId = e.target.value || null; renderAll(); });
+    $("btn-exp-start").addEventListener("click", actions.startRun);
+    $("btn-exp-cancel").addEventListener("click", actions.cancelRun);
+    $("btn-exp-recovery").addEventListener("click", actions.acknowledge);
+    $("new-template").addEventListener("change", (e) => { state.draft.template = e.target.value; resetDraftId(); });
+    document.querySelectorAll(".new-flow-btn").forEach((b) => b.addEventListener("click", () => { state.draft.flows = Number(b.dataset.flows); resetDraftId(); }));
+    $("new-config-id").addEventListener("input", () => { state.draft.validated = null; renderDraft(); });
+    $("btn-new-validate").addEventListener("click", validateDraft);
+    $("btn-new-save").addEventListener("click", saveDraft);
+
+    $("op-actor").addEventListener("change", (e) => setActor(e.target.value));
+    $("btn-op-apply").addEventListener("click", () => actions.decision("apply"));
+    $("btn-op-ignore").addEventListener("click", () => actions.decision("ignore"));
+    $("btn-op-verify").addEventListener("click", actions.verify);
+    $("btn-cmp-run").addEventListener("click", runCompare);
+    ["a", "b"].forEach((side) => {
+      $("cmp-file-" + side).addEventListener("change", (ev) => {
+        const file = ev.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try { state.offline[side] = CsvPreview.parseCsv(String(reader.result), file.name); }
+          catch (e) { state.offline[side] = null; toast(e.message); }
+          renderOffline();
+        };
+        reader.readAsText(file);
       });
     });
-    document.querySelectorAll(".exp-flow-btn").forEach((b) => {
-      b.addEventListener("click", () => { state.flows = Number(b.dataset.flows); updateExperimentConfigUI(); });
-    });
-    document.getElementById("exp-config-select").addEventListener("change", updateExperimentConfigUI);
-    document.getElementById("btn-exp-start").addEventListener("click", startExperimentRun);
-    document.getElementById("btn-exp-cancel").addEventListener("click", () => {
-      clearInterval(expTimer);
-      state.activeRun = null;
-      persistState();
-      renderActiveRunUI();
-      showToast("Đã hủy lượt thực nghiệm an toàn.");
-    });
 
-    document.getElementById("btn-ov-pause").addEventListener("click", (e) => {
-      state.paused = !state.paused;
-      e.target.textContent = state.paused ? "Play" : "Pause";
-      renderOverviewTopology();
-    });
-    document.getElementById("btn-ov-refresh").addEventListener("click", () => { renderOverviewTopology(); showToast("Đã làm mới dữ liệu topology."); });
-    document.getElementById("btn-banner-retry").addEventListener("click", () => {
-      state.uxState = "normal";
-      document.querySelectorAll(".ux-state-btn").forEach((x) => x.classList.toggle("active", x.dataset.ux === "normal"));
-      updateGlobalBanner();
-      renderOverviewTopology();
-    });
-    document.getElementById("btn-overlay-retry").addEventListener("click", () => document.getElementById("btn-banner-retry").click());
-    document.getElementById("btn-exit-replay").addEventListener("click", () => {
-      state.viewMode = "LIVE";
-      state.replayRun = null;
-      updateGlobalBanner();
-      renderOverviewTopology();
-    });
-
-    // Operator Apply / Ignore / Verify
-    document.getElementById("btn-op-apply").addEventListener("click", async () => {
-      const confirmed = document.getElementById("op-confirm-chk").checked;
-      const actor = document.getElementById("op-actor").value.trim() || "TV2";
-      const target = document.getElementById("op-target-profile").value;
-      if (!confirmed) { showToast("Bị chặn bởi rào chắn E07: Phải tick xác nhận trước khi Apply."); return; }
-      if (state.activeRun) { showToast("Bị chặn: Không được Apply khi workload vẫn đang chạy."); return; }
-      if (state.apiMode === "live") {
-        try { await ApiClient.submitDecision({ decision: "apply", profile: target, confirm: true, actor }); }
-        catch (err) { showToast("Lỗi gọi Backend TV1: " + err.message); return; }
+    $("hist-search").addEventListener("input", renderHistory);
+    $("hist-filter-profile").addEventListener("change", renderHistory);
+    $("hist-tbody").addEventListener("click", async (e) => {
+      const view = e.target.closest(".hist-view-btn"), replay = e.target.closest(".hist-replay-btn");
+      if (view) showHistoryDetail(view.dataset.id);
+      if (replay) {
+        const r = state.runs.find((x) => x.job_id === replay.dataset.id);
+        state.viewMode = "REPLAY"; state.replayRunId = r.job_id;
+        await Promise.all([loadMetrics(r), loadTv3(r)]);
+        switchScreen("overview");
+        toast(`Đang phát lại số đo của run ${short(r.job_id, 12)}.`);
       }
-      state.profile = target;
-      document.getElementById("op-confirm-chk").checked = false;
-      state.auditLog.push({ decision: "apply", actor, target, changed: true, time: new Date().toLocaleTimeString("vi-VN") });
-      persistState();
-      renderAudit();
-      showToast(`Đã Apply sang Profile ${target} thành công.`);
     });
 
-    document.getElementById("btn-op-ignore").addEventListener("click", () => {
-      const actor = document.getElementById("op-actor").value.trim() || "TV2";
-      const target = document.getElementById("op-target-profile").value;
-      state.auditLog.push({ decision: "ignore", actor, target, changed: false, time: new Date().toLocaleTimeString("vi-VN") });
-      persistState();
-      renderAudit();
-      showToast("Đã ghi nhận IGNORE — cấu hình mạng giữ nguyên.");
-    });
-
-    document.getElementById("btn-op-verify").addEventListener("click", () => {
-      switchScreen("experiment");
-      startExperimentRun();
-    });
-
-    // Compare CSV upload & fixture
-    document.getElementById("btn-cmp-load-fixture").addEventListener("click", () => {
-      state.cmpA = FIXTURE_HISTORY[0];
-      state.cmpB = FIXTURE_HISTORY[1];
-      renderCompareTable();
-      showToast("Đã nạp cặp dữ liệu minh họa (Fixture).");
-    });
-    document.getElementById("cmp-file-a").addEventListener("change", (ev) => {
-      const f = ev.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { try { state.cmpA = parseClientRequestsCsv(String(r.result), f.name); renderCompareTable(); } catch (e) { showToast(e.message); } };
-      r.readAsText(f);
-    });
-    document.getElementById("cmp-file-b").addEventListener("change", (ev) => {
-      const f = ev.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { try { state.cmpB = parseClientRequestsCsv(String(r.result), f.name); renderCompareTable(); } catch (e) { showToast(e.message); } };
-      r.readAsText(f);
-    });
-
-    // History filters
-    document.getElementById("hist-search").addEventListener("input", renderHistory);
-    document.getElementById("hist-filter-profile").addEventListener("change", renderHistory);
-
-    // API Modal
-    document.getElementById("btn-open-api-modal").addEventListener("click", () => {
-      document.getElementById("api-mode-select").value = state.apiMode;
-      document.getElementById("api-base-url").value = state.apiBaseUrl;
-      document.getElementById("api-modal").classList.remove("hidden");
-    });
-    document.getElementById("btn-close-api-modal").addEventListener("click", () => document.getElementById("api-modal").classList.add("hidden"));
-    document.getElementById("btn-save-api-cfg").addEventListener("click", () => {
-      state.apiMode = document.getElementById("api-mode-select").value;
-      state.apiBaseUrl = document.getElementById("api-base-url").value.trim() || "/api/v1";
-      const badge = document.getElementById("hdr-source-badge");
-      badge.textContent = state.apiMode === "live" ? "CHẾ ĐỘ THỰC (BACKEND TV1)" : "CHẾ ĐỘ MINH HỌA (FIXTURE)";
-      badge.style.backgroundColor = state.apiMode === "live" ? "#cde7be" : "#f4c68b";
-      document.getElementById("api-modal").classList.add("hidden");
-      renderOverviewTopology();
-      showToast(`Đã chuyển nguồn dữ liệu sang ${state.apiMode.toUpperCase()}.`);
-    });
-
-    // Init
-    renderAudit();
-    renderOverviewTopology();
-    renderHistory();
-    if (state.activeRun) renderActiveRunUI();
-    animFrame = requestAnimationFrame(tick);
+    setInterval(() => {
+      if (state.screen === "experiment") renderExperiment();
+      renderBanner();
+      if (client.hasToken && reconnectDue()) connect();
+    }, 1000);
+    resetDraftId();
+    renderAll();
+    requestAnimationFrame(tick);
+    if (state.activeRunId) toast("Có run đang theo dõi từ lần trước. Nhập token để nối lại.");
+    openModal();
+  })();
   </script>
 </body>
 </html>
