@@ -369,3 +369,10 @@ Môi trường biên tập: macOS, TeX Live 2026/MacTeX (`/Library/TeX/texbin/la
 - Trong bản sao sạch trên macOS với TeX Live 2026, wrapper LaTeX trả mã 1 do không giải mã được stdout. Chạy lại bằng `latexmk -g -pdf -interaction=nonstopmode -halt-on-error main.tex` trả mã 0. Poppler đối chiếu văn bản và ảnh render của cả 57 trang, khớp hoàn toàn với bản PDF bàn giao.
 - Bổ sung chỉ dẫn cho TV4, bản tóm tắt kiểm tra runtime 04/12 và ghi chú tình trạng mới vào review TV3. Dữ liệu cục bộ của VM được giữ cùng log gốc. Các đường dẫn bản mẫu và tài liệu nháp cục bộ trong các mục lịch sử ở trên có thể nằm trong bản lưu dọn repo.
 - Đối chiếu GitHub và `git ls-remote --heads origin` cho thấy repo chỉ có `main`. Hai checkout review cũ đều có commit đã nằm trong lịch sử `main`. Baseline ngoài repo nhóm vẫn chờ TV3 sửa và kiểm chứng. TV4 tiếp tục báo cáo theo [hướng dẫn biên dịch](../B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md).
+
+### N18-007 (TV3, tuần 2) — kịch bản baseline ping/iperf3 (02/12/2026)
+
+- Công cụ: Claude Code (phiên cloud, không có Mininet/Ubuntu VM). Yêu cầu của người dùng: thực hiện W2 của TV3, “Viết script đo ping/iperf3 và lưu kết quả” (`baseline.py`, log).
+- Đã làm: thêm `measurement/baseline.py` (dựa trên `week1_probe.py` và `to_csv.py`, theo protocol metrics-spec §7), `tests/test_baseline.py`, metrics-spec §8.1.
+- Đã kiểm chứng: `python3 -m unittest tests.test_baseline -v` cho kết quả 10/10 OK (runner giả, dữ liệu tổng hợp); `python3 measurement/baseline.py --dry-run` exit 0. Khi chạy cả suite `python3 -m unittest discover -s tests` có 2 lỗi `test_workload.LoopbackRunTests`. Hai lỗi này đã có trước thay đổi, thuộc phần TV2 và chưa điều tra.
+- **Chưa kiểm chứng:** chưa chạy trên Ubuntu VM và chưa có raw đo thật trong `results/raw/`. TV3 cần tự chạy trên VM để có minh chứng N18-007; task chưa được đánh dấu hoàn thành.

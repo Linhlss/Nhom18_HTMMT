@@ -7,7 +7,7 @@
 | Người review | TV1 (công thức, nguồn dữ liệu, chạy lại bài thử) |
 | Phiên bản | **v1.0**, 18/11/2026. Thay bản nháp v0 `Báo cáo Đặc tả Metrics … W1.pdf` (ngoài repo); thay đổi ở [§11](#11-thay-đổi-so-với-bản-nháp-v0) |
 | Trạng thái | **Hoàn thành** — TV1 đã review (theo xác nhận của nhóm trưởng TV1 ngày 18/11/2026) |
-| Mã nguồn | [`measurement/week1_probe.py`](../measurement/week1_probe.py), [`measurement/to_csv.py`](../measurement/to_csv.py), [`tools/stats.py`](../tools/stats.py) |
+| Mã nguồn | [`measurement/week1_probe.py`](../measurement/week1_probe.py), [`measurement/baseline.py`](../measurement/baseline.py) (N18-007), [`measurement/to_csv.py`](../measurement/to_csv.py), [`tools/stats.py`](../tools/stats.py) |
 | Minh chứng | [`evidence/tv3-week1/`](../evidence/tv3-week1/README.md) |
 | Liên quan | [Đặc tả workload](workload-spec.md) (định danh, log ứng dụng), [Bàn giao mạng TV1](network-handoff.md) (capacity link) |
 
@@ -128,6 +128,27 @@ python3 measurement/to_csv.py ping evidence/tv3-week1/<run>/ping-c1-a1.txt --run
 ```
 
 `week1_probe.py` từ chối chạy nếu testbed không ở profile A hoặc đang có lệnh workload khác. Trình tự: (1) `ping -D -n -c 20 -i 0.2 -W 2 10.18.3.11` từ c1 khi chưa có tải; (2) `iperf3 -s -1 -p 5201 -J` trên a1; (3) `iperf3 -c 10.18.3.11 -p 5201 -P 1 -t 10 -O 2 -J` từ c1 — tổng 12 s, đo 10 s sau 2 s bỏ qua; (4) chuyển raw sang CSV.
+
+### 8.1. Kịch bản baseline tuần 2 — `measurement/baseline.py` (N18-007)
+
+Tự động hóa protocol §7 bước 1–2 cho nhiều cặp client→server, chạy được trên profile A hoặc B (ghi `profile` vào mọi CSV).
+
+```bash
+sudo /usr/bin/python3 control/networkctl.py start --profile A
+python3 measurement/baseline.py --dry-run                     # xem trước lệnh, không cần root
+sudo /usr/bin/python3 measurement/baseline.py --label baseline-a        # 4 cặp: ping idle rồi iperf3
+sudo /usr/bin/python3 measurement/baseline.py --label baseline-a-ping --no-iperf3 --pairs c1-a1,c2-a2
+```
+
+- **Thứ tự:** chạy toàn bộ ping (≥ 20 gói, `-i 0.2`, `-D` để có timestamp từng reply) của mọi cặp **trước**, sau đó mới chạy iperf3 lần lượt từng cặp (`-t 10 -O 2 -J`, server `-s -1`). Không chồng ping lên iperf3, không chạy hai iperf3 song song.
+- **Điều kiện chạy:** testbed đang chạy ở profile A/B và không có lệnh `exec` nào khác (`active_commands = 0`), nếu không thì từ chối.
+- **Đầu ra** `results/raw/<UTC>-<label>/`:
+  - `<src>-<dst>/ping-<src>-<dst>.txt`, `iperf3-<src>-<dst>-client.json`, `iperf3-<src>-<dst>-server.json`: raw nguyên văn.
+  - `<src>-<dst>/ping-samples.csv`, `ping-summary.csv`, `iperf3-intervals.csv`, `iperf3-summary.csv`: sinh bằng `to_csv.py`.
+  - `baseline-summary.csv`: một dòng mỗi cặp gồm RTT min/mean/p50/p95/p99/max, loss, goodput iperf3, retransmits, tên + SHA-256 raw và `path_note` (spine theo thiết kế, **không** phải kiểm chứng đường đi). Thiếu dữ liệu thì để ô trống và ghi `value_status=missing`.
+  - `baseline-log.jsonl` (mỗi bước: argv, `started_utc`/`finished_utc`, returncode, SHA-256 raw), `convert-log.jsonl`, `environment.json`, `network-status.json`, `source-manifest.json`, `result.json`, `exit-code.txt`.
+- **Exit 0** chỉ khi mọi ping/iperf3 exit 0, ping nhận đủ N/N, mọi chuyển đổi CSV thành công.
+- Unit test `tests/test_baseline.py` dùng runner giả với dữ liệu tổng hợp. **Kết quả đo thật phải chạy trên Ubuntu VM**, không lấy từ test.
 
 ## 9. Kết quả bài thử tuần 1
 
