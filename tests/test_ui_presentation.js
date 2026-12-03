@@ -14,6 +14,19 @@ test('layout inventory matches the real topology model, including link ordering'
 test('numeric display distinguishes measured zero from missing/nonfinite/string values',()=>{
   assert.equal(V.format(0),'0');for(const value of [null,undefined,NaN,Infinity,'0',false])assert.equal(V.format(value),'—');
 });
+test('link focus isolates exactly that edge and both of its devices, including aliases',()=>{
+  assert.deepEqual(V.focusContext({kind:'link',id:'l1-s1'}),{
+    linkIds:['leaf1-spine1'],nodeIds:['leaf1','spine1'],primaryNode:null});
+});
+test('device focus includes incident edges and neighbors without selecting the entire route',()=>{
+  const focus=V.focusContext({kind:'node',id:'l1'});
+  assert.equal(focus.primaryNode,'leaf1');
+  assert.deepEqual(focus.linkIds,['fw-leaf1','leaf1-spine1','leaf1-spine2']);
+  assert.deepEqual(new Set(focus.nodeIds),new Set(['fw','leaf1','spine1','spine2']));
+  assert.ok(!focus.nodeIds.includes('leaf2'));
+  for(const value of [null,{kind:'node',id:'unknown'},{kind:'link',id:'missing'},{kind:'other',id:'c1'}])
+    assert.deepEqual(V.focusContext(value),{linkIds:[],nodeIds:[],primaryNode:null});
+});
 test('A/B routing respects source client, endpoint order and subsets',()=>{
   assert.deepEqual(V.routes(run()).map(r=>r.spine),['spine1','spine1']);
   assert.deepEqual(V.routes(run('B',4)).map(r=>r.spine),['spine1','spine2','spine1','spine2']);

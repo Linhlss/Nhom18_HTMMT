@@ -46,3 +46,18 @@ button{font:inherit}button:focus-visible{outline:2px solid #376581;outline-offse
 @media(max-width:720px){.header-inner{padding:12px 12px 0;gap:0 8px}.header-tools{gap:7px}.header-tools .button-label{display:none}.api-connect{width:30px;padding:0}.header-tools .icon-only,.header-tools .motion-button{width:30px;height:30px;min-height:30px}.header-tools .connection{display:flex;max-width:65px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nav{gap:6px}.nav button{font-size:12px}.workspace{min-height:calc(100svh - 108px)}.global-banner{padding:9px 12px;font-size:11px;align-items:flex-start}.canvas-notice{position:fixed;bottom:14px;z-index:4;max-width:calc(100vw - 24px);padding:10px 12px;gap:12px}.canvas-notice p{max-width:180px}.canvas-notice .button{font-size:11px;padding:6px 9px}.run-steps{gap:4px}.step{font-size:9px;gap:3px}.step .step-number{width:16px;height:16px;font-size:9px}.metric-card-grid .metric-value{font-size:19px}.metric-card-grid{gap:8px}.history-toolbar{flex-wrap:wrap}.history-toolbar select{min-width:120px}.history-table td{padding:15px 17px}.grid-monitor>.stack{align-items:stretch}.page-heading .heading-actions{max-width:100%}}
 
 #hdr-conn-badge{display:flex}.config-facts>.empty-facts{grid-column:1/-1}
+
+/* Hover/focus is a visual selection, independent of measured traffic and profile. */
+#ov-links>line,#ov-nodes>[data-node],#ov-labels>text{transition:opacity 140ms ease,filter 140ms ease}
+#ov-svg.has-focus #ov-links>line:not(.link-focused){opacity:.22}
+#ov-svg.has-focus #ov-nodes>[data-node]:not(.node-focused):not(.node-related){opacity:.4}
+#ov-svg.has-focus #ov-labels>text:not(.label-focused){opacity:.3}
+#ov-svg.has-focus #ov-nodes>.node-related{opacity:.85}
+#ov-svg #ov-nodes>.node-focused{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 12px #216b93b3)}
+#ov-svg #ov-nodes>.node-focused>rect{fill:#f0f8fd;stroke:#216b93;stroke-width:2.5}
+#ov-svg #ov-nodes>.node-focused>text{fill:#174e6b;font-weight:700}
+#ov-svg #ov-labels>.label-focused{fill:#174e6b;font-weight:700;stroke:#edf6fc;stroke-width:5px}
+#ov-link-focus{filter:drop-shadow(0 0 5px #216b9366)}
+#ov-hover-halo{opacity:.96}
+#ov-svg.has-focus+.telemetry{border-top-color:#216b93;box-shadow:0 10px 28px #173c5c26}
+@media(prefers-reduced-motion:reduce){#ov-links>line,#ov-nodes>[data-node],#ov-labels>text{transition:none}}

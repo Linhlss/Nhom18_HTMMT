@@ -22,6 +22,13 @@
   const ALIAS={l1:'leaf1',l2:'leaf2',s1:'spine1',s2:'spine2'};
   const canonical=id=>String(id||'').split('-').map(n=>ALIAS[n]||n).join('-');
   const link=id=>LINKS.find(x=>x.id===canonical(id));
+  function focusContext(selection){
+    const id=canonical(selection?.id);
+    const links=selection?.kind==='link'?LINKS.filter(l=>l.id===id):
+      selection?.kind==='node'?LINKS.filter(l=>l.a===id||l.b===id):[];
+    return {linkIds:links.map(l=>l.id),nodeIds:[...new Set(links.flatMap(l=>[l.a,l.b]))],
+      primaryNode:selection?.kind==='node'&&links.length?id:null};
+  }
   const numeric=n=>typeof n==='number'&&Number.isFinite(n)?n:null;
   const format=(n,d=1)=>numeric(n)===null?'—':n.toLocaleString('vi-VN',{maximumFractionDigits:d});
   const stateLabel=s=>NAMES[s]||s||'Sẵn sàng';
@@ -103,5 +110,5 @@
     if(a.result?.load_sustained!==true||b.result?.load_sustained!==true)out.push('Tải đầu vào chưa được duy trì ở cả hai lượt.');
     return out;
   }
-  return Object.freeze({LINKS,ACTIVE,canonical,link,numeric,format,stateLabel,busy,followRun,resolveRun,animationAllowed,routes,configuredCapacity,telemetry,reason,pairReasons});
+  return Object.freeze({LINKS,ACTIVE,canonical,link,focusContext,numeric,format,stateLabel,busy,followRun,resolveRun,animationAllowed,routes,configuredCapacity,telemetry,reason,pairReasons});
 });

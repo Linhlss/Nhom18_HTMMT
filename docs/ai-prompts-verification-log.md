@@ -195,3 +195,22 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - Browser/harness riêng: 401, validate/save config, Start/running/Cancel, khóa Apply khi run, buộc Confirm, Apply A→B/audit, Verify/Ignore, reload theo đúng run, recovery/ack. Worker trong bộ nhớ và SQLite tạm; không phải measurement/Mininet. Snapshot cuối xác nhận cancelled + failed/recovery_acknowledged và 3 operation succeeded.
 - Visual QA: năm trang desktop/mobile, không lỗi JS quan sát được; đường 6.8/5.6/9/10.5 và dots lớn hơn theo yêu cầu; thiếu số đo không đổi thành 0. [Báo cáo](ui-enterprise-handoff.md), [evidence](../evidence/ui/2026-12-03-enterprise/README.md).
 - Chưa xác minh: Windows, audit accessibility đầy đủ, collector/Detect/Recommend/Compare TV3 thật và control workflow mới trên VM. Người nhận TV2/TV3/TV4; TV1 duyệt sau review chéo.
+
+
+## 03/12/2026 — UI-CONNECT: khôi phục đăng nhập sau tải lại
+
+- Prompt: ảnh hộp Kết nối backend báo không tới được API. Không sửa code/merge hoặc thay cấu hình dịch vụ.
+- Thực kiểm tra macOS: socket localhost 2222/8080/18080 reachable; `utmctl list` xác nhận đúng VM backend đang chạy; SSH `systemctl is-active nhom18-api nhom18-worker` đều active. Các lệnh exit 0.
+- HTTP: `/health/live` 200; `/health/ready` không token trả 401 thiếu Access-Control-Allow-Origin; có token hiện có của VM trả 200 ready, origin đúng, cursor 266. Backend deploy hiện còn lỗi CORS trên phản hồi xác thực sớm nên browser hiển thị lỗi mạng.
+- Browser: ô token trống; nhập lại token cục bộ hiện có, xác nhận Đã kết nối, modal đóng, 28 run lịch sử; ô nhập token được xóa. Token chỉ ở bộ nhớ, không ghi log/repo; file trung gian 0600 đã xóa.
+- Kết quả chẩn đoán nằm cục bộ `output/ui-integration/reconnect-check.json`. Người nhận: TV2/TV1. Khi deploy backend, cần đưa bản sửa CORS của PR #18 qua review; đợt này không tự deploy hoặc xác nhận nghiệm thu.
+
+
+## 03/12/2026 — UI-HOVER: làm rõ highlight của topology
+
+- Prompt TV1: “hiệu ứng highlight khi mà tôi di chuyển vào vẫn chưa được làm rõ lắm”. Triển khai UI theo yêu cầu trực tiếp, không đóng vai reviewer độc lập cho thay đổi này.
+- File: `he_thong/index.html`, `ui/dashboard.css`, `ui/screens.js`, `ui/presentation.js`, `tests/test_ui_presentation.js`; [minh chứng](../evidence/ui/2026-12-03-hover/README.md).
+- Đường chọn có halo trắng + nét xanh tương phản, nhấn hai thiết bị, làm dịu phần khác; node focus nhấn liên kết trực tiếp; vùng bắt chuột rộng hơn. Đặt lớp sáng dưới icon, giữ nguyên artwork. Cập nhật hover khi đang giữ hộp chi tiết; thêm khoảng đệm rời chuột/Escape.
+- Thực chạy macOS: 16 presentation tests + regression CSV exit 0; Node syntax và git diff --check exit 0. Browser click hai spine, chọn node bằng bàn phím và Escape đạt; console không thấy lỗi JS. Source artwork/API/controller/CSV khớp HEAD.
+- Đã kiểm tra kết nối backend thật sau tải lại; một lần kết nối bị gián đoạn, health có token trả 200 ready, kết nối lại browser đạt. Không điều khiển mạng, không tạo measurements. Token tạm 0600 đã xóa.
+- Chưa xác minh: Windows, review độc lập TV4. Không thay checklist/gate. Bàn giao TV2/TV4 trên nhánh hiện tại; không merge main.
