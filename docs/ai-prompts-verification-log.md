@@ -182,3 +182,16 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - Đã làm: thêm `ui/api-client.js` + `tests/test_ui_api_client.js`; viết lại script `he_thong/index.html` theo API; xoá trang Studio cũ; sửa CORS cho phản hồi lỗi sớm ở `backend/web/api.py` kèm test. `openapi.json` không đổi.
 - Kiểm chứng đã chạy trên macOS: unittest 83 tests OK exit 0; Node CSV preview exit 0; Node API client exit 0. Kiểm thử trình duyệt với harness local (worker giả lập, `data_source=simulated`, không commit, không phải số đo) đi qua 5 màn hình và các ca 401/503/recovery/cancel/double-start. Trong lúc thử phát hiện và sửa 3 lỗi: CORS 401, hiển thị recovery_required, vòng lặp reconnect khi 503.
 - Chưa xác minh: Ubuntu VM thật, ca 409 busy của worker thật, nguồn TV3, Windows/TV4. Chi tiết trong `docs/frontend-integration-report.md`. Chưa có Codex review; không push/merge.
+
+
+## 03/12/2026 — UI-20261203: áp dụng giao diện đã duyệt vào frontend thật
+
+- Người yêu cầu: TV1. Prompt: “áp dụng toàn bộ giao diện này vào frontend thật … giữ nguyên các chức năng và kết nối backend hiện tại”; bổ sung “dày hơn nữa đi”.
+- Codex triển khai UI theo yêu cầu trực tiếp này trên `codex/tv2-enterprise-ui`, base HEAD PR #18 `e8d2647`. Đây không phải review độc lập hoặc nghiệm thu TV4. Không merge/đóng issue/đổi gate.
+- Đầu vào: thiết kế đã duyệt, SVG `code.html`, frontend HTTP/SSE của PR #18 và hợp đồng backend hiện có. Giữ nguyên artwork; dùng bản thiết kế làm trình bày, không nhập fixture/timer sinh số liệu.
+- Thay đổi: `he_thong/index.html`, `ui/dashboard.css`, controller trích xuất `ui/dashboard.js`, render `ui/screens.js`, helper `ui/presentation.js`, `tests/test_ui_presentation.js`, fixture thủ công `tests/ui_contract_server.py`; tài liệu và evidence UI. API client/CSV/action handlers/backend/network/runner không đổi.
+- Verification macOS thực chạy: 83 unit Python exit 0 (15.035 s); 14 presentation tests và CSV regression exit 0; API HTTP/SSE regression exit 0; Node syntax, Python compile, git diff --check exit 0. Một lượt syntax check trỏ nhầm checkout gốc đã báo MODULE_NOT_FOUND; chạy lại từng lệnh đúng worktree đều exit 0. Bộ kiểm tra SVG/ID được chỉnh để bỏ group legend và ID ghép động trước khi xác nhận.
+- Browser/VM thật: ready, 28 run, lọc history, chi tiết/provenance, validate cấu hình, tải artifact có SHA khớp, replay B/pause, đọc metrics A/B và thiếu TV3 provider đúng thực trạng. Token giữ trong bộ nhớ; không vào repo. VM release `429abffb30fd2db8a300a9a16075fbf2b6301c8a`; testbed tắt, không thay profile/chạy workload mới.
+- Browser/harness riêng: 401, validate/save config, Start/running/Cancel, khóa Apply khi run, buộc Confirm, Apply A→B/audit, Verify/Ignore, reload theo đúng run, recovery/ack. Worker trong bộ nhớ và SQLite tạm; không phải measurement/Mininet. Snapshot cuối xác nhận cancelled + failed/recovery_acknowledged và 3 operation succeeded.
+- Visual QA: năm trang desktop/mobile, không lỗi JS quan sát được; đường 6.8/5.6/9/10.5 và dots lớn hơn theo yêu cầu; thiếu số đo không đổi thành 0. [Báo cáo](ui-enterprise-handoff.md), [evidence](../evidence/ui/2026-12-03-enterprise/README.md).
+- Chưa xác minh: Windows, audit accessibility đầy đủ, collector/Detect/Recommend/Compare TV3 thật và control workflow mới trên VM. Người nhận TV2/TV3/TV4; TV1 duyệt sau review chéo.

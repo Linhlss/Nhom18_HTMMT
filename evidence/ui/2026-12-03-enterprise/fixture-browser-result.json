@@ -1,0 +1,41 @@
+{
+  "fixture_only": true,
+  "runs": [
+    {
+      "id": "780524f8865d41fda014950ba5fe92ac",
+      "state": "failed",
+      "config": "ui_recovery",
+      "error": {
+        "code": "recovery_acknowledged",
+        "message": "UI fixture acknowledgement"
+      }
+    },
+    {
+      "id": "dfc8ceb54d374c1a9683e01da8079cde",
+      "state": "cancelled",
+      "config": "ui_contract",
+      "error": null
+    }
+  ],
+  "operations": [
+    {
+      "kind": "decision",
+      "state": "succeeded",
+      "decision": "ignore",
+      "confirmed": false
+    },
+    {
+      "kind": "verify",
+      "state": "succeeded",
+      "decision": null,
+      "confirmed": null
+    },
+    {
+      "kind": "decision",
+      "state": "succeeded",
+      "decision": "apply",
+      "confirmed": true
+    }
+  ],
+  "profile": "B"
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "body": 378,
+    "doc": 378,
+    "header": 378.3999938964844,
+    "internalScroll": [],
+    "route": "#experiment",
+    "width": 390
+  },
+  {
+    "body": 378,
+    "doc": 378,
+    "header": 378.3999938964844,
+    "internalScroll": [],
+    "route": "#monitor",
+    "width": 390
+  },
+  {
+    "body": 378,
+    "doc": 378,
+    "header": 378.3999938964844,
+    "internalScroll": [],
+    "route": "#compare",
+    "width": 390
+  },
+  {
+    "body": 390,
+    "doc": 390,
+    "header": 390.3999938964844,
+    "internalScroll": [],
+    "route": "#history",
+    "width": 390
+  },
+  {
+    "body": 390,
+    "doc": 390,
+    "header": 390.3999938964844,
+    "internalScroll": [],
+    "route": "#overview",
+    "width": 390
+  }
+]
