@@ -214,3 +214,13 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - Thực chạy macOS: 16 presentation tests + regression CSV exit 0; Node syntax và git diff --check exit 0. Browser click hai spine, chọn node bằng bàn phím và Escape đạt; console không thấy lỗi JS. Source artwork/API/controller/CSV khớp HEAD.
 - Đã kiểm tra kết nối backend thật sau tải lại; một lần kết nối bị gián đoạn, health có token trả 200 ready, kết nối lại browser đạt. Không điều khiển mạng, không tạo measurements. Token tạm 0600 đã xóa.
 - Chưa xác minh: Windows, review độc lập TV4. Không thay checklist/gate. Bàn giao TV2/TV4 trên nhánh hiện tại; không merge main.
+
+
+## 03/12/2026 — UI-PUBLISH: push giao diện và dọn nhánh
+
+- Prompt TV1: “đẩy toàn bộ phần giao diện mới và hiệu ứng highlight vừa sửa lên repo … xoá hết các branch không còn tác dụng”.
+- Xuất bản nhánh `codex/tv2-enterprise-ui`, chứa `e924d42` và `5de61ca`; không merge main, không tạo PR triển khai mới. [Biên bản](ui-publication-2026-12-03.md).
+- Trước thao tác: fetch/prune, đọc branch/PR/worktree; chạy lại 16 presentation tests + CSV regression exit 0; diff --check exit 0. UI và UI-1 chỉ thêm cùng file Studio cũ và có cây file giống nhau.
+- Thực hiện: push nhánh mới exit 0; push annotated tags archive/UI-2026-12-03 và archive/UI-1-2026-12-03 exit 0; đóng PR #12 đã bị thay thế, giữ mô tả và thêm nơi phục hồi; xóa atomic ba remote refs UI/UI-1/claude-week1 với SHA lease exit 0; xóa local week1 bằng git branch -d exit 0.
+- Verification GitHub: nhánh mới đúng SHA, còn tám nhánh; ba nhánh đã chọn không còn; tags phục hồi đúng commit; PR #12 closed/unmerged. Giữ các PR #13–#18 và worktree đang dùng, không xóa code chưa tích hợp.
+- Môi trường macOS/Git/GitHub; không thao tác VM. Bàn giao TV2/TV4/TV1; không đổi task/gate hay tự nghiệm thu.

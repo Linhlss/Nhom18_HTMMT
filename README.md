@@ -18,6 +18,8 @@ Prototype giám sát, đánh giá cấu hình mạng Data Center Spine–Leaf ch
 
 **Frontend cập nhật 03/12/2026:** [giao diện năm trang, cách mở và kiểm thử với backend VM](docs/ui-enterprise-handoff.md) · [minh chứng và giới hạn kiểm chứng](evidence/ui/2026-12-03-enterprise/README.md). Giữ các control workflow hiện có; số liệu TV3 chưa có được hiển thị đúng trạng thái.
 
+Bản mới đã có trên nhánh `codex/tv2-enterprise-ui`; xem [biên bản push và dọn nhánh ngày 03/12](docs/ui-publication-2026-12-03.md) trước khi tiếp tục trên máy khác.
+
 ## Gói hạ tầng TV1 → TV2
 
 Đã triển khai topology **10 node**, routing/gateway/firewall, profile A single-path, profile B phân luồng tĩnh qua hai spine và CLI Apply/Ignore có xác nhận. Phần workload, dashboard và monitoring/analysis của TV2–TV3 tiếp tục phát triển trên hạ tầng này.
