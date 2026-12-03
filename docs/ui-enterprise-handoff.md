@@ -1,5 +1,7 @@
 # UI-20261203 — giao diện mới trên frontend tích hợp
 
+> Cập nhật tích hợp 03/12/2026: source chuẩn dùng tiếp là `main`; các tên nhánh/trạng thái dưới đây ghi lại đợt làm trước. Xem [review hợp nhất](review-main-integration-2026-12-03.md) để biết kiểm thử hiện tại và giới hạn VM/TV3.
+
 Ngày 03/12/2026. Nhánh `codex/tv2-enterprise-ui`, dựa trên HEAD PR #18
 `e8d264774db8ee54a30f4ee9ed2e6f444f596ed0`. Triển khai theo yêu cầu trực tiếp của TV1
 áp dụng bản giao diện đã duyệt; chưa thay thế review độc lập/TV4 và chưa merge.

@@ -1,5 +1,7 @@
 # TV2-WEB — bàn giao backend và kết quả xác minh
 
+> Cập nhật tích hợp 03/12/2026: source chuẩn dùng tiếp là `main`; các tên nhánh/trạng thái dưới đây ghi lại đợt làm trước. Xem [review hợp nhất](review-main-integration-2026-12-03.md) để biết kiểm thử hiện tại và giới hạn VM/TV3.
+
 Thực hiện ngày 01/12/2026 theo kế hoạch TV1 duyệt. Code ở [PR #16](https://github.com/Linhlss/Nhom18_HTMMT/pull/16), phụ thuộc [PR #15](https://github.com/Linhlss/Nhom18_HTMMT/pull/15). Đây là kiểm thử của tác giả triển khai; chưa thay review độc lập TV3/TV4 và quyết định merge/task/gate của TV1.
 
 ## Đầu ra

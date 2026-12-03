@@ -1,5 +1,7 @@
 # Báo cáo nối dashboard TV2 với backend web TV2
 
+> Cập nhật tích hợp 03/12/2026: source chuẩn dùng tiếp là `main`; các tên nhánh/trạng thái dưới đây ghi lại đợt làm trước. Xem [review hợp nhất](review-main-integration-2026-12-03.md) để biết kiểm thử hiện tại và giới hạn VM/TV3.
+
 Ngày 02/12/2026, nhánh `claude/tv2-dashboard-integration`, dựa trên `codex/tv2-web-backend` (PR #16) và lấy `he_thong/index.html` từ `tv2-ui` (PR #17). Người triển khai: Claude Code (implementer). Báo cáo này chưa có review của Codex/TV4 và chưa có kết quả chạy trên VM thật.
 
 ## 1. Kết quả chính

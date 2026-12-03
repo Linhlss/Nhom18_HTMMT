@@ -224,3 +224,13 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - Thực hiện: push nhánh mới exit 0; push annotated tags archive/UI-2026-12-03 và archive/UI-1-2026-12-03 exit 0; đóng PR #12 đã bị thay thế, giữ mô tả và thêm nơi phục hồi; xóa atomic ba remote refs UI/UI-1/claude-week1 với SHA lease exit 0; xóa local week1 bằng git branch -d exit 0.
 - Verification GitHub: nhánh mới đúng SHA, còn tám nhánh; ba nhánh đã chọn không còn; tags phục hồi đúng commit; PR #12 closed/unmerged. Giữ các PR #13–#18 và worktree đang dùng, không xóa code chưa tích hợp.
 - Môi trường macOS/Git/GitHub; không thao tác VM. Bàn giao TV2/TV4/TV1; không đổi task/gate hay tự nghiệm thu.
+
+
+## 03/12/2026 — MERGE-20261203: review, hợp nhất main và dọn nhánh
+
+- TV1 yêu cầu trực tiếp review các nhánh, merge bản đầy đủ mới nhất vào main, giữ backend/giao diện, xóa nhánh đã thay thế; không đăng comment GitHub. Quyền merge/cleanup trong phiên này đến từ yêu cầu trực tiếp, không phải AI tự chốt nghiệm thu.
+- Review source 3fac2c8 và các bản #13–#18; #13 adapter được giữ và tăng kiểm tra, #14 runner được thay bản có framing/barrier/cancel/ownership, #17 có blob được import nguyên trước khi nối API/đổi UI. #15/#16/#18 là ancestor của bản đầy đủ. [Báo cáo](review-main-integration-2026-12-03.md).
+- Chạy thực tế: macOS 83 Python + 5 concurrency test exit 0; Ubuntu 24.04 ARM64/Python 3.12.3 83 Python + 5 concurrency test exit 0 trong bản sao /tmp riêng; Node client/CSV/presentation 18 entries exit 0. [Log](../evidence/merge/2026-12-03/README.md).
+- VM chỉ đọc: API ready 200, services active, Profile B/active_commands=0, 29 run; release vẫn 429abff. Bản source mới có fix CORS được unit test trên cả hai OS; không restart/deploy/Apply hoặc chạy benchmark. Không nhận kết quả unit là measurement.
+- Giữ checksum 41 file runtime; commit chuẩn bị tích hợp chỉ thêm docs/evidence. Backup bundle, patch/log đang sửa và checksum 117 file chưa commit ở .local/main-merge-backup-* trước khi cập nhật checkout.
+- Kết luận APPROVE cho hợp nhất source trong phạm vi đã review; không thay TV4/Windows/TV3/full integration QA. Không đổi task/gate hoặc đăng comment/review comment trên GitHub.

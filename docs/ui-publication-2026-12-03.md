@@ -1,5 +1,7 @@
 # UI-PUBLISH-20261203 — đưa giao diện lên GitHub và dọn nhánh
 
+> Cập nhật tích hợp 03/12/2026: source chuẩn dùng tiếp là `main`; các tên nhánh/trạng thái dưới đây ghi lại đợt làm trước. Xem [review hợp nhất](review-main-integration-2026-12-03.md) để biết kiểm thử hiện tại và giới hạn VM/TV3.
+
 Yêu cầu TV1 ngày 03/12/2026: đẩy toàn bộ giao diện mới và highlight lên repo,
 xóa các nhánh không còn tác dụng. Không merge hoặc thay bước nghiệm thu chéo.
 
