@@ -1,0 +1,10 @@
+{
+  "source_head": "e8d264774db8ee54a30f4ee9ed2e6f444f596ed0",
+  "action_handlers_unchanged": true,
+  "api_csv_unchanged": true,
+  "backend_network_unchanged": true,
+  "all_10_svg_node_elements_unchanged_except_data_node_binding": true,
+  "unique_ids": 156,
+  "resolved_literal_bindings": 124,
+  "root_code_html_sha256": "aeb9dc647f4d745c80870b55f175a71908b7074b2e49c10a99ce4f2d02978c18"
+}

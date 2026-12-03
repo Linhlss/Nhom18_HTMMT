@@ -1,0 +1,13 @@
+{
+  "connected": "Đã kết nối",
+  "focusLayerBeforeIcons": ",ov-links,ov-link-focus,ov-packets,ov-labels,ov-nodes,ov-targets",
+  "highlightedDevices": [
+    "leaf1",
+    "spine1"
+  ],
+  "highlightedLinks": [
+    "leaf1-spine1"
+  ],
+  "selected": "leaf1 → spine1",
+  "tokenEmpty": true
+}

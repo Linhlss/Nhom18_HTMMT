@@ -1,0 +1,28 @@
+[Unit]
+Description=Nhom18 unprivileged localhost TV2 web API
+After=nhom18-worker.service
+Wants=nhom18-worker.service
+
+[Service]
+Type=simple
+User=nhom18-api
+Group=nhom18-api
+UMask=0077
+Environment=NHOM18_TOKEN_FILE=/etc/nhom18/api.token
+Environment=NHOM18_DATABASE=/var/lib/nhom18-api/catalog.sqlite3
+Environment=NHOM18_WORKER_SOCKET=/run/nhom18-web/worker.sock
+Environment=NHOM18_RUNS=/var/lib/nhom18-worker/runs
+EnvironmentFile=-/etc/nhom18/api.env
+WorkingDirectory=/opt/nhom18/current
+ExecStart=/opt/nhom18/venv/bin/uvicorn backend.web.api:create_app --factory --host 127.0.0.1 --port 8080 --workers 1 --no-proxy-headers
+Restart=on-failure
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nhom18-api
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

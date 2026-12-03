@@ -16,6 +16,10 @@
 
 Prototype giám sát, đánh giá cấu hình mạng Data Center Spine–Leaf cho lưu lượng AI inference giả lập, dùng Mininet/Open vSwitch trong Ubuntu VM.
 
+**Frontend cập nhật 03/12/2026:** [giao diện năm trang, cách mở và kiểm thử với backend VM](docs/ui-enterprise-handoff.md) · [minh chứng và giới hạn kiểm chứng](evidence/ui/2026-12-03-enterprise/README.md). Giữ các control workflow hiện có; số liệu TV3 chưa có được hiển thị đúng trạng thái.
+
+**Bản tích hợp đầy đủ dùng tiếp trên `main`:** runner, backend Ubuntu, frontend nối API và giao diện/highlight mới. Xem [review và kiểm thử trước merge](docs/review-main-integration-2026-12-03.md) và [hướng dẫn chạy](docs/ui-enterprise-handoff.md). Các nhánh cũ được lưu lịch sử rồi dọn sau khi tích hợp.
+
 ## Gói hạ tầng TV1 → TV2
 
 Đã triển khai topology **10 node**, routing/gateway/firewall, profile A single-path, profile B phân luồng tĩnh qua hai spine và CLI Apply/Ignore có xác nhận. Phần workload, dashboard và monitoring/analysis của TV2–TV3 tiếp tục phát triển trên hạ tầng này.
@@ -73,3 +77,7 @@ sudo /usr/bin/python3 scripts/verify-network.py --label tv2-local
 N18-001 đã được TV4 nghiệm thu theo xác nhận của người dùng ngày 16/11/2026. Các task hạ tầng N18-005/009/013/017/021/025/029/033/037 đã được TV4 review và chuyển **Hoàn thành** theo xác nhận của nhóm trưởng TV1 ngày 18/11/2026; N18-041 vẫn **Đang làm**. G1 đã chốt; các gate sau vẫn phụ thuộc đầu ra tương ứng của cả nhóm. [Bài thử tuần 1](evidence/week1/README.md) được giữ nguyên log gốc.
 
 VM, image, seed, SSH key và runtime không nằm trong Git. Bản kiểm thử trên VM TV1 không thay thế việc TV2 tự chạy lại trên máy của mình. Các phép đo iperf3 trong evidence là kiểm tra hạ tầng, chưa phải kết quả benchmark AI inference.
+
+## Backend web TV2 trong Ubuntu VM
+
+Backend localhost gồm FastAPI không root, worker RPC đặc quyền, Start/Cancel bền vững, lịch sử/artifact/SSE và thao tác operator có Confirm. Xem [hướng dẫn cài đặt và API](docs/web-backend-guide.md), [OpenAPI](backend/openapi.json) và [báo cáo nối dashboard](docs/frontend-integration-report.md). Dashboard `he_thong/index.html` gọi API thật qua SSH tunnel (cách mở ở mục 3 của hướng dẫn); trang Studio minh họa cũ đã bỏ. Nguồn collector/Detect/Recommend/Compare TV3 được giữ theo hợp đồng riêng.

@@ -114,3 +114,123 @@ Các dòng trên tóm tắt yêu cầu và quyết định, không phải bản 
 - Người dùng (nhóm trưởng TV1) xác nhận mọi review tuần 1 đã đạt: TV3 review N18-002, TV1 review N18-003, TV2 review N18-004, TV1 phê duyệt phạm vi/rubric; TV4 review 9 task hạ tầng của TV1. Review được thực hiện ngoài repository; phiên AI chỉ ghi nhận theo xác nhận này, không tự điền thay chữ ký.
 - Tracker: 12 task `Chờ kiểm tra` → `Hoàn thành`; E01, E02, E07 → `Hoàn thành`; giá trị tổng hợp của sheet `Tổng quan` được tính lại từ dữ liệu (13/48 P0) và bật `fullCalcOnLoad` để Excel/LibreOffice tính lại công thức khi mở. Kiểm tra lại bằng so sánh XML: chỉ các ô trạng thái/ghi chú/cờ hoàn thành và giá trị cache của công thức thay đổi; số ô mỗi sheet không đổi.
 - Việc chạy lại bài thử trên máy từng thành viên vẫn để mở, thuộc kiểm tra tái lập (E09).
+
+## Bổ sung ngày 01/12/2026 — sửa lỗi TV2 và đánh giá tích hợp
+
+Yêu cầu trực tiếp của TV1 là sửa các lỗi còn tồn đọng, kiểm tra lại phần TV2 đã làm, đánh giá backend/frontend/kết nối và bộ đo, viết báo cáo chi tiết kèm tỷ lệ phần trăm. Theo yêu cầu mới này, Codex trực tiếp sửa mã trên nhánh `codex/tv2-runner-correctness`. Phần kiểm tra trong lượt này là tự xác minh kỹ thuật của tác giả. TV3/TV4 tiếp tục review độc lập và TV1 quyết định merge/nghiệm thu.
+
+Nguồn ban đầu gồm main e55d0f3, runner ở PR #14 d5cc227, CSV adapter ở PR #13 5166fa5 và HTML ở PR #12 ff8dfe2. Tích hợp các đầu ra vào nhánh sửa, giữ client/server tuần 1, dùng lại Flow/Server/framing và các helper evidence của repo.
+
+Các lỗi đã tái hiện trước khi sửa gồm response 83 byte được ghi OK dù yêu cầu 4096 byte và lịch gửi 50 request/s bị response 100 ms kéo xuống khoảng 10 request/s. Bản sửa kiểm tra ID/size, giữ lịch open-loop, đồng bộ c1/c2, bảo vệ raw, hỗ trợ hủy lượt, ghi config/network state và sửa parser/HTML xem trước. Test đối chứng open-loop buộc server nhận đủ ba request trước khi trả bất kỳ response nào.
+
+Các lệnh thực sự đã chạy trên macOS và Ubuntu VM của TV1 gồm `python3 -m unittest discover -s tests -v` đạt 52 test, mã 0; `python3 -m unittest discover -s workload -p test_concurrency.py -v` đạt 5 test, mã 0. `node tests/test_ui_csv_preview.js` đạt trên macOS. Trên Ubuntu dùng `/usr/bin/python3`, Python 3.12.3, kernel 6.8.0-149-generic, Mininet 2.3.0-1.1 và OVS 3.3.9-0ubuntu0.24.04.1.
+
+Bộ driver thực tế ở evidence/tv2-fixes chạy 1/2/4/8 flow trên A và B, hai lượt duration 240/240 response, smoke âm tính, baseline ping/iperf3 và ca profile lệch/thiếu server/Ctrl+C. Mã 1, 1, 130 của ba ca âm tính đúng kỳ vọng. Trạng thái active_commands về 0 và cleanup chỉ dọn phiên do lượt kiểm tra tạo. Lượt đầu gọi probe trên B bị từ chối đúng precondition; giữ nguyên raw, sửa trình tự sang A và chạy lại.
+
+Đối chiếu source manifest với 31 Git blob xác minh commit 955ee6c cho bộ tích hợp và cc27f7c cho lần kiểm tra parser cuối. Node kiểm tra trực tiếp JSON do Python adapter tạo. Công cụ browser báo `Local browser access is unavailable for this chat`, nên thao tác giao diện trong browser và trên máy Windows còn cần kiểm chứng.
+
+Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [README evidence](https://github.com/Linhlss/Nhom18_HTMMT-backup/blob/codex/tv2-runner-correctness/evidence/tv2-fixes/README.md), [báo cáo đánh giá](review-tv2-integration-2026-12-01.md) và [hướng dẫn runner](runner-guide.md). Các tỷ lệ tiến độ là phép tính từ checklist và thang hệ số công bố trong báo cáo. Backend HTTP, SSE, SQLite, worker allowlist, frontend nối dữ liệu thật, collector per-link và dataset chính thức tiếp tục là đầu việc triển khai theo kế hoạch TV2/TV3.
+
+### 2026-12-01 — TV2-WEB-01 — cấu hình runner chuẩn (đang triển khai)
+
+- Yêu cầu trực tiếp của TV1: duyệt kế hoạch backend web TV2 trong Ubuntu VM, cho phép Codex triển khai, kiểm thử, lưu repo và rà soát frontend. Đây là ngoại lệ theo yêu cầu người dùng so với vai trò reviewer mặc định; không thay thế TV4/TV1 nghiệm thu và merge.
+- Nguồn kế hoạch: https://chatgpt.com/space/page_f131b4fe40508191985e4eb5a0f24014 và tài liệu thiết kế con.
+- Thay đổi đầu tiên: nhận JSON config trong runner, giữ cap/duration/warmup/endpoint order, hash có phiên bản và kiểm tra budget dùng chung giới hạn 600 s.
+- Thực chạy macOS ARM64/Python 3.13: baseline 52 tests exit 0 khi được cấp quyền TCP loopback. Lần chạy sandbox trước đó exit 1 do cấm bind loopback, không phải lỗi chức năng. Canonical regression 5 tests exit 0.
+- VM Ubuntu SSH được xác minh, testbed chưa hoạt động. Chưa ghi nhận integration backend PASS. Nơi nhận: TV2; TV3 review contract, TV4 QA, TV1 duyệt merge.
+
+### 2026-12-01 — TV2-WEB-02…06 — bản backend đầu tiên, chuẩn bị VM
+
+- Thực hiện theo kế hoạch đã duyệt: FastAPI localhost/token/origin, cấu hình bất biến, SQLite outbox + replay sự kiện worker, RPC allowlist riêng, ownership journal và process guard, Start/Cancel/operator, artifact SHA256, SSE và nguồn TV3 có trạng thái rõ.
+- Unit contract dùng fixture có nhãn, không coi là measurement. 15 tests backend đầu tiên exit 0 trên macOS. Năm test cấu hình chuẩn exit 0. Lỗi SQL số placeholder trong lần test đầu đã được sửa trước cài đặt VM; không dùng kết quả lỗi đó làm PASS.
+- Thêm CAS session/hash trong networkctl để thao tác operator không đổi phiên mạng sau preflight. Root socket không được expose, worker không nhận argv/path từ HTTP.
+- Có service/install script tách API account và root release. Còn phải kiểm chứng thực tế VM, fault injection, rà soát contract/frontend và độc lập TV4; task/gate không đổi trạng thái.
+
+### 2026-12-01 — TV2-WEB-03…07 — integration v1 và tăng cường contract
+
+- Release eb0f0ea được cài trong Ubuntu 24.04 ARM64, Python 3.12.3, API chạy user nhom18-api và worker root. Driver v1 HTTP/Mininet exit 0: A/B × 1/2/4/8 flows, duration 2 s/cap 3, artifact SHA, metrics, SSE replay, Confirm/Ignore/Verify, Cancel, API restart, SIGKILL runner/worker; cleanup active_commands=0 và chỉ stop session tự tạo.
+- Unit VM lần đầu gọi từ sai cwd exit 1 do module path; chạy lại từ checkout đúng đạt 72 tests exit 0. Giữ cả log lỗi và log sửa. Không coi log lỗi là PASS.
+- Bổ sung schema OpenAPI, snapshot/cursor cùng transaction, replay khi worker down, v0 catalog migration, provider raw-source checksum, journal write failure và DB lock tests. 22 backend contracts exit 0 trên macOS. Vòng full regression và VM benchmark warmup/window đang được thực hiện; không dùng fixture để chứng nhận TV3 measurement.
+- Rà soát frontend bằng source/OpenAPI trong docs/frontend-gap-report.md. Chưa xác minh browser E2E/Windows. TV2 nhận phần nối UI; TV3 nhận review schema/provider; TV4 kiểm chứng độc lập, TV1 duyệt merge.
+
+- VM benchmark v2: workload A/1 flow đạt; assertion “spine2 interface delta=0” thất bại do counter chứa 230 byte lưu lượng nền. Log failure giữ nguyên và session tự tạo đã dọn. Driver chuyển sang PCAP IPv4 TCP/8000 cho path assertion; kernel byte counter vẫn ghi lại để đối chiếu, không sửa topology hay số đo để ép PASS.
+
+- Audit rollback phát hiện Stop API cần chấp nhận network_config_hash=null khi networkctl báo profile unknown sau rollback thất bại. Đã bổ sung StopRequest riêng và guard chỉ cho stop; run/Apply/Verify vẫn cần hash biết rõ. Thêm unit test và driver VM rollback-success/rollback-failure, chỉ tác động session do driver tự tạo.
+
+- VM rollback exit 0: Apply B với Spine2 bị ngắt rollback về A thành công; chặn ICMP có kiểm soát làm verify/rollback thất bại, API báo profile/hash null và Stop đúng session với null hash đạt. Rule/link test đã phục hồi, topology tự tạo đã dọn.
+- Reboot VM exit 0: API user nhom18-api và worker root tự khởi động, 26 run và toàn bộ artifact manifest giữ nguyên; 37 file runtime khớp HEAD tại thời điểm probe. Tunnel Mac→VM truy cập được. So schema phát hiện khác reason phrase 422 giữa Python 3.12/3.13; đã cố định mô tả lỗi trong OpenAPI để xuất nhất quán.
+- Guard bổ sung: nếu mất kết quả một thao tác operator do timeout/transport, job giữ recovery_required thay vì cho phép lặp tác động; acknowledgement chặn khi socket còn tồn tại nhưng chưa đọc được trạng thái. Budget Apply đủ cho cả verify và rollback; có unit fixture mất response.
+
+- Audit metadata cũ: kết quả thiếu measurement windows trả unavailable/measurement_metadata_missing; không coi hai hash thiếu là “cùng cấu hình”. Thêm test chặn Compare khi thiếu hoặc lệch hash schema. Thay đổi chỉ ở adapter đọc kết quả, không thay runner/forwarding.
+
+### 2026-12-01 — TV2-WEB — bàn giao kiểm thử
+
+- Bản cuối: 82 unit trên macOS/Python 3.13 và Ubuntu/Python 3.12 exit 0; 5 concurrency tests exit 0; Node CSV preview exit 0. Lệnh Python hệ thống không cài global FastAPI vẫn đạt (HTTP tests skip rõ ràng), không phá CLI cũ.
+- HTTP benchmark v3 164 assertion exit 0, edge cases 22 assertion exit 0, rollback 18 assertion exit 0; final edge/rollback được chạy lại trên release 7b38455, exit 0. Adapter 429abff được chạy lại full unit và đọc toàn bộ metric của run thành công qua tunnel thật.
+- Reboot giữ 28 run + manifest; 37 file runtime đối chiếu nguồn; 542 artifact backup đúng size/SHA và SQLite integrity=ok. API nonroot, worker root, testbed cuối đã dừng; services giữ chạy trong VM. Minh chứng riêng tư, PR #16 code/test/docs công khai; chưa merge.
+- Giới hạn: chưa browser E2E/Windows, chưa collector/Detect/Recommend/Compare thực của TV3. Tài liệu TV2-WEB-07 phân loại frontend còn thiếu và ca nghiệm thu. Không tự đổi task/gate hay thay TV4 review.
+
+- Upload code/test/docs public PR #16 thành công, commit đối chiếu đúng. Upload 1.405 file evidence + snapshot DB/journal lên kho minh chứng riêng tư (đã xác minh PRIVATE) bị automatic approval review từ chối sensitive egress vì thiếu ủy quyền trực tiếp payload/đích cụ thể. Không bypass, không thử lại raw push. Gói đã commit cục bộ ở private checkout, HEAD (tham chiếu giữ riêng), 1.405 checksum Git blob khớp; chờ người dùng cho phép upload gói cụ thể.
+
+- Người dùng sau đó trả lời trực tiếp: “Cho phép upload gói này vào repo backup riêng tư”, xác định gói 1.405 file raw/log/PCAP/metadata/SQLite/journal, repo PRIVATE kho minh chứng riêng tư và nhánh codex/tv2-web-backend. Push thực hiện sau ủy quyền này thành công, exit 0. GitHub private HEAD (tham chiếu giữ riêng) khớp cục bộ; không upload token/key/image VM. Trạng thái chờ upload trước đó đã được giải quyết, giữ lại lịch sử từ chối trong log này.
+
+- Automatic review không cho đưa định danh/link/commit của kho riêng tư vào PR công khai; dùng mô tả backup tổng quát trên public docs/PR và bàn giao chi tiết riêng cho TV1. Không đổi quyền truy cập kho hoặc công khai raw.
+
+### 2026-12-02 — TV2 dashboard ↔ backend web (Claude Code, implementer)
+
+- Yêu cầu của người dùng: lập kế hoạch nối backend với dashboard hiện tại, sửa để chức năng không thiếu/thừa, rồi báo cáo. Người dùng chốt: chỉ giữ dashboard mới, bỏ fixture (giữ xem trước CSV offline có nhãn), sẽ tự bật VM và tunnel để thử thật.
+- Đã làm: thêm `ui/api-client.js` + `tests/test_ui_api_client.js`; viết lại script `he_thong/index.html` theo API; xoá trang Studio cũ; sửa CORS cho phản hồi lỗi sớm ở `backend/web/api.py` kèm test. `openapi.json` không đổi.
+- Kiểm chứng đã chạy trên macOS: unittest 83 tests OK exit 0; Node CSV preview exit 0; Node API client exit 0. Kiểm thử trình duyệt với harness local (worker giả lập, `data_source=simulated`, không commit, không phải số đo) đi qua 5 màn hình và các ca 401/503/recovery/cancel/double-start. Trong lúc thử phát hiện và sửa 3 lỗi: CORS 401, hiển thị recovery_required, vòng lặp reconnect khi 503.
+- Chưa xác minh: Ubuntu VM thật, ca 409 busy của worker thật, nguồn TV3, Windows/TV4. Chi tiết trong `docs/frontend-integration-report.md`. Chưa có Codex review; không push/merge.
+
+
+## 03/12/2026 — UI-20261203: áp dụng giao diện đã duyệt vào frontend thật
+
+- Người yêu cầu: TV1. Prompt: “áp dụng toàn bộ giao diện này vào frontend thật … giữ nguyên các chức năng và kết nối backend hiện tại”; bổ sung “dày hơn nữa đi”.
+- Codex triển khai UI theo yêu cầu trực tiếp này trên `codex/tv2-enterprise-ui`, base HEAD PR #18 `e8d2647`. Đây không phải review độc lập hoặc nghiệm thu TV4. Không merge/đóng issue/đổi gate.
+- Đầu vào: thiết kế đã duyệt, SVG `code.html`, frontend HTTP/SSE của PR #18 và hợp đồng backend hiện có. Giữ nguyên artwork; dùng bản thiết kế làm trình bày, không nhập fixture/timer sinh số liệu.
+- Thay đổi: `he_thong/index.html`, `ui/dashboard.css`, controller trích xuất `ui/dashboard.js`, render `ui/screens.js`, helper `ui/presentation.js`, `tests/test_ui_presentation.js`, fixture thủ công `tests/ui_contract_server.py`; tài liệu và evidence UI. API client/CSV/action handlers/backend/network/runner không đổi.
+- Verification macOS thực chạy: 83 unit Python exit 0 (15.035 s); 14 presentation tests và CSV regression exit 0; API HTTP/SSE regression exit 0; Node syntax, Python compile, git diff --check exit 0. Một lượt syntax check trỏ nhầm checkout gốc đã báo MODULE_NOT_FOUND; chạy lại từng lệnh đúng worktree đều exit 0. Bộ kiểm tra SVG/ID được chỉnh để bỏ group legend và ID ghép động trước khi xác nhận.
+- Browser/VM thật: ready, 28 run, lọc history, chi tiết/provenance, validate cấu hình, tải artifact có SHA khớp, replay B/pause, đọc metrics A/B và thiếu TV3 provider đúng thực trạng. Token giữ trong bộ nhớ; không vào repo. VM release `429abffb30fd2db8a300a9a16075fbf2b6301c8a`; testbed tắt, không thay profile/chạy workload mới.
+- Browser/harness riêng: 401, validate/save config, Start/running/Cancel, khóa Apply khi run, buộc Confirm, Apply A→B/audit, Verify/Ignore, reload theo đúng run, recovery/ack. Worker trong bộ nhớ và SQLite tạm; không phải measurement/Mininet. Snapshot cuối xác nhận cancelled + failed/recovery_acknowledged và 3 operation succeeded.
+- Visual QA: năm trang desktop/mobile, không lỗi JS quan sát được; đường 6.8/5.6/9/10.5 và dots lớn hơn theo yêu cầu; thiếu số đo không đổi thành 0. [Báo cáo](ui-enterprise-handoff.md), [evidence](../evidence/ui/2026-12-03-enterprise/README.md).
+- Chưa xác minh: Windows, audit accessibility đầy đủ, collector/Detect/Recommend/Compare TV3 thật và control workflow mới trên VM. Người nhận TV2/TV3/TV4; TV1 duyệt sau review chéo.
+
+
+## 03/12/2026 — UI-CONNECT: khôi phục đăng nhập sau tải lại
+
+- Prompt: ảnh hộp Kết nối backend báo không tới được API. Không sửa code/merge hoặc thay cấu hình dịch vụ.
+- Thực kiểm tra macOS: socket localhost 2222/8080/18080 reachable; `utmctl list` xác nhận đúng VM backend đang chạy; SSH `systemctl is-active nhom18-api nhom18-worker` đều active. Các lệnh exit 0.
+- HTTP: `/health/live` 200; `/health/ready` không token trả 401 thiếu Access-Control-Allow-Origin; có token hiện có của VM trả 200 ready, origin đúng, cursor 266. Backend deploy hiện còn lỗi CORS trên phản hồi xác thực sớm nên browser hiển thị lỗi mạng.
+- Browser: ô token trống; nhập lại token cục bộ hiện có, xác nhận Đã kết nối, modal đóng, 28 run lịch sử; ô nhập token được xóa. Token chỉ ở bộ nhớ, không ghi log/repo; file trung gian 0600 đã xóa.
+- Kết quả chẩn đoán nằm cục bộ `output/ui-integration/reconnect-check.json`. Người nhận: TV2/TV1. Khi deploy backend, cần đưa bản sửa CORS của PR #18 qua review; đợt này không tự deploy hoặc xác nhận nghiệm thu.
+
+
+## 03/12/2026 — UI-HOVER: làm rõ highlight của topology
+
+- Prompt TV1: “hiệu ứng highlight khi mà tôi di chuyển vào vẫn chưa được làm rõ lắm”. Triển khai UI theo yêu cầu trực tiếp, không đóng vai reviewer độc lập cho thay đổi này.
+- File: `he_thong/index.html`, `ui/dashboard.css`, `ui/screens.js`, `ui/presentation.js`, `tests/test_ui_presentation.js`; [minh chứng](../evidence/ui/2026-12-03-hover/README.md).
+- Đường chọn có halo trắng + nét xanh tương phản, nhấn hai thiết bị, làm dịu phần khác; node focus nhấn liên kết trực tiếp; vùng bắt chuột rộng hơn. Đặt lớp sáng dưới icon, giữ nguyên artwork. Cập nhật hover khi đang giữ hộp chi tiết; thêm khoảng đệm rời chuột/Escape.
+- Thực chạy macOS: 16 presentation tests + regression CSV exit 0; Node syntax và git diff --check exit 0. Browser click hai spine, chọn node bằng bàn phím và Escape đạt; console không thấy lỗi JS. Source artwork/API/controller/CSV khớp HEAD.
+- Đã kiểm tra kết nối backend thật sau tải lại; một lần kết nối bị gián đoạn, health có token trả 200 ready, kết nối lại browser đạt. Không điều khiển mạng, không tạo measurements. Token tạm 0600 đã xóa.
+- Chưa xác minh: Windows, review độc lập TV4. Không thay checklist/gate. Bàn giao TV2/TV4 trên nhánh hiện tại; không merge main.
+
+
+## 03/12/2026 — UI-PUBLISH: push giao diện và dọn nhánh
+
+- Prompt TV1: “đẩy toàn bộ phần giao diện mới và hiệu ứng highlight vừa sửa lên repo … xoá hết các branch không còn tác dụng”.
+- Xuất bản nhánh `codex/tv2-enterprise-ui`, chứa `e924d42` và `5de61ca`; không merge main, không tạo PR triển khai mới. [Biên bản](ui-publication-2026-12-03.md).
+- Trước thao tác: fetch/prune, đọc branch/PR/worktree; chạy lại 16 presentation tests + CSV regression exit 0; diff --check exit 0. UI và UI-1 chỉ thêm cùng file Studio cũ và có cây file giống nhau.
+- Thực hiện: push nhánh mới exit 0; push annotated tags archive/UI-2026-12-03 và archive/UI-1-2026-12-03 exit 0; đóng PR #12 đã bị thay thế, giữ mô tả và thêm nơi phục hồi; xóa atomic ba remote refs UI/UI-1/claude-week1 với SHA lease exit 0; xóa local week1 bằng git branch -d exit 0.
+- Verification GitHub: nhánh mới đúng SHA, còn tám nhánh; ba nhánh đã chọn không còn; tags phục hồi đúng commit; PR #12 closed/unmerged. Giữ các PR #13–#18 và worktree đang dùng, không xóa code chưa tích hợp.
+- Môi trường macOS/Git/GitHub; không thao tác VM. Bàn giao TV2/TV4/TV1; không đổi task/gate hay tự nghiệm thu.
+
+
+## 03/12/2026 — MERGE-20261203: review, hợp nhất main và dọn nhánh
+
+- TV1 yêu cầu trực tiếp review các nhánh, merge bản đầy đủ mới nhất vào main, giữ backend/giao diện, xóa nhánh đã thay thế; không đăng comment GitHub. Quyền merge/cleanup trong phiên này đến từ yêu cầu trực tiếp, không phải AI tự chốt nghiệm thu.
+- Review source 3fac2c8 và các bản #13–#18; #13 adapter được giữ và tăng kiểm tra, #14 runner được thay bản có framing/barrier/cancel/ownership, #17 có blob được import nguyên trước khi nối API/đổi UI. #15/#16/#18 là ancestor của bản đầy đủ. [Báo cáo](review-main-integration-2026-12-03.md).
+- Chạy thực tế: macOS 83 Python + 5 concurrency test exit 0; Ubuntu 24.04 ARM64/Python 3.12.3 83 Python + 5 concurrency test exit 0 trong bản sao /tmp riêng; Node client/CSV/presentation 18 entries exit 0. [Log](../evidence/merge/2026-12-03/README.md).
+- VM chỉ đọc: API ready 200, services active, Profile B/active_commands=0, 29 run; release vẫn 429abff. Bản source mới có fix CORS được unit test trên cả hai OS; không restart/deploy/Apply hoặc chạy benchmark. Không nhận kết quả unit là measurement.
+- Giữ checksum 41 file runtime; commit chuẩn bị tích hợp chỉ thêm docs/evidence. Backup bundle, patch/log đang sửa và checksum 117 file chưa commit ở .local/main-merge-backup-* trước khi cập nhật checkout.
+- Kết luận APPROVE cho hợp nhất source trong phạm vi đã review; không thay TV4/Windows/TV3/full integration QA. Không đổi task/gate hoặc đăng comment/review comment trên GitHub.

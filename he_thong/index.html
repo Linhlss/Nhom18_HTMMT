@@ -1,0 +1,201 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>N18 · Spine–Leaf</title><link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&family=Material+Symbols+Outlined:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ui/dashboard.css"><script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script defer src="../ui/api-client.js"></script><script defer src="../ui/csv-preview.js"></script><script defer src="../ui/presentation.js"></script><script defer src="../ui/screens.js"></script><script defer src="../ui/dashboard.js"></script></head><body><div class="app">
+<header class="topbar"><div class="header-inner"><div class="brand"><span class="brand-mark">N18</span><span>Spine-Leaf</span></div><nav class="nav" aria-label="Điều hướng chính">
+<button id="tab-overview" class="nav-tab active" data-screen="overview" aria-current="page">Tổng quan</button><button id="tab-experiment" class="nav-tab" data-screen="experiment">Thực nghiệm</button><button id="tab-monitor" class="nav-tab" data-screen="monitor">Giám sát</button><button id="tab-compare" class="nav-tab" data-screen="compare">So sánh</button><button id="tab-history" class="nav-tab" data-screen="history">Lịch sử</button></nav>
+<div class="header-tools"><span id="hdr-conn-badge" class="connection" role="status">Chưa kết nối</span><button id="btn-ov-pause" class="motion-button" aria-label="Tạm dừng hoạt họa" aria-pressed="false" title="Tạm dừng hoạt họa"><span class="material-symbols-outlined" aria-hidden="true">pause</span></button><button class="button icon-only" id="btn-testbed-dialog" aria-label="Điều khiển testbed" title="Điều khiển testbed"><span class="material-symbols-outlined" aria-hidden="true">lan</span></button><button id="btn-open-api-modal" class="button api-connect" aria-label="Kết nối backend"><span class="material-symbols-outlined" aria-hidden="true">settings_ethernet</span><span class="button-label">Kết nối</span></button></div></div></header>
+<div id="global-banner" class="global-banner hidden" role="status"><span id="global-banner-text"></span><div class="inline-actions"><button id="btn-banner-retry" class="button small hidden">Thử lại</button><button id="btn-exit-replay" class="button small hidden">Thoát phát lại</button></div></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<main id="screen-overview" class="workspace"><div class="diagram-wrap"><svg id="ov-svg" viewBox="0 0 1160 620" class="w-full h-auto select-none overflow-visible" role="group" aria-label="Sơ đồ mạng Spine-Leaf">
+          <defs>
+            <!-- Soft halo for active spine1 node -->
+            <radialGradient id="spine1-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.28"></stop>
+              <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"></stop>
+            </radialGradient>
+          </defs>
+
+          <!-- ==================== NETWORK LINKS ==================== -->
+          <g id="ov-links" stroke-linecap="round"></g>
+<g id="ov-link-focus" aria-hidden="true" style="display:none;pointer-events:none"><path id="ov-hover-halo" d="" fill="none" stroke="#f8fbff" stroke-width="23" stroke-linecap="round"></path><path id="ov-hover-link" d="" fill="none" stroke="#216b93" stroke-width="11.5" stroke-linecap="round"></path></g>
+<g id="ov-packets" aria-hidden="true"></g>
+<!-- ==================== LINK THROUGHPUT LABELS ==================== -->
+          <g id="ov-labels"></g>
+<!-- ==================== ISOMETRIC NODES ==================== -->
+
+          <g id="ov-nodes"><!-- c1 (Laptop) -->
+          <g data-node="c1" transform="translate(108, 200)" class="node-shadow">
+            <!-- Screen -->
+            <polygon points="-24,-34 14,-52 14,-14 -24,4" fill="#CFE2FF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-20,-30 10,-45 10,-16 -20,-1" fill="#E6F0FF" stroke="#191B23" stroke-width="1"></polygon>
+            <!-- Base / Keyboard -->
+            <polygon points="-24,4 14,-14 38,0 0,18" fill="#F3F4F6" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,4 0,18 0,23 -24,9" fill="#D1D5DB" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
+            <polygon points="0,18 38,0 38,5 0,23" fill="#E5E7EB" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
+            <!-- Label -->
+            <rect x="-22" y="34" width="44" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
+            <text x="0" y="51" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">c1</text>
+          </g>
+
+          <!-- c2 (Laptop) -->
+          <g data-node="c2" transform="translate(108, 445)" class="node-shadow">
+            <polygon points="-24,-34 14,-52 14,-14 -24,4" fill="#CFE2FF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-20,-30 10,-45 10,-16 -20,-1" fill="#E6F0FF" stroke="#191B23" stroke-width="1"></polygon>
+            <polygon points="-24,4 14,-14 38,0 0,18" fill="#F3F4F6" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,4 0,18 0,23 -24,9" fill="#D1D5DB" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
+            <polygon points="0,18 38,0 38,5 0,23" fill="#E5E7EB" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
+            <rect x="-22" y="34" width="44" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
+            <text x="0" y="51" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">c2</text>
+          </g>
+
+          <!-- gw (Lavender Isometric Switch) -->
+          <g data-node="gw" transform="translate(272, 336)" class="node-shadow">
+            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="#EAE2FE" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-38,-6 0,12 0,26 -38,8" fill="#D4C4FA" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,12 38,-6 38,8 0,26" fill="#C4B0F6" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <!-- Switch arrows -->
+            <g stroke="#191B23" stroke-width="1.6" stroke-linecap="round" fill="none">
+              <path d="M-12,-8 L-4,-12 M-12,-8 L-6,-6 M-12,-8 L-9,-13"></path>
+              <path d="M12,-8 L4,-12 M12,-8 L6,-6 M12,-8 L9,-13"></path>
+              <path d="M-12,-2 L-4,2 M-12,-2 L-6,-4 M-12,-2 L-9,3"></path>
+              <path d="M12,-2 L4,2 M12,-2 L6,-4 M12,-2 L9,3"></path>
+            </g>
+            <rect x="-24" y="36" width="48" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
+            <text x="0" y="53" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">gw</text>
+          </g>
+
+          <!-- fw (Terracotta Brick Firewall) -->
+          <g data-node="fw" transform="translate(435, 332)" class="node-shadow">
+            <!-- Top face -->
+            <polygon points="-24,-18 14,-32 32,-20 -6,-6" fill="#FED7AA" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <!-- Front face -->
+            <polygon points="-24,-18 -6,-6 -6,26 -24,14" fill="#FDBA74" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <!-- Right brick face -->
+            <polygon points="-6,-6 32,-20 32,12 -6,26" fill="#F59E7B" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <!-- Brick lines -->
+            <g stroke="#191B23" stroke-width="1.3">
+              <line x1="-6" y1="4" x2="32" y2="-10"></line>
+              <line x1="-6" y1="15" x2="32" y2="1"></line>
+              <line x1="12" y1="-13" x2="12" y2="-3"></line>
+              <line x1="3" y1="1" x2="3" y2="11"></line>
+              <line x1="22" y1="-6" x2="22" y2="4"></line>
+              <line x1="12" y1="9" x2="12" y2="19"></line>
+            </g>
+            <rect x="-22" y="38" width="44" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
+            <text x="0" y="55" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">fw</text>
+          </g>
+
+          <!-- leaf1 (Sage Green Isometric Switch) -->
+          <g data-node="leaf1" transform="translate(585, 336)" class="node-shadow">
+            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="#DCF0D2" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-38,-6 0,12 0,26 -38,8" fill="#C4E2B4" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,12 38,-6 38,8 0,26" fill="#B2D69F" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <g stroke="#191B23" stroke-width="1.6" stroke-linecap="round" fill="none">
+              <path d="M-12,-8 L-4,-12 M-12,-8 L-6,-6 M-12,-8 L-9,-13"></path>
+              <path d="M12,-8 L4,-12 M12,-8 L6,-6 M12,-8 L9,-13"></path>
+              <path d="M-12,-2 L-4,2 M-12,-2 L-6,-4 M-12,-2 L-9,3"></path>
+              <path d="M12,-2 L4,2 M12,-2 L6,-4 M12,-2 L9,3"></path>
+            </g>
+            <rect x="-32" y="36" width="64" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
+            <text x="0" y="53" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">leaf1</text>
+          </g>
+
+          <!-- spine1 (Sky Blue Isometric Switch - Active Glow) -->
+          <g data-node="spine1" transform="translate(792, 192)" class="node-active-shadow">
+            <circle cx="0" cy="0" r="56" fill="url(#spine1-glow)"></circle>
+            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="#D5ECFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-38,-6 0,12 0,26 -38,8" fill="#B2DAFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,12 38,-6 38,8 0,26" fill="#95CAFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <g stroke="#191B23" stroke-width="1.6" stroke-linecap="round" fill="none">
+              <path d="M-12,-8 L-4,-12 M-12,-8 L-6,-6 M-12,-8 L-9,-13"></path>
+              <path d="M12,-8 L4,-12 M12,-8 L6,-6 M12,-8 L9,-13"></path>
+              <path d="M-12,-2 L-4,2 M-12,-2 L-6,-4 M-12,-2 L-9,3"></path>
+              <path d="M12,-2 L4,2 M12,-2 L6,-4 M12,-2 L9,3"></path>
+            </g>
+            <rect x="-36" y="36" width="72" height="26" rx="6" fill="#FFFFFF" stroke="#2563EB" stroke-width="1.4"></rect>
+            <text x="0" y="53" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#004AC6">spine1</text>
+          </g>
+
+          <!-- spine2 (Lavender Isometric Switch) -->
+          <g data-node="spine2" transform="translate(792, 476)" class="node-shadow">
+            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="#EAE2FE" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-38,-6 0,12 0,26 -38,8" fill="#D4C4FA" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,12 38,-6 38,8 0,26" fill="#C4B0F6" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <g stroke="#191B23" stroke-width="1.6" stroke-linecap="round" fill="none">
+              <path d="M-12,-8 L-4,-12 M-12,-8 L-6,-6 M-12,-8 L-9,-13"></path>
+              <path d="M12,-8 L4,-12 M12,-8 L6,-6 M12,-8 L9,-13"></path>
+              <path d="M-12,-2 L-4,2 M-12,-2 L-6,-4 M-12,-2 L-9,3"></path>
+              <path d="M12,-2 L4,2 M12,-2 L6,-4 M12,-2 L9,3"></path>
+            </g>
+            <rect x="-36" y="36" width="72" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
+            <text x="0" y="53" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">spine2</text>
+          </g>
+
+          <!-- leaf2 (Sage Green Isometric Switch) -->
+          <g data-node="leaf2" transform="translate(982, 336)" class="node-shadow">
+            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="#DCF0D2" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-38,-6 0,12 0,26 -38,8" fill="#C4E2B4" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,12 38,-6 38,8 0,26" fill="#B2D69F" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <g stroke="#191B23" stroke-width="1.6" stroke-linecap="round" fill="none">
+              <path d="M-12,-8 L-4,-12 M-12,-8 L-6,-6 M-12,-8 L-9,-13"></path>
+              <path d="M12,-8 L4,-12 M12,-8 L6,-6 M12,-8 L9,-13"></path>
+              <path d="M-12,-2 L-4,2 M-12,-2 L-6,-4 M-12,-2 L-9,3"></path>
+              <path d="M12,-2 L4,2 M12,-2 L6,-4 M12,-2 L9,3"></path>
+            </g>
+            <rect x="-32" y="36" width="64" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
+            <text x="0" y="53" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">leaf2</text>
+          </g>
+
+          <!-- a1 (Server Tower) -->
+          <g data-node="a1" transform="translate(1110, 200)" class="node-shadow">
+            <polygon points="-24,-22 4,-34 28,-22 0,-10" fill="#D5ECFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,-22 0,-10 0,32 -24,20" fill="#E8F4FF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,-10 28,-22 28,20 0,32" fill="#95CAFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <!-- Server drive bays -->
+            <line x1="-18" y1="-11" x2="-6" y2="-5" stroke="#191B23" stroke-width="1.8" stroke-linecap="round"></line>
+            <line x1="-18" y1="-3" x2="-6" y2="3" stroke="#191B23" stroke-width="1.8" stroke-linecap="round"></line>
+            <circle cx="-16" cy="10" r="1.8" fill="#191B23"></circle>
+            <circle cx="-10" cy="13" r="1.8" fill="#191B23"></circle>
+            <rect x="-22" y="42" width="44" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
+            <text x="0" y="59" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">a1</text>
+          </g>
+
+          <!-- a2 (Server Tower) -->
+          <g data-node="a2" transform="translate(1110, 445)" class="node-shadow">
+            <polygon points="-24,-22 4,-34 28,-22 0,-10" fill="#D5ECFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,-22 0,-10 0,32 -24,20" fill="#E8F4FF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,-10 28,-22 28,20 0,32" fill="#95CAFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <line x1="-18" y1="-11" x2="-6" y2="-5" stroke="#191B23" stroke-width="1.8" stroke-linecap="round"></line>
+            <line x1="-18" y1="-3" x2="-6" y2="3" stroke="#191B23" stroke-width="1.8" stroke-linecap="round"></line>
+            <circle cx="-16" cy="10" r="1.8" fill="#191B23"></circle>
+            <circle cx="-10" cy="13" r="1.8" fill="#191B23"></circle>
+            <rect x="-22" y="42" width="44" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
+            <text x="0" y="59" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">a2</text>
+          </g>
+        </g><g id="ov-targets"></g></svg>
+<div id="link-inspector" class="telemetry hidden" role="tooltip"><div class="telemetry-heading"><span class="material-symbols-outlined" aria-hidden="true">swap_horiz</span><div class="telemetry-title" id="insp-title"></div></div>
+<div class="telemetry-metrics" id="insp-link-metrics"><div class="telemetry-metric"><span class="telemetry-label">TX <span>Gửi</span></span><div class="telemetry-value"><span id="insp-tx">—</span><small>Mbps</small></div></div><div class="telemetry-metric"><span class="telemetry-label">RX <span>Nhận</span></span><div class="telemetry-value"><span id="insp-rx">—</span><small>Mbps</small></div></div></div>
+<div class="telemetry-util" id="insp-util-wrap"><div><span>Mức sử dụng</span><strong id="insp-util">—</strong></div><progress id="insp-meter" max="100" value="0" aria-label="Mức sử dụng liên kết" hidden></progress></div>
+<div class="telemetry-footer"><span id="insp-cap-label">Capacity</span><span id="insp-cap">—</span></div><p class="inspector-reason" id="insp-subtitle"></p><details class="inspector-source"><summary>Chi tiết nguồn đo</summary><div id="insp-rows"></div></details></div></div>
+<div id="ov-overlay" class="canvas-notice hidden"><div><strong id="ov-overlay-title"></strong><p id="ov-overlay-desc"></p></div><button id="btn-overlay-action" class="button small hidden"></button></div>
+</main><section id="screen-experiment" class="page-area hidden"><div class="page-shell"><div class="page-heading"><div><h1>Thực nghiệm</h1><p>Thiết lập tải và theo dõi lượt chạy.</p></div><div class="heading-actions"><span id="exp-profile-badge" class="tag">Profile —</span><button id="btn-new-config-dialog" class="button"><span class="material-symbols-outlined" aria-hidden="true">add</span>Tạo cấu hình</button></div></div>
+<div class="grid-experiment"><div class="panel panel-pad"><div class="panel-heading"><h2>Cấu hình lượt chạy</h2></div><label class="field-label" for="exp-config-select">Cấu hình đã lưu</label><select id="exp-config-select" class="field"></select><div id="exp-config-detail" class="config-facts"></div><button id="btn-exp-start" class="button primary full-width">Bắt đầu lượt chạy</button><button id="btn-exp-cancel" class="button danger full-width" disabled>Dừng lượt chạy</button><p id="exp-config-help" class="section-note">Cấu hình đã lưu được giữ nguyên cho mỗi lượt chạy.</p></div>
+<div class="stack"><div class="panel panel-pad"><div class="panel-heading"><h2>Lượt chạy hiện tại</h2><span id="exp-status-pill" class="status">Sẵn sàng</span></div><div id="exp-states" class="run-steps"><div class="state-box step" data-state="queued"><span class="step-number">1</span>Tiếp nhận</div><div class="state-box step" data-state="preparing"><span class="step-number">2</span>Chuẩn bị</div><div class="state-box step" data-state="running"><span class="step-number">3</span>Đo lường</div><div class="state-box step" data-state="finalizing"><span class="step-number">4</span>Tổng hợp</div><div class="state-box step" data-state="terminal"><span class="step-number">5</span><span id="exp-terminal-label">Kết quả</span></div></div>
+<div class="run-progress"><div class="progress-caption"><span id="exp-progress-caption">Chưa bắt đầu</span><span id="exp-elapsed" class="mono">—</span></div><progress id="exp-progress" value="0" max="1" aria-label="Tiến trình lượt chạy"></progress></div><div id="exp-result-card" class="run-empty">Chọn cấu hình để bắt đầu một lượt chạy.</div>
+<div id="exp-recovery" class="guard-message hidden"><p><strong>Cần kiểm tra phục hồi.</strong> Kiểm tra trạng thái mạng và tiến trình trong VM trước khi xác nhận.</p><label class="confirm-check"><input id="exp-recovery-chk" type="checkbox" aria-label="Tôi đã kiểm tra trong VM"><span>Tôi đã kiểm tra trong VM.</span></label><button id="btn-exp-recovery" class="button small">Xác nhận đã kiểm tra</button></div><details class="technical-details"><summary>Thông tin lượt chạy</summary><div id="exp-run-id-label" class="mono"></div><p class="section-note">Tải đầu vào được xác minh bởi runner; thời gian hiển thị là thời gian theo dõi, không phải phần trăm đo ước lượng.</p></details></div>
+<div class="panel panel-pad"><div class="panel-heading"><h2>Lượt chạy gần đây</h2><button class="inline-link" data-go="history">Xem tất cả</button></div><ul id="exp-recent-runs" class="recent-list"></ul></div></div></div></div></section><section id="screen-monitor" class="page-area hidden"><div class="page-shell"><div class="page-heading"><div><h1>Giám sát</h1><p>Hiệu năng ứng dụng và số đo liên kết.</p></div><div class="heading-actions"><select id="mon-select-run" class="field" aria-label="Lượt chạy giám sát"></select><button id="btn-mon-refresh" class="button icon-only" aria-label="Làm mới giám sát"><span class="material-symbols-outlined" aria-hidden="true">refresh</span></button></div></div>
+<div class="grid-monitor"><div class="panel panel-pad"><div class="panel-heading"><h2 id="mon-chart-title">Phản hồi ứng dụng theo lượt chạy</h2><span class="meta" id="mon-chart-unit">ms</span></div><div class="chart-toolbar"><div class="chart-tabs" role="group" aria-label="Chỉ số ứng dụng"><button data-chart-metric="latency" aria-pressed="true">Phản hồi P95</button><button data-chart-metric="goodput" aria-pressed="false">Goodput</button></div><span class="meta" id="mon-series-label">10 lượt gần nhất</span></div><div class="chart-holder"><canvas id="chart-latency" role="img" aria-label="Biểu đồ số đo ứng dụng"></canvas><div id="chart-latency-empty" class="chart-empty">Chưa có lượt chạy thành công.</div></div><div id="mon-live-stats" class="chart-foot"></div></div>
+<div class="stack"><div class="panel panel-pad"><div class="panel-heading"><h2>Cần chú ý</h2></div><div id="mon-alert-detail"></div></div><div class="panel panel-pad"><div class="panel-heading"><h2>Chất lượng ứng dụng</h2></div><div id="mon-app-summary"></div></div></div></div>
+<div class="panel monitor-bottom"><div class="table-heading"><h2 class="section-title">Liên kết Spine–Leaf</h2><span id="mon-profile" class="tag">Profile —</span></div><div id="mon-telemetry" class="table-wrap"></div></div>
+<details class="panel technical-details monitor-bottom"><summary>Phân bố luồng và dữ liệu gốc</summary><div class="panel-pad"><p id="mon-run" class="mono"></p><div class="table-wrap"><svg id="mon-ribbon-svg" viewBox="0 0 1080 280" role="group" aria-label="Phân bố luồng"><g id="mon-ribbons"></g><g id="mon-boxes"></g></svg></div><pre id="mon-telemetry-raw" class="raw-json"></pre></div></details></div></section><section id="screen-compare" class="page-area hidden"><div class="page-shell"><div class="page-heading"><div><h1>So sánh A/B</h1><p>Đối chiếu hai lượt chạy cùng điều kiện.</p></div><div class="heading-actions"><button id="btn-audit-dialog" class="button"><span class="material-symbols-outlined" aria-hidden="true">history</span>Nhật ký</button><button id="btn-network-dialog" class="button"><span class="material-symbols-outlined" aria-hidden="true">tune</span>Điều chỉnh mạng</button></div></div>
+<div class="panel panel-pad"><div class="compare-selectors"><div><div class="pair-label"><span class="tag">Profile A</span><label for="cmp-run-a">Single-path</label></div><select id="cmp-run-a" class="field"></select></div><div><div class="pair-label"><span class="tag profile-b">Profile B</span><label for="cmp-run-b">Phân luồng theo client</label></div><select id="cmp-run-b" class="field"></select></div><button id="btn-cmp-run" class="button primary">So sánh</button></div><p id="cmp-pair-banner" class="pair-meta hidden"></p><div id="cmp-tv3" class="comparison-provider hidden"></div></div>
+<div class="compare-charts"><div class="panel panel-pad"><div class="compare-title"><h2>Goodput ứng dụng</h2><span id="cmp-goodput-delta" class="delta neutral">—</span></div><div class="compare-chart"><canvas id="cmp-goodput-chart" role="img" aria-label="So sánh goodput ứng dụng A/B"></canvas></div></div><div class="panel panel-pad"><div class="compare-title"><h2>Thời gian phản hồi P95</h2><span id="cmp-p95-delta" class="delta neutral">—</span></div><div class="compare-chart"><canvas id="cmp-p95-chart" role="img" aria-label="So sánh phản hồi P95 A/B"></canvas></div></div></div>
+<div class="panel"><div class="table-heading"><h2 class="section-title">Chi tiết kết quả</h2><span class="section-note">Số đo workload, trước kết luận so sánh</span></div><div class="table-wrap"><table class="compare-table"><thead><tr><th>Chỉ số</th><th>Profile A</th><th>Profile B</th><th>B − A</th></tr></thead><tbody id="cmp-tbody"><tr><td colspan="4" class="empty-cell">Chưa chọn cặp lượt chạy.</td></tr></tbody></table></div></div>
+<details class="panel technical-details monitor-bottom"><summary>Ngoại tuyến · CSV trên máy</summary><div class="panel-pad"><p class="section-note">Xem trước CSV, không dùng nghiệm thu. Goodput suy từ khoảng thời gian trong file.</p><div class="form-grid"><div><label class="field-label" for="cmp-file-a">File A</label><input id="cmp-file-a" type="file" accept=".csv"><div id="cmp-meta-a" class="section-note"></div></div><div><label class="field-label" for="cmp-file-b">File B</label><input id="cmp-file-b" type="file" accept=".csv"><div id="cmp-meta-b" class="section-note"></div></div></div><div class="table-wrap"><table><tbody id="cmp-offline-tbody"></tbody></table></div></div></details></div></section><section id="screen-history" class="page-area hidden"><div class="page-shell"><div class="page-heading"><div><h1>Lịch sử</h1><p id="hist-total">Chưa có lượt chạy</p></div><button class="button" data-go="experiment"><span class="material-symbols-outlined" aria-hidden="true">add</span>Lượt chạy mới</button></div><div class="panel"><div class="history-toolbar"><div class="search-field"><span class="material-symbols-outlined" aria-hidden="true">search</span><input id="hist-search" class="field" placeholder="Tìm cấu hình hoặc lượt chạy…" aria-label="Tìm kiếm"></div><select id="hist-filter-profile" class="field" aria-label="Lọc profile"><option value="ALL">Mọi profile</option><option value="A">Profile A</option><option value="B">Profile B</option></select><select id="hist-filter-state" class="field" aria-label="Lọc trạng thái"><option value="ALL">Mọi trạng thái</option><option value="succeeded">Hoàn tất</option><option value="cancelled">Đã dừng</option><option value="failed">Thất bại</option><option value="recovery_required">Cần phục hồi</option></select></div><div class="table-wrap"><table class="history-table"><thead><tr><th>Thời gian</th><th>Cấu hình</th><th>Luồng</th><th>Profile</th><th>Kết quả</th><th>Goodput</th><th>P95</th><th>Thao tác</th></tr></thead><tbody id="hist-tbody"></tbody></table></div><div class="history-footer"><span id="hist-count">0 kết quả</span><span>Giờ Việt Nam · UTC+7</span></div></div></div></section></div>
+<dialog id="testbed-dialog" class="dialog" aria-labelledby="testbed-title"><div class="dialog-header"><h2 id="testbed-title">Điều khiển testbed</h2><button class="button icon-only ghost" data-close="testbed-dialog" aria-label="Đóng điều khiển testbed"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><dl class="detail-list"><dt>Trạng thái</dt><dd id="ov-net-state">—</dd><dt>Profile</dt><dd id="ov-profile">—</dd><dt>Phiên mạng</dt><dd id="ov-session" class="mono id-value">—</dd><dt>Lệnh đang chạy</dt><dd id="ov-active-cmds">—</dd></dl><div class="field-group" style="margin-top:24px"><label class="field-label" for="tb-profile">Profile khi khởi động</label><select id="tb-profile" class="field"><option value="A">A — mọi luồng qua Spine 1</option><option value="B">B — chia theo subnet client</option></select></div><div class="inline-actions" style="margin-top:20px"><button id="btn-tb-start" class="button primary">Khởi động</button><button id="btn-tb-stop" class="button danger">Dừng</button><button id="btn-ov-refresh" class="button">Làm mới</button></div><details class="technical-details"><summary>Thông tin phiên và kết quả</summary><div id="ov-net-hash" class="mono"></div><div id="ov-view-mode"></div><div id="ov-anim-badge"></div><dl class="detail-list"><dt>Phản hồi mean/P95</dt><dd id="ov-kpi-app">—</dd><dt>Phần dư mean</dt><dd id="ov-kpi-res">—</dd><dt>Goodput s2c/c2s</dt><dd id="ov-kpi-gp">—</dd><dt>Telemetry</dt><dd id="ov-kpi-util">—</dd></dl><p id="ov-kpi-src" class="section-note"></p><div id="ov-tv3-alert"></div><p id="ov-updated-at" class="section-note"></p><p id="ov-focus-run" class="section-note"></p></details></div></dialog>
+<dialog id="new-config-dialog" class="dialog" aria-labelledby="new-title"><div class="dialog-header"><h2 id="new-title">Tạo cấu hình</h2><button class="button icon-only ghost" data-close="new-config-dialog" aria-label="Đóng tạo cấu hình"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><label class="field-label" for="new-template">Mẫu workload</label><select id="new-template" class="field"><option value="smoke-c1-a1.json">Kiểm tra kết nối · c1 → a1</option><option value="example-benchmark-4flow.json">Inference giả lập · c1/c2 → a1/a2</option></select><div class="field-group"><span class="field-label">Số luồng đồng thời</span><div class="segmented" role="group" aria-label="Số luồng đồng thời"><button class="new-flow-btn" data-flows="1">1 luồng</button><button class="new-flow-btn" data-flows="2">2 luồng</button><button class="new-flow-btn" data-flows="4">4 luồng</button><button class="new-flow-btn" data-flows="8">8 luồng</button></div></div><div class="field-group"><label class="field-label" for="new-config-id">Mã cấu hình</label><input id="new-config-id" class="field mono" maxlength="64"></div><div id="new-validate-result" class="validation-result" role="status">Chưa kiểm tra.</div></div><div class="dialog-footer"><button id="btn-new-validate" class="button">Kiểm tra cấu hình</button><button id="btn-new-save" class="button primary" disabled>Lưu cấu hình</button></div></dialog>
+<dialog id="network-dialog" class="dialog" aria-labelledby="network-title"><div class="dialog-header"><h2 id="network-title">Điều chỉnh mạng</h2><button class="button icon-only ghost" data-close="network-dialog" aria-label="Đóng điều chỉnh mạng"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><p id="op-current" class="dialog-copy">Testbed chưa chạy.</p><div class="form-grid"><div><label class="field-label" for="op-actor">Người thao tác</label><input id="op-actor" class="field" maxlength="64"></div><div><label class="field-label" for="op-target-profile">Profile mục tiêu</label><select id="op-target-profile" class="field"><option value="B">Profile B</option><option value="A">Profile A</option></select></div></div><label class="confirm-check"><input id="op-confirm-chk" type="checkbox" aria-label="Xác nhận đã dừng workload trước khi Apply"><span>Tôi đã dừng workload và xác nhận chuyển profile.</span></label><p id="op-guard-message" class="guard-message hidden"></p><div id="op-last" class="section-note">Chưa có thao tác trong phiên này.</div></div><div class="dialog-footer"><button id="btn-op-verify" class="button">Kiểm tra mạng</button><button id="btn-op-ignore" class="button">Bỏ qua</button><button id="btn-op-apply" class="button primary">Xác nhận &amp; Apply</button></div></dialog>
+<dialog id="audit-dialog" class="dialog" aria-labelledby="audit-title"><div class="dialog-header"><h2 id="audit-title">Nhật ký thao tác</h2><button class="button icon-only ghost" data-close="audit-dialog" aria-label="Đóng nhật ký"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><p id="op-audit-cnt" class="section-note">0 bản ghi</p><div id="op-audit-list"></div></div></dialog>
+<dialog id="history-detail-dialog" class="dialog detail-dialog" aria-labelledby="history-detail-title"><div class="dialog-header"><h2 id="history-detail-title">Chi tiết lượt chạy</h2><button class="button icon-only ghost" data-close="history-detail-dialog" aria-label="Đóng chi tiết"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div id="hist-detail-box" class="dialog-body hidden"></div></dialog>
+<div id="api-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="api-modal-title"><div class="dialog api-dialog"><div class="dialog-header"><h2 id="api-modal-title">Kết nối backend</h2><button id="btn-close-api-modal" class="button icon-only ghost" aria-label="Đóng kết nối"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><label class="field-label" for="api-base-url">API base URL</label><input id="api-base-url" class="field mono"><div class="field-group"><label class="field-label" for="api-token">Bearer token</label><input id="api-token" type="password" autocomplete="off" class="field" placeholder="Nhập token truy cập"><p class="field-hint">Token chỉ giữ trong bộ nhớ tab, cần nhập lại sau khi tải lại.</p></div><div class="field-group"><label class="field-label" for="api-actor">Người thao tác</label><input id="api-actor" class="field" maxlength="64"></div><div id="api-check-result" class="validation-result" role="status"></div></div><div class="dialog-footer"><button id="btn-save-api-cfg" class="button primary">Kết nối &amp; kiểm tra</button></div></div></div>
+</body></html>
