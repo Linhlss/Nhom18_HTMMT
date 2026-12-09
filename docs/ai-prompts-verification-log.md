@@ -234,3 +234,138 @@ Minh chứng, tỷ lệ theo tiêu chí và giới hạn được ghi trong [REA
 - VM chỉ đọc: API ready 200, services active, Profile B/active_commands=0, 29 run; release vẫn 429abff. Bản source mới có fix CORS được unit test trên cả hai OS; không restart/deploy/Apply hoặc chạy benchmark. Không nhận kết quả unit là measurement.
 - Giữ checksum 41 file runtime; commit chuẩn bị tích hợp chỉ thêm docs/evidence. Backup bundle, patch/log đang sửa và checksum 117 file chưa commit ở .local/main-merge-backup-* trước khi cập nhật checkout.
 - Kết luận APPROVE cho hợp nhất source trong phạm vi đã review; không thay TV4/Windows/TV3/full integration QA. Không đổi task/gate hoặc đăng comment/review comment trên GitHub.
+
+
+## Bổ sung ngày 22/11/2026 — BC-TD2-20261122: biên tập câu chữ báo cáo tiến độ lần 2
+
+### Yêu cầu và phạm vi
+
+- Người dùng yêu cầu sửa trực tiếp các nhận xét về câu từ: giảm cách nói nội bộ, phân biệt phần đã làm và dự kiến, thay ghi chú `[CẦN BỔ SUNG]`/`[CẦN XÁC NHẬN]` bằng câu hoàn chỉnh, rút gọn phần lặp về giới hạn hệ thống.
+- Codex thực hiện vai trò biên tập báo cáo theo yêu cầu trực tiếp này; không triển khai module mạng, không thay đổi trạng thái task/nghiệm thu và không thực hiện review độc lập thay TV4.
+- File nội dung đã sửa trong thư mục báo cáo: `chuong1.tex`, `chuong2.tex`, `loimodau.tex`, `README_COMPILE.md`; biên dịch cập nhật `main.pdf` và các tệp phụ trợ LaTeX.
+- Giữ nguyên bố cục hai chương, năm mục chính mỗi chương, công thức, số liệu trong các bảng, thông tin thành viên và giảng viên. Bổ sung cách diễn đạt chính xác về thao tác dừng tải của operator, bước kiểm tra đầu vào và phạm vi ghi nhật ký của `networkctl`; không sửa mã triển khai.
+
+### Lệnh đã thực sự chạy và kết quả
+
+Môi trường biên tập: macOS, TeX Live 2026/MacTeX (`/Library/TeX/texbin/latexmk`, pdfLaTeX); Python và Poppler của runtime Codex.
+
+- `python3 .../latex/0.2.10/scripts/compile_latex.py <thư-mục-báo-cáo>/main.tex --compiler texlive --engine pdflatex --json`: exit `1` do wrapper giải mã stdout của TeX bằng UTF-8 gặp byte không hợp lệ (`UnicodeDecodeError`). Không sửa wrapper; chuyển sang lệnh build được hướng dẫn trong dự án.
+- Trong thư mục báo cáo, `/Library/TeX/texbin/latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex`: exit `0` ở bản cuối. PDF 57 trang; không có `Overfull` hoặc tham chiếu chưa xác định. Một số cảnh báo font/Underfull từ mẫu cũ vẫn còn.
+- Kiểm tra tĩnh bằng Python: exit `0`, 18/18 điều kiện đạt, gồm giữ nguyên nhãn/công thức/số liệu bảng; mỗi chương năm mục chính; không còn các ghi chú biên tập trong nội dung TeX; làm rõ kế hoạch lặp thực nghiệm; đối chiếu SHA-256 xác nhận 544 tệp mã triển khai, test và evidence lịch sử không đổi.
+- `pdftoppm -r 80 -png <thư-mục-báo-cáo>/main.pdf /private/tmp/nhom18-prose-final-render/page`: exit `0`; đã xem ảnh tổng quan toàn bộ 57 trang và ảnh riêng các trang bảng/module, Apply, kết quả. Sau khi chỉnh ngắt dòng nhãn trong sơ đồ Apply, dựng lại PDF (exit `0`) và render lại trang 47 ở 110 dpi (exit `0`); không thấy chồng chữ hoặc tràn khung ở phần sửa.
+
+### Minh chứng và giới hạn bàn giao
+
+- PDF bàn giao: `main.pdf` trong thư mục báo cáo; SHA-256: `e765cea33614a8c55c19cc79b6a973d8ffc0379d5ff93cc1269ec7aa35d3c21e`.
+- Log build cục bộ: `/private/tmp/nhom18-prose-build-final.log`. Phiếu kiểm tra tĩnh: `/private/tmp/nhom18-prose-before-vouajohm/final-verification.json`. Đây là kết quả kiểm tra tài liệu, không phải raw measurement mạng.
+- Không chạy lại benchmark hoặc kiểm thử Ubuntu VM trong lần biên tập này; các số liệu vẫn là kết quả thực nghiệm lịch sử đã có trong repository.
+- Người nhận: TV1 và TV4 để rà soát bản báo cáo trước khi nộp tiến độ lần 2. Chưa commit/push hoặc thay đổi trạng thái nghiệm thu.
+
+
+## Bổ sung ngày 25/11/2026 — TV2-R2-PLAN: kế hoạch hoàn thiện TV2 lần 2
+
+- Yêu cầu: “viết cho tôi 1 bản kế hoạch hoàn thiện thứ 2 để tôi gửi cho người 2”. Codex soạn tài liệu bàn giao theo yêu cầu, không triển khai module hoặc nghiệm thu thay thành viên.
+- Nguồn: kế hoạch TV2 đã trao đổi; review ngày 25/11 đối với main `2d8e1a8`, hai nhánh UI/UI-1 và PR #12 head `ff8dfe2`. Hai nhánh thêm cùng một HTML, chưa có runner/backend hoặc minh chứng VM TV2 mới.
+- Tài liệu nêu lại lỗi đã kiểm chứng ngoại tuyến trong lượt review trước: parseCsv đọc sai schema khiến app response/goodput thành 0 trên CSV thật, P95 của bộ kiểm thử 1..10 trả 9 thay vì 10. Đây không phải kết quả benchmark mới.
+- File tạo: `output/documents/Nhom18_Ke_hoach_hoan_thien_TV2_lan_2.docx` và `output/pdf/Nhom18_Ke_hoach_hoan_thien_TV2_lan_2.pdf`. Có sáu gói việc, mốc 26/11–17/12, trách nhiệm TV1/TV2/TV3/TV4, yêu cầu minh chứng và điều kiện nghiệm thu.
+- Môi trường: macOS; Python, python-docx, LibreOffice headless và Poppler từ runtime Codex 26.1123.11515. Đã chạy builder tài liệu và `render_docx.py <docx> --output_dir /private/tmp/nhom18-tv2-plan-r2-final --emit_pdf`, đều exit 0.
+- Validation: XML trong DOCX đọc hợp lệ, đủ các nội dung chính, tám hyperlink, PDF sáu trang. Đã xem PNG cả sáu trang; sửa đường kẻ kế thừa của Title và tách các link nguồn, dựng lại và kiểm tra bản cuối.
+- Không chạy Ubuntu VM hoặc benchmark trong tác vụ soạn kế hoạch. Không sửa mã triển khai, raw evidence hay trạng thái tracker; chưa commit/push. Người nhận tài liệu là TV2; TV3 review kỹ thuật, TV4 kiểm thử và TV1 duyệt theo quy trình repo.
+
+
+## 26/11/2026 — Báo cáo lỗi tích hợp TV2
+
+- Yêu cầu người dùng: “đóng gói những cái mà ngừoi 2 cần sửa lại thành 1 bản report để tôi gửi họ (chi tiết)”.
+- Đối chiếu lại GitHub: main `e55d0f3`; PR #13 head `5166fa5`, đang mở. Báo cáo gửi TV2 tổng hợp ba blocker đã tái hiện, hai nhóm kiểm tra từ đọc mã và điều kiện bàn giao liên quan issue #9. Các kết quả 3/3 test runner, 2/14 test tuần 1 thất bại và 7/7 test CSV là kết quả từ lượt review trước trên macOS. Tác vụ soạn báo cáo không chạy lại Ubuntu VM.
+- Tạo `output/documents/Nhom18_Bao_cao_cac_loi_TV2_can_sua_26-11-2026.docx` và `output/pdf/Nhom18_Bao_cao_cac_loi_TV2_can_sua_26-11-2026.pdf`. Builder Python và `render_docx.py ... --emit_pdf` thoát mã 0 trên macOS với runtime Codex. Kiểm tra nội dung, liên kết, bản PDF năm trang và ảnh render từng trang.
+- Người nhận là TV2 để sửa runner, tương thích CLI và CSV. TV3 kiểm tra schema, TV4 kiểm chứng, TV1 duyệt merge. Báo cáo lưu cục bộ, chưa gửi hoặc đăng GitHub.
+
+## 03/12/2026 — TV3-REVIEW-REPORT: review và kế hoạch tích hợp TV3
+
+- Yêu cầu: soạn report chi tiết gửi TV3/Claude, nêu phần đã làm, lỗi cần sửa, kế hoạch hoàn thiện và kết nối backend/dashboard. Codex chỉ review và soạn tài liệu; không sửa mã triển khai, tạo PR, merge hoặc thay trạng thái nghiệm thu.
+- Nguồn đã đối chiếu: fork HoanghAohaN53/Nhom18_HTMMT nhánh tv3/n18-007-baseline tại `ea5d194`; main repo nhóm tại `e55d0f3`; backend PR #16 tại `322fda5`; dashboard tích hợp PR #18 tại `e8d2647`; Issue #10, metrics/workload/network specs và tests liên quan. Nhánh TV3 còn đúng SHA khi bắt đầu soạn report, chưa có PR về repo nhóm.
+- File tạo: [TV3 report và kế hoạch tích hợp](reviews/TV3_REPORT_VA_KE_HOACH_TICH_HOP_2026-12-03.md). Nội dung gồm trạng thái 12 task TV3, R1/R2 với dòng code/tái hiện/cách sửa, năm gói công việc, schema provider v1, phân công TV2/TV3, kế hoạch PR, test/tiêu chí nghiệm thu và prompt Claude cùng probe tổng hợp.
+- Kiểm thử review trên macOS ARM64/Python 3.13.5: baseline 10 test đạt; dry-run 8 bước exit 0; toàn suite TV3 38 đạt/2 loopback skip, exit 0. Source snapshot dùng base `e55d0f3` và bốn file từ `ea5d194` đã đối chiếu Git blob SHA. Hai probe tổng hợp xác nhận R1 ghi nhãn A cho chuỗi A/B/B/B vẫn trả 0, và R2 client timeout không gọi finish server/không lưu raw server. Các kết quả này không phải measurement VM.
+- Khi soạn report, đã chạy `.venv/bin/python -m unittest tests.test_web_backend.ProviderContractTests -v` trên checkout backend `322fda5`: 4 test đạt, exit 0. Đã trích nguyên probe từ phụ lục report và chạy lại: exit 0, tái hiện đúng hai phát hiện; kiểm tra JSON minh họa/fence và đủ task IDs bằng Python, exit 0.
+- Chưa chạy baseline mới/collector hoặc E2E Ubuntu VM trong tác vụ này. Kết luận baseline: REQUEST CHANGES, cần VM verification sau sửa. Người nhận: TV3/Claude triển khai; TV2 nối lifecycle/API/UI; TV4 kiểm chứng, TV1 duyệt. Tài liệu lưu cục bộ, chưa commit/push hoặc gửi ra ngoài.
+
+
+## 03/12/2026 — UI-DESIGN-REFERENCES: mẫu frontend giữ template hiện tại
+
+- Yêu cầu: gửi các mẫu frontend dễ nhìn, ít chữ hơn, giữ template của project đã nối backend. Phạm vi chỉ tham khảo thiết kế, không triển khai hoặc thay đổi API/UI đang chạy.
+- Đối chiếu PR #18 tại `e8d2647`; tải nguyên bản `he_thong/index.html`, `ui/api-client.js`, `ui/csv-preview.js` vào thư mục tạm, kiểm tra Git blob SHA rồi mở bằng in-app browser. Ảnh Excel mở nhầm ban đầu đã được loại khỏi nguồn thiết kế; grounding sử dụng screenshot frontend Spine–Leaf thực tế.
+- Công cụ: Product Design ideate và built-in Image Gen. Ba ảnh hiển thị lần lượt: sơ đồ trung tâm, thao tác thí nghiệm gọn, so sánh A/B trực quan. Giữ nền kem, viền đen, màu pastel, năm mục điều hướng; thu gọn metadata/debug. Các số liệu/trạng thái trong ảnh có nhãn minh họa, không phải raw measurement hoặc evidence nghiệm thu.
+- Tham khảo nguồn chính thức: https://blog.ui.com/article/introducing-unifi-network-11 ; https://grafana.com/docs/grafana/latest/visualizations/panels-visualizations/visualizations/node-graph/ ; https://preview.tabler.io/ . Chỉ tham khảo tổ chức thông tin, không thay template bằng sản phẩm khác.
+- Ba PNG preview tại thư mục generated_images của phiên này: `exec-156528d2-8b40-4cda-814c-c2590ecf7978.png`, `exec-f7faa65e-529c-4a38-a68d-5b13b798f7a4.png`, `exec-c8dfa50e-5e7e-4933-8b3b-e73a71a5ee93.png`. Đã xem cả ba ảnh inline và kiểm tra header PNG: mỗi ảnh 1487×1058; exit 0. Source capture là bản sao tạm chưa nhập token, không kiểm thử kết nối backend trong tác vụ này.
+- Không sửa mã triển khai, chạy benchmark, tạo PR hoặc commit/push. Server localhost chỉ phục vụ capture bản sao đã dừng; các ảnh là preview để người dùng tham khảo trước khi quyết định giao việc TV2.
+
+
+## 03/12/2026 — UI-TOPOLOGY-FOCUS: tinh gọn Tổng quan và rà chữ trên năm trang
+
+- Yêu cầu: Tổng quan chỉ giữ một sơ đồ, metric trên link hoặc tooltip khi hover/highlight; bỏ note dài và đánh giá mức dư chữ ở các trang còn lại. Codex review thiết kế và tạo mockup, không sửa module frontend/backend.
+- Source đối chiếu: PR #18 còn tại e8d2647. Rà năm trang qua in-app browser ở desktop 1440×1024, lưu screenshot nguyên bản vào output/design/2026-12-03-topology-focus/; khôi phục viewport. Bản sao không nhập token, không kiểm thử kết nối backend hoặc hành động network.
+- Kết quả: một mockup Image Gen chỉnh từ mẫu Tổng quan trước, giữ template kem/pastel/isometric; bỏ KPI/sidebar/banner/notes, giữ 10 node/10 link và minh họa highlight/tooltip. Số liệu chỉ minh họa thiết kế, không phải raw đo; ảnh chưa có hover tương tác thật. Ảnh: output/design/2026-12-03-topology-focus/concept-topology-hover.png.
+- Review nội dung và đặc tả tương tác: output/design/2026-12-03-topology-focus/review.md, có năm bước/screenshot, mức dư chữ, cách tinh gọn, click/touch/keyboard thay thế hover, trạng thái missing/stale và giữ Confirm khi đổi mạng.
+- Đã xem screenshot lưu và mockup; Python kiểm tra sáu ảnh được liên kết, năm mục review, bản sao PNG trùng SHA256 với ảnh gốc, exit 0. Một capture ban đầu thiếu config do bản sao tạm đã được loại và chụp lại sau khi nạp đủ cấu hình; không ghi nhận là bug project. Chưa test dữ liệu/hover/Apply trên VM; không thay trạng thái nghiệm thu, commit hoặc push.
+
+
+## 03/12/2026 — UI-ENTERPRISE-SURFACE: chỉnh nền của mẫu Tổng quan
+
+- TV1 giữ màu sơ đồ, yêu cầu nền trưởng thành/nghiêm túc hơn. Dùng Product Design và built-in Image Gen chỉnh từ concept-topology-hover.png: giữ 10 node/10 link và palette thiết bị, bỏ nền giấy/chấm, chuyển trắng/xám trung tính, nav phẳng, border nhạt và tooltip trắng; không thêm chữ ghi chú vào UI.
+- Preview: output/design/2026-12-03-topology-focus/concept-topology-enterprise.png; đã xem ảnh trả về, kiểm tra PNG và bản sao trùng SHA256, exit 0. Hướng token được bổ sung cuối review.md cùng thư mục. Số liệu là minh họa; không sửa code, chạy VM, commit/push hoặc thay đổi nghiệm thu.
+
+
+## 03/12/2026 — UI-STITCH-HEADER: thử lại palette thanh điều hướng
+
+- Người dùng cung cấp code.html của Stitch; giữ nền sơ đồ và yêu cầu sửa palette thanh phía trên. Đọc file như dữ liệu nguồn, chụp giao diện bằng in-app browser và dùng built-in Image Gen chỉnh header sang off-white/graphite/slate với một accent steel-blue.
+- Screenshot và concept: output/design/2026-12-03-stitch-header/stitch-before.jpg, concept-pearl-slate.png; palette/prompt tóm tắt ở palette.md. Đã xem cả source và kết quả; giữ hướng nền canvas xanh/dots và topology. Ảnh là tham khảo, không phải dữ liệu chạy thật.
+- Python kiểm tra code.html còn SHA256 aeb9dc647f4d745c80870b55f175a71908b7074b2e49c10a99ce4f2d02978c18 và contrast các màu chữ/header đề xuất >=4.5:1, exit 0. Không sửa source HTML, backend, commit/push hay trạng thái nghiệm thu.
+
+
+## 03/12/2026 — UI-ICON-FLOW-PREVIEW: khôi phục icon và chuyển động luồng
+
+- Theo yêu cầu trực tiếp của người dùng, tạo bản xem trước HTML riêng trong output/design/2026-12-03-flow-preview/, giữ palette đã chọn và tái sử dụng nguyên 10 nhóm SVG từ code.html thay vì vẽ lại icon bằng AI. Không sửa source code.html, frontend đã nối backend hoặc module network.
+- Các file chính: index.html, flow-model.js, flow-preview.js; icon-integrity.json ghi SHA256 từng subtree icon. Thêm chấm chiều request/response, phân màu c1/c2, chỉ animate run.state=running có mapping/profile hợp lệ; pause/resume, click/focus tooltip và trạng thái missing/queued không có chuyển động. Số liệu trong bản xem trước là minh họa.
+- Kiểm chứng macOS + Node: node --test .../flow-model.test.cjs đạt 8/8, exit 0; node --check .../flow-preview.js exit 0. Browser kiểm tra vị trí marker thay đổi, pause về 0 marker, resume 8 marker, queued 0; toàn bộ marker A qua Spine1. Click/Escape tooltip hoạt động. Sửa role SVG để có 10 link focusable và vị trí tooltip tránh node; final browser có overlappingNodes=[], không document overflow và không console error/warning.
+- Preview: http://127.0.0.1:18720/ (localhost, không công bố ra ngoài). Ảnh desktop/mobile, comparison-full.png, comparison-icons.png, browser-checks.json, motion-observation.json và design-qa.md trong thư mục preview; design QA passed cho phạm vi prototype, không thay TV4 nghiệm thu.
+- Còn lại: TV2 nối snapshot run/session/profile và telemetry thật; TV4 kiểm thử lại trên dashboard gắn Ubuntu VM. Không nhận chuyển động là packet capture hay benchmark; không tạo/sửa raw measurement. Chưa commit/push hoặc thay đổi trạng thái task.
+
+
+## 03/12/2026 — UI-PAGES-SYNC: đồng bộ các trang theo Tổng quan
+
+- Yêu cầu TV1: “ok rồi đấy, giờ hãy đồng bộ các trang sau đi rồi gửi tôi xem”. Tiếp tục prototype đã chọn; không sửa production network/backend hoặc tự nghiệm thu.
+- Thực hiện: bốn trang Thực nghiệm/Giám sát/So sánh/Lịch sử chung header, font, bảng màu và controls; hash navigation; form/dialog/filter/chart/replay; giữ canonical SVG 10/10 trùng code.html. Files: output/design/2026-12-03-flow-preview/{index.html,pages.css,pages.js,app-model.js,app-model.test.cjs,flow-preview.js,README.md,design-qa.md} và ảnh/check JSON trong cùng thư mục.
+- Đã chạy macOS ARM64: node --test flow-model.test.cjs app-model.test.cjs trong thư mục prototype: 14/14 đạt, exit 0. node --check pages.js và flow-preview.js: exit 0. Python canonical SVG/source SHA + evidence integrity: exit 0.
+- Browser thực: nav/Back/Forward; tạo cấu hình; chạy/dừng; lượt thử 10 giây hoàn tất; form lock; explicit confirmation/busy guard; log; history filter/no-results; missing metric; metric/range/recommendation; replay B qua hai spine. Console cuối không error/warning. Đây là thao tác và số mô phỏng giao diện, không phải bằng chứng Mininet/workload.
+- QA: P2 mobile card width, stale chart accessibility label, nav slot, text color đã sửa/capture lại. Desktop CSS 1440×1024; mobile 390×844. Provider ảnh mobile bị crop/scale, DOM nav/panel nằm trong client width. Nút tải cấu hình có UI feedback, tệp lưu máy chưa xác minh do download-event tool timeout. Không ghi nhận export artifact end-to-end pass.
+- Evidence: design-qa.md (passed trong phạm vi prototype desktop), desktop-pages-checks.json, mobile-pages-final-checks.json, mobile-bounds-final.json, empty-check-final.json, pages-console-final.json, icon-regression-check.json, final-*.png/comparison-*. Không sửa raw evidence lịch sử.
+- Bàn giao: TV1 duyệt tại http://127.0.0.1:18720/#experiment; TV2 áp dụng token/layout vào frontend thật, thay fixture bằng API/projection/counter thật và giữ guard backend; TV4 xác minh end-to-end trong Ubuntu VM. Chưa commit/push/publish, chưa đánh dấu nghiệm thu hoặc task nhóm khác hoàn thành.
+
+
+## 03/12/2026 — UI-LINK-TOOLTIP: nét nối và tooltip rõ hơn
+
+- TV1 cung cấp hai ảnh graph/tooltip, yêu cầu đường nối dày hơn và tooltip nổi bật; sau vòng đầu yêu cầu “dày hơn nữa đi”. Thực hiện trong prototype đã chọn, không sửa production network/backend.
+- Files: output/design/2026-12-03-flow-preview/{index.html,pages.css,flow-preview.js,flow-model.js,flow-model.test.cjs,README.md,design-qa.md}; evidence mới dưới refinements/link-tooltip/. QA năm trang trước giữ ở design-qa-pages.md.
+- Bản cuối: nét thường/dự phòng/active/hover 5,2/4,4/7,2/8,4; tăng particle; tooltip tách TX/RX, số lớn và utilization bar. Giữ icon canonical 10/10. Missing không biến thành zero; utilization dùng hướng lớn hơn, không cộng TX+RX.
+- Thực chạy macOS ARM64: node --test flow-model.test.cjs app-model.test.cjs: 17/17, exit 0; node --check flow-preview.js: exit 0. Python kiểm tra SVG gốc, stroke, replay và evidence: exit 0. Không chạy Ubuntu/Mininet/backend.
+- Browser: 10 tooltip không đè node/tràn desktop; pause/resume 0/8 marker; replay B giữ nét mới; missing TX/RX/utilization là “—”, bar ẩn; console [] trước vòng tăng stroke, không phát sinh lỗi được quan sát sau reload/replay. Script click Playwright đường ngang gặp zero-height SVG geometry, kiểm tra tiếp qua click vùng hiển thị và AX.
+- Evidence: refinements/link-tooltip/{comparison-graph.png,comparison-tooltip.png,link-tooltip-checks.json,bold-links-check.json,bold-replay-check.json,missing-metrics-check.json,icon-check.json}. Data là fixture của prototype, không phải raw measurement hay nghiệm thu TV4.
+- Bàn giao: TV1 duyệt tại http://127.0.0.1:18720/#overview; TV2 áp dụng UI sau khi chốt, TV4 kiểm tra thực tế lúc tích hợp. Chưa commit/push, không thay task của TV2–TV4 hoặc gate.
+
+
+## 04/12/2026 — RUNTIME-CHECK: kết nối VM/API và xác minh thực tế
+
+- Yêu cầu TV1: “kết nối, sau đó xác minh tại runtime đi”. Vai trò Codex review/validation; không sửa code, deploy, merge hoặc tự nghiệm thu gate.
+- Kết nối đúng VM UUID 1CFA9BEF-06E9-4F91-9F73-44635A8097B9; frontend main cb23056 tại localhost:8080, tunnel API localhost:18080. Backend VM vẫn release 429abff; API/worker active, ready 200. Khởi động lại timesyncd sửa lệch giờ guest khoảng 12 giờ 35 phút sau resume.
+- Verify operation 6bd0d1d7d8254934a7d04c369694051d thực tế FAILED: inventory đủ 10 node nhưng 4 switch không có flow; cả 8 chiều ping 100% loss; hai uplink leaf1-eth2/eth3 chỉ có noqueue, không có HTB class. API status vẫn available/profile B, không tương đương dataplane healthy. Không Apply/stop/recreate session để tránh vượt explicit operator confirmation.
+- Node 22 dùng chính ui/api-client.js gọi HTTP/SSE thật: exit 0; đọc 29 lượt lịch sử, metrics ready của run cũ, nhận event của Verify mới; tải requests.csv 51.764 byte, SHA256 khớp manifest/header. Static HTML/JS HTTP 200 khớp checkout. Telemetry/alerts/recommendations dependency_unavailable; Compare 503 do TV3 provider chưa cấu hình.
+- Client polling Verify lần đầu exit 1 khi operation còn preparing sau 24 giây; lấy lại kết quả cuối xác nhận failed. Chẩn đoán SSH đầu exit 127 do guest thiếu rg, chạy lại bằng grep exit 0; OVS/tc/journal/UTC diagnostics exit 0. Không chạy smoke mới khi network đã fail, không dùng dữ liệu lịch sử làm measurement mới.
+- CUA báo local browser unavailable: chưa kiểm chứng màn hình/click trình duyệt trong lượt này. Token tạm xóa sau test; server/tunnel giữ chạy. Không push trong yêu cầu này.
+- Evidence cục bộ: .local/runtime-checks/20261204T024323Z/README.md và JSON/log/CSV nguyên gốc kèm theo; .local đã gitignore. Bàn giao TV1 khôi phục network+shaping, TV2 deploy main/CORS, TV3 tích hợp provider; TV4 kiểm thử chéo. Kết luận REQUEST CHANGES cho runtime, không đổi task/gate.
+
+## 09/12/2026 — TV4 tiếp nhận báo cáo chính
+
+- Yêu cầu của TV1 là đưa bản báo cáo chính lên `main` để TV4 viết tiếp, đồng bộ tài liệu còn thiếu và dọn bản nháp. Bản nguồn LaTeX gồm hai chương, giữ nguyên nội dung và PDF đã biên tập ngày 22/11.
+- Trong bản sao sạch trên macOS với TeX Live 2026, wrapper LaTeX trả mã 1 do không giải mã được stdout. Chạy lại bằng `latexmk -g -pdf -interaction=nonstopmode -halt-on-error main.tex` trả mã 0. Poppler đối chiếu văn bản và ảnh render của cả 57 trang, khớp hoàn toàn với bản PDF bàn giao.
+- Bổ sung chỉ dẫn cho TV4, bản tóm tắt kiểm tra runtime 04/12 và ghi chú tình trạng mới vào review TV3. Dữ liệu cục bộ của VM được giữ cùng log gốc. Các đường dẫn bản mẫu và tài liệu nháp cục bộ trong các mục lịch sử ở trên có thể nằm trong bản lưu dọn repo.
+- Đối chiếu GitHub và `git ls-remote --heads origin` cho thấy repo chỉ có `main`. Hai checkout review cũ đều có commit đã nằm trong lịch sử `main`. Baseline ngoài repo nhóm vẫn chờ TV3 sửa và kiểm chứng. TV4 tiếp tục báo cáo theo [hướng dẫn biên dịch](../B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md).

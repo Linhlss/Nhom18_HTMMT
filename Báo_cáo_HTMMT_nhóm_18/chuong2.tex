@@ -1,0 +1,546 @@
+\section[Thiết kế hệ thống, triển khai và thực nghiệm đánh giá]{THIẾT KẾ HỆ THỐNG, TRIỂN KHAI VÀ THỰC NGHIỆM ĐÁNH GIÁ}
+\label{sec:chuong2}
+
+\subsection{Bối cảnh thực tế, vấn đề cần giải quyết và câu hỏi nghiên cứu}
+\label{subsec:context}
+
+\subsubsection{Bối cảnh sử dụng giả định}
+
+Để làm rõ bài toán, nhóm dùng một tình huống giả định. Một ngân hàng khoảng 3.000 nhân viên đưa trợ lý AI nội bộ vào vận hành để nhân viên tra cứu nghiệp vụ, chẳng hạn hồ sơ vay thế chấp cần những giấy tờ gì hay phí chuyển tiền quốc tế hiện là bao nhiêu. Trong giai đoạn chạy thử với ít người dùng, trợ lý phản hồi nhanh và ổn định. Khi ngân hàng mở cho toàn bộ nhân viên, vào khoảng 8h30--9h30 sáng, thời gian phản hồi tăng đáng kể và một số yêu cầu vượt quá thời gian chờ cho phép.
+
+Hai bộ phận cùng kiểm tra và đưa ra hai nhận định khác nhau, tóm tắt trong Bảng \ref{tab:departments}.
+
+\begin{table}[H]
+\centering
+\fontsize{12pt}{15pt}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|P{4.1cm}|Y|P{3.6cm}|}
+\hline
+\textbf{Bộ phận} & \textbf{Số liệu đang xem} & \textbf{Nhận định} \\
+\hline
+AI Platform & GPU chỉ dùng khoảng 40\% & Nghi ngờ nguyên nhân ở hạ tầng mạng \\
+\hline
+Network Operations & Ping bình thường, mức sử dụng trung bình của các liên kết thấp & Nghi ngờ nguyên nhân ở tầng ứng dụng \\
+\hline
+\end{tabularx}
+\caption{Hai nhận định khác nhau trong tình huống giả định}
+\label{tab:departments}
+\end{table}
+
+Mỗi bộ phận chỉ quan sát một nhóm chỉ số nên chưa có đủ cơ sở xác định nguyên nhân làm tăng thời gian phản hồi. Tình huống này minh họa nhu cầu kết hợp thông tin về đường đi, tải trên từng liên kết và thời gian phản hồi ứng dụng trong một môi trường kiểm thử có kiểm soát. Các chi tiết về ngân hàng, số nhân viên, khung giờ và mức 40\% được xây dựng để minh họa, không phải kết quả khảo sát tại một tổ chức cụ thể.
+
+Người dùng mà nhóm hướng tới là kỹ sư hạ tầng và vận hành mạng làm việc cùng bộ phận AI Platform. Họ cần kiểm tra một cấu hình mạng trước khi đưa vào môi trường thật và không muốn thử trực tiếp trên mạng đang phục vụ người dùng.
+
+\subsubsection{Đặc điểm kỹ thuật làm phát sinh bài toán}
+
+Tình huống trên bắt nguồn từ cách lưu lượng suy luận đi trong trung tâm dữ liệu (Mục \ref{subsec:inference} và \ref{subsec:bottleneck}). Một câu hỏi của nhân viên đi qua nhiều lớp dịch vụ bên trong trước khi tới máy chủ suy luận, nên phần lớn lưu lượng chạy giữa các máy chủ với nhau, tức theo hướng đông--tây. Mỗi câu hỏi tạo ra một cặp yêu cầu--phản hồi độc lập, khác với các đợt đồng bộ tham số dày đặc khi huấn luyện mô hình. Câu trả lời của mô hình ngôn ngữ thường dài hơn câu hỏi nhiều lần, nhất là khi trả về từng phần hoặc kèm ngữ cảnh, vì vậy chiều từ máy chủ về client gánh phần lớn dữ liệu. Khi nhiều luồng cùng đi qua một liên kết và tổng tải tiến sát dung lượng, hàng đợi ở cổng ra dài thêm, RTT tăng, gói tin có thể bị loại và TCP tự giảm tốc độ gửi.
+
+Kiến trúc Spine--Leaf có nhiều đường giữa hai leaf, nhưng khả năng phân bố tải phụ thuộc cơ chế chuyển tiếp. Với ECMP, switch gán cố định mỗi luồng vào một đường theo giá trị băm, nên vài luồng lớn có thể dồn vào cùng một spine trong khi spine còn lại có mức sử dụng thấp. Nếu tổng băng thông phía máy chủ của một leaf lớn hơn băng thông đi lên spine (oversubscription, Mục \ref{subsec:spineleaf}), điểm nghẽn chuyển lên chính các đường đi lên này. Trong môi trường thử, nhóm tái hiện trường hợp dồn tải bằng cấu hình A, cho mọi luồng đi qua Spine 1.
+
+\subsubsection{Hạn chế của cách kiểm tra hiện nay}
+
+Trước khi đưa một dịch vụ AI vào vận hành, đội vận hành có thể chạy \texttt{iperf3} rồi xem biểu đồ giám sát. Cách tiếp cận này tồn tại ba hạn chế chính. Thứ nhất, phép đo \texttt{iperf3} một chiều tạo dòng dữ liệu liên tục, trong khi tải suy luận gồm nhiều cặp yêu cầu--phản hồi ngắt quãng. Thứ hai, biểu đồ mức sử dụng cho biết liên kết nào đang bận nhưng không cho biết chính liên kết đó có làm dịch vụ chậm đi hay không. Thứ ba, nếu không đo lại sau khi đổi cấu hình thì chưa có cơ sở để đánh giá tác dụng của thay đổi.
+
+Khi sử dụng riêng lẻ, ping, \texttt{iperf3} và bộ đếm cổng chưa đủ để xác định nguyên nhân nghẽn và lựa chọn phương án điều chỉnh. Trên hạ tầng thật, tải nền và điều kiện vận hành còn làm giảm khả năng so sánh giữa các lượt đo. Nếu dùng mô hình ngôn ngữ thật, thời gian xử lý tại GPU cũng góp phần vào thời gian phản hồi, gây khó khăn cho việc đánh giá riêng ảnh hưởng của mạng.
+
+Các hạn chế này còn có hệ quả vận hành. Độ trễ đuôi (p95, p99) có thể tăng mạnh trong khi giá trị trung bình vẫn ở mức chấp nhận được, nên biểu đồ trung bình có thể không cảnh báo kịp. Kỹ sư mạng có thể đề xuất cách điều chỉnh, ví dụ chia luồng qua cả hai spine, nhưng khó thử trực tiếp trên mạng đang phục vụ người dùng khi chưa có môi trường thử an toàn và số liệu trước--sau. Khi đó, tổ chức có thể chọn phương án tốn kém như mua thêm băng thông hoặc thiết bị, trong khi nguyên nhân có thể nằm ở cách phân bố luồng.
+
+\subsubsection{Vấn đề nhóm giải quyết}
+
+Từ những hạn chế trên, có thể xác định nhu cầu xây dựng một môi trường thử nghiệm (testbed) dựng lại được nhiều lần với cùng điều kiện, tạo được tải giống suy luận AI, xác định liên kết nghẽn, cho phép thử cấu hình mới mà không tác động đến mạng thật và đối chiếu kết quả bằng số liệu trước--sau. Nguyên mẫu được đề xuất nhằm đáp ứng các yêu cầu kiểm thử và đánh giá này. Thay cho máy chủ suy luận thật, nhóm dùng chương trình máy chủ giả lập tự ghi lại thời gian xử lý, nhờ đó tách được thời gian yêu cầu nằm trong máy chủ khỏi phần còn lại. Phần còn lại vẫn gồm cả thời gian chờ ở bộ đệm hệ điều hành và lập lịch tiến trình, nên nhóm gọi nó là phần dư ước lượng chứ không coi là độ trễ thuần của mạng (Mục \ref{subsec:design}). Bảng \ref{tab:problem} nối từng hạn chế với chức năng xử lý và bằng chứng mà nhóm dùng để kiểm chứng.
+
+\begin{table}[!tbp]
+\centering
+\fontsize{12pt}{15pt}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|P{2.6cm}|P{2.9cm}|Y|Y|}
+\hline
+\textbf{Hạn chế} & \textbf{Hệ quả} & \textbf{Chức năng xử lý} & \textbf{Bằng chứng kiểm chứng} \\
+\hline
+Không có môi trường thử dựng lại được & Mỗi lần đo một khác, không so sánh được & Môi trường thử cố định cấu trúc mạng, liên kết và tải; script, cấu hình có phiên bản (F01, F08) & Chạy lại ít nhất 3 lần, báo cáo độ dao động; chạy lại trên máy khác \\
+\hline
+Tải thử không giống suy luận & Số liệu không phản ánh dạng yêu cầu--phản hồi & Bộ sinh tải yêu cầu--phản hồi có tham số (F02) & Log từng yêu cầu và phản hồi theo lượt chạy \\
+\hline
+Đo rời rạc & Khó xác định liên kết nghẽn; các bộ phận khó đối chiếu số liệu & Thu chỉ số theo luồng và theo liên kết, phát hiện nghẽn theo luật (F03, F04) & Ca quá tải chỉ đúng liên kết; ca tải thấp không cảnh báo sai \\
+\hline
+Thử cấu hình có rủi ro & Ngại thay đổi, chỉ sửa khi đã có sự cố & Hai cấu hình định sẵn A/B, chỉ áp dụng trong môi trường thử sau khi người vận hành xác nhận (F06) & Log trước/sau; lệnh Bỏ qua (Ignore) không đổi bảng chuyển tiếp \\
+\hline
+Không chứng minh được hiệu quả & Quyết định thiếu cơ sở số liệu, có thể mua thêm băng thông không cần thiết & Đo lại và so sánh ở cùng mức tải (F07) & Bảng so sánh A/B, phần trăm chênh lệch, kể cả trường hợp không cải thiện \\
+\hline
+Thời gian xử lý AI lẫn vào độ trễ & Không tách được phần do mạng & Máy chủ giả lập ghi thời gian xử lý; tách thời gian ở máy chủ và phần dư & Log có thời gian phản hồi, thời gian ở máy chủ và phần dư của từng yêu cầu \\
+\hline
+\end{tabularx}
+\caption{Hạn chế, hệ quả, chức năng xử lý và bằng chứng kiểm chứng}
+\label{tab:problem}
+\end{table}
+
+\subsubsection{Câu hỏi nghiên cứu và mục tiêu}
+
+\textbf{Câu hỏi chính:} Khi số luồng suy luận đồng thời tăng, RTT, thông lượng và vị trí điểm nghẽn trong mạng Spine--Leaf thay đổi thế nào, và việc chuyển sang một cấu hình khác có thực sự cải thiện các chỉ số đó trong môi trường thử hay không? Nhóm tách câu hỏi này thành ba câu hỏi nhỏ:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{RQ1 -- Tải và hiệu năng:} khi tăng từ 1 lên 2, 4 và 8 luồng đồng thời, RTT và thông lượng (tổng và của từng luồng) thay đổi ra sao, và từ mức tải nào đường truyền bắt đầu bão hòa?
+    \item \textbf{RQ2 -- Chẩn đoán:} kết hợp mức sử dụng liên kết với thông lượng và RTT có chỉ ra đúng liên kết đang nghẽn hay không, và đường đi của gói tin cùng bộ đếm cổng xác nhận điều đó ra sao?
+    \item \textbf{RQ3 -- Lựa chọn cấu hình:} với cùng tải và cùng điều kiện đo, cấu hình A (mọi luồng đi qua Spine 1) và cấu hình B (chia luồng tĩnh theo subnet client qua hai spine) khác nhau thế nào; sau khi người vận hành xác nhận áp dụng, nhóm có đo lại và so sánh đúng cách hay không?
+\end{itemize}
+
+Nhóm coi nhận định ``chia luồng qua hai spine làm giảm tải cho liên kết đang nghẽn'' là giả thuyết cần kiểm chứng: nhận định này chỉ đúng khi đường còn lại thật sự còn dung lượng. Ở các mục sau, hai cấu hình được gọi tắt là cấu hình A và cấu hình B (profile A, profile B trong mã nguồn). Mỗi khi nhắc tới RTT, báo cáo ghi rõ đó là RTT của gói ICMP, thời gian phản hồi của ứng dụng hay phần dư ước lượng. Mục tiêu của nhóm là một nguyên mẫu chạy trọn vòng thao tác, từ tạo tải, giám sát, phát hiện, khuyến nghị, xác nhận, áp dụng đến đo lại và so sánh, và chỉ kết luận cấu hình nào tốt hơn trong số các phương án đã thử.
+
+\subsection{Phân tích yêu cầu, đầu vào/đầu ra và phạm vi nguyên mẫu}
+\label{subsec:requirements}
+
+\subsubsection{Yêu cầu chức năng và trạng thái hiện tại}
+
+Bảng \ref{tab:functional} liệt kê tám yêu cầu chức năng và trạng thái tại lần báo cáo tiến độ thứ hai. Nội dung được phân biệt thành \textbf{thiết kế đã thống nhất}, \textbf{đã triển khai và kiểm thử trên máy ảo} hoặc \textbf{kế hoạch thực hiện}. Các hạng mục chưa có dữ liệu thực nghiệm được trình bày cùng phương án kiểm chứng trong giai đoạn tiếp theo. Trạng thái triển khai dựa trên mã nguồn và minh chứng lưu trong kho mã nguồn của nhóm; các phần đã triển khai đã được thành viên khác kiểm tra chéo.
+
+\begin{table}[H]
+\centering
+\fontsize{12pt}{15pt}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|P{1.1cm}|P{4.1cm}|P{3.2cm}|Y|}
+\hline
+\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Bằng chứng nghiệm thu} & \textbf{Trạng thái hiện tại} \\
+\hline
+F01 & Cấu trúc mạng 10 nút, hai đường qua spine & Ping, địa chỉ, tuyến, tốc độ từng giao diện & Đã triển khai, kiểm thử trên máy ảo và kiểm tra chéo \\
+\hline
+F02 & Sinh tải yêu cầu--phản hồi 1/2/4/8 luồng & Log từng yêu cầu, tham số ca thử & Đã có client, máy chủ và lượt kiểm tra chức năng 1 luồng; chưa có chương trình chạy ma trận 1/2/4/8 luồng \\
+\hline
+F03 & Thu RTT, thông lượng, mức sử dụng từng liên kết & CSV có mốc thời gian, đơn vị, nguồn & Đã có phép đo chẩn đoán bằng ping, \texttt{iperf3} và log ứng dụng; chưa có bộ thu thập mức sử dụng liên kết \\
+\hline
+F04 & Phát hiện điểm nghẽn theo luật & Ca dương tính và ca âm tính & Kế hoạch \\
+\hline
+F05 & Khuyến nghị có điều kiện & Luật và lý do & Kế hoạch \\
+\hline
+F06 & Áp dụng hoặc bỏ qua theo xác nhận & Log trước/sau; lệnh bỏ qua giữ nguyên luật & Đã triển khai qua giao diện dòng lệnh, kiểm thử các ca lỗi và kiểm tra chéo; chưa có giao diện đồ họa \\
+\hline
+F07 & Kiểm tra lại và so sánh cùng mức tải & Bảng, đồ thị A--B & Kế hoạch; mới có phép đo chẩn đoán A/B bằng \texttt{iperf3} \\
+\hline
+F08 & Lưu kết quả để tái lập & Log gốc, cấu hình, script, README & Đã có quy ước lưu minh chứng và README; đang hoàn thiện gói bàn giao để thành viên khác tự chạy lại \\
+\hline
+\end{tabularx}
+\caption{Yêu cầu chức năng F01--F08 và trạng thái hiện tại}
+\label{tab:functional}
+\end{table}
+
+\subsubsection{Đầu vào}
+
+Bảng \ref{tab:input} chia đầu vào kỹ thuật thành ba nhóm: mạng, tải và giám sát. Tên trường của tải lấy theo đặc tả \texttt{docs/workload-spec.md}, tên chỉ số lấy theo \texttt{docs/metrics-spec.md}.
+
+\begin{table}[H]
+\centering
+\fontsize{11pt}{14pt}\selectfont
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{|P{3.4cm}|Y|P{1.9cm}|P{2.0cm}|P{2.5cm}|}
+\hline
+\textbf{Trường} & \textbf{Ý nghĩa} & \textbf{Đơn vị, kiểu} & \textbf{Cố định hay thay đổi} & \textbf{Trạng thái} \\
+\hline
+Cấu trúc mạng & 6 host/namespace và 4 switch OVS, 10 liên kết & cấu hình & Cố định & Đã chốt (TV1) \\
+\hline
+Tốc độ, độ trễ liên kết & Leaf--spine 25 Mbit/s, 1 ms mỗi chiều phát; các liên kết khác 100 Mbit/s, 0 ms; hàng đợi 100 gói & Mbit/s, ms, gói & Cố định khi so sánh A/B & Đã chốt và đo kiểm \\
+\hline
+Địa chỉ, tuyến, tường lửa & Hai mạng con client, một mạng con máy chủ; tường lửa mở TCP 8000 và 5201--5208 & cấu hình & Cố định & Đã chốt \\
+\hline
+\texttt{profile} & A hoặc B & chuỗi & Hai nhánh so sánh & Đã chốt \\
+\hline
+\texttt{req\_size\_bytes}, \texttt{resp\_size\_bytes} & Tổng số byte của khung ứng dụng (phần đầu 8 byte, siêu dữ liệu JSON và phần đệm) & byte & Theo ca thử & Đã chốt định nghĩa; giá trị chính thức chờ đo thử \\
+\hline
+\texttt{rate\_rps\_per\_flow} & Tốc độ gửi theo lịch cố định, không chờ phản hồi & yêu cầu/s & Theo ca thử & Như trên \\
+\hline
+\texttt{service\_delay\_ms} & Thời gian xử lý giả lập tại máy chủ & ms & Cố định trong một loạt đo & Như trên \\
+\hline
+\texttt{concurrency} & Tổng số kết nối TCP mở cùng lúc & 1, 2, 4, 8 & Biến độc lập của RQ1 & Đã chốt \\
+\hline
+\texttt{warmup\_sec}, \texttt{duration\_sec} & Thời gian khởi động bị loại và thời lượng đo & s & Cố định & Đã chốt ràng buộc ($\geq 2$ s, $\geq 10$ s) \\
+\hline
+Chu kỳ lấy mẫu bộ đếm & Cửa sổ tính thông lượng và mức sử dụng & s & Cố định & Dự kiến 1,0 s \\
+\hline
+Mức tham chiếu & RTT ICMP khi môi trường thử chưa có tải & ms & Đo trước mỗi loạt & Đã có quy trình \\
+\hline
+Ngưỡng cảnh báo & Mức sử dụng, thời gian duy trì, mức tăng RTT & \%, s, ms & Cố định sau đo thử & Sẽ xác định sau đo thử \\
+\hline
+\end{tabularx}
+\caption{Đầu vào kỹ thuật của nguyên mẫu}
+\label{tab:input}
+\end{table}
+
+Thao tác xác nhận, áp dụng hay bỏ qua của người vận hành không phải tham số của tải mà là một luồng tương tác riêng. Nguyên mẫu chỉ đổi cấu hình môi trường thử khi lệnh áp dụng đi kèm xác nhận tường minh; lệnh bỏ qua chỉ được ghi vào log và giữ nguyên bảng chuyển tiếp.
+
+\subsubsection{Đầu ra}
+
+\begin{table}[H]
+\centering
+\fontsize{11pt}{14pt}\selectfont
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{|P{4.0cm}|Y|P{2.0cm}|P{2.9cm}|}
+\hline
+\textbf{Trường hoặc sản phẩm} & \textbf{Ý nghĩa} & \textbf{Đơn vị} & \textbf{Cách tạo} \\
+\hline
+\texttt{icmp\_rtt\_ms}, \texttt{icmp\_loss\_pct} & RTT và tỷ lệ mất gói ICMP & ms, \% & \texttt{ping}, chuyển sang CSV \\
+\hline
+\texttt{app\_response\_ms} & Thời gian phản hồi ứng dụng đo tại client & ms & Log client \\
+\hline
+\texttt{server\_proc\_ms} & Thời gian yêu cầu nằm trong máy chủ, gồm chờ và xử lý & ms & Log máy chủ \\
+\hline
+\texttt{network\_residual\_ est\_ms} & Phần dư ước lượng ngoài máy chủ; mẫu âm bị đánh dấu không hợp lệ & ms & Tính từ hai cột trên \\
+\hline
+Goodput ứng dụng, goodput \texttt{iperf3} & Số byte dữ liệu hữu ích theo cửa sổ & Mbit/s & Log client, \texttt{iperf3 -J} \\
+\hline
+\texttt{tx/rx\_mbps}, \texttt{tx/rx\_util\_pct} & Thông lượng và mức sử dụng từng chiều của liên kết & Mbit/s, \% & Bộ đếm của nhân Linux (kế hoạch) \\
+\hline
+$d_{\mathrm{trans}}$ & Thời gian truyền lý thuyết theo (\ref{eq:transmission}) & ms & Tính toán \\
+\hline
+Cảnh báo, khuyến nghị & Liên kết nghẽn, luật đã kích hoạt, lý do & văn bản & Kế hoạch \\
+\hline
+Log áp dụng cấu hình & Người thao tác, quyết định, profile cũ/mới, mã băm, kết quả kiểm tra lại hoặc khôi phục & JSONL & \texttt{networkctl apply} \\
+\hline
+Bảng so sánh A/B & Chênh lệch ở cùng mức tải, độ dao động & ms, Mbit/s, \% & Kế hoạch \\
+\hline
+\end{tabularx}
+\caption{Đầu ra khi chạy nguyên mẫu}
+\label{tab:output}
+\end{table}
+
+Ngoài các đầu ra hiển thị khi chạy, nhóm còn bàn giao mã nguồn, cấu hình, script, log gốc và CSV theo từng \texttt{run\_id}, README, báo cáo và nhật ký sử dụng AI (AI Prompts \& Verification Log).
+
+\subsubsection{Phạm vi và yêu cầu phi chức năng}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{Mạng:} 2 client (c1, c2), 2 máy chủ suy luận giả lập (a1, a2), 2 leaf, 2 spine, 1 gateway và 1 tường lửa, tổng cộng 10 nút logic. Hai client mở tổng cộng tối đa 8 kết nối, nên mức 8 luồng không đồng nghĩa với 8 máy client.
+    \item \textbf{Môi trường:} máy cá nhân $\rightarrow$ máy ảo Ubuntu 24.04 đúng kiến trúc CPU $\rightarrow$ Mininet/OVS và Python của hệ thống; mỗi lượt chạy ghi lại phiên bản phần mềm đã dùng.
+    \item \textbf{Profile:} A đi một đường; B chia luồng tĩnh theo mạng con của client. Nhóm không gọi B là ECMP.
+    \item \textbf{Áp dụng cấu hình:} chỉ chuyển giữa hai cấu hình định sẵn A/B trên môi trường thử, sau khi người vận hành xác nhận; không tự phục hồi, không tác động tới mạng thật.
+    \item \textbf{Phi chức năng:} không phát sinh chi phí bản quyền phần mềm hoặc dịch vụ đám mây trả phí, tận dụng thiết bị và công cụ mã nguồn mở sẵn có; mọi lượt chạy có log, mã thoát và thông tin môi trường; không điền 0 thay cho dữ liệu thiếu; không sửa log sau khi tạo; lượt chạy lỗi vẫn được giữ lại.
+    \item \textbf{Ngoài phạm vi:} GPU hay LLM thật, NCCL/RDMA, Kubernetes, định tuyến bằng AI, tự phục hồi, mạng đang vận hành thật và khảo sát dữ liệu doanh nghiệp.
+\end{itemize}
+
+\subsection{Thiết kế kiến trúc hệ thống và các module chức năng}
+\label{subsec:design}
+
+\subsubsection{Kiến trúc hai lớp}
+
+Nguyên mẫu gồm hai lớp. Lớp môi trường thử mạng gồm Mininet/OVS, namespace của các host và các luật chuyển tiếp. Lớp giám sát và hỗ trợ cấu hình gồm sinh tải, đo lường, phát hiện, khuyến nghị, áp dụng có xác nhận và so sánh. Hai lớp giao tiếp qua chương trình dòng lệnh cục bộ \texttt{networkctl}, trả kết quả dạng JSON và không mở giao diện điều khiển ra mạng. Vòng thao tác mục tiêu đi qua các bước tạo tải, giám sát, phát hiện, khuyến nghị, xác nhận, áp dụng, kiểm tra lại và so sánh (Hình \ref{fig:modules}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{11}{13}\selectfont,
+  m/.style={draw,thick,rounded corners=2pt,minimum width=3.0cm,minimum height=.85cm,align=center},
+  p/.style={m,dashed},
+  a/.style={-{Stealth[length=2.2mm]},thick}]
+\node[m,minimum width=2.6cm,text width=2.3cm,font=\fontsize{10}{12}\selectfont] (wl) at (-4.3,1.6) {Sinh tải\\client, máy chủ};
+\node[m,minimum width=2.6cm,text width=2.3cm,font=\fontsize{10}{12}\selectfont] (ms) at (-1.45,1.6) {Đo lường\\ping, iperf3, log};
+\node[p,minimum width=2.6cm,text width=2.3cm,font=\fontsize{10}{12}\selectfont] (col) at (1.45,1.6) {Bộ thu thập\\bộ đếm (kế hoạch)};
+\node[m,minimum width=2.6cm,text width=2.3cm,font=\fontsize{10}{12}\selectfont] (ap) at (4.3,1.6) {Áp dụng\\\texttt{networkctl}};
+\node[p,minimum width=3.4cm] (det) at (0,3.3) {Phát hiện, khuyến nghị\\(kế hoạch)};
+\node[m,minimum width=3.4cm] (op) at (0,5.0) {Người vận hành\\(dòng lệnh; dashboard dự kiến)};
+\node[m,minimum width=11.4cm,fill=gray!10] (tb) at (0,0) {Môi trường thử: Mininet/OVS, 10 nút, profile A/B};
+\node[m,minimum width=11.4cm] (lg) at (0,-1.4) {Log gốc, CSV: \texttt{evidence/<khu-vực>/<run\_id>/}};
+\draw[a] (wl) -- (tb.north -| wl);
+\draw[a] (tb.north -| ms) -- (ms);
+\draw[a] (tb.north -| col) -- (col);
+\draw[a] (ms) -- (det);
+\draw[a] (col) -- (det);
+\draw[a] (det) -- (op);
+\draw[a] (op.east) -| node[pos=.25,above]{Xác nhận} (ap.north);
+\draw[a] (ap) -- (tb.north -| ap);
+\draw[a] (tb) -- (lg);
+\end{tikzpicture}
+\caption{Kiến trúc module của nguyên mẫu; khung nét đứt là thành phần chưa triển khai}
+\label{fig:modules}
+\end{figure}
+
+\subsubsection{Cấu trúc mạng 10 nút}
+
+Hình \ref{fig:topology} là cấu trúc mạng đã triển khai. Hai client nối vào hai giao diện riêng của gateway; gateway nối tường lửa; tường lửa nối Leaf 1; Leaf 1 có hai đường lên Spine 1 và Spine 2; hai spine cùng nối xuống Leaf 2; Leaf 2 nối hai máy chủ. Gateway và tường lửa định tuyến IPv4 trong namespace của mình và không dùng NAT, để giữ nguyên địa chỉ client phục vụ việc chọn đường và đối chiếu log.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{10}{12}\selectfont,
+  h/.style={draw,thick,minimum width=2.1cm,minimum height=.8cm,align=center},
+  s/.style={h,fill=gray!12},
+  fast/.style={thick},
+  slow/.style={very thick,blue!70!black}]
+\node[h] (c1) at (0,5.2) {c1\\10.18.1.10};
+\node[h] (c2) at (0,3.4) {c2\\10.18.2.10};
+\node[h] (gw) at (3.0,4.3) {gw\\(gateway)};
+\node[h] (fw) at (5.8,4.3) {fw\\(tường lửa)};
+\node[s] (l1) at (8.6,4.3) {Leaf 1};
+\node[s] (s1) at (6.2,1.9) {Spine 1};
+\node[s] (s2) at (11.0,1.9) {Spine 2};
+\node[s] (l2) at (8.6,-0.4) {Leaf 2};
+\node[h] (a1) at (6.2,-2.2) {a1\\10.18.3.11};
+\node[h] (a2) at (11.0,-2.2) {a2\\10.18.3.12};
+\draw[fast] (c1) -- (gw); \draw[fast] (c2) -- (gw);
+\draw[fast] (gw) -- node[above]{100} (fw);
+\draw[fast] (fw) -- node[above]{100} (l1);
+\draw[slow] (l1) -- node[left]{25} (s1); \draw[slow] (l1) -- node[right]{25} (s2);
+\draw[slow] (s1) -- node[left]{25} (l2); \draw[slow] (s2) -- node[right]{25} (l2);
+\draw[fast] (l2) -- (a1); \draw[fast] (l2) -- (a2);
+\end{tikzpicture}
+\caption{Cấu trúc mạng 10 nút đã triển khai; số trên cạnh là tốc độ (Mbit/s)}
+\label{fig:topology}
+\end{figure}
+
+Dung lượng dùng để tính mức sử dụng liên kết là tốc độ HTB mà Mininet cấu hình qua \texttt{tc}, không phải tốc độ 10~Gbit/s mà OVS báo cho các cổng veth. Các liên kết biên chạy ở 100 Mbit/s để gateway và tường lửa không trở thành điểm nghẽn ngoài ý muốn khi tải dồn vào phần leaf--spine 25 Mbit/s.
+
+\subsubsection{Profile chuyển tiếp A và B}
+
+\begin{table}[H]
+\centering
+\fontsize{12pt}{15pt}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|P{2.0cm}|Y|Y|}
+\hline
+\textbf{Profile} & \textbf{Luật chuyển tiếp} & \textbf{Hệ quả cho thực nghiệm} \\
+\hline
+A & Mọi luồng client--máy chủ đi qua Spine 1, cả hai chiều & Toàn bộ tải dùng chung một đường 25 Mbit/s \\
+\hline
+B & Luồng thuộc mạng con của c1 đi qua Spine 1, của c2 đi qua Spine 2, cả hai chiều; luật OpenFlow viết tường minh, gói không khớp luật nào bị loại & Chỉ dùng được cả hai đường khi kết nối được chia luân phiên giữa c1 và c2; không phải ECMP băm theo bộ năm \\
+\hline
+\end{tabularx}
+\caption{Hai profile chuyển tiếp đã triển khai}
+\label{tab:profiles}
+\end{table}
+
+Gói ARP luôn đi theo một cây qua Spine 1, và các switch không dùng chế độ chuyển tiếp tự học hay phát tràn trên vòng leaf--spine, nhờ đó mạng không sinh vòng lặp lớp 2. Cấu hình không tự chuyển đường khi một spine hỏng; đây là giới hạn nhóm chủ động đặt ra cho đề tài.
+
+\subsubsection{Luồng dữ liệu và giao thức}
+
+Chồng giao thức của tải gồm giao thức ứng dụng \texttt{tcp-binary-v1}, TCP cổng 8000, IPv4 và Ethernet. Yêu cầu đi theo đường c1/c2 $\rightarrow$ gw $\rightarrow$ fw $\rightarrow$ Leaf 1 $\rightarrow$ Spine 1 hoặc Spine 2 $\rightarrow$ Leaf 2 $\rightarrow$ a1/a2, còn phản hồi đi chiều ngược lại theo cùng profile. Tại client, dữ liệu ứng dụng được đóng vào đoạn TCP, gói IPv4 và khung Ethernet; gateway và tường lửa chuyển tiếp ở lớp IP; leaf và spine chuyển khung theo luật OpenFlow; máy chủ mở gói theo chiều ngược lại. ARP phân giải địa chỉ MAC trong từng đoạn lớp 2, còn ICMP chỉ dùng để đo RTT và kiểm tra kết nối.
+
+Phiên bản đầu của chương trình sinh tải dùng khung nhị phân (Hình \ref{fig:frame}) thay cho HTTP để kiểm soát chính xác số byte và tách từng bản tin trên dòng byte TCP; hỗ trợ HTTP được xem xét ở giai đoạn mở rộng.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{10}{12}\selectfont,
+  f/.style={draw,thick,minimum height=.9cm,align=center}]
+\node[f,minimum width=2.2cm] (h1) at (0,0) {\texttt{meta\_len}\\4 byte};
+\node[f,minimum width=2.2cm,right=0pt of h1] (h2) {\texttt{pad\_len}\\4 byte};
+\node[f,minimum width=4.4cm,right=0pt of h2] (js) {siêu dữ liệu JSON UTF-8\\\texttt{meta\_len} byte};
+\node[f,minimum width=3.2cm,right=0pt of js] (pd) {phần đệm\\\texttt{pad\_len} byte};
+\draw[{Stealth}-{Stealth}] ([yshift=-.35cm]h1.south west) -- coordinate (mid) ([yshift=-.35cm]pd.south east);
+\node[below=2pt of mid] {\texttt{frame\_bytes} $=8+$\texttt{meta\_len}$+$\texttt{pad\_len}, bằng kích thước trong cấu hình};
+\end{tikzpicture}
+\caption{Khung bản tin \texttt{tcp-binary-v1}}
+\label{fig:frame}
+\end{figure}
+
+Kích thước yêu cầu và phản hồi trong cấu hình là tổng số byte của khung ứng dụng, chưa gồm phần đầu TCP/IP/Ethernet. Nếu phần đầu và siêu dữ liệu không vừa kích thước yêu cầu, bộ mã hóa báo lỗi thay vì cắt bớt. Siêu dữ liệu dài nhất cần 474 byte với yêu cầu và 529 byte với phản hồi, nên đó là giới hạn dưới của hai tham số này.
+
+\subsubsection{Tách các thành phần thời gian}
+
+Dựa trên phân rã (\ref{eq:response}), client đo thời gian phản hồi ứng dụng bằng đồng hồ đơn điệu, còn máy chủ gửi kèm trong phản hồi thời gian yêu cầu đã nằm trong máy chủ:
+\begin{equation}
+\begin{gathered}
+T_{\mathrm{app}} = t^{\mathrm{cli}}_{\mathrm{recv}}-t^{\mathrm{cli}}_{\mathrm{send}},\qquad
+\widehat{T}_{\mathrm{res}} = T_{\mathrm{app}}-T_{\mathrm{srv}},\\
+T_{\mathrm{srv}} = \bigl(t^{\mathrm{srv}}_{\mathrm{start}}-t^{\mathrm{srv}}_{\mathrm{recv}}\bigr)+\bigl(t^{\mathrm{srv}}_{\mathrm{send}}-t^{\mathrm{srv}}_{\mathrm{start}}\bigr).
+\end{gathered}
+\label{eq:residual}
+\end{equation}
+Trong $T_{\mathrm{srv}}$, số hạng đầu là thời gian chờ trong hàng FIFO của máy chủ, số hạng sau là thời gian xử lý giả lập thực tế. Mỗi hiệu lấy trên cùng một đồng hồ của cùng một máy nên phép trừ hợp lệ. $\widehat{T}_{\mathrm{res}}$ (\texttt{network\_residual\_est\_ms}) gồm thời gian truyền và chờ trên mạng theo hai chiều, thời gian đưa khung lên liên kết, bộ đệm socket và lập lịch tiến trình; vì vậy nhóm chỉ gọi nó là \textbf{phần dư ước lượng}, không gọi là ``RTT mạng thuần túy''. Mẫu có $\widehat{T}_{\mathrm{res}}<0$ bị đánh dấu không hợp lệ và giữ nguyên giá trị gốc, không ép về 0.
+
+Tốc độ gửi trong cấu hình là tốc độ \textbf{theo lịch cố định, không phụ thuộc phản hồi}: yêu cầu thứ $k$ của một luồng được gửi tại $t_0+k/\lambda$ dù phản hồi trước đã về hay chưa. Client ghi độ trễ so với lịch và tính tốc độ thực đạt. Lượt có tốc độ thực đạt dưới 95\% mục tiêu, hoặc có p95 độ trễ gửi lớn hơn nửa khoảng cách giữa hai yêu cầu, bị đánh dấu \texttt{load\_sustained=false} và không được ghép cặp khi so sánh A/B.
+
+\subsubsection{Module và giao diện}
+
+Bảng \ref{tab:modulestatus} tổng hợp các module đã triển khai và công việc tiếp theo. Nhóm ưu tiên hoàn thiện các thành phần cần thiết để tích hợp nguyên mẫu: TV1 hoàn tất gói bàn giao hạ tầng; TV2 và TV3 chạy lại trên máy ảo của mình, với TV4 kiểm chứng kết quả. Tiếp đó, TV2 hoàn thiện chương trình chạy tải nhiều luồng và TV3 xây dựng bộ thu thập bộ đếm. Nhóm sẽ thực hiện lượt đo thử A/B chung để lựa chọn và cố định tham số tải trước khi đo chính thức, đồng thời tiếp tục phát triển chức năng phát hiện, khuyến nghị và dashboard.
+
+\begin{table}[H]
+\centering
+\fontsize{11pt}{14pt}\selectfont
+\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\textwidth}{|P{3.2cm}|Y|P{3.7cm}|P{2.6cm}|}
+\hline
+\textbf{Module (phụ trách)} & \textbf{Nhiệm vụ} & \textbf{Giao diện, định dạng} & \textbf{Trạng thái} \\
+\hline
+\texttt{topology/}, \texttt{control/} (TV1) & Dựng và dọn mạng, chuyển profile, kiểm tra, áp dụng hoặc bỏ qua, khôi phục & \texttt{networkctl} với các lệnh start, status, verify, exec, apply, stop; trả JSON & Đã triển khai, đã kiểm tra chéo \\
+\hline
+Gói bàn giao hạ tầng (TV1) & Tài liệu giao diện cho TV2, TV3: liên kết, cổng, dung lượng theo chiều; script kiểm tra bàn giao chạy lại được & Tài liệu Markdown; log trong thư mục minh chứng & Đang thực hiện, chưa nghiệm thu \\
+\hline
+\texttt{workload/} (TV2) & Kiểm tra cấu hình, client gửi theo lịch cố định, máy chủ FIFO, kiểm tra chức năng & Cấu hình JSON; \texttt{client-\allowbreak requests.csv}, \texttt{server-\allowbreak events.jsonl} & Đã triển khai cho 1 luồng \\
+\hline
+\texttt{measurement/} (TV3) & Đo chẩn đoán bằng ping, \texttt{iperf3}; chuyển log gốc sang CSV & Log \texttt{.txt}/\texttt{.json}, CSV & Đã triển khai phép đo chẩn đoán \\
+\hline
+\texttt{qa/} (TV4) & Kiểm tra chéo log, lập biên bản & \texttt{qa-report.json}, \texttt{qa-report.md} & Đã triển khai \\
+\hline
+Bộ thu thập bộ đếm (TV3) & Đọc bộ đếm của nhân Linux theo cửa sổ & \texttt{link\_metrics.csv} & Chưa triển khai; cần cho đo thử A/B chung \\
+\hline
+Chương trình chạy tải, dashboard (TV2) & Chạy ma trận tải 1/2/4/8 luồng; hiển thị và xác nhận & Dòng lệnh, giao diện web cục bộ & Chưa triển khai; chương trình chạy tải cần cho đo thử A/B chung \\
+\hline
+Phát hiện, khuyến nghị (TV3) & Luật phát hiện điểm nghẽn, đưa ra khuyến nghị & Cảnh báo dạng JSON & Chưa triển khai; làm sau bộ thu thập \\
+\hline
+\end{tabularx}
+\caption{Module, giao diện và trạng thái triển khai}
+\label{tab:modulestatus}
+\end{table}
+
+\subsubsection{Luật phát hiện và khuyến nghị (thiết kế, chưa triển khai)}
+
+Luật phát hiện dự kiến sử dụng ba tín hiệu: (i) mức sử dụng của một chiều liên kết vượt ngưỡng $U_{\mathrm{th}}$ trong ít nhất $k$ cửa sổ liên tiếp; (ii) goodput không tăng tương ứng với tải đưa vào; (iii) RTT hoặc thời gian phản hồi tăng so với mức tham chiếu. Sau giai đoạn đo thử, TV3 sẽ xác định tín hiệu bắt buộc, tín hiệu hỗ trợ và cách kết hợp chúng. Thiết kế yêu cầu đối chiếu nhiều cửa sổ đo; cửa sổ thiếu bộ đếm hoặc có bộ đếm bị đặt lại phải được đánh dấu không đủ dữ liệu. Khuyến nghị thử profile B chỉ được xem xét khi Spine 1 bão hòa còn Spine 2 có dung lượng khả dụng. Nếu cả hai đường cùng bão hòa, chưa đủ cơ sở để kết luận profile B sẽ cải thiện hiệu năng. Ngưỡng $U_{\mathrm{th}}$, số cửa sổ $k$ và mức tăng RTT sẽ được xác định sau đo thử và cố định trước khi thực nghiệm chính thức.
+
+\subsubsection{Áp dụng có xác nhận và kiểm tra lại}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\fontsize{10}{12}\selectfont,
+  b/.style={draw,thick,rounded corners=2pt,minimum width=2.4cm,minimum height=.8cm,align=center},
+  a/.style={-{Stealth[length=2mm]},thick}]
+\node[b] (r) at (0,0) {Người vận hành\\chọn profile A/B};
+\node[b] (d) at (3.3,0) {Người vận hành\\xác nhận/bỏ qua};
+\node[b] (i) at (3.3,-1.9) {Bỏ qua: ghi log,\\không đổi luật};
+\node[b] (c) at (7.6,0) {Kiểm tra\\điều kiện\\áp dụng};
+\node[b] (p) at (10.9,0) {Áp cấu hình,\\kiểm tra luật\\và ping};
+\node[b] (ok) at (10.9,-1.9) {Đạt: ghi log\\cũ/mới, mã băm};
+\node[b] (rb) at (7.6,-1.9) {Lỗi: khôi phục\\profile cũ,\\kiểm tra lại};
+\draw[a] (r) -- (d); \draw[a] (d) -- node[above,font=\fontsize{9}{10}\selectfont]{Xác nhận} (c); \draw[a] (d) -- (i);
+\draw[a] (c) -- (p); \draw[a] (p) -- (ok); \draw[a] (p) -- (rb);
+\end{tikzpicture}
+\caption{Quy trình áp dụng cấu hình qua người vận hành và \texttt{networkctl}}
+\label{fig:apply}
+\end{figure}
+
+Trước khi áp dụng cấu hình, người vận hành phải dừng chương trình sinh tải và xác nhận hệ thống sẵn sàng thay đổi cấu hình. \texttt{networkctl} không tự dừng tải: chương trình từ chối lệnh khi còn lệnh thực thi trên host đang chạy, khi thiếu cờ xác nhận (\texttt{-{}-confirm}) hoặc khi profile không phải A hay B. Sau khi thay đổi, chương trình kiểm tra các luật chuyển tiếp và kết nối bằng ping. Nếu kiểm tra thất bại, chương trình khôi phục profile trước và kiểm tra lại; nếu không khôi phục được, trạng thái profile được đặt thành \texttt{null} để người vận hành xử lý thủ công. Thao tác áp dụng hoặc bỏ qua sau khi vượt qua các bước kiểm tra đầu vào được ghi vào \texttt{apply.jsonl}, gồm người thao tác, quyết định, profile, mã băm và kết quả thực thi. Những lệnh bị từ chối ở bước kiểm tra đầu vào hiện chưa được ghi vào tệp này.
+
+Trong giai đoạn tiếp theo, quy trình so sánh sẽ chạy lại cùng cấu hình tải (\texttt{config\_id}) trên profile mới và chỉ ghép cặp các lượt duy trì được cùng mức tải.
+
+\subsection[Triển khai nguyên mẫu và xây dựng kịch bản thực nghiệm]{Triển khai nguyên mẫu và xây dựng kịch bản\\thực nghiệm}
+\label{subsec:implementation}
+
+\subsubsection{Môi trường đã kiểm chứng}
+
+\begin{table}[H]
+\centering
+\fontsize{12pt}{15pt}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|P{3.6cm}|Y|}
+\hline
+\textbf{Thành phần} & \textbf{Phiên bản, cấu hình đã dùng} \\
+\hline
+Máy thật, trình ảo hóa & Mac Apple Silicon, macOS 26.7.3; UTM 4.7.4 (QEMU ARM64, bật ảo hóa phần cứng) \\
+\hline
+Máy ảo & Ubuntu 24.04.5 LTS arm64; 4 vCPU, 4 GiB RAM, đĩa 32 GiB; nhân 6.8.0-147-generic (các lượt trước khi khởi động lại ngày 16/11) và 6.8.0-149-generic (sau khi khởi động lại, đến 18/11) \\
+\hline
+Phần mềm & Python 3.12.3; Mininet 2.3.0-1.1; Open vSwitch 3.3.9; iperf3 3.16; iputils-ping 20240117; tcpdump 4.99.4 \\
+\hline
+Phương án khác & Mac Intel và Windows dùng máy ảo amd64 theo \texttt{docs/env-matrix.md}; \textit{chưa kiểm chứng} \\
+\hline
+\end{tabularx}
+\caption{Môi trường thực tế của các lượt chạy trong báo cáo}
+\label{tab:environment}
+\end{table}
+
+Tất cả lượt chạy trong báo cáo được thực hiện trên cùng một máy ảo (\texttt{Nhom18-W1}) của nhóm trưởng, nên kết quả chưa chứng minh được tính tái lập trên máy của thành viên khác. TV2 và TV3 sẽ tự chạy lại môi trường thử trên máy ảo của mình ngay sau khi gói bàn giao hạ tầng hoàn tất.
+
+\subsubsection{Triển khai và kiểm chứng môi trường thử}
+
+Script \texttt{scripts/setup-ubuntu.sh} cài gói qua APT và kiểm tra nhánh phiên bản. Script \texttt{scripts/verify-network.py} tự dựng mạng, kiểm tra, dọn tài nguyên và lưu log JSON, tệp PCAP vào \texttt{evidence/network/}. Bộ kiểm thử gồm 33 mục và đạt cả trước lẫn sau khi khởi động lại máy ảo ngày 16/11/2026, với các kết quả chính sau:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item Đủ 6 host/namespace, 4 switch OVS và 10 liên kết; 20 giao diện có tốc độ đúng cấu hình.
+    \item Cả 8 hướng client$\leftrightarrow$máy chủ nhận đủ 3/3 gói ping; mỗi lượt kiểm chứng đường đi có thêm 40/40 gói cho c1$\rightarrow$a1 và c2$\rightarrow$a2.
+    \item Ba lượt cho mỗi profile, đối chiếu tệp PCAP và chênh lệch bộ đếm: ở A, gói thử chỉ đi qua Spine 1; ở B, gói của c1 đi qua Spine 1 và gói của c2 đi qua Spine 2.
+    \item Tường lửa cho phép TCP 8000 và chặn TCP 9000 dù máy chủ lắng nghe cả hai cổng; bộ đếm DROP tăng tương ứng.
+    \item Các trường hợp bỏ qua, áp dụng thiếu xác nhận, profile sai và áp dụng khi tải đang chạy đều không làm đổi bảng chuyển tiếp. Khi nhóm cố ý ngắt \texttt{leaf1-eth3}, việc áp dụng profile B thất bại, hệ thống khôi phục A và kiểm tra lại thành công.
+\end{itemize}
+
+\subsubsection{Triển khai chương trình sinh tải và kiểm tra chức năng}
+
+Client mở một kết nối TCP cho mỗi luồng, gửi theo lịch cố định và dùng một thread riêng để nhận và khớp phản hồi theo \texttt{req\_id}. Máy chủ dùng một thread đọc yêu cầu và một thread khác phục vụ theo thứ tự FIFO: chờ đúng thời gian xử lý giả lập rồi trả phản hồi đúng kích thước. Trước khi chạy, chương trình kiểm tra cấu hình: địa chỉ IP phải khớp cấu trúc mạng, cổng phải là 8000, kích thước phải đủ chỗ cho siêu dữ liệu. Mã thoát của client là 0 khi mọi phản hồi hợp lệ, 3 khi lỗi kết nối, 4 khi sai mã yêu cầu, kích thước hoặc trạng thái, và 5 khi hết thời gian chờ.
+
+Lượt kiểm tra chức năng sử dụng cấu hình \texttt{smoke\_c1\_a1\_v1}: một kết nối c1$\rightarrow$a1, 10 yêu cầu, yêu cầu 1024 byte, phản hồi 4096 byte, 5 yêu cầu/s, thời gian xử lý giả lập 5 ms, profile A. Hai lượt chạy ngày 18/11/2026 đều đạt 10/10 phản hồi hợp lệ, client và máy chủ đều trả mã 0. Ba trường hợp lỗi được tạo có chủ đích cũng cho kết quả đúng kỳ vọng: máy chủ đổi \texttt{req\_id} thì client trả mã 4; máy chủ trả thiếu 100 byte thì client trả mã 4; không có máy chủ thì client trả mã 3.
+
+\subsubsection{Triển khai đo lường và kiểm tra log}
+
+Chương trình đo của tuần 1 chỉ chạy khi môi trường thử ở profile A và không có tiến trình tải nào khác. Nó gửi 20 gói ping cách nhau 0,2 s từ c1 tới a1 khi chưa có tải, sau đó chạy \texttt{iperf3} TCP một luồng c1$\rightarrow$a1 trên cổng 5201, đo 10 s sau khi bỏ 2 s đầu. Log gốc được lưu nguyên văn kèm mã SHA-256, còn CSV do chương trình sinh ra. Chương trình kiểm tra log của TV4 đọc lại log gốc và CSV mà không dùng chung mã với phần được kiểm tra; nó đối chiếu mã yêu cầu và số byte giữa client với máy chủ, rồi đối chiếu RTT, số gói, goodput và khoảng đo giữa log gốc với CSV.
+
+\subsubsection{Kịch bản thực nghiệm}
+
+\begin{table}[H]
+\centering
+\fontsize{12pt}{15pt}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|P{1.2cm}|P{2.6cm}|P{2.6cm}|Y|P{2.5cm}|}
+\hline
+\textbf{Ca thử} & \textbf{Profile} & \textbf{Tải} & \textbf{Mục tiêu, bằng chứng} & \textbf{Trạng thái} \\
+\hline
+T01 & A & 1/2/4/8 luồng & RTT, thông lượng, mức sử dụng theo tải & Kế hoạch \\
+\hline
+T02 & B & 1/2/4/8 luồng & Chuyển tiếp hai đường, so với A ở cùng tải & Kế hoạch \\
+\hline
+T03 & A, xác nhận, áp dụng B & Mức tải đã chứng minh gây nghẽn & Cảnh báo, khuyến nghị, áp dụng, dấu vết đường đi, đo lại & Kế hoạch (chức năng áp dụng đã sẵn sàng) \\
+\hline
+T04 & A và B & $\geq 3$ lượt mỗi tổ hợp & Log gốc, trung bình và độ dao động & Kế hoạch \\
+\hline
+T05 & A, tải thấp & Không bão hòa & Kiểm tra âm tính, không cảnh báo sai & Kế hoạch \\
+\hline
+\end{tabularx}
+\caption{Kịch bản thực nghiệm cốt lõi}
+\label{tab:testcases}
+\end{table}
+
+\textbf{Biến kiểm soát:} trong thực nghiệm A/B dự kiến, nhóm sẽ giữ cố định cấu hình liên kết, kích thước bản tin, tốc độ gửi, thời gian xử lý giả lập, thời lượng, chu kỳ lấy mẫu, công cụ và máy ảo; chỉ thay đổi cách chuyển tiếp. Thử tăng dung lượng liên kết được tách thành một thí nghiệm riêng.
+
+\textbf{Đo thử (pilot):} nhóm dự kiến tìm mức tải làm bão hòa liên kết 25 Mbit/s ở profile A trong khi profile B vẫn còn dung lượng khả dụng. Tham số tải sẽ được lựa chọn từ kết quả đo thử, giải thích rõ cơ sở lựa chọn và cố định trước khi đo chính thức. Ví dụ tính theo (\ref{eq:offered}), 4 luồng, mỗi luồng 10 yêu cầu/s và phản hồi 65536 byte tạo khoảng 21,0 Mbit/s theo chiều máy chủ$\rightarrow$client, chưa tính phần đầu gói. Giá trị này chỉ dùng để ước lượng tải ban đầu, chưa phải cấu hình thực nghiệm chính thức.
+
+\textbf{Tái lập:} mỗi lượt chạy có \texttt{run\_id} dạng \texttt{<UTC>-<nhãn>}, trùng tên thư mục minh chứng, và lưu \texttt{environment.json} (phiên bản, boot ID, commit), \texttt{source-manifest.json} (mã SHA-256 của mã đã chạy), \texttt{result.json}, \texttt{exit-code.txt}, log gốc và CSV. Mã ghi trong manifest của các lượt tuần 1 đã được đối chiếu khớp với commit tương ứng trên Git.
+
+\subsection{Đánh giá hiệu năng, kiểm chứng điều chỉnh cấu hình và thảo luận kết quả}
+\label{subsec:evaluation}
+
+\subsubsection{Phương pháp đánh giá}
+
+Các chỉ số và đơn vị được xác định theo Bảng \ref{tab:output} và các công thức (\ref{eq:throughput}), (\ref{eq:utilization}), (\ref{eq:loss}), (\ref{eq:residual}). Phân vị được tính theo hạng gần nhất như công thức (\ref{eq:percentile}) và ghi kèm loại mẫu, số mẫu $n$. Đối với thực nghiệm chính thức, nhóm sẽ loại các yêu cầu trong giai đoạn khởi động; để trống dữ liệu thiếu và đánh dấu không hợp lệ đối với cửa sổ có bộ đếm bị đặt lại. Mỗi tổ hợp cấu hình trong ma trận thử nghiệm dự kiến được chạy ít nhất ba lần để đánh giá độ dao động.
+
+\subsubsection{Kết quả kiểm tra ban đầu}
+
+Bảng \ref{tab:initial} tổng hợp kết quả kiểm tra hạ tầng và kiểm tra chức năng trên một máy ảo. Các phép đo này xác nhận hoạt động của hạ tầng, chương trình sinh tải và công cụ đo; việc trả lời RQ1--RQ3 cần thêm các thực nghiệm nêu trong Bảng \ref{tab:testcases}.
+
+\begin{table}[H]
+\centering
+\fontsize{11pt}{14pt}\selectfont
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|P{4.2cm}|Y|P{3.2cm}|}
+\hline
+\textbf{Phép đo} & \textbf{Kết quả} & \textbf{Ghi chú} \\
+\hline
+\texttt{iperf3} 8 kết nối (c1$\rightarrow$a1 và c2$\rightarrow$a2, mỗi bên 4), đo 5 s sau khi bỏ 1 s đầu; 16/11 & A: 23,906 và 23,993 Mbit/s; B: 47,175 và 47,887 Mbit/s (trước và sau khi khởi động lại) & Chẩn đoán dung lượng, không phải tải suy luận \\
+\hline
+Ping c1$\rightarrow$a1, 20 gói, chưa có tải, profile A; 18/11 & 20/20, mất 0\%; RTT ICMP nhỏ nhất 4,32; P50 4,49; P95 4,99; lớn nhất 5,23 ms ($n=20$) & Mức tham chiếu khi chưa có tải cho một cặp host \\
+\hline
+\texttt{iperf3} TCP 1 luồng c1$\rightarrow$a1, đo 10 s sau khi bỏ 2 s đầu; 18/11 & Goodput phía nhận 23,872 Mbit/s, phía gửi 23,909 Mbit/s; 12 đoạn TCP phải truyền lại & Khớp liên kết 25 Mbit/s; chẩn đoán \\
+\hline
+Kiểm tra 1 luồng, 10 yêu cầu (\texttt{smoke\_c1\_a1\_v1}); 18/11 & $T_{\mathrm{app}}$ 10,575--12,174 ms; $T_{\mathrm{srv}}$ 5,387--6,728 ms; $\widehat{T}_{\mathrm{res}}$ 4,278--5,553 ms, 10/10 hợp lệ; tốc độ thực đạt 4,999 so với 5,0 yêu cầu/s & Kiểm tra chức năng, $n=10$ \\
+\hline
+\end{tabularx}
+\caption{Kết quả kiểm tra hạ tầng và chức năng sinh tải}
+\label{tab:initial}
+\end{table}
+
+Từ các kết quả trên, nhóm ghi nhận ba điểm. Thứ nhất, với 8 kết nối \texttt{iperf3} chia đều cho hai mạng con client, profile B đạt tổng thông lượng gần gấp đôi profile A (khoảng 47 so với 24 Mbit/s), phù hợp với việc sử dụng hai đường 25 Mbit/s thay cho một đường. Kết quả này xác nhận khả năng chuyển tiếp qua hai đường trong phép đo chẩn đoán; tác động đối với tải yêu cầu--phản hồi sẽ được đánh giá ở cùng mức tải trong thực nghiệm tiếp theo.
+
+Thứ hai, phần dư ước lượng (khoảng 4,3--5,6 ms) có cùng bậc độ lớn với RTT ICMP khi chưa có tải (4,3--5,2 ms). Thời gian truyền khung 4096 byte trên liên kết 25 Mbit/s theo (\ref{eq:transmission}) khoảng 1,3 ms, chưa tính phần đầu gói. Các giá trị này giúp kiểm tra tính hợp lý về độ lớn, chưa đủ để phân rã chính xác các thành phần thời gian.
+
+Thứ ba, thời gian xử lý giả lập thực tế vượt mức 5 ms trong cấu hình khoảng 0,1--1,4 ms. Kết quả có thể chịu ảnh hưởng của cơ chế chờ và lập lịch trên máy ảo; dữ liệu hiện có chưa tách riêng được tác động của từng yếu tố. Vì vậy, phân tích sử dụng $T_{\mathrm{srv}}$ đo được, bao gồm thời gian chờ và xử lý, thay cho giá trị cấu hình.
+
+\subsubsection{Phát hiện trong quá trình kiểm chứng}
+
+Lần kiểm tra log đầu tiên đạt 22/24 mục và phát hiện hai vấn đề; sau khi sửa, lần kiểm tra lại đạt 25/25 mục:
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{F1:} RTT nhỏ nhất và trung bình tính từ CSV (4,26 và 4,493 ms) lệch với dòng tổng kết của \texttt{ping} (4,256 và 4,491 ms). Nguyên nhân là \texttt{ping} in từng mẫu với ba chữ số có nghĩa, còn dòng tổng kết dùng giá trị chưa làm tròn. CSV đúng; nhóm sửa tiêu chí kiểm tra với dung sai $\pm 0{,}005$ ms.
+    \item \textbf{F2:} \texttt{iperf3} 3.16 báo khoảng đo đầu tiên sau giai đoạn bỏ qua dài khoảng 2,0 s, trong khi hiệu giữa thời điểm cuối và đầu của khoảng đó chỉ khoảng 0,001 s. Bản đầu của chương trình chuyển đổi cộng độ dài các khoảng đo thành 11,0 s và lấy khoảng này làm goodput nhỏ nhất (13,63 Mbit/s). Bản sửa lấy thời lượng đo từ dòng tổng kết \texttt{end.sum\_*}, đánh dấu khoảng đo đáng ngờ và đối chiếu tổng số byte; lượt đo lại xác nhận hiện tượng lặp lại và được xử lý đúng.
+\end{itemize}
+
+Lượt lỗi đầu tiên được giữ nguyên trong thư mục minh chứng để truy vết. Hai phát hiện này cho thấy cần đối chiếu log gốc với CSV bằng một chương trình độc lập trước khi dùng số liệu để kết luận.
+
+\subsubsection{Trạng thái trả lời câu hỏi nghiên cứu}
+
+\begin{itemize}[leftmargin=1.2cm]
+    \item \textbf{RQ1:} các lượt kiểm tra hiện tại mới xác nhận chức năng sinh tải một luồng. Sau khi TV2 hoàn thiện chương trình chạy tải nhiều luồng, nhóm sẽ thực hiện T01 và T04 để đánh giá hiệu năng ở mức 1/2/4/8 luồng.
+    \item \textbf{RQ2:} nhóm cần hoàn thiện bộ thu thập mức sử dụng liên kết và luật phát hiện trước khi kiểm chứng khả năng chẩn đoán điểm nghẽn qua T03 và T05.
+    \item \textbf{RQ3:} đã có minh chứng về đường đi của hai profile và chức năng áp dụng có xác nhận. Giai đoạn tiếp theo sẽ thực hiện lượt đo thử A/B chung, sau đó triển khai T02, T03 và T04 để so sánh tải yêu cầu--phản hồi ở cùng mức tải.
+\end{itemize}
+
+\subsubsection{Giới hạn}
+
+Các kết quả hiện tại chủ yếu phục vụ kiểm tra hạ tầng và chức năng, chưa bao phủ ma trận tải nhiều luồng hoặc phép so sánh A/B với tải yêu cầu--phản hồi. Giới hạn về phạm vi nguyên mẫu đã nêu ở Mục \ref{subsec:requirements}; khả năng tái lập trên máy thành viên khác và ảnh hưởng của việc dùng chung tài nguyên máy ảo vẫn cần được kiểm chứng trong giai đoạn tiếp theo.

@@ -1,0 +1,51 @@
+% main.tex
+\documentclass[12pt, a4paper]{article}
+
+% Gọi file cài đặt
+\input{setuppackages}
+\setlength{\emergencystretch}{3em} % cho phép giãn dòng thêm để tránh tràn lề với tên file dài
+
+% Đường dẫn đến thư mục ảnh (tùy chọn, giúp code gọn hơn)
+\graphicspath{{./image/}{./images/}} 
+
+\begin{document}
+
+% 1. Trang bìa
+\hypersetup{pageanchor=false,hidelinks}
+\input{00_bia}
+
+% 2. Các phần mở đầu
+\newpage
+\thispagestyle{empty} 
+\mbox{} 
+\clearpage 
+\setcounter{page}{3}
+\hypersetup{pageanchor=true}
+\vspace{25pt}
+
+\input{00_loicamon}
+
+\newpage
+\tableofcontents
+\newpage
+
+% 2. In ra Danh sách bảng
+% \listoftables
+% \newpage % Ngắt trang
+
+% 3. In ra Danh sách hình
+\listoffigures
+\newpage % Ngắt trang
+\input{00_viettat}
+\newpage
+\input{loimodau}
+\newpage
+% 3. Nội dung chính
+\input{chuong1}
+\newpage
+
+\input{chuong2}
+\newpage
+\input{tailieuthamkhao}
+
+\end{document}

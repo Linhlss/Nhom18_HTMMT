@@ -20,6 +20,12 @@ Prototype giám sát, đánh giá cấu hình mạng Data Center Spine–Leaf ch
 
 **Bản tích hợp đầy đủ dùng tiếp trên `main`:** runner, backend Ubuntu, frontend nối API và giao diện/highlight mới. Xem [review và kiểm thử trước merge](docs/review-main-integration-2026-12-03.md) và [hướng dẫn chạy](docs/ui-enterprise-handoff.md). Các nhánh cũ được lưu lịch sử rồi dọn sau khi tích hợp.
 
+## Báo cáo chính cho TV4
+
+[Mã nguồn LaTeX và hướng dẫn biên dịch](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md) · [Bản PDF 57 trang](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/main.pdf)
+
+TV4 tiếp tục từ hai chương hiện có. Phần triển khai và kết quả trong Chương 2 cần đối chiếu với [kiểm thử tích hợp 03/12](docs/review-main-integration-2026-12-03.md), [kiểm tra runtime 04/12](docs/reviews/runtime-review-2026-12-04.md) và minh chứng mới của nhóm.
+
 ## Gói hạ tầng TV1 → TV2
 
 Đã triển khai topology **10 node**, routing/gateway/firewall, profile A single-path, profile B phân luồng tĩnh qua hai spine và CLI Apply/Ignore có xác nhận. Phần workload, dashboard và monitoring/analysis của TV2–TV3 tiếp tục phát triển trên hạ tầng này.
