@@ -389,3 +389,24 @@ Môi trường biên tập: macOS, TeX Live 2026/MacTeX (`/Library/TeX/texbin/la
   - `python3 -m unittest discover -s tests`: 93 test, 8 skip, 1 lỗi `test_web_backend.BoundaryTests.test_user_writable_release_refused`. Lỗi này do môi trường: container chạy root và checkout thuộc root nên `assert_release` không báo lỗi như test chờ. Cùng test này đạt khi checkout main nằm dưới `/tmp` (thư mục cho mọi người ghi).
 - **CHƯA XÁC MINH VM:** chưa chạy baseline A/B trên Ubuntu VM, chưa có raw thật trong `results/raw/`. Chưa tái hiện R1/R2 trên Mininet. Task chưa được đánh dấu hoàn thành.
 
+
+## 09/12/2026 — P0-04: khôi phục và kiểm tra testbed trước pilot A/B
+
+- Yêu cầu TV1 là kết nối VM, khôi phục OpenFlow và HTB nếu cần, chạy Verify với đủ tám hướng ping để bàn giao pilot. VM Ubuntu 24.04 ARM64 kernel `6.8.0-151-generic`, backend `429abff`. Năm file điều khiển/topology có cùng SHA-256 với checkout `3b53a5c`.
+- UTM khởi động đúng VM, SSH retry đạt sau khi guest boot. Kiểm tra API và journal không có job hoạt động. `networkctl status` trả 1 ở lần đầu vì không còn socket. Đối chiếu OVS phát hiện bốn bridge tồn dư có DPID/cổng đúng mô hình, bảng rule trống và đã mất veth. Xóa đúng bốn bridge bằng một giao dịch OVSDB, exit 0, rồi khởi tạo profile A bằng network worker.
+- Hai operation Start và Verify kết thúc `succeeded`. Verify `f2c8efc066ab41bf9ad5d7ccfa6eb52c` xác nhận 10 node/10 link, rule OpenFlow khớp ở bốn switch, đủ 8 hướng ping, mỗi hướng 3/3, 0% loss. `tc` đọc đúng namespace cho 20 đầu interface, đủ 8 đầu 25 Mbit/s và 12 đầu 100 Mbit/s, đúng delay/hàng đợi. Trình kiểm tra log gốc exit 0 sau khi xử lý output text của `tc class show`. Session profile A `f7b67584e9274618` được giữ lại, xác nhận worker sở hữu và 0 active command/job tại kiểm tra cuối.
+- Minh chứng cục bộ trong `.local/runtime-checks/20261209T124230Z-tv1-pilot-nm3kcjp6`. Bàn giao TV2/TV3 bắt đầu pilot tại A, TV4 kiểm chứng. Chưa chạy lượt tải A/B hoặc thay trạng thái nghiệm thu E01/E02.
+
+## 09/12/2026 — P0-04: đối chiếu kết quả pilot A/B do TV1 chạy
+
+- Yêu cầu TV1 là kiểm tra log hai lượt đã chạy để bàn giao TV3/TV4. Đọc log từ VM qua SSH, không phát sinh lượt A/B mới. `pilot-A-125314` và `pilot-B-125636` cùng workload hash, 680/680 request OK mỗi lượt, 600 request trong cửa sổ 15 giây, cả bốn flow duy trì gần 10 request/s. Đối chiếu toàn bộ ID và kích thước request/response trong CSV với log hai server.
+- `ovs-ofctl dump-ports` và delta counter rule Leaf 1 trong log thật xác nhận A đi qua Spine 1, B chia tĩnh theo nguồn c1/c2 qua hai spine. Audit Apply có xác nhận TV1 và Verify 8/8 ping. Kiểm tra lại `tc` sau B, 20 đầu interface khớp snapshot trước A. Script kiểm tra Python và đối chiếu bản ZIP theo SHA-256 trả mã 0.
+- Gói bàn giao cục bộ `.local/runtime-checks/20261209T125314Z-pilot-review-AVkiOH/Nhom18-pilot-AB-2026-12-09-TV3-TV4.zip` gồm raw, audit, đối chiếu và checksum. Phạm vi là một cặp pilot trên VM TV1. Chưa chốt E08 hoặc nghiệm thu TV4, chưa có telemetry theo cửa sổ, PCAP hoặc ma trận đủ 24 lượt.
+
+## 09/12/2026 — NetLab TV2 và baseline N18-007 TV3
+
+- Yêu cầu TV1 là dùng NetLab làm giao diện chính, tích hợp các thay đổi đã bàn giao của TV2 và TV3, sửa các lỗi đã tìm thấy rồi cập nhật `main`. Nhập NetLab `79378a7` và baseline v2 `7619487`, giữ lịch sử commit. Sửa điều kiện hiển thị tải theo session/profile/hash và xác minh cổng iperf3 trả lỗi đúng nếu phép kiểm tra thất bại.
+- Kiểm thử phần mã ở `3afdf0e`. Trên macOS, bộ Python 107 test, runner 5 test và Node 19 test đều đạt, mã thoát 0. Trên Ubuntu 24.04 ARM64, `python -m unittest discover -s tests` chạy 107 test đạt, mã thoát 0.
+- Mở NetLab trên Chrome qua frontend cổng 8080, SSH tunnel cổng 18080 và backend VM đang chạy bản `429abff`. Kiểm tra được năm trang, sơ đồ profile B và thông báo khi lượt đã lưu thuộc phiên mạng khác. Mô phỏng cho c2 chọn Spine 1 ở A và Spine 2 ở B.
+- Chạy `measurement/baseline.py --label tv3-netlab-v2` trong VM trên profile B. Lượt `20261209T132920262252Z-tv3-netlab-v2` trả mã 0. Bốn cặp đều ping 20/20 và iperf3 chạy xong, xác minh đã dọn cổng. Profile, session và hash giữ nguyên trong khi chạy. Đối chiếu SHA-256 của script trong log với bản đã kiểm thử.
+- Ảnh và dữ liệu gốc giữ cục bộ ở `.local/runtime-checks/2026-12-09-netlab-integration`. Phạm vi xác minh gồm giao diện với API đang chạy và baseline chẩn đoán B. TV3 tiếp tục collector và phân tích A/B. TV4 nghiệm thu theo rubric với dữ liệu đo thực tế.

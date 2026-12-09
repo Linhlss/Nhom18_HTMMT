@@ -10,6 +10,8 @@ TV3 đã bổ sung script baseline ping/iperf3 cho nhiều cặp client–server
 
 > Đối chiếu ngày 09/12/2026. Backend và dashboard đã vào `main` qua PR #19. Nhánh baseline trong fork TV3 vẫn ở commit `ea5d194` tại thời điểm kiểm tra. Các trạng thái PR trong bảng dưới đây mô tả thời điểm review 03/12. Xem [kết quả kiểm tra runtime 04/12](runtime-review-2026-12-04.md) để biết trạng thái provider đã quan sát trên VM.
 
+> Cập nhật bàn giao NetLab: baseline v2 và phần sửa kiểm tra cleanup đã được tích hợp. Theo dõi [hướng dẫn hiện tại](../netlab-handoff.md) và [lệnh đo baseline](../metrics-spec.md#81-kịch-bản-baseline-tuần-2--measurementbaselinepy-n18-007). Các nhận xét khác dưới đây ghi phạm vi collector, Detect, Recommend và Compare còn cần triển khai.
+
 ## 1. Phiên bản và phạm vi đã kiểm tra
 
 | Thành phần | Phiên bản được đối chiếu | Tình trạng khi kiểm tra |

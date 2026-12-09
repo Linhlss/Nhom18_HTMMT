@@ -61,6 +61,8 @@ PY
 
 ### Mở dashboard điều khiển
 
+NetLab là giao diện chính. Xem [hướng dẫn NetLab](netlab-handoff.md) để mở dashboard với cổng đang dùng và phân biệt dữ liệu đo với mô phỏng tuyến.
+
 Dashboard `he_thong/index.html` gọi API thật qua `ui/api-client.js`. Không mở bằng `file://` vì backend từ chối Origin null. Phục vụ tĩnh từ gốc repo trên máy chạy trình duyệt:
 
 ```bash

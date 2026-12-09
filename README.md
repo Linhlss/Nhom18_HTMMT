@@ -16,9 +16,9 @@
 
 Prototype giám sát, đánh giá cấu hình mạng Data Center Spine–Leaf cho lưu lượng AI inference giả lập, dùng Mininet/Open vSwitch trong Ubuntu VM.
 
-**Frontend cập nhật 03/12/2026:** [giao diện năm trang, cách mở và kiểm thử với backend VM](docs/ui-enterprise-handoff.md) · [minh chứng và giới hạn kiểm chứng](evidence/ui/2026-12-03-enterprise/README.md). Giữ các control workflow hiện có; số liệu TV3 chưa có được hiển thị đúng trạng thái.
+**Giao diện chính trên `main`: NetLab.** Mở `he_thong/index.html` theo [hướng dẫn NetLab](docs/netlab-handoff.md) để xem topology, cấu hình workload, theo dõi lượt chạy và so sánh. Có mô phỏng tuyến A/B ngoại tuyến để giải thích định tuyến cho demo.
 
-**Bản tích hợp đầy đủ dùng tiếp trên `main`:** runner, backend Ubuntu, frontend nối API và giao diện/highlight mới. Xem [review và kiểm thử trước merge](docs/review-main-integration-2026-12-03.md) và [hướng dẫn chạy](docs/ui-enterprise-handoff.md). Các nhánh cũ được lưu lịch sử rồi dọn sau khi tích hợp.
+**Đo kiểm:** [baseline ping/iperf3 của TV3](docs/metrics-spec.md#81-kịch-bản-baseline-tuần-2--measurementbaselinepy-n18-007) cung cấp raw và CSV chẩn đoán. Dữ liệu giám sát theo cửa sổ, Detect, Recommend và phân tích Compare dùng hợp đồng [TV3 provider](docs/web-backend-guide.md#5-tv3-provider). [Tài liệu tích hợp ngày 03/12](docs/review-main-integration-2026-12-03.md) lưu lịch sử runner và backend.
 
 ## Báo cáo chính cho TV4
 
