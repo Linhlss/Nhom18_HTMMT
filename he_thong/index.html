@@ -1,13 +1,16 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>N18 · Spine–Leaf</title><link rel="icon" href="data:,">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&family=Material+Symbols+Outlined:wght@400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../ui/dashboard.css"><script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script><script defer src="../ui/api-client.js"></script><script defer src="../ui/csv-preview.js"></script><script defer src="../ui/presentation.js"></script><script defer src="../ui/screens.js"></script><script defer src="../ui/dashboard.js"></script></head><body><div class="app">
-<header class="topbar"><div class="header-inner"><div class="brand"><span class="brand-mark">N18</span><span>Spine-Leaf</span></div><nav class="nav" aria-label="Điều hướng chính">
-<button id="tab-overview" class="nav-tab active" data-screen="overview" aria-current="page">Tổng quan</button><button id="tab-experiment" class="nav-tab" data-screen="experiment">Thực nghiệm</button><button id="tab-monitor" class="nav-tab" data-screen="monitor">Giám sát</button><button id="tab-compare" class="nav-tab" data-screen="compare">So sánh</button><button id="tab-history" class="nav-tab" data-screen="history">Lịch sử</button></nav>
+<link rel="stylesheet" href="../ui/dashboard.css"><link rel="stylesheet" href="../ui/netlab.css"></head><body><div class="app">
+<header class="topbar"><div class="header-inner"><div class="brand"><span class="brand-mark">N18</span><span>NetLab</span></div><nav class="nav" aria-label="Điều hướng chính">
+<button id="tab-overview" class="nav-tab active" data-screen="overview" aria-current="page"><span aria-hidden="true" class="material-symbols-outlined">hub</span>Tổng quan</button><button id="tab-experiment" class="nav-tab" data-screen="experiment"><span aria-hidden="true" class="material-symbols-outlined">science</span>Thực nghiệm</button><button id="tab-monitor" class="nav-tab" data-screen="monitor"><span aria-hidden="true" class="material-symbols-outlined">monitoring</span>Giám sát</button><button id="tab-compare" class="nav-tab" data-screen="compare"><span aria-hidden="true" class="material-symbols-outlined">compare_arrows</span>So sánh</button><button id="tab-history" class="nav-tab" data-screen="history"><span aria-hidden="true" class="material-symbols-outlined">history</span>Lịch sử</button></nav>
 <div class="header-tools"><span id="hdr-conn-badge" class="connection" role="status">Chưa kết nối</span><button id="btn-ov-pause" class="motion-button" aria-label="Tạm dừng hoạt họa" aria-pressed="false" title="Tạm dừng hoạt họa"><span class="material-symbols-outlined" aria-hidden="true">pause</span></button><button class="button icon-only" id="btn-testbed-dialog" aria-label="Điều khiển testbed" title="Điều khiển testbed"><span class="material-symbols-outlined" aria-hidden="true">lan</span></button><button id="btn-open-api-modal" class="button api-connect" aria-label="Kết nối backend"><span class="material-symbols-outlined" aria-hidden="true">settings_ethernet</span><span class="button-label">Kết nối</span></button></div></div></header>
 <div id="global-banner" class="global-banner hidden" role="status"><span id="global-banner-text"></span><div class="inline-actions"><button id="btn-banner-retry" class="button small hidden">Thử lại</button><button id="btn-exit-replay" class="button small hidden">Thoát phát lại</button></div></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-<main id="screen-overview" class="workspace"><div class="diagram-wrap"><svg id="ov-svg" viewBox="0 0 1160 620" class="w-full h-auto select-none overflow-visible" role="group" aria-label="Sơ đồ mạng Spine-Leaf">
-          <defs>
+<main id="screen-overview" class="workspace"><div class="overview-heading">
+  <div><h1>Bản đồ lưu lượng</h1><p>Di chuột hoặc chạm vào liên kết để xem tốc độ gửi, nhận và mức sử dụng.</p></div>
+  <button id="open-lab" class="button primary"><span class="material-symbols-outlined" aria-hidden="true">route</span>Khám phá tuyến A/B</button>
+</div>
+<dl class="overview-metrics"><div><dt>Phản hồi · Mean / P95</dt><dd id="ov-kpi-app">—</dd></div><div><dt>Phần dư mạng · Mean</dt><dd id="ov-kpi-res">—</dd></div><div><dt>Goodput · S2C / C2S</dt><dd id="ov-kpi-gp">—</dd></div><div><dt>Dữ liệu liên kết</dt><dd id="ov-kpi-util">—</dd></div></dl><div class="run-strip"><strong id="view-profile"></strong><span id="view-run"></span><span id="view-updated"></span></div><div class="map-tools"><label>Lớp hiển thị <select class="field" id="map-layer"><option value="path">Đường đi theo profile</option><option value="load">Tải từng liên kết</option></select></label><span class="map-note" id="map-note"></span></div><div class="diagram-wrap"><svg id="ov-svg" viewBox="0 0 1160 620" class="w-full h-auto select-none overflow-visible" role="group" aria-label="Sơ đồ mạng Spine-Leaf">
+          <defs><linearGradient id="metal-F59E7B" x2="0.36" y2="1"><stop stop-color="#F59E7B"/><stop offset="1" stop-color="#c68064"/></linearGradient><linearGradient id="metal-C4E2B4" x2="0.36" y2="1"><stop stop-color="#C4E2B4"/><stop offset="1" stop-color="#9fb792"/></linearGradient><linearGradient id="metal-D5ECFF" x2="0.36" y2="1"><stop stop-color="#D5ECFF"/><stop offset="1" stop-color="#adbfcf"/></linearGradient><linearGradient id="metal-C4B0F6" x2="0.36" y2="1"><stop stop-color="#C4B0F6"/><stop offset="1" stop-color="#9f8fc7"/></linearGradient><linearGradient id="metal-D4C4FA" x2="0.36" y2="1"><stop stop-color="#D4C4FA"/><stop offset="1" stop-color="#ac9fca"/></linearGradient><linearGradient id="metal-F3F4F6" x2="0.36" y2="1"><stop stop-color="#F3F4F6"/><stop offset="1" stop-color="#c5c6c7"/></linearGradient><linearGradient id="metal-B2DAFF" x2="0.36" y2="1"><stop stop-color="#B2DAFF"/><stop offset="1" stop-color="#90b1cf"/></linearGradient><linearGradient id="metal-E8F4FF" x2="0.36" y2="1"><stop stop-color="#E8F4FF"/><stop offset="1" stop-color="#bcc6cf"/></linearGradient><linearGradient id="metal-FDBA74" x2="0.36" y2="1"><stop stop-color="#FDBA74"/><stop offset="1" stop-color="#cd975e"/></linearGradient><linearGradient id="metal-CFE2FF" x2="0.36" y2="1"><stop stop-color="#CFE2FF"/><stop offset="1" stop-color="#a8b7cf"/></linearGradient><linearGradient id="metal-95CAFF" x2="0.36" y2="1"><stop stop-color="#95CAFF"/><stop offset="1" stop-color="#79a4cf"/></linearGradient><linearGradient id="metal-DCF0D2" x2="0.36" y2="1"><stop stop-color="#DCF0D2"/><stop offset="1" stop-color="#b2c2aa"/></linearGradient><linearGradient id="metal-B2D69F" x2="0.36" y2="1"><stop stop-color="#B2D69F"/><stop offset="1" stop-color="#90ad81"/></linearGradient><linearGradient id="metal-EAE2FE" x2="0.36" y2="1"><stop stop-color="#EAE2FE"/><stop offset="1" stop-color="#beb7ce"/></linearGradient><linearGradient id="metal-FED7AA" x2="0.36" y2="1"><stop stop-color="#FED7AA"/><stop offset="1" stop-color="#ceae8a"/></linearGradient><linearGradient id="metal-D1D5DB" x2="0.36" y2="1"><stop stop-color="#D1D5DB"/><stop offset="1" stop-color="#a9adb1"/></linearGradient><linearGradient id="metal-E6F0FF" x2="0.36" y2="1"><stop stop-color="#E6F0FF"/><stop offset="1" stop-color="#bac2cf"/></linearGradient><linearGradient id="metal-E5E7EB" x2="0.36" y2="1"><stop stop-color="#E5E7EB"/><stop offset="1" stop-color="#b9bbbe"/></linearGradient>
             <!-- Soft halo for active spine1 node -->
             <radialGradient id="spine1-glow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.28"></stop>
@@ -26,12 +29,12 @@
           <g id="ov-nodes"><!-- c1 (Laptop) -->
           <g data-node="c1" transform="translate(108, 200)" class="node-shadow">
             <!-- Screen -->
-            <polygon points="-24,-34 14,-52 14,-14 -24,4" fill="#CFE2FF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-20,-30 10,-45 10,-16 -20,-1" fill="#E6F0FF" stroke="#191B23" stroke-width="1"></polygon>
+            <polygon points="-24,-34 14,-52 14,-14 -24,4" fill="url(#metal-CFE2FF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-20,-30 10,-45 10,-16 -20,-1" fill="url(#metal-E6F0FF)" stroke="#191B23" stroke-width="1"></polygon>
             <!-- Base / Keyboard -->
-            <polygon points="-24,4 14,-14 38,0 0,18" fill="#F3F4F6" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-24,4 0,18 0,23 -24,9" fill="#D1D5DB" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
-            <polygon points="0,18 38,0 38,5 0,23" fill="#E5E7EB" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
+            <polygon points="-24,4 14,-14 38,0 0,18" fill="url(#metal-F3F4F6)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,4 0,18 0,23 -24,9" fill="url(#metal-D1D5DB)" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
+            <polygon points="0,18 38,0 38,5 0,23" fill="url(#metal-E5E7EB)" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
             <!-- Label -->
             <rect x="-22" y="34" width="44" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
             <text x="0" y="51" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">c1</text>
@@ -39,20 +42,20 @@
 
           <!-- c2 (Laptop) -->
           <g data-node="c2" transform="translate(108, 445)" class="node-shadow">
-            <polygon points="-24,-34 14,-52 14,-14 -24,4" fill="#CFE2FF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-20,-30 10,-45 10,-16 -20,-1" fill="#E6F0FF" stroke="#191B23" stroke-width="1"></polygon>
-            <polygon points="-24,4 14,-14 38,0 0,18" fill="#F3F4F6" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-24,4 0,18 0,23 -24,9" fill="#D1D5DB" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
-            <polygon points="0,18 38,0 38,5 0,23" fill="#E5E7EB" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
+            <polygon points="-24,-34 14,-52 14,-14 -24,4" fill="url(#metal-CFE2FF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-20,-30 10,-45 10,-16 -20,-1" fill="url(#metal-E6F0FF)" stroke="#191B23" stroke-width="1"></polygon>
+            <polygon points="-24,4 14,-14 38,0 0,18" fill="url(#metal-F3F4F6)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,4 0,18 0,23 -24,9" fill="url(#metal-D1D5DB)" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
+            <polygon points="0,18 38,0 38,5 0,23" fill="url(#metal-E5E7EB)" stroke="#191B23" stroke-width="1.8" stroke-linejoin="round"></polygon>
             <rect x="-22" y="34" width="44" height="26" rx="6" fill="#FFFFFF" stroke="#C3C6D7" stroke-width="1.2"></rect>
             <text x="0" y="51" text-anchor="middle" font-family="&#39;Spline Sans Mono&#39;, monospace" font-size="13" font-weight="600" fill="#191B23">c2</text>
           </g>
 
           <!-- gw (Lavender Isometric Switch) -->
           <g data-node="gw" transform="translate(272, 336)" class="node-shadow">
-            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="#EAE2FE" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-38,-6 0,12 0,26 -38,8" fill="#D4C4FA" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="0,12 38,-6 38,8 0,26" fill="#C4B0F6" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="url(#metal-EAE2FE)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-38,-6 0,12 0,26 -38,8" fill="url(#metal-D4C4FA)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,12 38,-6 38,8 0,26" fill="url(#metal-C4B0F6)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
             <!-- Switch arrows -->
             <g stroke="#191B23" stroke-width="1.6" stroke-linecap="round" fill="none">
               <path d="M-12,-8 L-4,-12 M-12,-8 L-6,-6 M-12,-8 L-9,-13"></path>
@@ -67,11 +70,11 @@
           <!-- fw (Terracotta Brick Firewall) -->
           <g data-node="fw" transform="translate(435, 332)" class="node-shadow">
             <!-- Top face -->
-            <polygon points="-24,-18 14,-32 32,-20 -6,-6" fill="#FED7AA" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,-18 14,-32 32,-20 -6,-6" fill="url(#metal-FED7AA)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
             <!-- Front face -->
-            <polygon points="-24,-18 -6,-6 -6,26 -24,14" fill="#FDBA74" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,-18 -6,-6 -6,26 -24,14" fill="url(#metal-FDBA74)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
             <!-- Right brick face -->
-            <polygon points="-6,-6 32,-20 32,12 -6,26" fill="#F59E7B" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-6,-6 32,-20 32,12 -6,26" fill="url(#metal-F59E7B)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
             <!-- Brick lines -->
             <g stroke="#191B23" stroke-width="1.3">
               <line x1="-6" y1="4" x2="32" y2="-10"></line>
@@ -87,9 +90,9 @@
 
           <!-- leaf1 (Sage Green Isometric Switch) -->
           <g data-node="leaf1" transform="translate(585, 336)" class="node-shadow">
-            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="#DCF0D2" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-38,-6 0,12 0,26 -38,8" fill="#C4E2B4" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="0,12 38,-6 38,8 0,26" fill="#B2D69F" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="url(#metal-DCF0D2)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-38,-6 0,12 0,26 -38,8" fill="url(#metal-C4E2B4)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,12 38,-6 38,8 0,26" fill="url(#metal-B2D69F)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
             <g stroke="#191B23" stroke-width="1.6" stroke-linecap="round" fill="none">
               <path d="M-12,-8 L-4,-12 M-12,-8 L-6,-6 M-12,-8 L-9,-13"></path>
               <path d="M12,-8 L4,-12 M12,-8 L6,-6 M12,-8 L9,-13"></path>
@@ -103,9 +106,9 @@
           <!-- spine1 (Sky Blue Isometric Switch - Active Glow) -->
           <g data-node="spine1" transform="translate(792, 192)" class="node-active-shadow">
             <circle cx="0" cy="0" r="56" fill="url(#spine1-glow)"></circle>
-            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="#D5ECFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-38,-6 0,12 0,26 -38,8" fill="#B2DAFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="0,12 38,-6 38,8 0,26" fill="#95CAFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="url(#metal-D5ECFF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-38,-6 0,12 0,26 -38,8" fill="url(#metal-B2DAFF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,12 38,-6 38,8 0,26" fill="url(#metal-95CAFF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
             <g stroke="#191B23" stroke-width="1.6" stroke-linecap="round" fill="none">
               <path d="M-12,-8 L-4,-12 M-12,-8 L-6,-6 M-12,-8 L-9,-13"></path>
               <path d="M12,-8 L4,-12 M12,-8 L6,-6 M12,-8 L9,-13"></path>
@@ -118,9 +121,9 @@
 
           <!-- spine2 (Lavender Isometric Switch) -->
           <g data-node="spine2" transform="translate(792, 476)" class="node-shadow">
-            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="#EAE2FE" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-38,-6 0,12 0,26 -38,8" fill="#D4C4FA" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="0,12 38,-6 38,8 0,26" fill="#C4B0F6" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="url(#metal-EAE2FE)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-38,-6 0,12 0,26 -38,8" fill="url(#metal-D4C4FA)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,12 38,-6 38,8 0,26" fill="url(#metal-C4B0F6)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
             <g stroke="#191B23" stroke-width="1.6" stroke-linecap="round" fill="none">
               <path d="M-12,-8 L-4,-12 M-12,-8 L-6,-6 M-12,-8 L-9,-13"></path>
               <path d="M12,-8 L4,-12 M12,-8 L6,-6 M12,-8 L9,-13"></path>
@@ -133,9 +136,9 @@
 
           <!-- leaf2 (Sage Green Isometric Switch) -->
           <g data-node="leaf2" transform="translate(982, 336)" class="node-shadow">
-            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="#DCF0D2" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-38,-6 0,12 0,26 -38,8" fill="#C4E2B4" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="0,12 38,-6 38,8 0,26" fill="#B2D69F" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,-24 38,-6 0,12 -38,-6" fill="url(#metal-DCF0D2)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-38,-6 0,12 0,26 -38,8" fill="url(#metal-C4E2B4)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,12 38,-6 38,8 0,26" fill="url(#metal-B2D69F)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
             <g stroke="#191B23" stroke-width="1.6" stroke-linecap="round" fill="none">
               <path d="M-12,-8 L-4,-12 M-12,-8 L-6,-6 M-12,-8 L-9,-13"></path>
               <path d="M12,-8 L4,-12 M12,-8 L6,-6 M12,-8 L9,-13"></path>
@@ -148,9 +151,9 @@
 
           <!-- a1 (Server Tower) -->
           <g data-node="a1" transform="translate(1110, 200)" class="node-shadow">
-            <polygon points="-24,-22 4,-34 28,-22 0,-10" fill="#D5ECFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-24,-22 0,-10 0,32 -24,20" fill="#E8F4FF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="0,-10 28,-22 28,20 0,32" fill="#95CAFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,-22 4,-34 28,-22 0,-10" fill="url(#metal-D5ECFF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,-22 0,-10 0,32 -24,20" fill="url(#metal-E8F4FF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,-10 28,-22 28,20 0,32" fill="url(#metal-95CAFF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
             <!-- Server drive bays -->
             <line x1="-18" y1="-11" x2="-6" y2="-5" stroke="#191B23" stroke-width="1.8" stroke-linecap="round"></line>
             <line x1="-18" y1="-3" x2="-6" y2="3" stroke="#191B23" stroke-width="1.8" stroke-linecap="round"></line>
@@ -162,9 +165,9 @@
 
           <!-- a2 (Server Tower) -->
           <g data-node="a2" transform="translate(1110, 445)" class="node-shadow">
-            <polygon points="-24,-22 4,-34 28,-22 0,-10" fill="#D5ECFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="-24,-22 0,-10 0,32 -24,20" fill="#E8F4FF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
-            <polygon points="0,-10 28,-22 28,20 0,32" fill="#95CAFF" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,-22 4,-34 28,-22 0,-10" fill="url(#metal-D5ECFF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="-24,-22 0,-10 0,32 -24,20" fill="url(#metal-E8F4FF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
+            <polygon points="0,-10 28,-22 28,20 0,32" fill="url(#metal-95CAFF)" stroke="#191B23" stroke-width="2" stroke-linejoin="round"></polygon>
             <line x1="-18" y1="-11" x2="-6" y2="-5" stroke="#191B23" stroke-width="1.8" stroke-linecap="round"></line>
             <line x1="-18" y1="-3" x2="-6" y2="3" stroke="#191B23" stroke-width="1.8" stroke-linecap="round"></line>
             <circle cx="-16" cy="10" r="1.8" fill="#191B23"></circle>
@@ -177,7 +180,7 @@
 <div class="telemetry-metrics" id="insp-link-metrics"><div class="telemetry-metric"><span class="telemetry-label">TX <span>Gửi</span></span><div class="telemetry-value"><span id="insp-tx">—</span><small>Mbps</small></div></div><div class="telemetry-metric"><span class="telemetry-label">RX <span>Nhận</span></span><div class="telemetry-value"><span id="insp-rx">—</span><small>Mbps</small></div></div></div>
 <div class="telemetry-util" id="insp-util-wrap"><div><span>Mức sử dụng</span><strong id="insp-util">—</strong></div><progress id="insp-meter" max="100" value="0" aria-label="Mức sử dụng liên kết" hidden></progress></div>
 <div class="telemetry-footer"><span id="insp-cap-label">Capacity</span><span id="insp-cap">—</span></div><p class="inspector-reason" id="insp-subtitle"></p><details class="inspector-source"><summary>Chi tiết nguồn đo</summary><div id="insp-rows"></div></details></div></div>
-<div id="ov-overlay" class="canvas-notice hidden"><div><strong id="ov-overlay-title"></strong><p id="ov-overlay-desc"></p></div><button id="btn-overlay-action" class="button small hidden"></button></div>
+<div class="flow-key"><span><i></i>Yêu cầu từ c1</span><span><i></i>Yêu cầu từ c2</span><span><i></i>Chiều phản hồi</span></div><details class="rank"><summary>Xếp hạng tải liên kết theo cửa sổ đo gần nhất</summary><div id="rank-list"></div></details><div id="ov-overlay" class="canvas-notice hidden"><div><strong id="ov-overlay-title"></strong><p id="ov-overlay-desc"></p></div><button id="btn-overlay-action" class="button small hidden"></button></div>
 </main><section id="screen-experiment" class="page-area hidden"><div class="page-shell"><div class="page-heading"><div><h1>Thực nghiệm</h1><p>Thiết lập tải và theo dõi lượt chạy.</p></div><div class="heading-actions"><span id="exp-profile-badge" class="tag">Profile —</span><button id="btn-new-config-dialog" class="button"><span class="material-symbols-outlined" aria-hidden="true">add</span>Tạo cấu hình</button></div></div>
 <div class="grid-experiment"><div class="panel panel-pad"><div class="panel-heading"><h2>Cấu hình lượt chạy</h2></div><label class="field-label" for="exp-config-select">Cấu hình đã lưu</label><select id="exp-config-select" class="field"></select><div id="exp-config-detail" class="config-facts"></div><button id="btn-exp-start" class="button primary full-width">Bắt đầu lượt chạy</button><button id="btn-exp-cancel" class="button danger full-width" disabled>Dừng lượt chạy</button><p id="exp-config-help" class="section-note">Cấu hình đã lưu được giữ nguyên cho mỗi lượt chạy.</p></div>
 <div class="stack"><div class="panel panel-pad"><div class="panel-heading"><h2>Lượt chạy hiện tại</h2><span id="exp-status-pill" class="status">Sẵn sàng</span></div><div id="exp-states" class="run-steps"><div class="state-box step" data-state="queued"><span class="step-number">1</span>Tiếp nhận</div><div class="state-box step" data-state="preparing"><span class="step-number">2</span>Chuẩn bị</div><div class="state-box step" data-state="running"><span class="step-number">3</span>Đo lường</div><div class="state-box step" data-state="finalizing"><span class="step-number">4</span>Tổng hợp</div><div class="state-box step" data-state="terminal"><span class="step-number">5</span><span id="exp-terminal-label">Kết quả</span></div></div>
@@ -192,10 +195,226 @@
 <div class="compare-charts"><div class="panel panel-pad"><div class="compare-title"><h2>Goodput ứng dụng</h2><span id="cmp-goodput-delta" class="delta neutral">—</span></div><div class="compare-chart"><canvas id="cmp-goodput-chart" role="img" aria-label="So sánh goodput ứng dụng A/B"></canvas></div></div><div class="panel panel-pad"><div class="compare-title"><h2>Thời gian phản hồi P95</h2><span id="cmp-p95-delta" class="delta neutral">—</span></div><div class="compare-chart"><canvas id="cmp-p95-chart" role="img" aria-label="So sánh phản hồi P95 A/B"></canvas></div></div></div>
 <div class="panel"><div class="table-heading"><h2 class="section-title">Chi tiết kết quả</h2><span class="section-note">Số đo workload, trước kết luận so sánh</span></div><div class="table-wrap"><table class="compare-table"><thead><tr><th>Chỉ số</th><th>Profile A</th><th>Profile B</th><th>B − A</th></tr></thead><tbody id="cmp-tbody"><tr><td colspan="4" class="empty-cell">Chưa chọn cặp lượt chạy.</td></tr></tbody></table></div></div>
 <details class="panel technical-details monitor-bottom"><summary>Ngoại tuyến · CSV trên máy</summary><div class="panel-pad"><p class="section-note">Xem trước CSV, không dùng nghiệm thu. Goodput suy từ khoảng thời gian trong file.</p><div class="form-grid"><div><label class="field-label" for="cmp-file-a">File A</label><input id="cmp-file-a" type="file" accept=".csv"><div id="cmp-meta-a" class="section-note"></div></div><div><label class="field-label" for="cmp-file-b">File B</label><input id="cmp-file-b" type="file" accept=".csv"><div id="cmp-meta-b" class="section-note"></div></div></div><div class="table-wrap"><table><tbody id="cmp-offline-tbody"></tbody></table></div></div></details></div></section><section id="screen-history" class="page-area hidden"><div class="page-shell"><div class="page-heading"><div><h1>Lịch sử</h1><p id="hist-total">Chưa có lượt chạy</p></div><button class="button" data-go="experiment"><span class="material-symbols-outlined" aria-hidden="true">add</span>Lượt chạy mới</button></div><div class="panel"><div class="history-toolbar"><div class="search-field"><span class="material-symbols-outlined" aria-hidden="true">search</span><input id="hist-search" class="field" placeholder="Tìm cấu hình hoặc lượt chạy…" aria-label="Tìm kiếm"></div><select id="hist-filter-profile" class="field" aria-label="Lọc profile"><option value="ALL">Mọi profile</option><option value="A">Profile A</option><option value="B">Profile B</option></select><select id="hist-filter-state" class="field" aria-label="Lọc trạng thái"><option value="ALL">Mọi trạng thái</option><option value="succeeded">Hoàn tất</option><option value="cancelled">Đã dừng</option><option value="failed">Thất bại</option><option value="recovery_required">Cần phục hồi</option></select></div><div class="table-wrap"><table class="history-table"><thead><tr><th>Thời gian</th><th>Cấu hình</th><th>Luồng</th><th>Profile</th><th>Kết quả</th><th>Goodput</th><th>P95</th><th>Thao tác</th></tr></thead><tbody id="hist-tbody"></tbody></table></div><div class="history-footer"><span id="hist-count">0 kết quả</span><span>Giờ Việt Nam · UTC+7</span></div></div></div></section></div>
-<dialog id="testbed-dialog" class="dialog" aria-labelledby="testbed-title"><div class="dialog-header"><h2 id="testbed-title">Điều khiển testbed</h2><button class="button icon-only ghost" data-close="testbed-dialog" aria-label="Đóng điều khiển testbed"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><dl class="detail-list"><dt>Trạng thái</dt><dd id="ov-net-state">—</dd><dt>Profile</dt><dd id="ov-profile">—</dd><dt>Phiên mạng</dt><dd id="ov-session" class="mono id-value">—</dd><dt>Lệnh đang chạy</dt><dd id="ov-active-cmds">—</dd></dl><div class="field-group" style="margin-top:24px"><label class="field-label" for="tb-profile">Profile khi khởi động</label><select id="tb-profile" class="field"><option value="A">A — mọi luồng qua Spine 1</option><option value="B">B — chia theo subnet client</option></select></div><div class="inline-actions" style="margin-top:20px"><button id="btn-tb-start" class="button primary">Khởi động</button><button id="btn-tb-stop" class="button danger">Dừng</button><button id="btn-ov-refresh" class="button">Làm mới</button></div><details class="technical-details"><summary>Thông tin phiên và kết quả</summary><div id="ov-net-hash" class="mono"></div><div id="ov-view-mode"></div><div id="ov-anim-badge"></div><dl class="detail-list"><dt>Phản hồi mean/P95</dt><dd id="ov-kpi-app">—</dd><dt>Phần dư mean</dt><dd id="ov-kpi-res">—</dd><dt>Goodput s2c/c2s</dt><dd id="ov-kpi-gp">—</dd><dt>Telemetry</dt><dd id="ov-kpi-util">—</dd></dl><p id="ov-kpi-src" class="section-note"></p><div id="ov-tv3-alert"></div><p id="ov-updated-at" class="section-note"></p><p id="ov-focus-run" class="section-note"></p></details></div></dialog>
+<dialog id="route-lab" aria-labelledby="lab-title"><header><div><small>MÔ PHỎNG NGOẠI TUYẾN</small><h2 id="lab-title">Phòng thử đường truyền</h2></div><button id="lab-close" class="button">Đóng</button></header>
+<div class="lab-controls"><label>Máy gửi<select id="lab-client"><option>c2</option><option>c1</option></select></label><label>Máy nhận<select id="lab-server"><option>a1</option><option>a2</option></select></label><label>Chiều truyền<select id="lab-dir"><option value="forward">Yêu cầu →</option><option value="back">← Phản hồi</option></select></label><label>Giả định sự cố<select id="lab-fault"><option value="">Mạng bình thường</option><option>spine1</option><option>spine2</option></select></label></div>
+<div id="lab-planes"></div><div class="lab-player"><button id="lab-play" class="button primary">Phát hành trình</button><label>Vị trí trên tuyến<input id="lab-time" type="range" min="0" max="1000" value="0"></label></div><p id="lab-explain"></p></dialog><dialog id="testbed-dialog" class="dialog" aria-labelledby="testbed-title"><div class="dialog-header"><h2 id="testbed-title">Điều khiển testbed</h2><button class="button icon-only ghost" data-close="testbed-dialog" aria-label="Đóng điều khiển testbed"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><dl class="detail-list"><dt>Trạng thái</dt><dd id="ov-net-state">—</dd><dt>Profile</dt><dd id="ov-profile">—</dd><dt>Phiên mạng</dt><dd id="ov-session" class="mono id-value">—</dd><dt>Lệnh đang chạy</dt><dd id="ov-active-cmds">—</dd></dl><div class="field-group" style="margin-top:24px"><label class="field-label" for="tb-profile">Profile khi khởi động</label><select id="tb-profile" class="field"><option value="A">A — mọi luồng qua Spine 1</option><option value="B">B — chia theo subnet client</option></select></div><div class="inline-actions" style="margin-top:20px"><button id="btn-tb-start" class="button primary">Khởi động</button><button id="btn-tb-stop" class="button danger">Dừng</button><button id="btn-ov-refresh" class="button">Làm mới</button></div><details class="technical-details"><summary>Thông tin phiên và kết quả</summary><div id="ov-net-hash" class="mono"></div><div id="ov-view-mode"></div><div id="ov-anim-badge"></div><p id="ov-kpi-src" class="section-note"></p><div id="ov-tv3-alert"></div><p id="ov-updated-at" class="section-note"></p><p id="ov-focus-run" class="section-note"></p></details></div></dialog>
 <dialog id="new-config-dialog" class="dialog" aria-labelledby="new-title"><div class="dialog-header"><h2 id="new-title">Tạo cấu hình</h2><button class="button icon-only ghost" data-close="new-config-dialog" aria-label="Đóng tạo cấu hình"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><label class="field-label" for="new-template">Mẫu workload</label><select id="new-template" class="field"><option value="smoke-c1-a1.json">Kiểm tra kết nối · c1 → a1</option><option value="example-benchmark-4flow.json">Inference giả lập · c1/c2 → a1/a2</option></select><div class="field-group"><span class="field-label">Số luồng đồng thời</span><div class="segmented" role="group" aria-label="Số luồng đồng thời"><button class="new-flow-btn" data-flows="1">1 luồng</button><button class="new-flow-btn" data-flows="2">2 luồng</button><button class="new-flow-btn" data-flows="4">4 luồng</button><button class="new-flow-btn" data-flows="8">8 luồng</button></div></div><div class="field-group"><label class="field-label" for="new-config-id">Mã cấu hình</label><input id="new-config-id" class="field mono" maxlength="64"></div><div id="new-validate-result" class="validation-result" role="status">Chưa kiểm tra.</div></div><div class="dialog-footer"><button id="btn-new-validate" class="button">Kiểm tra cấu hình</button><button id="btn-new-save" class="button primary" disabled>Lưu cấu hình</button></div></dialog>
 <dialog id="network-dialog" class="dialog" aria-labelledby="network-title"><div class="dialog-header"><h2 id="network-title">Điều chỉnh mạng</h2><button class="button icon-only ghost" data-close="network-dialog" aria-label="Đóng điều chỉnh mạng"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><p id="op-current" class="dialog-copy">Testbed chưa chạy.</p><div class="form-grid"><div><label class="field-label" for="op-actor">Người thao tác</label><input id="op-actor" class="field" maxlength="64"></div><div><label class="field-label" for="op-target-profile">Profile mục tiêu</label><select id="op-target-profile" class="field"><option value="B">Profile B</option><option value="A">Profile A</option></select></div></div><label class="confirm-check"><input id="op-confirm-chk" type="checkbox" aria-label="Xác nhận đã dừng workload trước khi Apply"><span>Tôi đã dừng workload và xác nhận chuyển profile.</span></label><p id="op-guard-message" class="guard-message hidden"></p><div id="op-last" class="section-note">Chưa có thao tác trong phiên này.</div></div><div class="dialog-footer"><button id="btn-op-verify" class="button">Kiểm tra mạng</button><button id="btn-op-ignore" class="button">Bỏ qua</button><button id="btn-op-apply" class="button primary">Xác nhận &amp; Apply</button></div></dialog>
 <dialog id="audit-dialog" class="dialog" aria-labelledby="audit-title"><div class="dialog-header"><h2 id="audit-title">Nhật ký thao tác</h2><button class="button icon-only ghost" data-close="audit-dialog" aria-label="Đóng nhật ký"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><p id="op-audit-cnt" class="section-note">0 bản ghi</p><div id="op-audit-list"></div></div></dialog>
 <dialog id="history-detail-dialog" class="dialog detail-dialog" aria-labelledby="history-detail-title"><div class="dialog-header"><h2 id="history-detail-title">Chi tiết lượt chạy</h2><button class="button icon-only ghost" data-close="history-detail-dialog" aria-label="Đóng chi tiết"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div id="hist-detail-box" class="dialog-body hidden"></div></dialog>
 <div id="api-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="api-modal-title"><div class="dialog api-dialog"><div class="dialog-header"><h2 id="api-modal-title">Kết nối backend</h2><button id="btn-close-api-modal" class="button icon-only ghost" aria-label="Đóng kết nối"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div><div class="dialog-body"><label class="field-label" for="api-base-url">API base URL</label><input id="api-base-url" class="field mono"><div class="field-group"><label class="field-label" for="api-token">Bearer token</label><input id="api-token" type="password" autocomplete="off" class="field" placeholder="Nhập token truy cập"><p class="field-hint">Token chỉ giữ trong bộ nhớ tab, cần nhập lại sau khi tải lại.</p></div><div class="field-group"><label class="field-label" for="api-actor">Người thao tác</label><input id="api-actor" class="field" maxlength="64"></div><div id="api-check-result" class="validation-result" role="status"></div></div><div class="dialog-footer"><button id="btn-save-api-cfg" class="button primary">Kết nối &amp; kiểm tra</button></div></div></div>
-</body></html>
+<script src="../ui/chart.umd.js"></script><script src="../ui/api-client.js"></script><script src="../ui/csv-preview.js"></script><script src="../ui/presentation.js"></script><script src="../ui/screens.js"></script><script src="../ui/dashboard.js"></script><script src="../ui/netlab.js"></script></body></html>
+<!-- Bundled license notices
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+The MIT License (MIT)
+
+Copyright (c) 2014-2022 Chart.js Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+-->

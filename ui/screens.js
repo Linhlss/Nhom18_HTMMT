@@ -62,17 +62,43 @@
       $('ov-kpi-app').textContent=d?unit(d.app_response_mean_ms,'ms')+' / '+unit(d.app_response_p95_ms,'ms'):'—';$('ov-kpi-res').textContent=unit(d?.network_residual_est_mean_ms,'ms');$('ov-kpi-gp').textContent=d?unit(d.goodput?.resp_s2c_mbps,'Mbps')+' / '+unit(d.goodput?.req_c2s_mbps,'Mbps'):'—';
       const telemetry=telFor(run);$('ov-kpi-util').textContent=telemetry.status==='ready'?'Có dữ liệu':V.reason(telemetry.status);
       $('ov-kpi-src').textContent=run?'Lượt '+run.job_id+' · '+runConcurrency(run)+' luồng · '+V.stateLabel(run.state):'Chưa có lượt chạy.';$('ov-updated-at').textContent=run?.updated_utc||'—';$('ov-focus-run').textContent=run?.job_id||'—';$('ov-tv3-alert').innerHTML=ctx.tv3Summary(run);
+      const profile = viewProfile(run);
+      $('view-profile').textContent = (state.viewMode === 'REPLAY' ? 'Phát lại' : 'Sơ đồ') + ' · Profile ' + (profile || '—');
+      $('view-run').textContent = $('ov-kpi-src').textContent;
+      $('view-updated').textContent = run?.updated_utc ? 'Cập nhật lượt chạy · ' + day(run.updated_utc) + ' ' + stamp(run.updated_utc) : '';
       const notice=$('ov-overlay'),button=$('btn-overlay-action');let title='',description='',action=null;
       if(!['ready','degraded'].includes(state.conn.status)){title='Chưa kết nối backend';description='Kết nối để xem trạng thái và số liệu thật.';action=['Kết nối',ctx.openModal];}
       else if(!n?.available&&state.viewMode!=='REPLAY'){title='Testbed chưa chạy';description='Chọn profile và khởi động để bắt đầu.';action=['Điều khiển testbed',()=>openDialog('testbed-dialog')];}
       notice.classList.toggle('hidden',!title);$('ov-overlay-title').textContent=title;$('ov-overlay-desc').textContent=description;button.classList.toggle('hidden',!action);if(action){button.textContent=action[0];button.onclick=action[1];}
       drawTopology();renderInspector();
     }
+    $('map-layer').addEventListener('change', drawTopology);
     function drawTopology(){
       const run=focusRun(),p=viewProfile(run),telemetry=telFor(run),animate=V.animationAllowed(state,run);
       svg.dataset.profile=p||'';svg.dataset.animating=String(animate);
       $('ov-anim-badge').textContent=state.viewMode==='REPLAY'?'Phát lại đường đi cấu hình':animate?'Đang chạy':state.paused?'Đã tạm dừng':'Không có lượt chạy đang hoạt động';
       $('btn-ov-pause').innerHTML=icon(state.paused?'play_arrow':'pause');$('btn-ov-pause').setAttribute('aria-pressed',String(state.paused));$('btn-ov-pause').setAttribute('aria-label',state.paused?'Phát hoạt họa':'Tạm dừng hoạt họa');
+      const showLoad = $('map-layer').value === 'load';
+      const levels = Object.values(telemetry.links).filter(link => Number.isFinite(link.utilization));
+      const peak = levels.reduce((best, link) => !best || best.utilization < link.utilization ? link : best, null);
+      $('map-note').textContent = showLoad
+        ? (peak ? 'Cao nhất trong các cửa sổ đo gần nhất: ' + peak.id + ' · ' + unit(peak.utilization,'%') : 'Chưa có cửa sổ đo hợp lệ.')
+        : 'Nét đứt: nhánh dự phòng hoặc chưa xác định profile.';
+      const ranking = levels.slice().sort((a,b) => b.utilization-a.utilization);
+      const list = $('rank-list');
+      if (!ranking.length) list.textContent = 'Chưa có số đo hợp lệ để xếp hạng.';
+      else list.replaceChildren(...ranking.map(link => {
+        const button = document.createElement('button');
+        button.className = 'button';
+        button.textContent = link.id + ' · ' + unit(link.utilization,'%');
+        button.onclick = event => {
+          event.stopPropagation();
+          const target = $('ov-targets').querySelector('[data-link="'+link.id+'"]');
+          target.focus();
+          selectItem({kind:'link',id:link.id},true);
+        };
+        return button;
+      }));
       const paths=$('ov-links');
       if(!paths.children.length){
         V.LINKS.forEach(l=>{const line=svgEl('line',{x1:l.p[0],y1:l.p[1],x2:l.q[0],y2:l.q[1],'data-path':l.id,'stroke-linecap':'round'});paths.appendChild(line);});
@@ -80,13 +106,19 @@
       V.LINKS.forEach(l=>{
         const line=paths.querySelector('[data-path="'+l.id+'"]'),sp=l.id.includes('spine'),isB=l.id.includes('spine2'),used=sp&&!!p&&(!isB||p==='B');
         line.setAttribute('stroke',used?(isB?'#8b7caf':'#3e759a'):'#65758b');line.setAttribute('stroke-width',used?9:sp?5.6:6.8);
+        if(showLoad){
+          const u = telemetry.links[l.id]?.utilization;
+          const measured = Number.isFinite(u);
+          line.setAttribute('stroke', measured ? (u >= 90 ? '#b83f2d' : u >= 70 ? '#ac721b' : '#127d72') : '#98aaac');
+          line.setAttribute('stroke-width', measured ? 5 + Math.min(u,100)/14 : 4);
+        }
         if(sp&&(!p||isB&&p==='A'))line.setAttribute('stroke-dasharray','7 6');else line.removeAttribute('stroke-dasharray');
       });
       const labels=$('ov-labels');labels.replaceChildren();
       V.LINKS.forEach(l=>{
         const value=telemetry.links[l.id],known=value?.tx!==null&&value?.tx!==undefined;
         const text=svgEl('text',{x:l.label[0],y:l.label[1],'data-link':l.id,'text-anchor':'middle','font-family':"'Spline Sans Mono',monospace",'font-size':12,'font-weight':500,fill:'#2c3b4d'});
-        text.textContent=known?unit(value.tx,'Mbps'):'—';labels.appendChild(text);
+        text.textContent=showLoad ? unit(value?.utilization,'%') : known ? unit(value.tx,'Mbps') : '—';labels.appendChild(text);
       });
       const routes=V.routes(run),key=JSON.stringify([run?.job_id,p,animate,state.viewMode,routes.map(x=>[x.client,x.server,x.spine])]);
       if(key!==routeKey){routeKey=key;packets=[];$('ov-packets').replaceChildren();if(animate)routes.forEach((r,i)=>{const color=r.client==='c1'?'#2563eb':'#8b5cc5';for(const reverse of [false,true]){const el=svgEl('circle',{r:reverse?4.5:5.4,fill:reverse?'#f8fafc':color,stroke:color,'stroke-width':reverse?2:1,'data-spine':r.spine,'data-client':r.client,class:'flow-dot'});$('ov-packets').appendChild(el);packets.push({el,route:reverse?r.points.slice().reverse():r.points,t:(i/routes.length+(reverse?.4:0))%1,speed:.22});}});}
@@ -115,7 +147,7 @@
       if(!anchor)return;
       const base=wrap.getBoundingClientRect(),w=tooltip.offsetWidth,h=tooltip.offsetHeight;
       const x=anchor.left+anchor.width/2-base.left,y=anchor.top+anchor.height/2-base.top;
-      const minTop=Math.max(document.querySelector('.topbar').getBoundingClientRect().bottom+10,$('screen-overview').getBoundingClientRect().top+8)-base.top;
+      const minTop=Math.max((matchMedia('(min-width:1140px)').matches ? 8 : document.querySelector('.topbar').getBoundingClientRect().bottom+10),$('screen-overview').getBoundingClientRect().top+8)-base.top;
       const left=Math.max(8,8-base.left),right=Math.max(left,Math.min(base.width-w-8,innerWidth-base.left-w-8));
       const obstacles=all('#ov-nodes [data-node]').map(n=>n.getBoundingClientRect()),high=Math.min(...obstacles.map(n=>n.top))-base.top;
       const candidates=[[x-w/2,y-h-22],[x-w/2,high-h-18],[x-w/2,y+24],[x-w-24,y-h/2],[x+24,y-h/2]].map(([xx,yy])=>[Math.max(left,Math.min(xx,right)),Math.max(minTop,Math.min(yy,innerHeight-base.top-h-8))]);
@@ -135,6 +167,9 @@
       $('insp-cap').textContent=isLink?unit(capacity,'Mbps')+(metric?.window?' · '+fmt(metric.window)+' s':''):id;
       $('insp-subtitle').textContent=isLink?(metric?.status==='ok'?'':metric?'Cửa sổ đo: '+metric.status:V.reason(telemetry.status)):nodeInfo[id]||'';
       $('insp-rows').innerHTML=rows([['Lượt chạy',run?.job_id||'—'],['Chế độ',state.viewMode==='REPLAY'?'Phát lại':'Trực tuyến'],['Interface đo',metric?.interface||'—'],['Nguồn',telemetry.status==='ready'?'TV3 · đã đối chiếu provenance':V.reason(telemetry.status)],['Session',run?.result?.network_session_id||run?.payload?.expected_session_id||'—']]);
+      if(isLink && Number.isFinite(metric?.end)){
+        $('insp-subtitle').textContent += ' · Cuối cửa sổ đo: ' + new Date(metric.end).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}) + ' (UTC+7)';
+      }
       renderFocus(selected);
       tooltip.classList.remove('hidden');positionInspector();
     }
