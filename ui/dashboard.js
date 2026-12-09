@@ -522,5 +522,4 @@
     switchScreen(location.hash.slice(1) || "overview");
     requestAnimationFrame(tick);
     if (state.activeRunId) toast("Có run đang theo dõi từ lần trước. Nhập token để nối lại.");
-    openModal();
   })();
