@@ -15,7 +15,8 @@
       ? `${e.status || "mạng"} ${e.code}: ${e.message}${e.requestId ? " (request_id " + e.requestId + ")" : ""}`
       : String(e && e.message || e);
 
-    const client = N18Api.createClient({ baseUrl: lsGet(LS.base) || "http://127.0.0.1:8080/api/v1" });
+    const defaultApiPort = location.port === "8080" ? 18080 : 8080;
+    const client = N18Api.createClient({ baseUrl: lsGet(LS.base) || `http://127.0.0.1:${defaultApiPort}/api/v1` });
     const intents = new N18Api.IntentKeys();
 
     const state = {
@@ -429,7 +430,7 @@
         if(name===screen)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
       });
       $('btn-ov-pause').style.visibility=screen==='overview'?'visible':'hidden';
-      document.title=$('tab-'+screen).textContent+' · N18 Spine–Leaf';
+      document.title=$('tab-'+screen).getAttribute('aria-label')+' · N18 NetLab';
       if(location.hash.slice(1)!==screen)location.hash=screen;
       renderAll();window.scrollTo({top:0,behavior:'instant'});
     }

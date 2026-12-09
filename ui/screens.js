@@ -21,7 +21,9 @@
     const svgEl=(tag,attrs)=>{const x=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>x.setAttribute(k,String(v)));return x;};
     const nodeInfo={c1:'10.18.1.10/24 · Client',c2:'10.18.2.10/24 · Client',gw:'Gateway · 10.18.1.1, 10.18.2.1',fw:'Firewall · TCP/8000',leaf1:'Open vSwitch · Leaf 1',leaf2:'Open vSwitch · Leaf 2',spine1:'Open vSwitch · Spine 1',spine2:'Open vSwitch · Spine 2',a1:'10.18.3.11:8000 · Server',a2:'10.18.3.12:8000 · Server'};
     function monitorRun(){return state.runs.find(r=>r.job_id===state.monitorRunId)||focusRun();}
-    function telFor(run){return V.telemetry(run&&state.tv3[run.job_id]?.telemetry,run);}
+    function telemetryResponse(run){return run&&state.tv3[run.job_id]?.telemetry;}
+    function telFor(run){return V.telemetry(telemetryResponse(run),run);}
+    function mapTelemetry(run){return V.mapTelemetry(state,telemetryResponse(run),run);}
     function viewProfile(run){return state.viewMode==='REPLAY'?run?.payload?.profile:state.network?.available?state.network.profile:null;}
 
     function renderConn(){
@@ -45,7 +47,7 @@
       $('btn-tb-start').disabled=!ready||net||!!state.busy.tb||active;
       $('btn-tb-stop').disabled=!ready||!net||!!state.busy.tb||active;
       $('btn-exp-start').disabled=!ready||!net||active||!state.selectedConfigId||!!state.busy.run;
-      $('exp-config-help').textContent=!ready?'Kết nối backend để bắt đầu.':!net?'Mở Điều khiển testbed trên thanh đầu trang để khởi động mạng.':active?'Chờ lượt chạy hoặc thao tác hiện tại kết thúc.':'Cấu hình đã lưu được giữ nguyên cho mỗi lượt chạy.';
+      $('exp-config-help').textContent=!ready?'Kết nối backend để bắt đầu.':!net?'Mở Điều khiển testbed để khởi động mạng.':active?'Chờ lượt chạy hoặc thao tác hiện tại kết thúc.':'Cấu hình đã lưu được giữ nguyên cho mỗi lượt chạy.';
       $('btn-exp-cancel').disabled=!ready||!run||!['queued','preparing','running'].includes(run.state)||!!run.cancel_requested||!!state.busy.cancel;
       $('btn-exp-cancel').classList.toggle('hidden',!run||!V.ACTIVE.includes(run.state));
       $('btn-exp-start').classList.toggle('hidden',!!run&&V.ACTIVE.includes(run.state));
@@ -60,11 +62,14 @@
       const n=state.network,run=focusRun(),m=metricsData(run),d=m?.data;
       $('ov-net-state').textContent=n?.available?'Đang chạy':'Chưa chạy';$('ov-session').textContent=n?.session_id||'—';$('ov-profile').textContent=n?.profile||'—';$('ov-net-hash').textContent=n?.config_hash||'—';$('ov-active-cmds').textContent=n?.active_commands??'—';$('ov-view-mode').textContent=state.viewMode;
       $('ov-kpi-app').textContent=d?unit(d.app_response_mean_ms,'ms')+' / '+unit(d.app_response_p95_ms,'ms'):'—';$('ov-kpi-res').textContent=unit(d?.network_residual_est_mean_ms,'ms');$('ov-kpi-gp').textContent=d?unit(d.goodput?.resp_s2c_mbps,'Mbps')+' / '+unit(d.goodput?.req_c2s_mbps,'Mbps'):'—';
-      const telemetry=telFor(run);$('ov-kpi-util').textContent=telemetry.status==='ready'?'Có dữ liệu':V.reason(telemetry.status);
+      const telemetry=mapTelemetry(run);$('ov-kpi-util').textContent=telemetry.status==='ready'?'Có dữ liệu':V.reason(telemetry.status);
       $('ov-kpi-src').textContent=run?'Lượt '+run.job_id+' · '+runConcurrency(run)+' luồng · '+V.stateLabel(run.state):'Chưa có lượt chạy.';$('ov-updated-at').textContent=run?.updated_utc||'—';$('ov-focus-run').textContent=run?.job_id||'—';$('ov-tv3-alert').innerHTML=ctx.tv3Summary(run);
       const profile = viewProfile(run);
       $('view-profile').textContent = (state.viewMode === 'REPLAY' ? 'Phát lại' : 'Sơ đồ') + ' · Profile ' + (profile || '—');
-      $('view-run').textContent = $('ov-kpi-src').textContent;
+      $('view-run').textContent = run
+        ? (run.state==='succeeded'?'Lượt đã lưu ':'Lượt ')+short(run.job_id)+
+          ' · Profile '+(run.payload?.profile||'—')+' · '+runConcurrency(run)+' luồng'
+        : 'Chưa có lượt chạy.';
       $('view-updated').textContent = run?.updated_utc ? 'Cập nhật lượt chạy · ' + day(run.updated_utc) + ' ' + stamp(run.updated_utc) : '';
       const notice=$('ov-overlay'),button=$('btn-overlay-action');let title='',description='',action=null;
       if(!['ready','degraded'].includes(state.conn.status)){title='Chưa kết nối backend';description='Kết nối để xem trạng thái và số liệu thật.';action=['Kết nối',ctx.openModal];}
@@ -74,7 +79,7 @@
     }
     $('map-layer').addEventListener('change', drawTopology);
     function drawTopology(){
-      const run=focusRun(),p=viewProfile(run),telemetry=telFor(run),animate=V.animationAllowed(state,run);
+      const run=focusRun(),p=viewProfile(run),telemetry=mapTelemetry(run),animate=V.animationAllowed(state,run);
       svg.dataset.profile=p||'';svg.dataset.animating=String(animate);
       $('ov-anim-badge').textContent=state.viewMode==='REPLAY'?'Phát lại đường đi cấu hình':animate?'Đang chạy':state.paused?'Đã tạm dừng':'Không có lượt chạy đang hoạt động';
       $('btn-ov-pause').innerHTML=icon(state.paused?'play_arrow':'pause');$('btn-ov-pause').setAttribute('aria-pressed',String(state.paused));$('btn-ov-pause').setAttribute('aria-label',state.paused?'Phát hoạt họa':'Tạm dừng hoạt họa');
@@ -82,7 +87,7 @@
       const levels = Object.values(telemetry.links).filter(link => Number.isFinite(link.utilization));
       const peak = levels.reduce((best, link) => !best || best.utilization < link.utilization ? link : best, null);
       $('map-note').textContent = showLoad
-        ? (peak ? 'Cao nhất trong các cửa sổ đo gần nhất: ' + peak.id + ' · ' + unit(peak.utilization,'%') : 'Chưa có cửa sổ đo hợp lệ.')
+        ? (peak ? 'Cao nhất trong các cửa sổ đo gần nhất: ' + peak.id + ' · ' + unit(peak.utilization,'%') : (telemetry.status==='network_mismatch'?V.reason(telemetry.status):'Chưa có cửa sổ đo hợp lệ.'))
         : 'Nét đứt: nhánh dự phòng hoặc chưa xác định profile.';
       const ranking = levels.slice().sort((a,b) => b.utilization-a.utilization);
       const list = $('rank-list');
@@ -156,7 +161,7 @@
     }
     function renderInspector(){
       if(!inspectorOpen)return;
-      const selected=state.selectedItem,run=focusRun(),telemetry=telFor(run),isLink=selected.kind==='link';
+      const selected=state.selectedItem,run=focusRun(),telemetry=mapTelemetry(run),isLink=selected.kind==='link';
       const id=V.canonical(selected.id),l=V.link(id),metric=isLink?telemetry.links[id]:null;
       $('insp-title').textContent=isLink&&l?l.a+' → '+l.b:id;
       $('insp-link-metrics').classList.toggle('hidden',!isLink);$('insp-util-wrap').classList.toggle('hidden',!isLink);
@@ -166,7 +171,7 @@
       $('insp-cap-label').textContent=isLink?(metric?.capacity?'Capacity':'Cấu hình'):'Thiết bị';
       $('insp-cap').textContent=isLink?unit(capacity,'Mbps')+(metric?.window?' · '+fmt(metric.window)+' s':''):id;
       $('insp-subtitle').textContent=isLink?(metric?.status==='ok'?'':metric?'Cửa sổ đo: '+metric.status:V.reason(telemetry.status)):nodeInfo[id]||'';
-      $('insp-rows').innerHTML=rows([['Lượt chạy',run?.job_id||'—'],['Chế độ',state.viewMode==='REPLAY'?'Phát lại':'Trực tuyến'],['Interface đo',metric?.interface||'—'],['Nguồn',telemetry.status==='ready'?'TV3 · đã đối chiếu provenance':V.reason(telemetry.status)],['Session',run?.result?.network_session_id||run?.payload?.expected_session_id||'—']]);
+      $('insp-rows').innerHTML=rows([['Lượt chạy',run?.job_id||'—'],['Chế độ',state.viewMode==='REPLAY'?'Phát lại':run?.state==='succeeded'?'Lượt đo đã lưu':'Sơ đồ hiện tại'],['Interface đo',metric?.interface||'—'],['Nguồn',telemetry.status==='ready'?'TV3 · đã đối chiếu provenance':V.reason(telemetry.status)],['Session',run?.result?.network_session_id||run?.payload?.expected_session_id||'—']]);
       if(isLink && Number.isFinite(metric?.end)){
         $('insp-subtitle').textContent += ' · Cuối cửa sổ đo: ' + new Date(metric.end).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'}) + ' (UTC+7)';
       }

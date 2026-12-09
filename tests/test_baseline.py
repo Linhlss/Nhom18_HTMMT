@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from measurement import baseline
 from tests.test_measurement import iperf_fixture
@@ -362,6 +363,52 @@ class IperfFailureTests(unittest.TestCase):
         # c1-a1 đã đo xong trước khi cleanup lỗi -> số đo của cặp vẫn hợp lệ; c2-a2 thiếu iperf3; cả lượt FAIL
         self.assertEqual([r['value_status'] for r in rows(out / 'baseline-summary.csv')], ['ok', 'missing'])
         self.assertFalse(result['success'])
+
+
+    def test_failed_port_probe_cannot_verify_cleanup(self):
+        class CleanupProbeFails(FakeRunner):
+            def listening(self, host, port):
+                if not self.finish_called:
+                    return super().listening(host, port)
+                with patch.object(baseline, 'networkctl', return_value={
+                    'cli_returncode': 1,
+                    'result': {'success': False, 'returncode': 1, 'stdout': '', 'stderr': 'ss failed'},
+                }):
+                    return baseline.NetworkctlRunner().listening(host, port)
+
+        runner = CleanupProbeFails()
+        rc, _, result, log = self.run_main(runner, pairs='c1-a1,c2-a2')
+        step = self.assert_iperf_step_logged(log)
+        self.assertEqual(rc, 1)
+        self.assertFalse(step['cleanup_verified'])
+        self.assertIn('ss failed', step['cleanup_probe_error'])
+        self.assertFalse(result['success'])
+        self.assertEqual([c for c in runner.calls if c[0] == 'start'], [('start', 'a1', 'iperf3')])
+
+    def test_occupied_port_is_not_used_or_stopped(self):
+        runner = FakeRunner()
+        runner.server_running = True
+        rc, _, _, log = self.run_main(runner)
+        step = self.assert_iperf_step_logged(log)
+        self.assertEqual(rc, 1)
+        self.assertIn('listener', step['error'])
+        self.assertFalse(step['server_started'])
+        self.assertFalse(runner.finish_called)
+        self.assertTrue(runner.server_running)
+
+
+class ApplyAuditTests(unittest.TestCase):
+    def test_initial_missing_audit_is_zero_and_later_apply_is_counted(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / 'apply.jsonl'
+            with patch.object(baseline, 'APPLY_AUDIT', path):
+                runner = baseline.NetworkctlRunner()
+                self.assertEqual(runner.apply_events(), 0)
+                path.write_text('{"decision":"ignore"}\n{"decision":"apply"}\n')
+                self.assertEqual(runner.apply_events(), 1)
+                path.write_text('{"decision":')
+                with self.assertRaises(ValueError):
+                    runner.apply_events()
 
 
 if __name__ == '__main__':

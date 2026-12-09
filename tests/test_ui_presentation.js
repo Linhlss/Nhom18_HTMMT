@@ -92,3 +92,16 @@ test('comparison does not hide mismatched load or incomplete windows',()=>{
   assert.ok(V.pairReasons(a,{...b,result:{load_sustained:false}},m,m).length);assert.ok(V.pairReasons(a,b,null,m).length);
   assert.ok(V.pairReasons(a,b,m,{...m,data_source:'simulated'}).length);
 });
+
+test('overview never overlays another profile or session with saved link metrics',()=>{
+  const saved={...run(),state:'succeeded'};
+  const payload=response([row()]);
+  assert.equal(V.mapTelemetry(liveState(),payload,saved).links['leaf1-spine1'].utilization,78);
+  for(const field of ['session_id','config_hash','profile']){
+    const state=liveState();
+    state.network[field]='other';
+    assert.deepEqual(V.mapTelemetry(state,payload,saved),{status:'network_mismatch',links:{},samples:[]});
+  }
+  const replay={...liveState(),viewMode:'REPLAY',network:null};
+  assert.equal(V.mapTelemetry(replay,payload,saved).links['leaf1-spine1'].utilization,78);
+});

@@ -166,17 +166,17 @@ class NetworkctlRunner:
         return networkctl('status')
 
     def apply_events(self):
-        """Số sự kiện decision=apply trong audit log TV1 (đọc-only); None nếu không đọc được."""
+        """Đếm Apply trong audit. networkctl tạo file khi có quyết định đầu tiên."""
         try:
             lines = APPLY_AUDIT.read_text(encoding='utf-8').splitlines()
-        except OSError:
-            return None
+        except FileNotFoundError:
+            return 0
         count = 0
         for line in lines:
-            try:
-                count += json.loads(line).get('decision') == 'apply'
-            except (json.JSONDecodeError, AttributeError):
-                continue
+            entry = json.loads(line)
+            if not isinstance(entry, dict) or entry.get('decision') not in ('apply', 'ignore'):
+                raise ValueError('Bản ghi audit Apply không hợp lệ')
+            count += entry['decision'] == 'apply'
         return count
 
     @staticmethod
@@ -217,7 +217,11 @@ class NetworkctlRunner:
 
     def listening(self, host, port):
         r = networkctl('exec', '--timeout', '5', host, '--', 'ss', '-ltnH', f'sport = :{port}')
-        return f':{port}' in r['result'].get('stdout', '')
+        result = r.get('result', {})
+        if r.get('cli_returncode') != 0 or result.get('returncode') != 0 or result.get('success') is not True:
+            reason = result.get('error') or result.get('stderr') or r.get('cli_stderr') or 'lệnh ss trả lỗi'
+            raise RuntimeError(f'không đọc được cổng {host}:{port}: {reason}')
+        return bool(result['stdout'].strip())
 
     def sleep(self, seconds):
         time.sleep(seconds)
@@ -291,19 +295,23 @@ def run_baseline(out, run_id, args, runner):
         st = status.get('result', {}) if isinstance(status, dict) else {}
         actual = state_tuple(st)
         applies = safe_call(runner.apply_events) if hasattr(runner, 'apply_events') else None
-        if isinstance(applies, dict):
+        audit_error = applies.get('error') if isinstance(applies, dict) else None
+        if audit_error:
             applies = None
         reason = None
         if not st.get('success'):
             reason = 'status_unavailable'
         elif actual != expected['state']:
             reason = 'network_changed'
+        elif audit_error:
+            reason = 'apply_audit_unavailable'
         elif expected['apply_events'] is not None and applies != expected['apply_events']:
             reason = 'network_changed_apply_audit'
         state_log.write({'when': when, 'checked_utc': utc_iso(), 'ok': reason is None, 'reason': reason,
                          'expected': expected['state'], 'actual': actual,
                          'apply_events_expected': expected['apply_events'], 'apply_events_actual': applies,
-                         **({'status_error': status.get('error')} if status.get('error') else {})})
+                         **({'status_error': status.get('error')} if status.get('error') else {}),
+                         **({'apply_audit_error': audit_error} if audit_error else {})})
         if reason:
             raise NetworkChanged(f'{reason} tại {when}: expected={expected["state"]} actual={actual}')
 
@@ -325,8 +333,7 @@ def run_baseline(out, run_id, args, runner):
         expected['state'] = state_tuple(st)
         expected['apply_events'] = runner.apply_events() if hasattr(runner, 'apply_events') else None
         result['network_state'] = {**expected['state'], 'apply_events_at_start': expected['apply_events'],
-                                   'note': 'kiểm lại trước/sau mỗi bước; A→B→A giữa hai lần đọc chỉ phát hiện '
-                                           'được nếu audit log Apply đọc được (apply_events không null)'}
+                                   'note': 'kiểm lại trạng thái và audit Apply trước/sau mỗi bước'}
         save_json(out / 'environment.json', environment({
             'runner': 'measurement/baseline.py', 'argv': sys.argv,
             'network_session_id': st.get('session_id'), 'network_config_hash': st.get('config_hash')}))
@@ -362,10 +369,13 @@ def run_baseline(out, run_id, args, runner):
                 srv = None
                 res = {'returncode': None, 'error': 'not_run'}
                 try:
+                    rec['port_free_before_start'] = not runner.listening(dst, IPERF_PORT)
+                    if not rec['port_free_before_start']:
+                        raise RuntimeError(f'cổng iperf3 {dst}:{IPERF_PORT} đã có listener')
                     srv = runner.start(dst, step['server_argv'], step['timeout'] + 20)
                     rec['server_started'] = True
                     for _ in range(50):
-                        if safe_call(runner.listening, dst, IPERF_PORT) is True:
+                        if runner.listening(dst, IPERF_PORT):
                             rec['server_listening'] = True
                             break
                         runner.sleep(0.2)
@@ -384,9 +394,12 @@ def run_baseline(out, run_id, args, runner):
                         srv_raw.write_text(server.get('stdout', '') or server.get('cli_stdout_partial', ''),
                                            encoding='utf-8')
                         rec['server_raw_file'] = f'{tag}/{srv_raw.name}'
-                        rec['cleanup_verified'] = safe_call(runner.listening, dst, IPERF_PORT) is False
+                        listening = safe_call(runner.listening, dst, IPERF_PORT)
+                        rec['cleanup_verified'] = listening is False
+                        if isinstance(listening, dict):
+                            rec['cleanup_probe_error'] = listening['error']
                     else:
-                        rec['cleanup_verified'] = True  # chưa có tiến trình nào được tạo
+                        rec['cleanup_verified'] = rec.get('port_free_before_start') is True
                     if raw.exists():
                         rec.update(raw_file=f'{tag}/{raw.name}', raw_sha256=sha256_file(raw))
                     rec['finished_utc'] = utc_iso()

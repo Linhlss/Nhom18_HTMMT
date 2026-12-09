@@ -41,12 +41,21 @@
     return (selected&&ACTIVE.includes(selected.state)?selected:null)||runs.find(r=>ACTIVE.includes(r.state))||
       (selected?.state==='succeeded'?selected:null)||runs.find(r=>r.state==='succeeded')||null;
   }
+  function runMatchesNetwork(network,run){
+    const payload=run?.payload;
+    return Boolean(network?.available&&network.session_id&&network.config_hash&&payload&&
+      payload.expected_session_id===network.session_id&&payload.expected_network_config_hash===network.config_hash&&
+      payload.profile===network.profile);
+  }
+  function mapTelemetry(state,response,run){
+    if(state.viewMode!=='REPLAY'&&run&&!runMatchesNetwork(state.network,run))
+      return {status:'network_mismatch',links:{},samples:[]};
+    return telemetry(response,run);
+  }
   function animationAllowed(state,run,now=Date.now()){
     if(!run||run.kind!=='run'||state.paused||run.cancel_requested)return false;
     if(state.viewMode==='REPLAY')return run.state==='succeeded'&&['ready','degraded'].includes(state.conn?.status);
-    const n=state.network,p=run.payload;
-    return state.conn?.status==='ready'&&run.state==='running'&&!!n?.available&&!!p&&
-      p.expected_session_id===n.session_id&&p.expected_network_config_hash===n.config_hash&&p.profile===n.profile&&
+    return state.conn?.status==='ready'&&run.state==='running'&&runMatchesNetwork(state.network,run)&&
       state.streamStatus!=='error'&&!!(state.lastAlive||state.snapshotAt)&&now-(state.lastAlive||state.snapshotAt)<=30000;
   }
   function routes(run){
@@ -96,7 +105,7 @@
     }
     return output;
   }
-  const reason=status=>({dependency_unavailable:'Nguồn đo chưa sẵn sàng',pending:'Đang chờ dữ liệu',invalid:'Dữ liệu chưa hợp lệ',unsupported:'Chưa đọc được định dạng',missing:'Chưa có dữ liệu',error:'Không tải được dữ liệu'}[status]||'Chưa có dữ liệu');
+  const reason=status=>({dependency_unavailable:'Nguồn đo chưa sẵn sàng',network_mismatch:'Lượt đo thuộc phiên hoặc cấu hình mạng khác',pending:'Đang chờ dữ liệu',invalid:'Dữ liệu chưa hợp lệ',unsupported:'Chưa đọc được định dạng',missing:'Chưa có dữ liệu',error:'Không tải được dữ liệu'}[status]||'Chưa có dữ liệu');
   function pairReasons(a,b,ma,mb){
     const out=[];
     if(!a||!b)return ['Chọn đủ hai lượt chạy.'];
@@ -110,5 +119,5 @@
     if(a.result?.load_sustained!==true||b.result?.load_sustained!==true)out.push('Tải đầu vào chưa được duy trì ở cả hai lượt.');
     return out;
   }
-  return Object.freeze({LINKS,ACTIVE,canonical,link,focusContext,numeric,format,stateLabel,busy,followRun,resolveRun,animationAllowed,routes,configuredCapacity,telemetry,reason,pairReasons});
+  return Object.freeze({LINKS,ACTIVE,canonical,link,focusContext,numeric,format,stateLabel,busy,followRun,resolveRun,runMatchesNetwork,mapTelemetry,animationAllowed,routes,configuredCapacity,telemetry,reason,pairReasons});
 });
