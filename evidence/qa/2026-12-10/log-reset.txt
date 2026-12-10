@@ -1,0 +1,16 @@
+*** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+*** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+*** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+afeb60ef-5bc2-46a5-ba96-c2daf1f86a52
+2026-12-10T13:17:23Z
+2f9d52ab-8968-4e36-ae84-ab63ac4a730f
+bridges left: leaf1 leaf2 spine1 spine2
+net {'available': False, 'session_id': None, 'profile': None, 'active_commands': None, 'datapath_ok': None, 'datapath_problems': None}
+unsettled []
+start succeeded null
+verify succeeded True pings 8
+net {'available': True, 'session_id': 'ee3c713ad19f0030', 'profile': 'A', 'active_commands': 0, 'datapath_ok': True, 'datapath_problems': []}
+{"utc": "2026-12-10T13:17:24.610556+00:00", "event": "dead_bridges_removed", "bridges": ["leaf1", "leaf2", "spine1", "spine2"]}
+*** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+*** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.
+*** Error: Warning: sch_htb: quantum of class 50001 is big. Consider r2q change.

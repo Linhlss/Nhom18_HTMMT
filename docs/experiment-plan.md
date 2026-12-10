@@ -1,5 +1,7 @@
 # Kế hoạch đo A/B chính thức (N18-020)
 
+> Đã đo ngày 10/12/2026. Kết quả: [qa-handoff.md](qa-handoff.md).
+
 Chốt tham số trước khi đo. Sau khi bắt đầu đo, không đổi cấu hình, ngưỡng hoặc mã nguồn giữa chừng.
 
 ## Ma trận

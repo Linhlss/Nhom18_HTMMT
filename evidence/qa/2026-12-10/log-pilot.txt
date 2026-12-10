@@ -1,0 +1,11 @@
+exit 0
+Started nhom18-pilot.service - /usr/bin/python3 /opt/nhom18/current/scripts/run-matrix.py --out /var/tmp/nhom18-pilot-43d78dc --label pilot-43d78dc --confirm-apply --flows 1,8 --repeats 1.
+== Lần lặp 1, Profile A: chuyển, Verify và đo ping lúc rảnh
+[1/4] r1-A-f1: OK
+[2/4] r1-A-f8: OK
+== Lần lặp 1, Profile B: chuyển, Verify và đo ping lúc rảnh
+[3/4] r1-B-f1: OK
+[4/4] r1-B-f8: OK
+XONG: 4/4 ô có lượt hợp lệ, 2/2 cặp Compare đạt, 4 lượt đã chạy. Kết quả ở /var/tmp/nhom18-pilot-43d78dc
+nhom18-pilot.service: Deactivated successfully.
+nhom18-pilot.service: Consumed 2.734s CPU time, 324.0K memory peak, 0B memory swap peak.

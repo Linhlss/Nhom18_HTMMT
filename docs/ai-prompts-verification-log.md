@@ -443,4 +443,20 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 - **Công cụ đo:** `scripts/run-matrix.py` và `analysis/summarize_matrix.py`. Đã chạy thử 1/2/4/8 luồng × A/B (8/8 đạt) và 8 luồng × A/B × 3 lần hai đợt. Đã thử ngắt giữa chừng rồi chạy tiếp.
 - **Nhiễu khi đo:** hai đợt thử cho thấy VM thỉnh thoảng bị khựng, làm P95 của A lên 395 ms so với mức thường 185–219 ms. Thời gian khởi động tăng từ 5 lên 10 giây và lượt có yêu cầu gửi trễ quá 100 ms bị loại.
 - **Sai sót của AI đã sửa:** một lần báo VM "đang chạy 6 lượt" trong khi công cụ đã dừng vì API chưa khởi động xong; kiểm tra log mới phát hiện. Bản công cụ đầu nhận cả lượt bị VM khựng là hợp lệ.
-- **Chưa làm:** 24 lượt chính thức; chạy trên máy của thành viên khác; Codex review.
+- **Chưa làm tại thời điểm đó:** 24 lượt chính thức; chạy trên máy của thành viên khác; Codex review.
+
+## 10/12/2026 — Sửa theo review của Codex và đo chính thức
+
+- Codex review PR #21 tại `d90dded` và nêu hai BLOCKER, hai MAJOR trong [tài liệu bàn giao](claude-final-technical-handoff.md). TV1 yêu cầu Claude Code sửa. Cả bốn lỗi đều đúng.
+
+| Lỗi | Cách sửa | Commit |
+|---|---|---|
+| BLOCKER: bridge rỗng của lab khác trùng tên và DPID vẫn bị xóa | Ghi dấu sở hữu khi tạo bridge, thiếu dấu thì không xóa | `aeb22f8` |
+| BLOCKER: Compare từ chối cặp nhưng công cụ vẫn báo thành công | Ghi từng cặp vào manifest, kiểm tra lại khi tổng hợp, không xuất bảng khi chưa đạt | `0d2990a` |
+| MAJOR: quy lượt gửi trễ cho VM khi chưa có căn cứ | Chỉ ghi điều quan sát được, thêm đồng hồ độc lập | `0d2990a` |
+| MAJOR: luật một tín hiệu, cộng gói rơi ngoài cửa sổ cảnh báo | Luật v2: xác nhận bằng phản hồi hoặc goodput trong đúng cửa sổ, liên kết và chiều | `48fed06` |
+
+- Phát hiện thêm khi chạy: thông báo từ chối khởi động không nêu lý do (`43d78dc`); tiến trình mạng từ chối kết nối khi dồn dập, làm một lượt mất số đo (`41f9919`).
+- **Đã xác minh VM:** cài từ clone sạch, 173 test, verify-network, edge, rollback, tắt VM đột ngột và vòng vận hành. Đo 24/24 lượt, 12/12 cặp. Chi tiết và commit của từng phép thử: [qa-handoff.md](qa-handoff.md).
+- **Sai sót của AI đã sửa:** bản đầu của đoạn lấy lý do lỗi dùng sai định dạng log nên không hiện gì, chỉ lộ ra khi chạy thật trên VM.
+- **Chưa làm:** Codex re-review, TV4 nghiệm thu, chạy trên máy thành viên khác, thao tác NetLab với VM thật.

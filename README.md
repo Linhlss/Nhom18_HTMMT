@@ -6,7 +6,9 @@
 |---|---|
 | Xem giao diện NetLab | [docs/netlab-handoff.md](docs/netlab-handoff.md) |
 | Cài và vận hành trên VM | [docs/web-backend-guide.md](docs/web-backend-guide.md) |
-| **Đo 24 lượt A/B chính thức** | [docs/experiment-plan.md](docs/experiment-plan.md) |
+| **Xem số liệu chính thức và gói nghiệm thu** | [docs/qa-handoff.md](docs/qa-handoff.md) |
+| Đo lại 24 lượt A/B | [docs/experiment-plan.md](docs/experiment-plan.md) |
+| Trình diễn hệ thống | [docs/demo-script.md](docs/demo-script.md) |
 | Hiểu luật cảnh báo và khuyến nghị | [docs/thresholds.md](docs/thresholds.md) |
 | Viết báo cáo | [Mã nguồn LaTeX](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md) |
 

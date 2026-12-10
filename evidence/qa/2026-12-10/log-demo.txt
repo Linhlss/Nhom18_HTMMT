@@ -1,0 +1,31 @@
+2026-12-10T13:48:32Z
+System clock synchronized: yes
+before {'available': True, 'profile': 'B', 'session_id': '1b8ab5aaa034dc8c', 'active_commands': 0}
+stop succeeded
+no testbed daemon
+41f9919fcc925ada06925949dbbdeeb47364a9a2
+backup /var/tmp/nhom18-backup-20261210T134839Z
+{"backend_ready": {"status": "ready", "worker": {"schema_version": 1, "worker_id": "a1e8bb61f4574aaf949bb27d7657423c"}, "event_cursor": 999}}
+RELEASE_SHA 41f9919fcc925ada06925949dbbdeeb47364a9a2 /opt/nhom18/releases/20261210T134842Z-41f9919fcc92-6t35
+active
+active
+active
+unittest exit 0
+Ran 173 tests in 17.485s
+OK
+PASS start A {"job": "f6526ec82b15468b8fe428384f54ebb6"}
+PASS run A, 8 flows {"job": "fad42ea27c5e47a29b16925d839a3fe3"}
+PASS detect {"alerts": [["leaf1-spine1", "rx", "suspected_bottleneck", 85.9], ["spine1-leaf2", "rx", "suspected_bottleneck", 85.9]]}
+PASS recommend {"reason": "Spine 1 chạy trung bình 86% dung lượng trong các cửa sổ cảnh báo, Spine 2 cao nhất 0%; cả hai client đều phát tải. Thời gian phản hồi gấp 5,4 lần mức tham chiếu."}
+PASS Ignore keeps A {"job": "04d53edba0e541a7b28de8fb15b9b664", "profile": "A"}
+PASS Apply without confirmation is refused {"http": 422, "error": {"code": "confirmation_required", "message": "Apply requires explicit confirmed=true", "request_id": "bbaa8441a4084064a2da96248c99a58f", "details": null}}
+PASS Apply during a run is refused {"http": 409, "error": {"code": "busy", "message": "An operation is active or needs recovery", "request_id": "348e74af4aa842319445c1a3def1e05f", "details": {"job_id": "bb4acc31323d4751b5c08b1967ae31f4"}}}
+PASS cancel cleans up {"job": "bb4acc31323d4751b5c08b1967ae31f4", "cleanup": {"active_commands": 0, "network_session_matches": true, "network_status": {"active_commands": 0, "addresses": {"a1": [["a1-eth0", "10.18.3.11/24"]], "a2": [["a2-eth0", "10.18.
+PASS Apply B with confirmation {"job": "d1cb3f10a529418c9d79b804eaeb1aa9"}
+PASS Verify B {"pings": 8, "job": "ca20e6a61ab44e9c99fcf20fc3ca5be6"}
+PASS run B, same configuration {"job": "08d09ae5d71b49f6bcce70a119c86fb2"}
+PASS no alert on B {}
+PASS Compare {"application": {"p95_ms": {"A": 254.42, "B": 102.11, "delta_pct": -59.87}, "mean_ms": {"A": 182.12, "B": 89.87, "delta_pct": -50.66}, "goodput_s2c_mbps": {"A": 20.97, "B": 20.97, "delta_pct": 0.0}, "goodput_c2s_mbps": {"A": 0.33,
+demo exit 0
+--- 400 control requests, 40 at a time
+done

@@ -1,0 +1,100 @@
+{
+  "timestamp_utc": "2026-12-10T13:21:31.381471+00:00",
+  "session_id": "ebdc586dfe6aa433",
+  "actor": "acceptance-test",
+  "decision": "apply",
+  "confirmed": true,
+  "old_profile": "A",
+  "requested_profile": "B",
+  "old_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+  "requested_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+  "success": true,
+  "verification": {
+    "success": true,
+    "profile": "B",
+    "rules_ok": true,
+    "inventory_ok": true,
+    "shaping_ok": true,
+    "shaping_problems": [],
+    "pings": [
+      {
+        "source": "c1",
+        "destination": "a1",
+        "returncode": 0,
+        "stdout": "PING 10.18.3.11 (10.18.3.11) 56(84) bytes of data.\n64 bytes from 10.18.3.11: icmp_seq=1 ttl=62 time=4.10 ms\n64 bytes from 10.18.3.11: icmp_seq=2 ttl=62 time=4.16 ms\n64 bytes from 10.18.3.11: icmp_seq=3 ttl=62 time=4.44 ms\n\n--- 10.18.3.11 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 207ms\nrtt min/avg/max/mdev = 4.100/4.232/4.437/0.146 ms\n",
+        "stderr": "",
+        "success": true
+      },
+      {
+        "source": "a1",
+        "destination": "c1",
+        "returncode": 0,
+        "stdout": "PING 10.18.1.10 (10.18.1.10) 56(84) bytes of data.\n64 bytes from 10.18.1.10: icmp_seq=1 ttl=62 time=4.44 ms\n64 bytes from 10.18.1.10: icmp_seq=2 ttl=62 time=4.20 ms\n64 bytes from 10.18.1.10: icmp_seq=3 ttl=62 time=4.43 ms\n\n--- 10.18.1.10 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 205ms\nrtt min/avg/max/mdev = 4.197/4.356/4.442/0.112 ms\n",
+        "stderr": "",
+        "success": true
+      },
+      {
+        "source": "c1",
+        "destination": "a2",
+        "returncode": 0,
+        "stdout": "PING 10.18.3.12 (10.18.3.12) 56(84) bytes of data.\n64 bytes from 10.18.3.12: icmp_seq=1 ttl=62 time=4.69 ms\n64 bytes from 10.18.3.12: icmp_seq=2 ttl=62 time=4.24 ms\n64 bytes from 10.18.3.12: icmp_seq=3 ttl=62 time=4.54 ms\n\n--- 10.18.3.12 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 205ms\nrtt min/avg/max/mdev = 4.235/4.488/4.693/0.190 ms\n",
+        "stderr": "",
+        "success": true
+      },
+      {
+        "source": "a2",
+        "destination": "c1",
+        "returncode": 0,
+        "stdout": "PING 10.18.1.10 (10.18.1.10) 56(84) bytes of data.\n64 bytes from 10.18.1.10: icmp_seq=1 ttl=62 time=4.21 ms\n64 bytes from 10.18.1.10: icmp_seq=2 ttl=62 time=4.55 ms\n64 bytes from 10.18.1.10: icmp_seq=3 ttl=62 time=4.30 ms\n\n--- 10.18.1.10 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 205ms\nrtt min/avg/max/mdev = 4.211/4.353/4.552/0.144 ms\n",
+        "stderr": "",
+        "success": true
+      },
+      {
+        "source": "c2",
+        "destination": "a1",
+        "returncode": 0,
+        "stdout": "PING 10.18.3.11 (10.18.3.11) 56(84) bytes of data.\n64 bytes from 10.18.3.11: icmp_seq=1 ttl=62 time=4.24 ms\n64 bytes from 10.18.3.11: icmp_seq=2 ttl=62 time=4.12 ms\n64 bytes from 10.18.3.11: icmp_seq=3 ttl=62 time=4.30 ms\n\n--- 10.18.3.11 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 208ms\nrtt min/avg/max/mdev = 4.118/4.219/4.304/0.076 ms\n",
+        "stderr": "",
+        "success": true
+      },
+      {
+        "source": "a1",
+        "destination": "c2",
+        "returncode": 0,
+        "stdout": "PING 10.18.2.10 (10.18.2.10) 56(84) bytes of data.\n64 bytes from 10.18.2.10: icmp_seq=1 ttl=62 time=4.74 ms\n64 bytes from 10.18.2.10: icmp_seq=2 ttl=62 time=4.25 ms\n64 bytes from 10.18.2.10: icmp_seq=3 ttl=62 time=4.50 ms\n\n--- 10.18.2.10 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 210ms\nrtt min/avg/max/mdev = 4.253/4.498/4.743/0.200 ms\n",
+        "stderr": "",
+        "success": true
+      },
+      {
+        "source": "c2",
+        "destination": "a2",
+        "returncode": 0,
+        "stdout": "PING 10.18.3.12 (10.18.3.12) 56(84) bytes of data.\n64 bytes from 10.18.3.12: icmp_seq=1 ttl=62 time=4.61 ms\n64 bytes from 10.18.3.12: icmp_seq=2 ttl=62 time=4.27 ms\n64 bytes from 10.18.3.12: icmp_seq=3 ttl=62 time=4.31 ms\n\n--- 10.18.3.12 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 207ms\nrtt min/avg/max/mdev = 4.266/4.394/4.610/0.153 ms\n",
+        "stderr": "",
+        "success": true
+      },
+      {
+        "source": "a2",
+        "destination": "c2",
+        "returncode": 0,
+        "stdout": "PING 10.18.2.10 (10.18.2.10) 56(84) bytes of data.\n64 bytes from 10.18.2.10: icmp_seq=1 ttl=62 time=4.36 ms\n64 bytes from 10.18.2.10: icmp_seq=2 ttl=62 time=4.42 ms\n64 bytes from 10.18.2.10: icmp_seq=3 ttl=62 time=4.33 ms\n\n--- 10.18.2.10 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 203ms\nrtt min/avg/max/mdev = 4.331/4.371/4.422/0.037 ms\n",
+        "stderr": "",
+        "success": true
+      }
+    ],
+    "flows": {
+      "leaf1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.609s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.609s, table=0, n_packets=328, n_bytes=260944, priority=100,ip,in_port=1,nw_src=10.18.1.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=1.817s, table=0, n_packets=323, n_bytes=260454, priority=100,ip,in_port=1,nw_src=10.18.2.0/24,nw_dst=10.18.3.0/24 actions=output:3\n cookie=0x1818, duration=22.608s, table=0, n_packets=328, n_bytes=260944, priority=100,ip,in_port=2,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=1.817s, table=0, n_packets=11, n_bytes=1078, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=22.608s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=22.608s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=22.608s, table=0, n_packets=64, n_bytes=64388, priority=0 actions=drop\n",
+      "leaf2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.596s, table=0, n_packets=304, n_bytes=258592, priority=110,ip,in_port=1,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.596s, table=0, n_packets=24, n_bytes=2352, priority=110,ip,in_port=2,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.596s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.596s, table=0, n_packets=224, n_bytes=159232, priority=110,ip,in_port=1,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.595s, table=0, n_packets=99, n_bytes=101222, priority=110,ip,in_port=2,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.595s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.595s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.595s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.594s, table=0, n_packets=264, n_bytes=254672, priority=100,ip,in_port=3,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=22.594s, table=0, n_packets=64, n_bytes=6272, priority=100,ip,in_port=4,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=1.811s, table=0, n_packets=64, n_bytes=6272, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=1.811s, table=0, n_packets=259, n_bytes=254182, priority=100,ip,in_port=4,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=22.594s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:3,output:4\n cookie=0x1818, duration=22.594s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=3 actions=output:1,output:4\n cookie=0x1818, duration=22.594s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=4 actions=output:1,output:3\n cookie=0x1818, duration=22.594s, table=0, n_packets=13, n_bytes=1050, priority=0 actions=drop\n",
+      "spine1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.584s, table=0, n_packets=528, n_bytes=417824, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=22.584s, table=0, n_packets=528, n_bytes=417824, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=22.584s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=22.584s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=22.584s, table=0, n_packets=11, n_bytes=866, priority=0 actions=drop\n",
+      "spine2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.573s, table=0, n_packets=123, n_bytes=103574, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=22.573s, table=0, n_packets=123, n_bytes=103574, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=22.573s, table=0, n_packets=13, n_bytes=1042, priority=0 actions=drop\n"
+    }
+  },
+  "new_profile": "B",
+  "finished_utc": "2026-12-10T13:21:33.233147+00:00",
+  "after_flows": {
+    "leaf1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.636s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.636s, table=0, n_packets=328, n_bytes=260944, priority=100,ip,in_port=1,nw_src=10.18.1.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=1.844s, table=0, n_packets=323, n_bytes=260454, priority=100,ip,in_port=1,nw_src=10.18.2.0/24,nw_dst=10.18.3.0/24 actions=output:3\n cookie=0x1818, duration=22.635s, table=0, n_packets=328, n_bytes=260944, priority=100,ip,in_port=2,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=1.844s, table=0, n_packets=11, n_bytes=1078, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=22.635s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=22.635s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=22.635s, table=0, n_packets=64, n_bytes=64388, priority=0 actions=drop\n",
+    "leaf2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.623s, table=0, n_packets=304, n_bytes=258592, priority=110,ip,in_port=1,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.623s, table=0, n_packets=24, n_bytes=2352, priority=110,ip,in_port=2,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.623s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.623s, table=0, n_packets=224, n_bytes=159232, priority=110,ip,in_port=1,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.622s, table=0, n_packets=99, n_bytes=101222, priority=110,ip,in_port=2,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.622s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.622s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.622s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.621s, table=0, n_packets=264, n_bytes=254672, priority=100,ip,in_port=3,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=22.621s, table=0, n_packets=64, n_bytes=6272, priority=100,ip,in_port=4,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=1.838s, table=0, n_packets=64, n_bytes=6272, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=1.838s, table=0, n_packets=259, n_bytes=254182, priority=100,ip,in_port=4,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=22.621s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:3,output:4\n cookie=0x1818, duration=22.621s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=3 actions=output:1,output:4\n cookie=0x1818, duration=22.621s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=4 actions=output:1,output:3\n cookie=0x1818, duration=22.621s, table=0, n_packets=13, n_bytes=1050, priority=0 actions=drop\n",
+    "spine1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.610s, table=0, n_packets=528, n_bytes=417824, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=22.610s, table=0, n_packets=528, n_bytes=417824, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=22.610s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=22.610s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=22.610s, table=0, n_packets=11, n_bytes=866, priority=0 actions=drop\n",
+    "spine2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.597s, table=0, n_packets=123, n_bytes=103574, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=22.597s, table=0, n_packets=123, n_bytes=103574, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=22.597s, table=0, n_packets=13, n_bytes=1042, priority=0 actions=drop\n"
+  }
+}
