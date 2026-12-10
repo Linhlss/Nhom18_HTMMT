@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "started_utc": "2026-12-10T13:18:48Z",
-  "source_sha": "23d31b300463ada726fdd6d3d4b1e3307425acc5",
+  "started_utc": "2026-12-10T15:45:35Z",
+  "source_sha": "acdaaa480c8d15b12afa072375feb86e49c5ac6b",
   "driver_sha256": "5fed494fba08627bcced3d66c2171b1844218a79c869e32f47d0768d0b6d6a17",
   "matrix_kind": "smoke",
   "environment": {
@@ -23,9 +23,9 @@
       "name": "/api/v1/network/start-accepted",
       "passed": true,
       "details": {
-        "job_id": "ea28f0f96343483fb9c62c18f7627a93",
+        "job_id": "4cd4f0abd9f2429eae85e78603c2ca4c",
         "run_id": null,
-        "operation_id": "ea28f0f96343483fb9c62c18f7627a93",
+        "operation_id": "4cd4f0abd9f2429eae85e78603c2ca4c",
         "kind": "start",
         "state": "queued",
         "payload": {
@@ -33,23 +33,23 @@
           "profile": "A"
         },
         "digest": "07905ae7aaf9e02085333e6cd3cbbfb1c6dfc492bbbce624e4887f9f32bf2182",
-        "created_utc": "2026-12-10T13:18:48.801835Z",
-        "updated_utc": "2026-12-10T13:18:48.801845Z",
+        "created_utc": "2026-12-10T15:45:35.897705Z",
+        "updated_utc": "2026-12-10T15:45:35.897713Z",
         "result": null,
         "error": null,
         "artifacts": [],
         "cleanup": null,
         "replayed": false,
-        "events_url": "/api/v1/events?run_id=ea28f0f96343483fb9c62c18f7627a93"
+        "events_url": "/api/v1/events?run_id=4cd4f0abd9f2429eae85e78603c2ca4c"
       }
     },
     {
       "name": "edge-start-network",
       "passed": true,
       "details": {
-        "job_id": "ea28f0f96343483fb9c62c18f7627a93",
+        "job_id": "4cd4f0abd9f2429eae85e78603c2ca4c",
         "run_id": null,
-        "operation_id": "ea28f0f96343483fb9c62c18f7627a93",
+        "operation_id": "4cd4f0abd9f2429eae85e78603c2ca4c",
         "kind": "start",
         "state": "succeeded",
         "payload": {
@@ -57,8 +57,8 @@
           "profile": "A"
         },
         "digest": "07905ae7aaf9e02085333e6cd3cbbfb1c6dfc492bbbce624e4887f9f32bf2182",
-        "created_utc": "2026-12-10T13:18:49.062710Z",
-        "updated_utc": "2026-12-10T13:18:51.846732Z",
+        "created_utc": "2026-12-10T15:45:36.199116Z",
+        "updated_utc": "2026-12-10T15:45:39.401777Z",
         "result": {
           "active_commands": 0,
           "addresses": {
@@ -112,7 +112,7 @@
             ]
           },
           "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "created_utc": "2026-12-10T13:18:49.328306+00:00",
+          "created_utc": "2026-12-10T15:45:36.574336+00:00",
           "datapath_ok": true,
           "datapath_problems": [],
           "endpoints": {
@@ -222,10 +222,10 @@
             ]
           ],
           "ports": {
-            "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:6e:5b:ae:fe:a9:d0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:fa:2f:fa:3d:ba:35\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:66:35:81:12:60:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:a2:73:fc:22:df:48\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-            "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:0e:2c:eb:51:4f:fd\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:2e:86:de:43:bb:f7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:b6:d7:0c:fc:d3:6e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:de:c4:0b:1a:23:b7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:da:64:61:79:60:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-            "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:06:f6:21:d7:71:4a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:ee:87:d4:37:f3:1d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:f6:de:84:0f:12:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-            "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:66:06:98:ee:dd:3d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:92:52:8f:58:87:c7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:8e:46:3c:74:f4:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+            "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:56:4e:2a:dc:49:49\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:b2:95:a8:ee:ce:ca\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:72:98:76:1f:82:c4\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f6:51:dc:84:5c:43\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+            "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:16:23:25:34:2c:a1\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:86:0d:74:83:97:8a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:06:ce:e7:5f:7b:be\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:4e:7f:03:0f:0c:ee\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:2a:2c:c4:f0:32:42\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+            "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:42:21:40:b6:31:e5\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:c2:d3:b5:5f:75:8e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:6a:41:da:54:0b:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+            "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:ba:24:47:86:2f:c8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:3a:39:6b:a0:97:5f\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:be:1e:1b:b0:5f:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
           },
           "profile": "A",
           "routes": {
@@ -249,7 +249,7 @@
               "10.18.3.0/24 via 10.18.254.2"
             ]
           },
-          "session_id": "8c89554efa3e22f1",
+          "session_id": "25cf9014e5567ecf",
           "success": true,
           "switches": [
             "leaf1",
@@ -289,14 +289,14 @@
       "name": "three-flow-cap-and-assignment",
       "passed": true,
       "details": {
-        "job_id": "61f0ee735c904e3a86dae6268d4ef573",
-        "run_id": "61f0ee735c904e3a86dae6268d4ef573",
+        "job_id": "0485b2238e88476a920103085517f9d4",
+        "run_id": "0485b2238e88476a920103085517f9d4",
         "operation_id": null,
         "kind": "run",
         "state": "succeeded",
         "payload": {
           "config": {
-            "config_id": "ordered_edge_59b714502df4",
+            "config_id": "ordered_edge_16184f8404fc",
             "description": "V\u00cd D\u1ee4 MINH H\u1eccA schema benchmark: ch\u01b0a hi\u1ec7u ch\u1ec9nh qua pilot, ch\u01b0a d\u00f9ng \u0111\u1ec3 \u0111o; kh\u00f4ng ph\u1ea3i d\u1eef li\u1ec7u \u0111o.",
             "execution": {
               "duration_sec": 2,
@@ -341,26 +341,26 @@
               "service_delay_ms": 5
             }
           },
-          "config_record_id": "b6d5889b3ff74aaa8144414a7aae4c2e",
+          "config_record_id": "3c706e37ecee4cb29bae95b389a38755",
           "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "expected_session_id": "8c89554efa3e22f1",
+          "expected_session_id": "25cf9014e5567ecf",
           "profile": "A"
         },
-        "digest": "6b25183c9025ce364ff499683bf92161df3fa2b88c30b72d69a5ee9d09ca87fc",
-        "created_utc": "2026-12-10T13:18:52.188108Z",
-        "updated_utc": "2026-12-10T13:18:56.777109Z",
+        "digest": "877dc9ca9a7a4f16a69b63d2d12d7deba9a562adba203459624d2aff5f5500db",
+        "created_utc": "2026-12-10T15:45:40.182847Z",
+        "updated_utc": "2026-12-10T15:45:45.381206Z",
         "result": {
           "concurrency": 3,
-          "config_id": "ordered_edge_59b714502df4",
-          "config_sha256": "53cb442d56e0ab02796166b1999df4b1719f0b4c6fb9c87918479df1995aaca6",
+          "config_id": "ordered_edge_16184f8404fc",
+          "config_sha256": "f37a3a5d7794bc2935093c05b7b77f89e3d39e3df2bbc3601cc545a08e12b479",
           "data_source": "real",
-          "duration_sec": 3.8792,
+          "duration_sec": 3.9807,
           "error_requests": 0,
           "flows": [
             {
               "actual_rate_rps": null,
               "client_host": "c2",
-              "duration_sec": 3.2789158869999966,
+              "duration_sec": 3.2712956110000277,
               "error": "",
               "error_requests": 0,
               "flow_id": 0,
@@ -370,12 +370,12 @@
               "send_lag_p95_ms": null,
               "server_host": "a2",
               "status": "OK",
-              "t0_mono_ns": 102866891057
+              "t0_mono_ns": 454350995224
             },
             {
               "actual_rate_rps": null,
               "client_host": "c1",
-              "duration_sec": 3.2788614040000112,
+              "duration_sec": 3.272315784,
               "error": "",
               "error_requests": 0,
               "flow_id": 1,
@@ -385,12 +385,12 @@
               "send_lag_p95_ms": null,
               "server_host": "a1",
               "status": "OK",
-              "t0_mono_ns": 102866891057
+              "t0_mono_ns": 454350995224
             },
             {
               "actual_rate_rps": null,
               "client_host": "c2",
-              "duration_sec": 3.278481885000005,
+              "duration_sec": 3.27137936500003,
               "error": "",
               "error_requests": 0,
               "flow_id": 2,
@@ -400,223 +400,223 @@
               "send_lag_p95_ms": null,
               "server_host": "a2",
               "status": "OK",
-              "t0_mono_ns": 102866891057
+              "t0_mono_ns": 454350995224
             }
           ],
           "hash_schema_version": 2,
           "load_sustained": null,
           "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "network_session_id": "8c89554efa3e22f1",
+          "network_session_id": "25cf9014e5567ecf",
           "ok_requests": 9,
           "profile": "A",
-          "run_id": "61f0ee735c904e3a86dae6268d4ef573",
+          "run_id": "0485b2238e88476a920103085517f9d4",
           "status": "OK",
           "total_requests": 9,
           "windows": {
-            "end_utc": "2026-12-10T13:18:56.367500Z",
+            "end_utc": "2026-12-10T15:45:44.802110Z",
             "expected_window_s": 2,
-            "measurement_end_mono_ns": 105866891057,
-            "measurement_start_mono_ns": 103866891057,
+            "measurement_end_mono_ns": 457350995224,
+            "measurement_start_mono_ns": 455350995224,
             "measurement_window_complete": true,
-            "start_utc": "2026-12-10T13:18:52.488321Z",
-            "t0_mono_ns": 102866891057
+            "start_utc": "2026-12-10T15:45:40.821413Z",
+            "t0_mono_ns": 454350995224
           },
           "workload_config_hash": "432213fda0aa5e99d923191e9a736d87d15febd7873f0ef92c092e4f7019bbdb"
         },
         "error": null,
         "artifacts": [
           {
-            "artifact_id": "640b83c913a2d2c814ef604bf53c0fa9deb0fb6df940da5befaf80131e2a6a66",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
+            "artifact_id": "5b018b4ddeb73e1450cbf04248e5a80053b5f1ea6fbaa624cfaf8b838f23dab8",
+            "run_id": "0485b2238e88476a920103085517f9d4",
             "name": "artifact-manifest.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/artifact-manifest.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/artifact-manifest.json",
             "size_bytes": 10272,
-            "sha256": "7d6cb385387c48a50ace23e6a65d518d9ad37c971f22e4f0f6e27ab400dba11c",
+            "sha256": "f87b750f864cda092f46f66bea14a13e80d6f9b7b45667104fae7480bfd947a8",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "63c28588a0f3b924d260314fb16367cff805dcd105f1ff8f9e0e4bae00fd8428",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
+            "artifact_id": "264e7b933d67c896a3070f76abcfc2ffab171022186b36e473994765d61a1211",
+            "run_id": "0485b2238e88476a920103085517f9d4",
             "name": "requests.csv",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/requests.csv",
-            "size_bytes": 3174,
-            "sha256": "56db675547eb1a94bff6b348a450e934798ae81f9081471bff9351123c47d8f2",
+            "relative_path": "0485b2238e88476a920103085517f9d4/requests.csv",
+            "size_bytes": 3170,
+            "sha256": "be3aa20f260b9601007ef28f53d4a6a689d6804732ce43ccb56c523a01892b67",
             "media_type": "text/csv",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "177a2e5133366d7eebf475c27a892ae64979a45bca4e6fd3fcd0140c800c2fb4",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/a1/server-events.jsonl",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/a1/server-events.jsonl",
+            "artifact_id": "a4073c6e6fa8413597816f1a55ba59d2f7b8b4c255287215f88bba8cdbad1282",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/a1/server-events.jsonl",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/a1/server-events.jsonl",
             "size_bytes": 3009,
-            "sha256": "5564d6021fad95c745bebca599a546871d02db7a08c075bbbd6a4d68f955c975",
+            "sha256": "d016ed07916fce554e9adc15212b03816483cdd8d8b2b6bf8b634da28a919d7f",
             "media_type": "text/plain",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "aaffcb67816f5a94e030d33f02bfe494891a8abee568f2f3bfe0ff7908720f4d",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/a1/server-summary.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/a1/server-summary.json",
+            "artifact_id": "ffdab27846d14eec23f3ce4104521745cdd04fe6bd9f728030be01f8e011e2bc",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/a1/server-summary.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/a1/server-summary.json",
             "size_bytes": 379,
-            "sha256": "a5b08bf08140fbcdd3cd101c9bdd4b452a66748c1988704c2fd9f8c01f2bba9f",
+            "sha256": "78c6552580c2001e1c3e940d57f1829c793c01be6d03aecddfe6a3dc3602bd12",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "7a0771b717044201db94d6cee48b6170a013e06d0d9e1810e2ec3e1585652b16",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/a2/server-events.jsonl",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/a2/server-events.jsonl",
+            "artifact_id": "b3652151abf33c209615b7347ed7f840a06488767966f801c465a1d148050343",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/a2/server-events.jsonl",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/a2/server-events.jsonl",
             "size_bytes": 5590,
-            "sha256": "1d7c34f5499308a3eb52290097ff8bd988cc7024fa20182a79f46672e24ed390",
+            "sha256": "5bcba78c798cce10b03583b4ab653441703e1dbfca3ab9fa580ff35c91d82892",
             "media_type": "text/plain",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "e7fd402824d25a0a05655bba61df230af7085662fea3c340cad7a17a838d9aa1",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/a2/server-summary.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/a2/server-summary.json",
+            "artifact_id": "0990dbf509b57e5c84fa3a476f6ee9a31f81edf685ef0790234854f73533d81c",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/a2/server-summary.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/a2/server-summary.json",
             "size_bytes": 379,
-            "sha256": "417ac5a78a9d8afbab14c1e88734f0359eb63e7162ff74c257bc094924a634bf",
+            "sha256": "20e598e4209491839f894badc60813b49dd3305199808d8a73c25cfa1a40794f",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "e3775817fe9ef2d26d788a485cf6bc7535fc30e86a378677be6fbbd2ef35bb8b",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/client-requests.csv",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/client-requests.csv",
-            "size_bytes": 3174,
-            "sha256": "56db675547eb1a94bff6b348a450e934798ae81f9081471bff9351123c47d8f2",
+            "artifact_id": "61a09233613ae736a7371d389f3578295220af6f5b4e36cdc87b1f2376ab2ba9",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/client-requests.csv",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/client-requests.csv",
+            "size_bytes": 3170,
+            "sha256": "be3aa20f260b9601007ef28f53d4a6a689d6804732ce43ccb56c523a01892b67",
             "media_type": "text/csv",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "6fba352094c8eec858cac38e3d6e548590c0742f56cd711f5fb6660dc9fbf738",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/config.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/config.json",
+            "artifact_id": "e371af43b781c8a91732ab8932036f69cf6b30dad19f7c384ff6a122b0b42c75",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/config.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/config.json",
             "size_bytes": 2535,
-            "sha256": "f1d9a52c6de1d836db521720169ea6240eca487bf8802514ecc7ab48ae5f0078",
+            "sha256": "e856cef31fdcba36fc1a9fc4267f988ce326a59f607ecfeb8963b4ebc46fda0a",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "6c77049fe547432c35303e17bdceaf054d02cfc5081460cd43b05095b3f9ea1d",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/environment.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/environment.json",
+            "artifact_id": "af5894e29405709c0163fc03058191adcc6250296745f3a805a540f523abc2ae",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/environment.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/environment.json",
             "size_bytes": 1252,
-            "sha256": "b90d4524a2130ad3e0732eac8306a4764e9ee8451b55a70385ebc76f8d2097e4",
+            "sha256": "52e47cf34a19dc9851f7161fe81d1345eee64ea0093925353fa8bfbcc2be58ad",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "048cc36b35f1e4ecaf071f03509c62911cde9e23a35b642f834604fb8b2f3836",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/exec-a1.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/exec-a1.json",
+            "artifact_id": "2cc5adee2041d07f6c565d3c5974fa0e84c1f4717e37dfd91c9a1c907b99f618",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/exec-a1.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/exec-a1.json",
             "size_bytes": 1432,
-            "sha256": "ba2ae34662d8f8248b336bf9f84d27bd98ae085f595a535bc4fd640884dd20a1",
+            "sha256": "47780536e496be779e36866bf88d88f985b68d29c1466d51cde44025ed687f9a",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "87abe457b7a5cc1a0472ec66b49fced53473e1e37c239484ef783a8a596eee4c",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/exec-a2.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/exec-a2.json",
+            "artifact_id": "4b5b05b8b6dcca77877d7bb292307eb40e90ae54dab151d07bc72e4faded0a92",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/exec-a2.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/exec-a2.json",
             "size_bytes": 1432,
-            "sha256": "0c0f14008083b41443cfda74bc12758fc6ea19a443117b0c29b112aff1c51316",
+            "sha256": "fdd6960f6b6edbd9ae6c74bfaa89d0d1d6ba4e2de08d71f282095d701768f51b",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "2a1b24f91bef5fa39edef14cfd4608f522e4b415ca0e3ec92b998507a92b52ef",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/exec-c1.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/exec-c1.json",
-            "size_bytes": 2050,
-            "sha256": "e7fd035a8bd0056f0bb170636bf8c0e36aad03e782d118b884800aede00e62da",
+            "artifact_id": "e08ff4336825d3b1a0f463595a9600b48ee0c0ad58309e3504443760b2e32577",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/exec-c1.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/exec-c1.json",
+            "size_bytes": 2043,
+            "sha256": "701c6f2e3a514323d28994fa624b687ed581340c015bc2191bfaf03eadd7f9ff",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "5fdd4a21fbc84bf329e26cbbe5c33e7dcdcb2e577d24347cac522eb1f9dff174",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/exec-c2.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/exec-c2.json",
-            "size_bytes": 2545,
-            "sha256": "aeed78797082ae23881b0e866c2925bc9f54e5907d12bcfed7009c856a314ada",
+            "artifact_id": "e6f4ef4de4223379cfa4ba90be1170b796a67d74117aac7b5c942347c42fd28f",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/exec-c2.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/exec-c2.json",
+            "size_bytes": 2544,
+            "sha256": "b68062b8d57cabb721d9c50d932726ddcb92747d95e71dc1a818c0277c2318e4",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "b8f2e5b011b43aa423113621df9193f57b7827966b9f138cfed3f1dde9ed0b26",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/exec-ready-a1.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/exec-ready-a1.json",
+            "artifact_id": "2b66a9b257d49272f9b2eea4e412f264d632718374cf82dd3cae7c941951651d",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/exec-ready-a1.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/exec-ready-a1.json",
             "size_bytes": 661,
-            "sha256": "e38ac698c942d06555718c0ded60f9d336fd26204c95fc2521fd344d889497f4",
+            "sha256": "6d4fe58ec937be4a79d1077fc2f84d0d95f02dd2ee6b0d3ec1dd19dbb94acfd6",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "54bf9b1dec485d39815e2516f39b447502aedb44aaee4775c461b5c768b95d6d",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/exec-ready-a2.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/exec-ready-a2.json",
+            "artifact_id": "69daf7334986191b6234df4b411140827f60d73824385c7bfb7df11833b7a27d",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/exec-ready-a2.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/exec-ready-a2.json",
             "size_bytes": 661,
-            "sha256": "8e08d5c554bc7006fe0e0bffa4dcee5948a0f74b29bcecce8f716853576d6d85",
+            "sha256": "93329ecbf735b123cad5be6bb5fc151a3dfd3d50b4877df7b93b0b7c288dfe3b",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "445460db79153c1d8afbcce19d147a60fd60f29265a26b00acec9e42833f915c",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/network-after.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/network-after.json",
+            "artifact_id": "5951bf1a1febe42502088ea4701385f0e74020d95128818f48e9eb7b8825277d",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/network-after.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/network-after.json",
             "size_bytes": 5960,
-            "sha256": "8a642fde19a5dc1e0fbb90440730f71ed8bc3443cb38707abcaafb6d1eca218c",
+            "sha256": "33cbc89a050aeffb511ab2794e9f7236501fee172b38845e9c9d7fa82fff4ef5",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "929046ca47fb8f62ed3e3847f9d5137587ac18e1f921ba90226abb31d9640e0b",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/network-before.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/network-before.json",
+            "artifact_id": "ec38a686d88ca920cabeea6ff7521c664c123ecd431f44302f8adb87337f0522",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/network-before.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/network-before.json",
             "size_bytes": 5960,
-            "sha256": "8a642fde19a5dc1e0fbb90440730f71ed8bc3443cb38707abcaafb6d1eca218c",
+            "sha256": "33cbc89a050aeffb511ab2794e9f7236501fee172b38845e9c9d7fa82fff4ef5",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "9d6aa811d02c18963fce80607faab49eb00384e2b6464708ec27df02943aeab3",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/process-errors.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/process-errors.json",
+            "artifact_id": "4a757c9d90954594a757ca89614b7f326c8b88546cee9fd681a2824a77f82590",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/process-errors.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/process-errors.json",
             "size_bytes": 2,
             "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "media_type": "application/json",
@@ -624,89 +624,89 @@
             "data_source": "real"
           },
           {
-            "artifact_id": "bfd1758b4a47cf557a58689cf04f09a1524dd76255fc60b96d5c0c8612289f44",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/source-manifest.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/source-manifest.json",
+            "artifact_id": "c17df67e9e82d278a961aae7e2bc660906731607b54cbbec14806d12eb952746",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/source-manifest.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/source-manifest.json",
             "size_bytes": 4365,
-            "sha256": "529433bdb3153bd7940707fc969c8acdc1bb44b39eb2491d489e02199e4cc160",
+            "sha256": "350b66458a6f513a6cbdadb9dfd42de5583fbbc76a6fc5b2678235c1e5b44899",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "0ae3d74426b57803014e9afbe55c1395a5d4d246ba958b126d353905569812dd",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/summary.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/summary.json",
-            "size_bytes": 2157,
-            "sha256": "f2b70c14f217d5ec5b5cd6d6f744fe72ab6b15f9284236d5e2faa5d96ee0fc9a",
+            "artifact_id": "c955c4db66ebe76a1629b27d51ef930b99ffdfb151ccc7a5c8529584712792cd",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/summary.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/summary.json",
+            "size_bytes": 2149,
+            "sha256": "308ff4532e125f093bc0c13019421c98b214ec8eb81ebf179d18c1e787e64fbc",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "36d6b51a26857585105423ac06c27e4e0a21c003759578998a9265bdd1ed5473",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/tv3-capture.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/tv3-capture.json",
-            "size_bytes": 40438,
-            "sha256": "2721f17be5b2e7a5f3a2139bce9bd75924a583550978b6ea282cb9a9cbfb9585",
+            "artifact_id": "15fcfecd102fbf37fa2e1cd4c966bb99740cf1f455c3efcc47f2fc01b7ac660f",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/tv3-capture.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/tv3-capture.json",
+            "size_bytes": 40444,
+            "sha256": "7b8722fd1302dba510fa4c6520422435f0bd1e2b4199282b3d3eb88ca9e3930f",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "459a30b2f754754bea6df58ef54e39b3b8a1b05bdc00a6b505fb0505d556649c",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/worker_c1.csv",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/worker_c1.csv",
+            "artifact_id": "9af05b947fa5c979083b8a24b3dde010a5a6deb7bb293b76c46c4b9ebf853658",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/worker_c1.csv",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/worker_c1.csv",
             "size_bytes": 1305,
-            "sha256": "48c8a5cbeeeec30ca487085dd3ba25d3d8451ad940cd22a55266380b550a30fc",
+            "sha256": "5ed120abec6273869744be723feaba9a5ae9ee0364ea27dc5b6aa2ad4264cacd",
             "media_type": "text/csv",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "4387488a52b004f5facbb52f5540f74dba3dac79c5417f82bfd63d7e27644217",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-            "name": "run-5j3o44ml/worker_c2.csv",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/run-5j3o44ml/worker_c2.csv",
-            "size_bytes": 2239,
-            "sha256": "7eba8c9c4f1ab56eb3d9160e1660505c8e1fd59c3caa2a7d51c50bfdf3122520",
+            "artifact_id": "8ff53be977198eae45fe05c2ae9522df703f0b9b7ed4b9f151200c4d56c327a5",
+            "run_id": "0485b2238e88476a920103085517f9d4",
+            "name": "run-afevf7j9/worker_c2.csv",
+            "relative_path": "0485b2238e88476a920103085517f9d4/run-afevf7j9/worker_c2.csv",
+            "size_bytes": 2235,
+            "sha256": "95acdfc6c9a511c89a22fd6c0e06e9075c86132596af2483219e6a504ee34c3f",
             "media_type": "text/csv",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "fd20da81760cd0311d9426b22faf4cabfbd107048785034c1c1a69a9842cec98",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
+            "artifact_id": "6599f369c92ef64e270ec70f6c8f9480e24893cc5d68db322f26a783df849782",
+            "run_id": "0485b2238e88476a920103085517f9d4",
             "name": "runner.log",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/runner.log",
-            "size_bytes": 2158,
-            "sha256": "2b1ca35474a3ef0c559013faf8bf9097a926c09ac07338bc8a29770bc5fc01a2",
+            "relative_path": "0485b2238e88476a920103085517f9d4/runner.log",
+            "size_bytes": 2150,
+            "sha256": "05bc88015c3ef70fbee4faa239e2a9e10c1ad88a5e9a2b697c06f0dd5141f818",
             "media_type": "text/plain",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "2859714b32533cdbff9645eba0da418389e272941e8fd22a839b2ec8ecd7d387",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
+            "artifact_id": "8c7397f5a40f484bf13e045c5ea5abee2ed708097c782425acdb779726f8901f",
+            "run_id": "0485b2238e88476a920103085517f9d4",
             "name": "summary.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/summary.json",
-            "size_bytes": 2062,
-            "sha256": "6af4a2696730b12bbf6d5d4bf23470dfd3144e3bac38571c8bb795fb72831239",
+            "relative_path": "0485b2238e88476a920103085517f9d4/summary.json",
+            "size_bytes": 2054,
+            "sha256": "26df8de10eab03548f91df235135cda4b5d7e9d12bd93abef1b98ef5dbd1b641",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
           },
           {
-            "artifact_id": "9e6d74029135b86c91de3b2f6eef8bcccc7936de05fe0f5e46fafcd63486ff15",
-            "run_id": "61f0ee735c904e3a86dae6268d4ef573",
+            "artifact_id": "c530f97f7a09cb1ef3de4a0bf67789f18cc6fd6ba3f7b1d2c4d6e79d94a7cc9d",
+            "run_id": "0485b2238e88476a920103085517f9d4",
             "name": "workload-config.json",
-            "relative_path": "61f0ee735c904e3a86dae6268d4ef573/workload-config.json",
+            "relative_path": "0485b2238e88476a920103085517f9d4/workload-config.json",
             "size_bytes": 742,
-            "sha256": "53cb442d56e0ab02796166b1999df4b1719f0b4c6fb9c87918479df1995aaca6",
+            "sha256": "f37a3a5d7794bc2935093c05b7b77f89e3d39e3df2bbc3601cc545a08e12b479",
             "media_type": "application/json",
             "status": "complete",
             "data_source": "real"
@@ -769,7 +769,7 @@
             },
             "available": true,
             "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-            "created_utc": "2026-12-10T13:18:49.328306+00:00",
+            "created_utc": "2026-12-10T15:45:36.574336+00:00",
             "datapath_ok": true,
             "datapath_problems": [],
             "endpoints": {
@@ -879,10 +879,10 @@
               ]
             ],
             "ports": {
-              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:6e:5b:ae:fe:a9:d0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:fa:2f:fa:3d:ba:35\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:66:35:81:12:60:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:a2:73:fc:22:df:48\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:0e:2c:eb:51:4f:fd\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:2e:86:de:43:bb:f7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:b6:d7:0c:fc:d3:6e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:de:c4:0b:1a:23:b7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:da:64:61:79:60:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:06:f6:21:d7:71:4a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:ee:87:d4:37:f3:1d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:f6:de:84:0f:12:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:66:06:98:ee:dd:3d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:92:52:8f:58:87:c7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:8e:46:3c:74:f4:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:56:4e:2a:dc:49:49\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:b2:95:a8:ee:ce:ca\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:72:98:76:1f:82:c4\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f6:51:dc:84:5c:43\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:16:23:25:34:2c:a1\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:86:0d:74:83:97:8a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:06:ce:e7:5f:7b:be\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:4e:7f:03:0f:0c:ee\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:2a:2c:c4:f0:32:42\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:42:21:40:b6:31:e5\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:c2:d3:b5:5f:75:8e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:6a:41:da:54:0b:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:ba:24:47:86:2f:c8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:3a:39:6b:a0:97:5f\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:be:1e:1b:b0:5f:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
             },
             "profile": "A",
             "routes": {
@@ -906,7 +906,7 @@
                 "10.18.3.0/24 via 10.18.254.2"
               ]
             },
-            "session_id": "8c89554efa3e22f1",
+            "session_id": "25cf9014e5567ecf",
             "success": true,
             "switches": [
               "leaf1",
@@ -918,7 +918,7 @@
           "owned_processes_alive": 0,
           "verified": true
         },
-        "event_cursor": 732,
+        "event_cursor": 1151,
         "cancel_requested": false,
         "exit_code": 0,
         "tv3_error": "Thi\u1ebfu s\u1ed1 \u0111o \u1edf m\u1ed9t s\u1ed1 li\u00ean k\u1ebft n\u00ean ch\u01b0a th\u1ec3 \u0111\u00e1nh gi\u00e1 c\u1ea3nh b\u00e1o."
@@ -931,21 +931,21 @@
         "schema_version": 1,
         "data_status": "ready",
         "data_source": "real",
-        "run_id": "61f0ee735c904e3a86dae6268d4ef573",
-        "config_record_id": "b6d5889b3ff74aaa8144414a7aae4c2e",
+        "run_id": "0485b2238e88476a920103085517f9d4",
+        "config_record_id": "3c706e37ecee4cb29bae95b389a38755",
         "workload_config_hash": "432213fda0aa5e99d923191e9a736d87d15febd7873f0ef92c092e4f7019bbdb",
         "hash_schema_version": 2,
         "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
         "profile": "A",
-        "network_session_id": "8c89554efa3e22f1",
+        "network_session_id": "25cf9014e5567ecf",
         "windows": {
-          "end_utc": "2026-12-10T13:18:56.367500Z",
+          "end_utc": "2026-12-10T15:45:44.802110Z",
           "expected_window_s": 2,
-          "measurement_end_mono_ns": 105866891057,
-          "measurement_start_mono_ns": 103866891057,
+          "measurement_end_mono_ns": 457350995224,
+          "measurement_start_mono_ns": 455350995224,
           "measurement_window_complete": true,
-          "start_utc": "2026-12-10T13:18:52.488321Z",
-          "t0_mono_ns": 102866891057
+          "start_utc": "2026-12-10T15:45:40.821413Z",
+          "t0_mono_ns": 454350995224
         },
         "load_sustained": null,
         "units": {
@@ -959,11 +959,11 @@
           "network_condition_verified": false
         },
         "raw_source": {
-          "artifact_id": "63c28588a0f3b924d260314fb16367cff805dcd105f1ff8f9e0e4bae00fd8428",
-          "sha256": "56db675547eb1a94bff6b348a450e934798ae81f9081471bff9351123c47d8f2"
+          "artifact_id": "264e7b933d67c896a3070f76abcfc2ffab171022186b36e473994765d61a1211",
+          "sha256": "be3aa20f260b9601007ef28f53d4a6a689d6804732ce43ccb56c523a01892b67"
         },
         "data": {
-          "run_id": "61f0ee735c904e3a86dae6268d4ef573",
+          "run_id": "0485b2238e88476a920103085517f9d4",
           "data_source": "real",
           "total_raw_rows": 9,
           "warmup_rows_excluded": 9,
@@ -1051,7 +1051,7 @@
         },
         "available": true,
         "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-        "created_utc": "2026-12-10T13:18:49.328306+00:00",
+        "created_utc": "2026-12-10T15:45:36.574336+00:00",
         "datapath_ok": true,
         "datapath_problems": [],
         "endpoints": {
@@ -1161,10 +1161,10 @@
           ]
         ],
         "ports": {
-          "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:6e:5b:ae:fe:a9:d0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:fa:2f:fa:3d:ba:35\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:66:35:81:12:60:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:a2:73:fc:22:df:48\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-          "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:0e:2c:eb:51:4f:fd\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:2e:86:de:43:bb:f7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:b6:d7:0c:fc:d3:6e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:de:c4:0b:1a:23:b7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:da:64:61:79:60:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-          "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:06:f6:21:d7:71:4a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:ee:87:d4:37:f3:1d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:f6:de:84:0f:12:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-          "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:66:06:98:ee:dd:3d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:92:52:8f:58:87:c7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:8e:46:3c:74:f4:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+          "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:56:4e:2a:dc:49:49\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:b2:95:a8:ee:ce:ca\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:72:98:76:1f:82:c4\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f6:51:dc:84:5c:43\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+          "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:16:23:25:34:2c:a1\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:86:0d:74:83:97:8a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:06:ce:e7:5f:7b:be\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:4e:7f:03:0f:0c:ee\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:2a:2c:c4:f0:32:42\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+          "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:42:21:40:b6:31:e5\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:c2:d3:b5:5f:75:8e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:6a:41:da:54:0b:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+          "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:ba:24:47:86:2f:c8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:3a:39:6b:a0:97:5f\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:be:1e:1b:b0:5f:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
         },
         "profile": "A",
         "routes": {
@@ -1188,7 +1188,7 @@
             "10.18.3.0/24 via 10.18.254.2"
           ]
         },
-        "session_id": "8c89554efa3e22f1",
+        "session_id": "25cf9014e5567ecf",
         "success": true,
         "switches": [
           "leaf1",
@@ -1213,17 +1213,17 @@
       "passed": true,
       "details": {
         "ids": [
-          "58690c5ede71493cb13cac39f7868fa2"
+          "94f74698febe4be69c01849ad4b15952"
         ],
         "statuses": [
           200,
           200,
-          202,
           200,
           200,
           200,
           200,
-          200
+          200,
+          202
         ]
       }
     },
@@ -1231,14 +1231,14 @@
       "name": "early-cancel-after-concurrent-start",
       "passed": true,
       "details": {
-        "job_id": "58690c5ede71493cb13cac39f7868fa2",
-        "run_id": "58690c5ede71493cb13cac39f7868fa2",
+        "job_id": "94f74698febe4be69c01849ad4b15952",
+        "run_id": "94f74698febe4be69c01849ad4b15952",
         "operation_id": null,
         "kind": "run",
         "state": "cancelled",
         "payload": {
           "config": {
-            "config_id": "web_acceptance_6e97d1ad27a6",
+            "config_id": "web_acceptance_ca4f2987f281",
             "description": "V\u00cd D\u1ee4 MINH H\u1eccA schema benchmark: ch\u01b0a hi\u1ec7u ch\u1ec9nh qua pilot, ch\u01b0a d\u00f9ng \u0111\u1ec3 \u0111o; kh\u00f4ng ph\u1ea3i d\u1eef li\u1ec7u \u0111o.",
             "execution": {
               "duration_sec": 20,
@@ -1283,14 +1283,14 @@
               "service_delay_ms": 5
             }
           },
-          "config_record_id": "c056916eca6549509b3647d8cb41886a",
+          "config_record_id": "6048a12cfecd4d31b06e11f9c5eb88c5",
           "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "expected_session_id": "8c89554efa3e22f1",
+          "expected_session_id": "25cf9014e5567ecf",
           "profile": "A"
         },
-        "digest": "85fae769236a1fcb03462be76afb9fd4f7d95d95fbd7c8cd694b8978a33e3e7f",
-        "created_utc": "2026-12-10T13:18:57.142464Z",
-        "updated_utc": "2026-12-10T13:18:57.946132Z",
+        "digest": "cbc25ff8f1d1ca48d91bfda994ee8eaf268dc73851353a474af86b1bc44d2a87",
+        "created_utc": "2026-12-10T15:45:45.765295Z",
+        "updated_utc": "2026-12-10T15:45:46.681355Z",
         "result": null,
         "error": {
           "code": "cancelled",
@@ -1298,23 +1298,23 @@
         },
         "artifacts": [
           {
-            "artifact_id": "777b2f37c7bed442b598b955c38f68323d4c12357b75bb3b440dd8a794d46e7a",
-            "run_id": "58690c5ede71493cb13cac39f7868fa2",
+            "artifact_id": "777865e57cdab948052e6912dbc4cd04e2474ce1ab7ae7be892331158c110b27",
+            "run_id": "94f74698febe4be69c01849ad4b15952",
             "name": "artifact-manifest.json",
-            "relative_path": "58690c5ede71493cb13cac39f7868fa2/artifact-manifest.json",
+            "relative_path": "94f74698febe4be69c01849ad4b15952/artifact-manifest.json",
             "size_bytes": 473,
-            "sha256": "994e0e4aba06ba580e54bf6bb5952b14fdde8bae90e58db6d35f56dbc6181033",
+            "sha256": "ee3b7bc1105f8e08414241cf27744d88b7f6175855406ec02637bc1d136337f5",
             "media_type": "application/json",
             "status": "partial",
             "data_source": "real"
           },
           {
-            "artifact_id": "0410d2a7ed08b3fcab476a0ca3cb50551021e120acae8deae66908c3ad249fa4",
-            "run_id": "58690c5ede71493cb13cac39f7868fa2",
+            "artifact_id": "b42a673980d5ffbde80b6f66422568a999594fdd8d10ae7e2e60852c107e826b",
+            "run_id": "94f74698febe4be69c01849ad4b15952",
             "name": "workload-config.json",
-            "relative_path": "58690c5ede71493cb13cac39f7868fa2/workload-config.json",
+            "relative_path": "94f74698febe4be69c01849ad4b15952/workload-config.json",
             "size_bytes": 746,
-            "sha256": "e3fd159d4b9ebb8d6bb814af21f1a82d813c3e20f6d68053fb538912d2c127f1",
+            "sha256": "09f36824ab211a00966076b7a2dd9615ab5715f3683c7aba4e001f87ab123874",
             "media_type": "application/json",
             "status": "partial",
             "data_source": "real"
@@ -1377,7 +1377,7 @@
             },
             "available": true,
             "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-            "created_utc": "2026-12-10T13:18:49.328306+00:00",
+            "created_utc": "2026-12-10T15:45:36.574336+00:00",
             "datapath_ok": true,
             "datapath_problems": [],
             "endpoints": {
@@ -1487,10 +1487,10 @@
               ]
             ],
             "ports": {
-              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:6e:5b:ae:fe:a9:d0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:fa:2f:fa:3d:ba:35\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:66:35:81:12:60:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:a2:73:fc:22:df:48\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:0e:2c:eb:51:4f:fd\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:2e:86:de:43:bb:f7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:b6:d7:0c:fc:d3:6e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:de:c4:0b:1a:23:b7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:da:64:61:79:60:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:06:f6:21:d7:71:4a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:ee:87:d4:37:f3:1d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:f6:de:84:0f:12:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:66:06:98:ee:dd:3d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:92:52:8f:58:87:c7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:8e:46:3c:74:f4:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:56:4e:2a:dc:49:49\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:b2:95:a8:ee:ce:ca\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:72:98:76:1f:82:c4\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f6:51:dc:84:5c:43\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:16:23:25:34:2c:a1\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:86:0d:74:83:97:8a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:06:ce:e7:5f:7b:be\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:4e:7f:03:0f:0c:ee\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:2a:2c:c4:f0:32:42\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:42:21:40:b6:31:e5\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:c2:d3:b5:5f:75:8e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:6a:41:da:54:0b:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:ba:24:47:86:2f:c8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:3a:39:6b:a0:97:5f\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:be:1e:1b:b0:5f:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
             },
             "profile": "A",
             "routes": {
@@ -1514,7 +1514,7 @@
                 "10.18.3.0/24 via 10.18.254.2"
               ]
             },
-            "session_id": "8c89554efa3e22f1",
+            "session_id": "25cf9014e5567ecf",
             "success": true,
             "switches": [
               "leaf1",
@@ -1526,7 +1526,7 @@
           "owned_processes_alive": 0,
           "verified": true
         },
-        "event_cursor": 739,
+        "event_cursor": 1158,
         "cancel_requested": true,
         "exit_code": 130,
         "tv3_error": null
@@ -1594,7 +1594,7 @@
         },
         "available": true,
         "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-        "created_utc": "2026-12-10T13:18:49.328306+00:00",
+        "created_utc": "2026-12-10T15:45:36.574336+00:00",
         "datapath_ok": true,
         "datapath_problems": [],
         "endpoints": {
@@ -1704,10 +1704,10 @@
           ]
         ],
         "ports": {
-          "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:6e:5b:ae:fe:a9:d0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:fa:2f:fa:3d:ba:35\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:66:35:81:12:60:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:a2:73:fc:22:df:48\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-          "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:0e:2c:eb:51:4f:fd\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:2e:86:de:43:bb:f7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:b6:d7:0c:fc:d3:6e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:de:c4:0b:1a:23:b7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:da:64:61:79:60:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-          "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:06:f6:21:d7:71:4a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:ee:87:d4:37:f3:1d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:f6:de:84:0f:12:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-          "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:66:06:98:ee:dd:3d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:92:52:8f:58:87:c7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:8e:46:3c:74:f4:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+          "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:56:4e:2a:dc:49:49\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:b2:95:a8:ee:ce:ca\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:72:98:76:1f:82:c4\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f6:51:dc:84:5c:43\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+          "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:16:23:25:34:2c:a1\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:86:0d:74:83:97:8a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:06:ce:e7:5f:7b:be\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:4e:7f:03:0f:0c:ee\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:2a:2c:c4:f0:32:42\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+          "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:42:21:40:b6:31:e5\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:c2:d3:b5:5f:75:8e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:6a:41:da:54:0b:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+          "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:ba:24:47:86:2f:c8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:3a:39:6b:a0:97:5f\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:be:1e:1b:b0:5f:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
         },
         "profile": "A",
         "routes": {
@@ -1731,7 +1731,7 @@
             "10.18.3.0/24 via 10.18.254.2"
           ]
         },
-        "session_id": "8c89554efa3e22f1",
+        "session_id": "25cf9014e5567ecf",
         "success": true,
         "switches": [
           "leaf1",
@@ -1755,44 +1755,44 @@
       "name": "/api/v1/network/stop-accepted",
       "passed": true,
       "details": {
-        "job_id": "eaab7b904c4f425bb800b99596fc3a47",
+        "job_id": "dcdef969755944c1acfb0b22fb445e20",
         "run_id": null,
-        "operation_id": "eaab7b904c4f425bb800b99596fc3a47",
+        "operation_id": "dcdef969755944c1acfb0b22fb445e20",
         "kind": "stop",
         "state": "queued",
         "payload": {
           "actor": "codex-vm-acceptance",
           "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "expected_session_id": "8c89554efa3e22f1"
+          "expected_session_id": "25cf9014e5567ecf"
         },
-        "digest": "4cb7e0009a33f91de82dddada146efa037aaf8bea027270fdb46a338d9ab833a",
-        "created_utc": "2026-12-10T13:18:58.346699Z",
-        "updated_utc": "2026-12-10T13:18:58.346706Z",
+        "digest": "ab29d0c4eb96d947ee1f6b5b06f9964d4829d45fbbdd5ae70ba9a64a7474e373",
+        "created_utc": "2026-12-10T15:45:47.120241Z",
+        "updated_utc": "2026-12-10T15:45:47.120253Z",
         "result": null,
         "error": null,
         "artifacts": [],
         "cleanup": null,
         "replayed": false,
-        "events_url": "/api/v1/events?run_id=eaab7b904c4f425bb800b99596fc3a47"
+        "events_url": "/api/v1/events?run_id=dcdef969755944c1acfb0b22fb445e20"
       }
     },
     {
       "name": "stop-only-owned-session",
       "passed": true,
       "details": {
-        "job_id": "eaab7b904c4f425bb800b99596fc3a47",
+        "job_id": "dcdef969755944c1acfb0b22fb445e20",
         "run_id": null,
-        "operation_id": "eaab7b904c4f425bb800b99596fc3a47",
+        "operation_id": "dcdef969755944c1acfb0b22fb445e20",
         "kind": "stop",
         "state": "succeeded",
         "payload": {
           "actor": "codex-vm-acceptance",
           "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "expected_session_id": "8c89554efa3e22f1"
+          "expected_session_id": "25cf9014e5567ecf"
         },
-        "digest": "4cb7e0009a33f91de82dddada146efa037aaf8bea027270fdb46a338d9ab833a",
-        "created_utc": "2026-12-10T13:18:58.402692Z",
-        "updated_utc": "2026-12-10T13:18:59.221018Z",
+        "digest": "ab29d0c4eb96d947ee1f6b5b06f9964d4829d45fbbdd5ae70ba9a64a7474e373",
+        "created_utc": "2026-12-10T15:45:47.437507Z",
+        "updated_utc": "2026-12-10T15:45:48.454366Z",
         "result": {
           "actor": "codex-vm-acceptance",
           "actor_identity": "declared_label_authenticated_by_service_token",
@@ -1857,7 +1857,7 @@
             },
             "available": true,
             "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-            "created_utc": "2026-12-10T13:18:49.328306+00:00",
+            "created_utc": "2026-12-10T15:45:36.574336+00:00",
             "datapath_ok": true,
             "datapath_problems": [],
             "endpoints": {
@@ -1967,10 +1967,10 @@
               ]
             ],
             "ports": {
-              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:6e:5b:ae:fe:a9:d0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:fa:2f:fa:3d:ba:35\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:66:35:81:12:60:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:a2:73:fc:22:df:48\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:0e:2c:eb:51:4f:fd\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:2e:86:de:43:bb:f7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:b6:d7:0c:fc:d3:6e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:de:c4:0b:1a:23:b7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:da:64:61:79:60:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:06:f6:21:d7:71:4a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:ee:87:d4:37:f3:1d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:f6:de:84:0f:12:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:66:06:98:ee:dd:3d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:92:52:8f:58:87:c7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:8e:46:3c:74:f4:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:56:4e:2a:dc:49:49\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:b2:95:a8:ee:ce:ca\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:72:98:76:1f:82:c4\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f6:51:dc:84:5c:43\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:16:23:25:34:2c:a1\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:86:0d:74:83:97:8a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:06:ce:e7:5f:7b:be\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:4e:7f:03:0f:0c:ee\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:2a:2c:c4:f0:32:42\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:42:21:40:b6:31:e5\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:c2:d3:b5:5f:75:8e\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:6a:41:da:54:0b:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:ba:24:47:86:2f:c8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:3a:39:6b:a0:97:5f\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:be:1e:1b:b0:5f:4b\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
             },
             "profile": "A",
             "routes": {
@@ -1994,7 +1994,7 @@
                 "10.18.3.0/24 via 10.18.254.2"
               ]
             },
-            "session_id": "8c89554efa3e22f1",
+            "session_id": "25cf9014e5567ecf",
             "success": true,
             "switches": [
               "leaf1",

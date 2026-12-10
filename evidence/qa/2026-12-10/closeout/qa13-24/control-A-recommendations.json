@@ -1,0 +1,71 @@
+{
+ "data": [
+  {
+   "code": "review_profile_b",
+   "links": [
+    "leaf1-spine1",
+    "spine1-leaf2"
+   ],
+   "operator_confirmation_required": true,
+   "reason": "Spine 1 chạy trung bình 86% dung lượng trong các cửa sổ cảnh báo, Spine 2 cao nhất 0%; cả hai client đều phát tải. Thời gian truyền theo chiều đó gấp 7,0 lần mức tham chiếu.",
+   "suggested_profile": "B",
+   "title": "Cân nhắc thử Profile B"
+  }
+ ],
+ "data_source": "real",
+ "method": "nhom18-link-monitor-v3",
+ "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+ "network_session_id": "45ba44ea5aa1a631",
+ "profile": "A",
+ "raw_source": [
+  {
+   "relative_path": "89dd804e43ef4ddca0dc5d48372d3467/kernel-counters.json",
+   "sha256": "600e7020c5e6fd130059b7511305e327d8767c9d876d9d0901c483a3914b749f"
+  },
+  {
+   "relative_path": "89dd804e43ef4ddca0dc5d48372d3467/requests.csv",
+   "sha256": "0aeeaf506736bc3c36aac07982a42a9316e11ef34acfc4062f8611c23390f6c6"
+  },
+  {
+   "relative_path": "89dd804e43ef4ddca0dc5d48372d3467/runner-summary.json",
+   "sha256": "18bc17e27680f848f961d73aff13ab2b47e7602c49cd5156010282b970652374"
+  },
+  {
+   "relative_path": "89dd804e43ef4ddca0dc5d48372d3467/server-events-a1.jsonl",
+   "sha256": "4bc5158199d1d17d09c60a9f036af7847cd9e8c028465e0f2f4a7b5ce0e1f4b1"
+  },
+  {
+   "relative_path": "89dd804e43ef4ddca0dc5d48372d3467/server-events-a2.jsonl",
+   "sha256": "519a1150d14e017a5144c7cc32402403d6f508975df13ed44a5cd0bd39d71cb8"
+  }
+ ],
+ "run_id": "89dd804e43ef4ddca0dc5d48372d3467",
+ "sample_count": 190,
+ "schema_version": 1,
+ "units": {
+  "drops": "packets",
+  "latency": "ms",
+  "throughput": "Mbps",
+  "utilization": "%",
+  "window": "s"
+ },
+ "validity": {
+  "all_requests_ok": true,
+  "complete_link_coverage": true,
+  "load_sustained": true,
+  "paths_verified": true,
+  "shaping_verified": true
+ },
+ "windows": {
+  "end_utc": "2026-12-10T15:57:58.849908Z",
+  "expected_window_s": 20,
+  "measurement_end_mono_ns": 1191467103572,
+  "measurement_start_mono_ns": 1171467103572,
+  "measurement_window_complete": true,
+  "start_utc": "2026-12-10T15:57:27.974731Z",
+  "t0_mono_ns": 1161467103572
+ },
+ "workload_config_hash": "43a0ebd6413659162aa2dabea707aca8e6b17859f069fa7517918ffcbca82daa",
+ "data_status": "ready",
+ "provider_sha256": "92ba1a0cfd66d01c643081d2d16827ac54d97e194702403ab75f7f433b3a2948"
+}

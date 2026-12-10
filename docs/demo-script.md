@@ -1,18 +1,35 @@
 # Kịch bản demo NetLab
 
-Khoảng 6 phút. Chuẩn bị theo [hướng dẫn backend](web-backend-guide.md), phần mở giao diện. Testbed đang ở A và không có lượt chạy dở.
+Khoảng 6 phút. Mở giao diện theo [hướng dẫn NetLab](netlab-handoff.md). Testbed đang ở A và không có lượt chạy dở.
 
 | Bước | Thao tác | Phải thấy |
 |---:|---|---|
-| 1 | **Kết nối**, tự dán token | "Đã kết nối", sơ đồ 10 node, Profile A |
-| 2 | **Thực nghiệm**: tạo cấu hình 8 luồng, 5 yêu cầu/s, 1024/65536 byte, 5 ms. Chạy | Trạng thái chạy tới thành công |
-| 3 | **Giám sát** | `leaf1-spine1` và `spine1-leaf2` khoảng 86%. Cảnh báo "Nghi nghẽn", khuyến nghị thử B kèm lý do |
-| 4 | **Điều khiển testbed**: chọn B, **Bỏ qua** | Vẫn ở A |
-| 5 | Chạy lại, trong lúc chạy thử **Áp dụng** B | Bị từ chối vì đang có tải. Chờ hoặc hủy lượt |
-| 6 | **Áp dụng** B và xác nhận, rồi **Verify** | Profile B, 8/8 ping |
-| 7 | Chạy **đúng cấu hình ở bước 2** | Thành công, không có cảnh báo |
-| 8 | **So sánh** lượt A ở bước 2 và lượt B | P95 giảm khoảng một nửa, goodput bằng nhau |
+| 1 | **Kết nối**, tự dán token, **Kết nối & kiểm tra** | "Đã kết nối", "Sơ đồ · Profile A" |
+| 2 | **Thực nghiệm** → chọn cấu hình 8 luồng (hoặc **Tạo cấu hình**: 8 luồng, 5 yêu cầu/s, 1024/65536 byte, 5 ms) → **Bắt đầu lượt chạy** | Hoàn tất. Mở **Thông tin lượt chạy** để ghi run ID A |
+| 3 | **Giám sát** | Hai cảnh báo "Nghi nghẽn" ở `leaf1-spine1` và `spine1-leaf2`; khuyến nghị "Cân nhắc thử Profile B" |
+| 4 | **So sánh** → **Điều chỉnh mạng** → chọn Profile B → **Bỏ qua** | Vẫn "Profile A" |
+| 5 | Cùng bảng: tích ô xác nhận → **Xác nhận & Apply** | "Profile B". Nút bị khóa khi chưa tích |
+| 6 | Cùng bảng: **Kiểm tra mạng** | "verify · Hoàn tất" |
+| 7 | **Thực nghiệm** → **đúng cấu hình ở bước 2** → **Bắt đầu lượt chạy** | Hoàn tất, ghi run ID B. **Giám sát** không còn cảnh báo |
+| 8 | **So sánh** → chọn đúng hai lượt vừa chạy → **So sánh** | "Đã đối chiếu điều kiện mạng và tải", P95 giảm khoảng một nửa, goodput 0% |
 
-Điểm cần nói: B chia tải tĩnh theo client, không phải ECMP. Hệ thống chỉ khuyến nghị, người vận hành quyết định. Goodput không đổi vì A chưa quá tải; lợi ích là thời gian phản hồi.
+Ở bước 8, ô Profile B có thể đang chọn sẵn một lượt khác. Nếu trang báo "Hai lượt khác cấu hình tải" thì chọn lại.
 
-Nếu có sự cố: báo "Testbed cần khởi động lại" thì Dừng rồi Khởi động. Nếu VM vừa được mở lại, chạy `sudo systemctl restart systemd-timesyncd` trước.
+## Khi trình bày số liệu chính thức
+
+Chọn đúng cặp 8 luồng, lần lặp 1. Danh sách còn hiện cả những lượt đã bị loại, nên phải đối chiếu theo giờ.
+
+| | Trong danh sách | Run ID |
+|---|---|---|
+| A | 20:28 · matrix-final-f8 | `5f41fe29cde34b7cbe303952c54ba32d` |
+| B | 20:32 · matrix-final-f8 | `3da23af81bf94326a2e667cae4e16c80` |
+
+Phải thấy: P95 185 → 97,9 ms, giảm 47,1%.
+
+## Điểm cần nói
+
+B chia tải tĩnh theo client, không phải ECMP. Hệ thống chỉ khuyến nghị, người vận hành quyết định. Goodput không đổi vì A chưa quá tải; lợi ích là thời gian phản hồi.
+
+Nếu có sự cố: báo "Testbed cần khởi động lại" thì mở **Điều khiển testbed**, Dừng rồi Khởi động. Nếu VM vừa được mở lại, chạy `sudo systemctl restart systemd-timesyncd` trước.
+
+Ảnh chụp từng bước của lần chạy ngày 10/12/2026: [evidence/qa/2026-12-10/closeout/netlab](../evidence/qa/2026-12-10/closeout/netlab/).

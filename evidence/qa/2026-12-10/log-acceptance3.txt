@@ -1,0 +1,22 @@
+2026-12-10T15:45:34Z
+stop succeeded
+acdaaa480c8d15b12afa072375feb86e49c5ac6b
+
+PASS network-status-http
+PASS /api/v1/network/stop-accepted
+PASS stop-only-owned-session
+edge exit 0
+PASS /api/v1/network/stop-accepted
+PASS stop-owned-unknown-profile-with-null-hash
+PASS network-status-http
+rollback exit 0
+{'available': False, 'session_id': None, 'profile': None, 'active_commands': None, 'datapath_ok': None, 'datapath_problems': None}
+acdaaa480c8d15b12afa072375feb86e49c5ac6b
+verify-network exit 0
+PASS lifecycle-cleanup-1
+PASS lifecycle-2
+PASS lifecycle-cleanup-2
+EVIDENCE /home/ubuntu/nhom18-clean-acdaaa480c8d/evidence/network/20261210T154657965351Z-acdaaa4
+setup-rerun.log
+verification-summary.json
+bridges:

@@ -13,7 +13,7 @@
   },
   "neighbors": {
     "returncode": 0,
-    "stdout": "[{\"dst\":\"10.18.2.1\",\"dev\":\"c2-eth0\",\"lladdr\":\"42:93:dc:93:e8:b0\",\"state\":[\"REACHABLE\"]}]\n",
+    "stdout": "[{\"dst\":\"10.18.2.1\",\"dev\":\"c2-eth0\",\"lladdr\":\"02:b6:da:07:c8:0a\",\"state\":[\"REACHABLE\"]}]\n",
     "stderr": "",
     "success": true
   }

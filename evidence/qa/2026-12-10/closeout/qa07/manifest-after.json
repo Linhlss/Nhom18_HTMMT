@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "label": "qa07",
+  "started_utc": "2026-12-10T15:51:15Z",
+  "kernel": "6.8.0-155-generic",
+  "base_config": {
+    "schema_version": 1,
+    "config_id": "matrix_base",
+    "description": "Cấu hình gốc của ma trận A/B chính thức. scripts/run-matrix.py thay concurrency bằng 1/2/4/8. Lý do chọn tham số: docs/experiment-plan.md.",
+    "run_kind": "benchmark",
+    "protocol": "tcp-binary-v1",
+    "network": {
+      "clients": [
+        {
+          "name": "c1",
+          "ip": "10.18.1.10"
+        },
+        {
+          "name": "c2",
+          "ip": "10.18.2.10"
+        }
+      ],
+      "servers": [
+        {
+          "name": "a1",
+          "ip": "10.18.3.11",
+          "port": 8000
+        },
+        {
+          "name": "a2",
+          "ip": "10.18.3.12",
+          "port": 8000
+        }
+      ],
+      "client_assignment": "round_robin"
+    },
+    "workload": {
+      "req_size_bytes": 1024,
+      "resp_size_bytes": 65536,
+      "rate_rps_per_flow": 5.0,
+      "concurrency": 4,
+      "service_delay_ms": 5.0
+    },
+    "execution": {
+      "warmup_sec": 10,
+      "duration_sec": 30,
+      "max_requests_per_flow": null,
+      "timeout_ms": 5000,
+      "seed": 42
+    }
+  },
+  "identity": {
+    "boot_id": "21e213db-7894-49d9-8aaf-bd8e0b9a2b3c",
+    "release": "acdaaa480c8d15b12afa072375feb86e49c5ac6b",
+    "network_session_id": "45ba44ea5aa1a631"
+  },
+  "configs": {
+    "1": "d39a7f1a7b7d44d08f1abd36ec443a11",
+    "8": "4d1dd7eba7734246a13981f668221c3b"
+  },
+  "plan": [
+    {
+      "cell": "r1-A-f1",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 1
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8
+    },
+    {
+      "cell": "r1-B-f1",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 1
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8
+    }
+  ],
+  "attempts": [
+    {
+      "cell": "r1-A-f1",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 1,
+      "attempt": 1,
+      "job_id": "9fbe7b3fa05e47f2b8eb1479bb5720c7",
+      "directory": "runs/r1-A-f1",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 41.056787,
+      "heartbeat_worst_ms": 75.0509740000598,
+      "config_record_id": "d39a7f1a7b7d44d08f1abd36ec443a11",
+      "workload_config_hash": "e990af47bf3a16e4c93f8aef634692502c6719fd734e68e5e5e0ac63ae85a8d5",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "45ba44ea5aa1a631",
+      "finished_utc": "2026-12-10T15:52:17.385601Z"
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8,
+      "attempt": 1,
+      "job_id": "a703c3be603c4ed0ab0f01c42b555390",
+      "directory": "runs/r1-A-f8",
+      "state": "succeeded",
+      "valid": false,
+      "reason": "send_lag_ms reached 148, limit 100; cause not determined",
+      "worst_send_lag_ms": 147.611959,
+      "heartbeat_worst_ms": null,
+      "config_record_id": "4d1dd7eba7734246a13981f668221c3b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "45ba44ea5aa1a631",
+      "finished_utc": "2026-12-10T15:53:00.279953Z"
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8,
+      "attempt": 2,
+      "job_id": "f2201521400d4f7686ea732b9b1d2bbc",
+      "directory": "runs/r1-A-f8-attempt2",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 5.119755,
+      "heartbeat_worst_ms": 46.59728100009942,
+      "config_record_id": "4d1dd7eba7734246a13981f668221c3b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "45ba44ea5aa1a631",
+      "finished_utc": "2026-12-10T15:54:02.365942Z"
+    },
+    {
+      "cell": "r1-B-f1",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 1,
+      "attempt": 1,
+      "job_id": "a96a64f33618475daf08c1e06dac0b77",
+      "directory": "runs/r1-B-f1",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 22.53446,
+      "heartbeat_worst_ms": 49.32458099993254,
+      "config_record_id": "d39a7f1a7b7d44d08f1abd36ec443a11",
+      "workload_config_hash": "e990af47bf3a16e4c93f8aef634692502c6719fd734e68e5e5e0ac63ae85a8d5",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "45ba44ea5aa1a631",
+      "finished_utc": "2026-12-10T15:55:08.293811Z"
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8,
+      "attempt": 1,
+      "job_id": "7acc2ffb68454f19bbbfc95c281018a3",
+      "directory": "runs/r1-B-f8",
+      "state": "succeeded",
+      "valid": false,
+      "reason": "send_lag_ms reached 107, limit 100; cause not determined; an independent 20 ms timer was late by up to 53 ms",
+      "worst_send_lag_ms": 106.904162,
+      "heartbeat_worst_ms": 53.181984000029836,
+      "config_record_id": "4d1dd7eba7734246a13981f668221c3b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "45ba44ea5aa1a631",
+      "finished_utc": "2026-12-10T15:55:50.961692Z"
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8,
+      "attempt": 2,
+      "job_id": "bd62be6e677a430b84006be9460a5aa5",
+      "directory": "runs/r1-B-f8-attempt2",
+      "state": "succeeded",
+      "valid": false,
+      "reason": "send_lag_ms reached 279, limit 100; cause not determined; an independent 20 ms timer was late by up to 242 ms",
+      "worst_send_lag_ms": 279.228335,
+      "heartbeat_worst_ms": 241.7870369999764,
+      "config_record_id": "4d1dd7eba7734246a13981f668221c3b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "45ba44ea5aa1a631",
+      "finished_utc": "2026-12-10T15:56:34.375522Z"
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8,
+      "attempt": 3,
+      "job_id": "73b70f5eaf9f41baaffdda6d28271a84",
+      "directory": "runs/r1-B-f8-attempt3",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 36.808889,
+      "heartbeat_worst_ms": 94.64352999996663,
+      "config_record_id": "4d1dd7eba7734246a13981f668221c3b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "45ba44ea5aa1a631",
+      "finished_utc": "2026-12-10T15:57:17.816982Z"
+    }
+  ],
+  "pending": null,
+  "pairs": [
+    {
+      "pair": "r1-f1",
+      "repeat": 1,
+      "flows": 1,
+      "run_a_id": "9fbe7b3fa05e47f2b8eb1479bb5720c7",
+      "run_b_id": "a96a64f33618475daf08c1e06dac0b77",
+      "state": "ready",
+      "reason": null,
+      "http_status": 200,
+      "file": "compare/r1-f1-9fbe7b3f-a96a64f3.json",
+      "sha256": "e776dc6865ed79758c20f2ac0a4336451971705e7af57dc9f328fd075b107cdf"
+    },
+    {
+      "pair": "r1-f8",
+      "repeat": 1,
+      "flows": 8,
+      "run_a_id": "f2201521400d4f7686ea732b9b1d2bbc",
+      "run_b_id": "73b70f5eaf9f41baaffdda6d28271a84",
+      "state": "ready",
+      "reason": null,
+      "http_status": 200,
+      "file": "compare/r1-f8-f2201521-73b70f5e.json",
+      "sha256": "16879a583019da93a47be24cfa4b1becb9f128c91b09e84f652a30c2b9126d69"
+    }
+  ],
+  "finished_utc": "2026-12-10T15:57:18Z",
+  "missing": [],
+  "complete": true,
+  "rejected_runs": {
+    "A-f8": 1,
+    "B-f8": 2
+  }
+}

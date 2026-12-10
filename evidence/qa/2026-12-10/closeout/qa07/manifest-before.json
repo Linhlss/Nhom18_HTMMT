@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "label": "qa07",
+  "started_utc": "2026-12-10T15:51:15Z",
+  "kernel": "6.8.0-155-generic",
+  "base_config": {
+    "schema_version": 1,
+    "config_id": "matrix_base",
+    "description": "Cấu hình gốc của ma trận A/B chính thức. scripts/run-matrix.py thay concurrency bằng 1/2/4/8. Lý do chọn tham số: docs/experiment-plan.md.",
+    "run_kind": "benchmark",
+    "protocol": "tcp-binary-v1",
+    "network": {
+      "clients": [
+        {
+          "name": "c1",
+          "ip": "10.18.1.10"
+        },
+        {
+          "name": "c2",
+          "ip": "10.18.2.10"
+        }
+      ],
+      "servers": [
+        {
+          "name": "a1",
+          "ip": "10.18.3.11",
+          "port": 8000
+        },
+        {
+          "name": "a2",
+          "ip": "10.18.3.12",
+          "port": 8000
+        }
+      ],
+      "client_assignment": "round_robin"
+    },
+    "workload": {
+      "req_size_bytes": 1024,
+      "resp_size_bytes": 65536,
+      "rate_rps_per_flow": 5.0,
+      "concurrency": 4,
+      "service_delay_ms": 5.0
+    },
+    "execution": {
+      "warmup_sec": 10,
+      "duration_sec": 30,
+      "max_requests_per_flow": null,
+      "timeout_ms": 5000,
+      "seed": 42
+    }
+  },
+  "identity": {
+    "boot_id": "21e213db-7894-49d9-8aaf-bd8e0b9a2b3c",
+    "release": "acdaaa480c8d15b12afa072375feb86e49c5ac6b",
+    "network_session_id": "45ba44ea5aa1a631"
+  },
+  "configs": {
+    "1": "d39a7f1a7b7d44d08f1abd36ec443a11",
+    "8": "4d1dd7eba7734246a13981f668221c3b"
+  },
+  "plan": [
+    {
+      "cell": "r1-A-f1",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 1
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8
+    },
+    {
+      "cell": "r1-B-f1",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 1
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8
+    }
+  ],
+  "attempts": [
+    {
+      "cell": "r1-A-f1",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 1,
+      "attempt": 1,
+      "job_id": "9fbe7b3fa05e47f2b8eb1479bb5720c7",
+      "directory": "runs/r1-A-f1",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 41.056787,
+      "heartbeat_worst_ms": 75.0509740000598,
+      "config_record_id": "d39a7f1a7b7d44d08f1abd36ec443a11",
+      "workload_config_hash": "e990af47bf3a16e4c93f8aef634692502c6719fd734e68e5e5e0ac63ae85a8d5",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "45ba44ea5aa1a631",
+      "finished_utc": "2026-12-10T15:52:17.385601Z"
+    }
+  ],
+  "pending": {
+    "cell": {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8
+    },
+    "key": "d0805b129c2748a5afb087f09f79dbb3",
+    "payload": {
+      "expected_session_id": "45ba44ea5aa1a631",
+      "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "profile": "A",
+      "config_record_id": "4d1dd7eba7734246a13981f668221c3b"
+    },
+    "job_id": "a703c3be603c4ed0ab0f01c42b555390"
+  }
+}

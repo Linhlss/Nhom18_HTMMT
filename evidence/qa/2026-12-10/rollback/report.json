@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "started_utc": "2026-12-10T13:18:59Z",
-  "source_sha": "23d31b300463ada726fdd6d3d4b1e3307425acc5",
+  "started_utc": "2026-12-10T15:45:48Z",
+  "source_sha": "acdaaa480c8d15b12afa072375feb86e49c5ac6b",
   "driver_sha256": "5fed494fba08627bcced3d66c2171b1844218a79c869e32f47d0768d0b6d6a17",
   "matrix_kind": "smoke",
   "environment": {
@@ -23,9 +23,9 @@
       "name": "/api/v1/network/start-accepted",
       "passed": true,
       "details": {
-        "job_id": "851da3275a20496ea9561a7bcdec45de",
+        "job_id": "ddcf296e54a2434cbaf11cc1d20a9e55",
         "run_id": null,
-        "operation_id": "851da3275a20496ea9561a7bcdec45de",
+        "operation_id": "ddcf296e54a2434cbaf11cc1d20a9e55",
         "kind": "start",
         "state": "queued",
         "payload": {
@@ -33,23 +33,23 @@
           "profile": "A"
         },
         "digest": "b981ee8b335d3b333b3150cf821eb1d3f1b5e7b7a021c98706770cbf2ce91186",
-        "created_utc": "2026-12-10T13:18:59.512681Z",
-        "updated_utc": "2026-12-10T13:18:59.512688Z",
+        "created_utc": "2026-12-10T15:45:48.767943Z",
+        "updated_utc": "2026-12-10T15:45:48.767951Z",
         "result": null,
         "error": null,
         "artifacts": [],
         "cleanup": null,
         "replayed": false,
-        "events_url": "/api/v1/events?run_id=851da3275a20496ea9561a7bcdec45de"
+        "events_url": "/api/v1/events?run_id=ddcf296e54a2434cbaf11cc1d20a9e55"
       }
     },
     {
       "name": "rollback-started-owned-A",
       "passed": true,
       "details": {
-        "job_id": "851da3275a20496ea9561a7bcdec45de",
+        "job_id": "ddcf296e54a2434cbaf11cc1d20a9e55",
         "run_id": null,
-        "operation_id": "851da3275a20496ea9561a7bcdec45de",
+        "operation_id": "ddcf296e54a2434cbaf11cc1d20a9e55",
         "kind": "start",
         "state": "succeeded",
         "payload": {
@@ -57,8 +57,8 @@
           "profile": "A"
         },
         "digest": "b981ee8b335d3b333b3150cf821eb1d3f1b5e7b7a021c98706770cbf2ce91186",
-        "created_utc": "2026-12-10T13:18:59.614635Z",
-        "updated_utc": "2026-12-10T13:19:02.586001Z",
+        "created_utc": "2026-12-10T15:45:48.857380Z",
+        "updated_utc": "2026-12-10T15:45:52.260147Z",
         "result": {
           "active_commands": 0,
           "addresses": {
@@ -112,7 +112,7 @@
             ]
           },
           "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "created_utc": "2026-12-10T13:18:59.854245+00:00",
+          "created_utc": "2026-12-10T15:45:49.347099+00:00",
           "datapath_ok": true,
           "datapath_problems": [],
           "endpoints": {
@@ -222,10 +222,10 @@
             ]
           ],
           "ports": {
-            "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:e2:94:69:f1:c8:ae\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:62:e9:5b:e6:69:9d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:1a:1b:a9:6d:19:b7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:72:07:0f:ad:67:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-            "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:ea:be:68:e0:c4:da\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:a6:c7:f5:3f:7b:67\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:92:93:83:4a:93:a3\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:3e:15:8f:66:07:44\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:f2:03:b2:1a:f4:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-            "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:36:8e:1a:f7:ad:f0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:0a:43:bb:a7:b1:c2\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:26:c8:21:f2:73:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-            "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:02:b3:2a:77:54:a8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:82:70:b6:08:1a:e8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:c2:c2:1c:3a:86:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+            "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:3e:b0:54:de:81:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:12:63:f4:aa:7b:66\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:fa:01:8b:31:af:50\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f2:13:ad:7b:9b:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+            "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:42:43:6a:12:74:02\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:ce:de:e3:48:d5:83\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:da:ee:e0:cd:4e:fe\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:8e:64:6c:f8:73:cc\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:16:bf:a2:c9:06:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+            "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:ae:27:70:6a:1e:61\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:26:73:e0:d2:6c:f8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:7e:00:ab:ab:2e:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+            "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:c6:8f:23:6c:c2:77\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:fe:35:a1:60:c1:aa\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:7e:ba:01:9e:fe:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
           },
           "profile": "A",
           "routes": {
@@ -249,7 +249,7 @@
               "10.18.3.0/24 via 10.18.254.2"
             ]
           },
-          "session_id": "680e7d56eb563fd8",
+          "session_id": "86ab91175e40fa2b",
           "success": true,
           "switches": [
             "leaf1",
@@ -281,9 +281,9 @@
       "name": "/api/v1/network/decisions-accepted",
       "passed": true,
       "details": {
-        "job_id": "f25c4fd451ce447e930097f2a9377a8b",
+        "job_id": "dac0c338b2ad4a95a51c134899e090f9",
         "run_id": null,
-        "operation_id": "f25c4fd451ce447e930097f2a9377a8b",
+        "operation_id": "dac0c338b2ad4a95a51c134899e090f9",
         "kind": "decision",
         "state": "queued",
         "payload": {
@@ -291,27 +291,27 @@
           "confirmed": true,
           "decision": "apply",
           "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "expected_session_id": "680e7d56eb563fd8",
+          "expected_session_id": "86ab91175e40fa2b",
           "profile": "B"
         },
-        "digest": "bb168f8fa65eb13b2c9a9ca51c7f779e3c6acc3d8262d837bac2502abf64aed5",
-        "created_utc": "2026-12-10T13:19:02.803756Z",
-        "updated_utc": "2026-12-10T13:19:02.803763Z",
+        "digest": "5e4eff68f4110fceb3f31955fd109d93d905956d99ecef8ee4d11cb5454902c2",
+        "created_utc": "2026-12-10T15:45:52.532121Z",
+        "updated_utc": "2026-12-10T15:45:52.532128Z",
         "result": null,
         "error": null,
         "artifacts": [],
         "cleanup": null,
         "replayed": false,
-        "events_url": "/api/v1/events?run_id=f25c4fd451ce447e930097f2a9377a8b"
+        "events_url": "/api/v1/events?run_id=dac0c338b2ad4a95a51c134899e090f9"
       }
     },
     {
       "name": "apply-fails-and-rolls-back-A",
       "passed": true,
       "details": {
-        "job_id": "f25c4fd451ce447e930097f2a9377a8b",
+        "job_id": "dac0c338b2ad4a95a51c134899e090f9",
         "run_id": null,
-        "operation_id": "f25c4fd451ce447e930097f2a9377a8b",
+        "operation_id": "dac0c338b2ad4a95a51c134899e090f9",
         "kind": "decision",
         "state": "failed",
         "payload": {
@@ -319,12 +319,12 @@
           "confirmed": true,
           "decision": "apply",
           "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "expected_session_id": "680e7d56eb563fd8",
+          "expected_session_id": "86ab91175e40fa2b",
           "profile": "B"
         },
-        "digest": "bb168f8fa65eb13b2c9a9ca51c7f779e3c6acc3d8262d837bac2502abf64aed5",
-        "created_utc": "2026-12-10T13:19:03.016626Z",
-        "updated_utc": "2026-12-10T13:19:23.054010Z",
+        "digest": "5e4eff68f4110fceb3f31955fd109d93d905956d99ecef8ee4d11cb5454902c2",
+        "created_utc": "2026-12-10T15:45:52.676993Z",
+        "updated_utc": "2026-12-10T15:46:12.932397Z",
         "result": {
           "actor": "codex-vm-acceptance",
           "actor_identity": "declared_label_authenticated_by_service_token",
@@ -382,7 +382,7 @@
             },
             "available": true,
             "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-            "created_utc": "2026-12-10T13:18:59.854245+00:00",
+            "created_utc": "2026-12-10T15:45:49.347099+00:00",
             "datapath_ok": true,
             "datapath_problems": [],
             "endpoints": {
@@ -492,10 +492,10 @@
               ]
             ],
             "ports": {
-              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:e2:94:69:f1:c8:ae\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:62:e9:5b:e6:69:9d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:1a:1b:a9:6d:19:b7\n     config:     0\n     state:      LINK_DOWN\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:72:07:0f:ad:67:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:ea:be:68:e0:c4:da\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:a6:c7:f5:3f:7b:67\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:92:93:83:4a:93:a3\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:3e:15:8f:66:07:44\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:f2:03:b2:1a:f4:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:36:8e:1a:f7:ad:f0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:0a:43:bb:a7:b1:c2\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:26:c8:21:f2:73:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:02:b3:2a:77:54:a8\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:82:70:b6:08:1a:e8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:c2:c2:1c:3a:86:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:3e:b0:54:de:81:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:12:63:f4:aa:7b:66\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:fa:01:8b:31:af:50\n     config:     0\n     state:      LINK_DOWN\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f2:13:ad:7b:9b:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:42:43:6a:12:74:02\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:ce:de:e3:48:d5:83\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:da:ee:e0:cd:4e:fe\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:8e:64:6c:f8:73:cc\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:16:bf:a2:c9:06:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:ae:27:70:6a:1e:61\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:26:73:e0:d2:6c:f8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:7e:00:ab:ab:2e:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:c6:8f:23:6c:c2:77\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:fe:35:a1:60:c1:aa\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:7e:ba:01:9e:fe:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
             },
             "profile": "A",
             "routes": {
@@ -519,7 +519,7 @@
                 "10.18.3.0/24 via 10.18.254.2"
               ]
             },
-            "session_id": "680e7d56eb563fd8",
+            "session_id": "86ab91175e40fa2b",
             "success": true,
             "switches": [
               "leaf1",
@@ -582,7 +582,7 @@
             },
             "available": true,
             "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-            "created_utc": "2026-12-10T13:18:59.854245+00:00",
+            "created_utc": "2026-12-10T15:45:49.347099+00:00",
             "datapath_ok": true,
             "datapath_problems": [],
             "endpoints": {
@@ -692,10 +692,10 @@
               ]
             ],
             "ports": {
-              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:e2:94:69:f1:c8:ae\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:62:e9:5b:e6:69:9d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:1a:1b:a9:6d:19:b7\n     config:     0\n     state:      LINK_DOWN\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:72:07:0f:ad:67:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:ea:be:68:e0:c4:da\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:a6:c7:f5:3f:7b:67\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:92:93:83:4a:93:a3\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:3e:15:8f:66:07:44\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:f2:03:b2:1a:f4:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:36:8e:1a:f7:ad:f0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:0a:43:bb:a7:b1:c2\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:26:c8:21:f2:73:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:02:b3:2a:77:54:a8\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:82:70:b6:08:1a:e8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:c2:c2:1c:3a:86:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:3e:b0:54:de:81:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:12:63:f4:aa:7b:66\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:fa:01:8b:31:af:50\n     config:     0\n     state:      LINK_DOWN\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f2:13:ad:7b:9b:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:42:43:6a:12:74:02\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:ce:de:e3:48:d5:83\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:da:ee:e0:cd:4e:fe\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:8e:64:6c:f8:73:cc\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:16:bf:a2:c9:06:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:ae:27:70:6a:1e:61\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:26:73:e0:d2:6c:f8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:7e:00:ab:ab:2e:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:c6:8f:23:6c:c2:77\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:fe:35:a1:60:c1:aa\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:7e:ba:01:9e:fe:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
             },
             "profile": "A",
             "routes": {
@@ -719,7 +719,7 @@
                 "10.18.3.0/24 via 10.18.254.2"
               ]
             },
-            "session_id": "680e7d56eb563fd8",
+            "session_id": "86ab91175e40fa2b",
             "success": true,
             "switches": [
               "leaf1",
@@ -731,30 +731,30 @@
           "outcome": {
             "actor": "codex-vm-acceptance",
             "after_flows": {
-              "leaf1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.500s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.500s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=1,nw_src=10.18.1.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=1.805s, table=0, n_packets=35, n_bytes=3430, priority=100,ip,in_port=1,nw_src=10.18.2.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=22.499s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=2,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=1.804s, table=0, n_packets=11, n_bytes=1078, priority=100,ip,in_port=2,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=22.499s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=22.499s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=22.499s, table=0, n_packets=13, n_bytes=1082, priority=0 actions=drop\n",
-              "leaf2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.492s, table=0, n_packets=40, n_bytes=3920, priority=110,ip,in_port=1,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.493s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.492s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.492s, table=0, n_packets=35, n_bytes=3430, priority=110,ip,in_port=1,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.492s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.492s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.492s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.492s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.492s, table=0, n_packets=24, n_bytes=2352, priority=100,ip,in_port=3,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=22.491s, table=0, n_packets=24, n_bytes=2352, priority=100,ip,in_port=4,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=1.798s, table=0, n_packets=20, n_bytes=1960, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=1.798s, table=0, n_packets=15, n_bytes=1470, priority=100,ip,in_port=4,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=22.491s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:3,output:4\n cookie=0x1818, duration=22.491s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=3 actions=output:1,output:4\n cookie=0x1818, duration=22.491s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=4 actions=output:1,output:3\n cookie=0x1818, duration=22.491s, table=0, n_packets=16, n_bytes=1312, priority=0 actions=drop\n",
-              "spine1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.485s, table=0, n_packets=75, n_bytes=7350, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=22.485s, table=0, n_packets=75, n_bytes=7350, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=22.485s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=22.484s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=22.484s, table=0, n_packets=12, n_bytes=952, priority=0 actions=drop\n",
-              "spine2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.477s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=22.477s, table=0, n_packets=8, n_bytes=784, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=22.477s, table=0, n_packets=11, n_bytes=902, priority=0 actions=drop\n"
+              "leaf1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.613s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.613s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=1,nw_src=10.18.1.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=1.820s, table=0, n_packets=35, n_bytes=3430, priority=100,ip,in_port=1,nw_src=10.18.2.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=22.613s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=2,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=1.820s, table=0, n_packets=11, n_bytes=1078, priority=100,ip,in_port=2,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=22.613s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=22.612s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=22.610s, table=0, n_packets=9, n_bytes=730, priority=0 actions=drop\n",
+              "leaf2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.598s, table=0, n_packets=40, n_bytes=3920, priority=110,ip,in_port=1,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.595s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.594s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=22.594s, table=0, n_packets=35, n_bytes=3430, priority=110,ip,in_port=1,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.594s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.594s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=22.594s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.593s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=22.593s, table=0, n_packets=24, n_bytes=2352, priority=100,ip,in_port=3,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=22.593s, table=0, n_packets=24, n_bytes=2352, priority=100,ip,in_port=4,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=1.808s, table=0, n_packets=20, n_bytes=1960, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=1.808s, table=0, n_packets=15, n_bytes=1470, priority=100,ip,in_port=4,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=22.593s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:3,output:4\n cookie=0x1818, duration=22.592s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=3 actions=output:1,output:4\n cookie=0x1818, duration=22.592s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=4 actions=output:1,output:3\n cookie=0x1818, duration=22.592s, table=0, n_packets=14, n_bytes=1136, priority=0 actions=drop\n",
+              "spine1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.579s, table=0, n_packets=75, n_bytes=7350, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=22.579s, table=0, n_packets=75, n_bytes=7350, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=22.578s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=22.578s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=22.577s, table=0, n_packets=12, n_bytes=960, priority=0 actions=drop\n",
+              "spine2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=22.558s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=22.558s, table=0, n_packets=8, n_bytes=784, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=22.557s, table=0, n_packets=9, n_bytes=730, priority=0 actions=drop\n"
             },
             "confirmed": true,
             "decision": "apply",
             "error": "Post-apply forwarding verification failed",
-            "finished_utc": "2026-12-10T13:19:22.911778+00:00",
+            "finished_utc": "2026-12-10T15:46:12.767904+00:00",
             "new_profile": "A",
             "old_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
             "old_profile": "A",
             "requested_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
             "requested_profile": "B",
             "rollback_ok": true,
-            "session_id": "680e7d56eb563fd8",
+            "session_id": "86ab91175e40fa2b",
             "success": false,
-            "timestamp_utc": "2026-12-10T13:19:03.261426+00:00",
+            "timestamp_utc": "2026-12-10T15:45:53.064580+00:00",
             "verification": {
               "flows": {
-                "leaf1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=20.662s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=20.662s, table=0, n_packets=32, n_bytes=3136, priority=100,ip,in_port=1,nw_src=10.18.1.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=17.803s, table=0, n_packets=24, n_bytes=2352, priority=100,ip,in_port=1,nw_src=10.18.2.0/24,nw_dst=10.18.3.0/24 actions=output:3\n cookie=0x1818, duration=20.661s, table=0, n_packets=32, n_bytes=3136, priority=100,ip,in_port=2,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.803s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=20.661s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=20.661s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=20.661s, table=0, n_packets=13, n_bytes=1082, priority=0 actions=drop\n",
-                "leaf2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=20.654s, table=0, n_packets=24, n_bytes=2352, priority=110,ip,in_port=1,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=20.654s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=20.653s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=20.653s, table=0, n_packets=24, n_bytes=2352, priority=110,ip,in_port=1,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=20.653s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=20.653s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=20.653s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=20.653s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=20.653s, table=0, n_packets=16, n_bytes=1568, priority=100,ip,in_port=3,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=20.652s, table=0, n_packets=16, n_bytes=1568, priority=100,ip,in_port=4,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.793s, table=0, n_packets=12, n_bytes=1176, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=17.793s, table=0, n_packets=12, n_bytes=1176, priority=100,ip,in_port=4,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=20.652s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:3,output:4\n cookie=0x1818, duration=20.652s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=3 actions=output:1,output:4\n cookie=0x1818, duration=20.652s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=4 actions=output:1,output:3\n cookie=0x1818, duration=20.652s, table=0, n_packets=16, n_bytes=1312, priority=0 actions=drop\n",
-                "spine1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=20.645s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=20.645s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=20.645s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=20.644s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=20.644s, table=0, n_packets=12, n_bytes=952, priority=0 actions=drop\n",
-                "spine2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=20.637s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=20.637s, table=0, n_packets=8, n_bytes=784, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=20.637s, table=0, n_packets=11, n_bytes=902, priority=0 actions=drop\n"
+                "leaf1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=20.747s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=20.747s, table=0, n_packets=32, n_bytes=3136, priority=100,ip,in_port=1,nw_src=10.18.1.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=17.829s, table=0, n_packets=24, n_bytes=2352, priority=100,ip,in_port=1,nw_src=10.18.2.0/24,nw_dst=10.18.3.0/24 actions=output:3\n cookie=0x1818, duration=20.747s, table=0, n_packets=32, n_bytes=3136, priority=100,ip,in_port=2,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.829s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=20.747s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=20.746s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=20.744s, table=0, n_packets=9, n_bytes=730, priority=0 actions=drop\n",
+                "leaf2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=20.734s, table=0, n_packets=24, n_bytes=2352, priority=110,ip,in_port=1,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=20.731s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=20.730s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=20.730s, table=0, n_packets=24, n_bytes=2352, priority=110,ip,in_port=1,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=20.730s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=20.730s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=20.730s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=20.729s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=20.729s, table=0, n_packets=16, n_bytes=1568, priority=100,ip,in_port=3,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=20.729s, table=0, n_packets=16, n_bytes=1568, priority=100,ip,in_port=4,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.822s, table=0, n_packets=12, n_bytes=1176, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=17.822s, table=0, n_packets=12, n_bytes=1176, priority=100,ip,in_port=4,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=20.729s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:3,output:4\n cookie=0x1818, duration=20.728s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=3 actions=output:1,output:4\n cookie=0x1818, duration=20.728s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=4 actions=output:1,output:3\n cookie=0x1818, duration=20.728s, table=0, n_packets=14, n_bytes=1136, priority=0 actions=drop\n",
+                "spine1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=20.720s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=20.720s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=20.719s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=20.719s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=20.718s, table=0, n_packets=12, n_bytes=960, priority=0 actions=drop\n",
+                "spine2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=20.701s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=20.701s, table=0, n_packets=8, n_bytes=784, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=20.700s, table=0, n_packets=9, n_bytes=730, priority=0 actions=drop\n"
               },
               "inventory_ok": true,
               "pings": [
@@ -763,7 +763,7 @@
                   "returncode": 0,
                   "source": "c1",
                   "stderr": "",
-                  "stdout": "PING 10.18.3.11 (10.18.3.11) 56(84) bytes of data.\n64 bytes from 10.18.3.11: icmp_seq=1 ttl=62 time=4.16 ms\n64 bytes from 10.18.3.11: icmp_seq=2 ttl=62 time=4.11 ms\n64 bytes from 10.18.3.11: icmp_seq=3 ttl=62 time=4.13 ms\n\n--- 10.18.3.11 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 205ms\nrtt min/avg/max/mdev = 4.113/4.136/4.164/0.021 ms\n",
+                  "stdout": "PING 10.18.3.11 (10.18.3.11) 56(84) bytes of data.\n64 bytes from 10.18.3.11: icmp_seq=1 ttl=62 time=4.35 ms\n64 bytes from 10.18.3.11: icmp_seq=2 ttl=62 time=4.17 ms\n64 bytes from 10.18.3.11: icmp_seq=3 ttl=62 time=4.29 ms\n\n--- 10.18.3.11 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 205ms\nrtt min/avg/max/mdev = 4.166/4.268/4.353/0.077 ms\n",
                   "success": true
                 },
                 {
@@ -771,7 +771,7 @@
                   "returncode": 0,
                   "source": "a1",
                   "stderr": "",
-                  "stdout": "PING 10.18.1.10 (10.18.1.10) 56(84) bytes of data.\n64 bytes from 10.18.1.10: icmp_seq=1 ttl=62 time=4.14 ms\n64 bytes from 10.18.1.10: icmp_seq=2 ttl=62 time=4.14 ms\n64 bytes from 10.18.1.10: icmp_seq=3 ttl=62 time=4.19 ms\n\n--- 10.18.1.10 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 209ms\nrtt min/avg/max/mdev = 4.136/4.158/4.194/0.025 ms\n",
+                  "stdout": "PING 10.18.1.10 (10.18.1.10) 56(84) bytes of data.\n64 bytes from 10.18.1.10: icmp_seq=1 ttl=62 time=4.26 ms\n64 bytes from 10.18.1.10: icmp_seq=2 ttl=62 time=4.14 ms\n64 bytes from 10.18.1.10: icmp_seq=3 ttl=62 time=4.24 ms\n\n--- 10.18.1.10 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 205ms\nrtt min/avg/max/mdev = 4.143/4.213/4.262/0.051 ms\n",
                   "success": true
                 },
                 {
@@ -779,7 +779,7 @@
                   "returncode": 0,
                   "source": "c1",
                   "stderr": "",
-                  "stdout": "PING 10.18.3.12 (10.18.3.12) 56(84) bytes of data.\n64 bytes from 10.18.3.12: icmp_seq=1 ttl=62 time=4.11 ms\n64 bytes from 10.18.3.12: icmp_seq=2 ttl=62 time=4.15 ms\n64 bytes from 10.18.3.12: icmp_seq=3 ttl=62 time=4.15 ms\n\n--- 10.18.3.12 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 203ms\nrtt min/avg/max/mdev = 4.108/4.135/4.151/0.019 ms\n",
+                  "stdout": "PING 10.18.3.12 (10.18.3.12) 56(84) bytes of data.\n64 bytes from 10.18.3.12: icmp_seq=1 ttl=62 time=4.69 ms\n64 bytes from 10.18.3.12: icmp_seq=2 ttl=62 time=4.30 ms\n64 bytes from 10.18.3.12: icmp_seq=3 ttl=62 time=4.18 ms\n\n--- 10.18.3.12 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 209ms\nrtt min/avg/max/mdev = 4.176/4.388/4.689/0.218 ms\n",
                   "success": true
                 },
                 {
@@ -787,7 +787,7 @@
                   "returncode": 0,
                   "source": "a2",
                   "stderr": "",
-                  "stdout": "PING 10.18.1.10 (10.18.1.10) 56(84) bytes of data.\n64 bytes from 10.18.1.10: icmp_seq=1 ttl=62 time=4.15 ms\n64 bytes from 10.18.1.10: icmp_seq=2 ttl=62 time=4.13 ms\n64 bytes from 10.18.1.10: icmp_seq=3 ttl=62 time=4.24 ms\n\n--- 10.18.1.10 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 207ms\nrtt min/avg/max/mdev = 4.125/4.172/4.244/0.051 ms\n",
+                  "stdout": "PING 10.18.1.10 (10.18.1.10) 56(84) bytes of data.\n64 bytes from 10.18.1.10: icmp_seq=1 ttl=62 time=4.25 ms\n64 bytes from 10.18.1.10: icmp_seq=2 ttl=62 time=4.19 ms\n64 bytes from 10.18.1.10: icmp_seq=3 ttl=62 time=4.19 ms\n\n--- 10.18.1.10 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 206ms\nrtt min/avg/max/mdev = 4.185/4.207/4.245/0.026 ms\n",
                   "success": true
                 },
                 {
@@ -795,7 +795,7 @@
                   "returncode": 1,
                   "source": "c2",
                   "stderr": "",
-                  "stdout": "PING 10.18.3.11 (10.18.3.11) 56(84) bytes of data.\n\n--- 10.18.3.11 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 207ms\n\n",
+                  "stdout": "PING 10.18.3.11 (10.18.3.11) 56(84) bytes of data.\n\n--- 10.18.3.11 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 210ms\n\n",
                   "success": false
                 },
                 {
@@ -803,7 +803,7 @@
                   "returncode": 1,
                   "source": "a1",
                   "stderr": "",
-                  "stdout": "PING 10.18.2.10 (10.18.2.10) 56(84) bytes of data.\n\n--- 10.18.2.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 208ms\n\n",
+                  "stdout": "PING 10.18.2.10 (10.18.2.10) 56(84) bytes of data.\n\n--- 10.18.2.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 224ms\n\n",
                   "success": false
                 },
                 {
@@ -811,7 +811,7 @@
                   "returncode": 1,
                   "source": "c2",
                   "stderr": "",
-                  "stdout": "PING 10.18.3.12 (10.18.3.12) 56(84) bytes of data.\n\n--- 10.18.3.12 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 209ms\n\n",
+                  "stdout": "PING 10.18.3.12 (10.18.3.12) 56(84) bytes of data.\n\n--- 10.18.3.12 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 212ms\n\n",
                   "success": false
                 },
                 {
@@ -819,7 +819,7 @@
                   "returncode": 1,
                   "source": "a2",
                   "stderr": "",
-                  "stdout": "PING 10.18.2.10 (10.18.2.10) 56(84) bytes of data.\n\n--- 10.18.2.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 205ms\n\n",
+                  "stdout": "PING 10.18.2.10 (10.18.2.10) 56(84) bytes of data.\n\n--- 10.18.2.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 211ms\n\n",
                   "success": false
                 }
               ],
@@ -868,9 +868,9 @@
       "name": "/api/v1/network/decisions-accepted",
       "passed": true,
       "details": {
-        "job_id": "1de432da4590468e974021c71970b68e",
+        "job_id": "e43daeec27a0479481893eb7075d9613",
         "run_id": null,
-        "operation_id": "1de432da4590468e974021c71970b68e",
+        "operation_id": "e43daeec27a0479481893eb7075d9613",
         "kind": "decision",
         "state": "queued",
         "payload": {
@@ -878,27 +878,27 @@
           "confirmed": true,
           "decision": "apply",
           "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "expected_session_id": "680e7d56eb563fd8",
+          "expected_session_id": "86ab91175e40fa2b",
           "profile": "B"
         },
-        "digest": "bb168f8fa65eb13b2c9a9ca51c7f779e3c6acc3d8262d837bac2502abf64aed5",
-        "created_utc": "2026-12-10T13:19:23.380405Z",
-        "updated_utc": "2026-12-10T13:19:23.380414Z",
+        "digest": "5e4eff68f4110fceb3f31955fd109d93d905956d99ecef8ee4d11cb5454902c2",
+        "created_utc": "2026-12-10T15:46:13.201682Z",
+        "updated_utc": "2026-12-10T15:46:13.201691Z",
         "result": null,
         "error": null,
         "artifacts": [],
         "cleanup": null,
         "replayed": false,
-        "events_url": "/api/v1/events?run_id=1de432da4590468e974021c71970b68e"
+        "events_url": "/api/v1/events?run_id=e43daeec27a0479481893eb7075d9613"
       }
     },
     {
       "name": "failed-rollback-exposes-unknown-profile",
       "passed": true,
       "details": {
-        "job_id": "1de432da4590468e974021c71970b68e",
+        "job_id": "e43daeec27a0479481893eb7075d9613",
         "run_id": null,
-        "operation_id": "1de432da4590468e974021c71970b68e",
+        "operation_id": "e43daeec27a0479481893eb7075d9613",
         "kind": "decision",
         "state": "failed",
         "payload": {
@@ -906,12 +906,12 @@
           "confirmed": true,
           "decision": "apply",
           "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-          "expected_session_id": "680e7d56eb563fd8",
+          "expected_session_id": "86ab91175e40fa2b",
           "profile": "B"
         },
-        "digest": "bb168f8fa65eb13b2c9a9ca51c7f779e3c6acc3d8262d837bac2502abf64aed5",
-        "created_utc": "2026-12-10T13:19:23.493589Z",
-        "updated_utc": "2026-12-10T13:19:59.649185Z",
+        "digest": "5e4eff68f4110fceb3f31955fd109d93d905956d99ecef8ee4d11cb5454902c2",
+        "created_utc": "2026-12-10T15:46:13.412775Z",
+        "updated_utc": "2026-12-10T15:46:50.453558Z",
         "result": {
           "actor": "codex-vm-acceptance",
           "actor_identity": "declared_label_authenticated_by_service_token",
@@ -969,7 +969,7 @@
             },
             "available": true,
             "config_hash": null,
-            "created_utc": "2026-12-10T13:18:59.854245+00:00",
+            "created_utc": "2026-12-10T15:45:49.347099+00:00",
             "datapath_ok": false,
             "datapath_problems": [
               "profile is unknown"
@@ -1081,10 +1081,10 @@
               ]
             ],
             "ports": {
-              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:e2:94:69:f1:c8:ae\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:62:e9:5b:e6:69:9d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:1a:1b:a9:6d:19:b7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:72:07:0f:ad:67:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:ea:be:68:e0:c4:da\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:a6:c7:f5:3f:7b:67\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:92:93:83:4a:93:a3\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:3e:15:8f:66:07:44\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:f2:03:b2:1a:f4:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:36:8e:1a:f7:ad:f0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:0a:43:bb:a7:b1:c2\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:26:c8:21:f2:73:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:02:b3:2a:77:54:a8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:82:70:b6:08:1a:e8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:c2:c2:1c:3a:86:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:3e:b0:54:de:81:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:12:63:f4:aa:7b:66\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:fa:01:8b:31:af:50\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f2:13:ad:7b:9b:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:42:43:6a:12:74:02\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:ce:de:e3:48:d5:83\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:da:ee:e0:cd:4e:fe\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:8e:64:6c:f8:73:cc\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:16:bf:a2:c9:06:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:ae:27:70:6a:1e:61\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:26:73:e0:d2:6c:f8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:7e:00:ab:ab:2e:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:c6:8f:23:6c:c2:77\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:fe:35:a1:60:c1:aa\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:7e:ba:01:9e:fe:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
             },
             "profile": null,
             "routes": {
@@ -1108,7 +1108,7 @@
                 "10.18.3.0/24 via 10.18.254.2"
               ]
             },
-            "session_id": "680e7d56eb563fd8",
+            "session_id": "86ab91175e40fa2b",
             "success": true,
             "switches": [
               "leaf1",
@@ -1171,7 +1171,7 @@
             },
             "available": true,
             "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
-            "created_utc": "2026-12-10T13:18:59.854245+00:00",
+            "created_utc": "2026-12-10T15:45:49.347099+00:00",
             "datapath_ok": true,
             "datapath_problems": [],
             "endpoints": {
@@ -1281,10 +1281,10 @@
               ]
             ],
             "ports": {
-              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:e2:94:69:f1:c8:ae\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:62:e9:5b:e6:69:9d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:1a:1b:a9:6d:19:b7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:72:07:0f:ad:67:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:ea:be:68:e0:c4:da\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:a6:c7:f5:3f:7b:67\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:92:93:83:4a:93:a3\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:3e:15:8f:66:07:44\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:f2:03:b2:1a:f4:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:36:8e:1a:f7:ad:f0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:0a:43:bb:a7:b1:c2\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:26:c8:21:f2:73:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:02:b3:2a:77:54:a8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:82:70:b6:08:1a:e8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:c2:c2:1c:3a:86:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:3e:b0:54:de:81:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:12:63:f4:aa:7b:66\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:fa:01:8b:31:af:50\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f2:13:ad:7b:9b:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:42:43:6a:12:74:02\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:ce:de:e3:48:d5:83\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:da:ee:e0:cd:4e:fe\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:8e:64:6c:f8:73:cc\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:16:bf:a2:c9:06:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:ae:27:70:6a:1e:61\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:26:73:e0:d2:6c:f8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:7e:00:ab:ab:2e:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:c6:8f:23:6c:c2:77\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:fe:35:a1:60:c1:aa\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:7e:ba:01:9e:fe:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
             },
             "profile": "A",
             "routes": {
@@ -1308,7 +1308,7 @@
                 "10.18.3.0/24 via 10.18.254.2"
               ]
             },
-            "session_id": "680e7d56eb563fd8",
+            "session_id": "86ab91175e40fa2b",
             "success": true,
             "switches": [
               "leaf1",
@@ -1320,30 +1320,30 @@
           "outcome": {
             "actor": "codex-vm-acceptance",
             "after_flows": {
-              "leaf1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=59.117s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=59.117s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=1,nw_src=10.18.1.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=17.855s, table=0, n_packets=40, n_bytes=3920, priority=100,ip,in_port=1,nw_src=10.18.2.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=59.116s, table=0, n_packets=64, n_bytes=6272, priority=100,ip,in_port=2,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.855s, table=0, n_packets=8, n_bytes=784, priority=100,ip,in_port=2,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=59.116s, table=0, n_packets=10, n_bytes=420, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=59.116s, table=0, n_packets=10, n_bytes=420, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=59.116s, table=0, n_packets=56, n_bytes=5980, priority=0 actions=drop\n",
-              "leaf2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=59.110s, table=0, n_packets=40, n_bytes=3920, priority=110,ip,in_port=1,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=59.110s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=59.109s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=59.109s, table=0, n_packets=40, n_bytes=3920, priority=110,ip,in_port=1,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=59.109s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=59.109s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=59.109s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=59.109s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=59.109s, table=0, n_packets=32, n_bytes=3136, priority=100,ip,in_port=3,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=59.108s, table=0, n_packets=32, n_bytes=3136, priority=100,ip,in_port=4,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.846s, table=0, n_packets=28, n_bytes=2744, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=17.846s, table=0, n_packets=28, n_bytes=2744, priority=100,ip,in_port=4,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=59.108s, table=0, n_packets=10, n_bytes=420, priority=100,arp,in_port=1 actions=output:3,output:4\n cookie=0x1818, duration=59.108s, table=0, n_packets=5, n_bytes=210, priority=100,arp,in_port=3 actions=output:1,output:4\n cookie=0x1818, duration=59.108s, table=0, n_packets=5, n_bytes=210, priority=100,arp,in_port=4 actions=output:1,output:3\n cookie=0x1818, duration=59.108s, table=0, n_packets=18, n_bytes=1452, priority=0 actions=drop\n",
-              "spine1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=59.102s, table=0, n_packets=80, n_bytes=7840, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=59.102s, table=0, n_packets=104, n_bytes=10192, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=59.102s, table=0, n_packets=10, n_bytes=420, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=59.101s, table=0, n_packets=10, n_bytes=420, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=59.101s, table=0, n_packets=14, n_bytes=1092, priority=0 actions=drop\n",
-              "spine2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=59.094s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=59.094s, table=0, n_packets=16, n_bytes=1568, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=59.094s, table=0, n_packets=16, n_bytes=1292, priority=0 actions=drop\n"
+              "leaf1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=59.433s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=59.433s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=1,nw_src=10.18.1.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=17.954s, table=0, n_packets=40, n_bytes=3920, priority=100,ip,in_port=1,nw_src=10.18.2.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=59.433s, table=0, n_packets=64, n_bytes=6272, priority=100,ip,in_port=2,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.954s, table=0, n_packets=8, n_bytes=784, priority=100,ip,in_port=2,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=59.433s, table=0, n_packets=9, n_bytes=378, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=59.432s, table=0, n_packets=9, n_bytes=378, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=59.430s, table=0, n_packets=52, n_bytes=5628, priority=0 actions=drop\n",
+              "leaf2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=59.421s, table=0, n_packets=40, n_bytes=3920, priority=110,ip,in_port=1,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=59.418s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=59.417s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=59.417s, table=0, n_packets=40, n_bytes=3920, priority=110,ip,in_port=1,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=59.417s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=59.417s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=59.417s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=59.416s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=59.416s, table=0, n_packets=32, n_bytes=3136, priority=100,ip,in_port=3,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=59.416s, table=0, n_packets=32, n_bytes=3136, priority=100,ip,in_port=4,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.947s, table=0, n_packets=28, n_bytes=2744, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=17.947s, table=0, n_packets=28, n_bytes=2744, priority=100,ip,in_port=4,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=59.416s, table=0, n_packets=9, n_bytes=378, priority=100,arp,in_port=1 actions=output:3,output:4\n cookie=0x1818, duration=59.415s, table=0, n_packets=5, n_bytes=210, priority=100,arp,in_port=3 actions=output:1,output:4\n cookie=0x1818, duration=59.415s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=4 actions=output:1,output:3\n cookie=0x1818, duration=59.415s, table=0, n_packets=17, n_bytes=1346, priority=0 actions=drop\n",
+              "spine1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=59.404s, table=0, n_packets=80, n_bytes=7840, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=59.404s, table=0, n_packets=104, n_bytes=10192, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=59.403s, table=0, n_packets=9, n_bytes=378, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=59.403s, table=0, n_packets=9, n_bytes=378, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=59.402s, table=0, n_packets=14, n_bytes=1100, priority=0 actions=drop\n",
+              "spine2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=59.385s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=59.385s, table=0, n_packets=16, n_bytes=1568, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=59.384s, table=0, n_packets=13, n_bytes=1050, priority=0 actions=drop\n"
             },
             "confirmed": true,
             "decision": "apply",
             "error": "Post-apply forwarding verification failed",
-            "finished_utc": "2026-12-10T13:19:59.528120+00:00",
+            "finished_utc": "2026-12-10T15:46:49.586300+00:00",
             "new_profile": null,
             "old_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
             "old_profile": "A",
             "requested_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
             "requested_profile": "B",
             "rollback_ok": false,
-            "session_id": "680e7d56eb563fd8",
+            "session_id": "86ab91175e40fa2b",
             "success": false,
-            "timestamp_utc": "2026-12-10T13:19:23.736672+00:00",
+            "timestamp_utc": "2026-12-10T15:46:13.787196+00:00",
             "verification": {
               "flows": {
-                "leaf1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=41.202s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=41.202s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=1,nw_src=10.18.1.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=17.869s, table=0, n_packets=40, n_bytes=3920, priority=100,ip,in_port=1,nw_src=10.18.2.0/24,nw_dst=10.18.3.0/24 actions=output:3\n cookie=0x1818, duration=41.201s, table=0, n_packets=56, n_bytes=5488, priority=100,ip,in_port=2,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.869s, table=0, n_packets=8, n_bytes=784, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=41.201s, table=0, n_packets=7, n_bytes=294, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=41.201s, table=0, n_packets=7, n_bytes=294, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=41.201s, table=0, n_packets=38, n_bytes=3824, priority=0 actions=drop\n",
-                "leaf2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=41.198s, table=0, n_packets=40, n_bytes=3920, priority=110,ip,in_port=1,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=41.198s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=41.197s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=41.197s, table=0, n_packets=40, n_bytes=3920, priority=110,ip,in_port=1,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=41.197s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=41.197s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=41.197s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=41.197s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=41.197s, table=0, n_packets=28, n_bytes=2744, priority=100,ip,in_port=3,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=41.196s, table=0, n_packets=28, n_bytes=2744, priority=100,ip,in_port=4,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.865s, table=0, n_packets=24, n_bytes=2352, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=17.865s, table=0, n_packets=24, n_bytes=2352, priority=100,ip,in_port=4,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=41.196s, table=0, n_packets=7, n_bytes=294, priority=100,arp,in_port=1 actions=output:3,output:4\n cookie=0x1818, duration=41.196s, table=0, n_packets=3, n_bytes=126, priority=100,arp,in_port=3 actions=output:1,output:4\n cookie=0x1818, duration=41.196s, table=0, n_packets=4, n_bytes=168, priority=100,arp,in_port=4 actions=output:1,output:3\n cookie=0x1818, duration=41.196s, table=0, n_packets=18, n_bytes=1452, priority=0 actions=drop\n",
-                "spine1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=41.192s, table=0, n_packets=80, n_bytes=7840, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=41.192s, table=0, n_packets=88, n_bytes=8624, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=41.192s, table=0, n_packets=7, n_bytes=294, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=41.191s, table=0, n_packets=7, n_bytes=294, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=41.191s, table=0, n_packets=14, n_bytes=1092, priority=0 actions=drop\n",
-                "spine2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=41.189s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=41.189s, table=0, n_packets=16, n_bytes=1568, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=41.189s, table=0, n_packets=15, n_bytes=1222, priority=0 actions=drop\n"
+                "leaf1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=41.447s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=41.447s, table=0, n_packets=48, n_bytes=4704, priority=100,ip,in_port=1,nw_src=10.18.1.0/24,nw_dst=10.18.3.0/24 actions=output:2\n cookie=0x1818, duration=17.804s, table=0, n_packets=40, n_bytes=3920, priority=100,ip,in_port=1,nw_src=10.18.2.0/24,nw_dst=10.18.3.0/24 actions=output:3\n cookie=0x1818, duration=41.447s, table=0, n_packets=56, n_bytes=5488, priority=100,ip,in_port=2,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.804s, table=0, n_packets=8, n_bytes=784, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:1\n cookie=0x1818, duration=41.447s, table=0, n_packets=5, n_bytes=210, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=41.446s, table=0, n_packets=5, n_bytes=210, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=41.444s, table=0, n_packets=34, n_bytes=3472, priority=0 actions=drop\n",
+                "leaf2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=41.432s, table=0, n_packets=40, n_bytes=3920, priority=110,ip,in_port=1,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=41.429s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=41.428s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.11 actions=output:3\n cookie=0x1818, duration=41.428s, table=0, n_packets=40, n_bytes=3920, priority=110,ip,in_port=1,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=41.428s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=2,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=41.428s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.12 actions=output:4\n cookie=0x1818, duration=41.428s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=3,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=41.427s, table=0, n_packets=0, n_bytes=0, priority=110,ip,in_port=4,nw_dst=10.18.3.1 actions=output:1\n cookie=0x1818, duration=41.427s, table=0, n_packets=28, n_bytes=2744, priority=100,ip,in_port=3,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=41.427s, table=0, n_packets=28, n_bytes=2744, priority=100,ip,in_port=4,nw_dst=10.18.1.0/24 actions=output:1\n cookie=0x1818, duration=17.796s, table=0, n_packets=24, n_bytes=2352, priority=100,ip,in_port=3,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=17.796s, table=0, n_packets=24, n_bytes=2352, priority=100,ip,in_port=4,nw_dst=10.18.2.0/24 actions=output:2\n cookie=0x1818, duration=41.427s, table=0, n_packets=5, n_bytes=210, priority=100,arp,in_port=1 actions=output:3,output:4\n cookie=0x1818, duration=41.426s, table=0, n_packets=3, n_bytes=126, priority=100,arp,in_port=3 actions=output:1,output:4\n cookie=0x1818, duration=41.426s, table=0, n_packets=2, n_bytes=84, priority=100,arp,in_port=4 actions=output:1,output:3\n cookie=0x1818, duration=41.426s, table=0, n_packets=16, n_bytes=1276, priority=0 actions=drop\n",
+                "spine1": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=41.413s, table=0, n_packets=80, n_bytes=7840, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=41.413s, table=0, n_packets=88, n_bytes=8624, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=41.412s, table=0, n_packets=5, n_bytes=210, priority=100,arp,in_port=1 actions=output:2\n cookie=0x1818, duration=41.412s, table=0, n_packets=5, n_bytes=210, priority=100,arp,in_port=2 actions=output:1\n cookie=0x1818, duration=41.411s, table=0, n_packets=14, n_bytes=1100, priority=0 actions=drop\n",
+                "spine2": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=41.392s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=41.392s, table=0, n_packets=16, n_bytes=1568, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=41.391s, table=0, n_packets=13, n_bytes=1050, priority=0 actions=drop\n"
               },
               "inventory_ok": true,
               "pings": [
@@ -1352,7 +1352,7 @@
                   "returncode": 1,
                   "source": "c1",
                   "stderr": "",
-                  "stdout": "PING 10.18.3.11 (10.18.3.11) 56(84) bytes of data.\nFrom 10.18.254.2 icmp_seq=1 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=2 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=3 Destination Host Unreachable\n\n--- 10.18.3.11 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 211ms\n\n",
+                  "stdout": "PING 10.18.3.11 (10.18.3.11) 56(84) bytes of data.\nFrom 10.18.254.2 icmp_seq=1 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=2 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=3 Destination Host Unreachable\n\n--- 10.18.3.11 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 220ms\n\n",
                   "success": false
                 },
                 {
@@ -1360,7 +1360,7 @@
                   "returncode": 1,
                   "source": "a1",
                   "stderr": "",
-                  "stdout": "PING 10.18.1.10 (10.18.1.10) 56(84) bytes of data.\n\n--- 10.18.1.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 209ms\n\n",
+                  "stdout": "PING 10.18.1.10 (10.18.1.10) 56(84) bytes of data.\n\n--- 10.18.1.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 221ms\n\n",
                   "success": false
                 },
                 {
@@ -1376,7 +1376,7 @@
                   "returncode": 1,
                   "source": "a2",
                   "stderr": "",
-                  "stdout": "PING 10.18.1.10 (10.18.1.10) 56(84) bytes of data.\n\n--- 10.18.1.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 215ms\n\n",
+                  "stdout": "PING 10.18.1.10 (10.18.1.10) 56(84) bytes of data.\n\n--- 10.18.1.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 205ms\n\n",
                   "success": false
                 },
                 {
@@ -1384,7 +1384,7 @@
                   "returncode": 1,
                   "source": "c2",
                   "stderr": "",
-                  "stdout": "PING 10.18.3.11 (10.18.3.11) 56(84) bytes of data.\nFrom 10.18.254.2 icmp_seq=1 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=2 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=3 Destination Host Unreachable\n\n--- 10.18.3.11 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 209ms\n\n",
+                  "stdout": "PING 10.18.3.11 (10.18.3.11) 56(84) bytes of data.\nFrom 10.18.254.2 icmp_seq=1 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=2 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=3 Destination Host Unreachable\n\n--- 10.18.3.11 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 210ms\n\n",
                   "success": false
                 },
                 {
@@ -1392,7 +1392,7 @@
                   "returncode": 1,
                   "source": "a1",
                   "stderr": "",
-                  "stdout": "PING 10.18.2.10 (10.18.2.10) 56(84) bytes of data.\n\n--- 10.18.2.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 219ms\n\n",
+                  "stdout": "PING 10.18.2.10 (10.18.2.10) 56(84) bytes of data.\n\n--- 10.18.2.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 213ms\n\n",
                   "success": false
                 },
                 {
@@ -1400,7 +1400,7 @@
                   "returncode": 1,
                   "source": "c2",
                   "stderr": "",
-                  "stdout": "PING 10.18.3.12 (10.18.3.12) 56(84) bytes of data.\nFrom 10.18.254.2 icmp_seq=1 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=2 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=3 Destination Host Unreachable\n\n--- 10.18.3.12 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 205ms\n\n",
+                  "stdout": "PING 10.18.3.12 (10.18.3.12) 56(84) bytes of data.\nFrom 10.18.254.2 icmp_seq=1 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=2 Destination Host Unreachable\nFrom 10.18.254.2 icmp_seq=3 Destination Host Unreachable\n\n--- 10.18.3.12 ping statistics ---\n3 packets transmitted, 0 received, +3 errors, 100% packet loss, time 214ms\n\n",
                   "success": false
                 },
                 {
@@ -1408,7 +1408,7 @@
                   "returncode": 1,
                   "source": "a2",
                   "stderr": "",
-                  "stdout": "PING 10.18.2.10 (10.18.2.10) 56(84) bytes of data.\n\n--- 10.18.2.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 220ms\n\n",
+                  "stdout": "PING 10.18.2.10 (10.18.2.10) 56(84) bytes of data.\n\n--- 10.18.2.10 ping statistics ---\n3 packets transmitted, 0 received, 100% packet loss, time 213ms\n\n",
                   "success": false
                 }
               ],
@@ -1450,44 +1450,44 @@
       "name": "/api/v1/network/stop-accepted",
       "passed": true,
       "details": {
-        "job_id": "435535d6a1fd4a33af9e3c203dfb8b67",
+        "job_id": "1d1238ba58554c70a3e11a9572e03aa0",
         "run_id": null,
-        "operation_id": "435535d6a1fd4a33af9e3c203dfb8b67",
+        "operation_id": "1d1238ba58554c70a3e11a9572e03aa0",
         "kind": "stop",
         "state": "queued",
         "payload": {
           "actor": "codex-vm-acceptance",
           "expected_network_config_hash": null,
-          "expected_session_id": "680e7d56eb563fd8"
+          "expected_session_id": "86ab91175e40fa2b"
         },
-        "digest": "d0b9a366083449ab884fc3df7733119496e0980ae0efca9c09daf1a6d5f6b263",
-        "created_utc": "2026-12-10T13:19:59.871438Z",
-        "updated_utc": "2026-12-10T13:19:59.871447Z",
+        "digest": "43dab6f52090094793514246538d0217d565086bd5db78fcce6f62385142b3a3",
+        "created_utc": "2026-12-10T15:46:51.085181Z",
+        "updated_utc": "2026-12-10T15:46:51.085214Z",
         "result": null,
         "error": null,
         "artifacts": [],
         "cleanup": null,
         "replayed": false,
-        "events_url": "/api/v1/events?run_id=435535d6a1fd4a33af9e3c203dfb8b67"
+        "events_url": "/api/v1/events?run_id=1d1238ba58554c70a3e11a9572e03aa0"
       }
     },
     {
       "name": "stop-owned-unknown-profile-with-null-hash",
       "passed": true,
       "details": {
-        "job_id": "435535d6a1fd4a33af9e3c203dfb8b67",
+        "job_id": "1d1238ba58554c70a3e11a9572e03aa0",
         "run_id": null,
-        "operation_id": "435535d6a1fd4a33af9e3c203dfb8b67",
+        "operation_id": "1d1238ba58554c70a3e11a9572e03aa0",
         "kind": "stop",
         "state": "succeeded",
         "payload": {
           "actor": "codex-vm-acceptance",
           "expected_network_config_hash": null,
-          "expected_session_id": "680e7d56eb563fd8"
+          "expected_session_id": "86ab91175e40fa2b"
         },
-        "digest": "d0b9a366083449ab884fc3df7733119496e0980ae0efca9c09daf1a6d5f6b263",
-        "created_utc": "2026-12-10T13:20:00.018022Z",
-        "updated_utc": "2026-12-10T13:20:00.874582Z",
+        "digest": "43dab6f52090094793514246538d0217d565086bd5db78fcce6f62385142b3a3",
+        "created_utc": "2026-12-10T15:46:51.400118Z",
+        "updated_utc": "2026-12-10T15:46:55.963489Z",
         "result": {
           "actor": "codex-vm-acceptance",
           "actor_identity": "declared_label_authenticated_by_service_token",
@@ -1552,7 +1552,7 @@
             },
             "available": true,
             "config_hash": null,
-            "created_utc": "2026-12-10T13:18:59.854245+00:00",
+            "created_utc": "2026-12-10T15:45:49.347099+00:00",
             "datapath_ok": false,
             "datapath_problems": [
               "profile is unknown"
@@ -1664,10 +1664,10 @@
               ]
             ],
             "ports": {
-              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:e2:94:69:f1:c8:ae\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:62:e9:5b:e6:69:9d\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:1a:1b:a9:6d:19:b7\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:72:07:0f:ad:67:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:ea:be:68:e0:c4:da\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:a6:c7:f5:3f:7b:67\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:92:93:83:4a:93:a3\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:3e:15:8f:66:07:44\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:f2:03:b2:1a:f4:4d\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:36:8e:1a:f7:ad:f0\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:0a:43:bb:a7:b1:c2\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:26:c8:21:f2:73:4f\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
-              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:02:b3:2a:77:54:a8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:82:70:b6:08:1a:e8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:c2:c2:1c:3a:86:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+              "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:3e:b0:54:de:81:ea\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:12:63:f4:aa:7b:66\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:fa:01:8b:31:af:50\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:f2:13:ad:7b:9b:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:42:43:6a:12:74:02\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:ce:de:e3:48:d5:83\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:da:ee:e0:cd:4e:fe\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:8e:64:6c:f8:73:cc\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:16:bf:a2:c9:06:4e\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:ae:27:70:6a:1e:61\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:26:73:e0:d2:6c:f8\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:7e:00:ab:ab:2e:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+              "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:c6:8f:23:6c:c2:77\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:fe:35:a1:60:c1:aa\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:7e:ba:01:9e:fe:41\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
             },
             "profile": null,
             "routes": {
@@ -1691,7 +1691,7 @@
                 "10.18.3.0/24 via 10.18.254.2"
               ]
             },
-            "session_id": "680e7d56eb563fd8",
+            "session_id": "86ab91175e40fa2b",
             "success": true,
             "switches": [
               "leaf1",

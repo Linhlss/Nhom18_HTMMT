@@ -132,7 +132,7 @@ PASS c2-a2_iperf3_cleanup_verified
 PASS c2-a2_iperf3_csv_ok
 PASS network_state_unchanged
 PASS summary_all_pairs_ok
-EVIDENCE /tmp/tmp97zg6eyp/20261210T134846790953Z-t
+EVIDENCE /tmp/tmp0dvl520d/20261210T154953372955Z-t
 .PASS testbed_running_profile_A_or_B
 PASS no_other_active_commands
 PASS c1-a1_ping_exit_0
@@ -145,7 +145,7 @@ PASS c1-a1_iperf3_cleanup_verified
 FAIL c1-a1_iperf3_csv_ok
 PASS network_state_unchanged
 FAIL summary_all_pairs_ok
-EVIDENCE /tmp/tmpfqn2z7j8/20261210T134846832732Z-t
+EVIDENCE /tmp/tmp7im89n98/20261210T154953404061Z-t
 .PASS testbed_running_profile_A_or_B
 PASS no_other_active_commands
 PASS c1-a1_ping_exit_0
@@ -153,7 +153,7 @@ PASS c1-a1_ping_csv_ok
 FAIL c1-a1_ping_no_loss
 PASS network_state_unchanged
 PASS summary_all_pairs_ok
-EVIDENCE /tmp/tmpplp9i9o9/20261210T134846846761Z-t
+EVIDENCE /tmp/tmpf0qcm0u2/20261210T154953436538Z-t
 .PASS testbed_running_profile_A_or_B
 PASS no_other_active_commands
 PASS c1-a1_ping_exit_0
@@ -161,17 +161,17 @@ PASS c1-a1_ping_csv_ok
 PASS c1-a1_ping_no_loss
 PASS network_state_unchanged
 PASS summary_all_pairs_ok
-EVIDENCE /tmp/tmpsufjncno/20261210T134846860198Z-t
+EVIDENCE /tmp/tmphds7c9ae/20261210T154953456986Z-t
 .FAIL RuntimeError: đang có lệnh workload khác; baseline idle cần testbed rảnh
 PASS testbed_running_profile_A_or_B
 FAIL no_other_active_commands
-EVIDENCE /tmp/tmpdeybzkvp/20261210T134846873518Z-t
+EVIDENCE /tmp/tmphge7gtc5/20261210T154953475517Z-t
 FAIL RuntimeError: cần testbed đang chạy ở profile A hoặc B (nhận None)
 FAIL testbed_running_profile_A_or_B
-EVIDENCE /tmp/tmpdeybzkvp/20261210T134846874185Z-t2
-...............................................................................................................................................
+EVIDENCE /tmp/tmphge7gtc5/20261210T154953476367Z-t2
+...........................................................................................................................................................
 ----------------------------------------------------------------------
-Ran 173 tests in 17.485s
+Ran 185 tests in 17.550s
 
 OK
 {"success": false, "error": "ParseError: iperf3 reported error: unable to connect to server"}

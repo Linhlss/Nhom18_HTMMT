@@ -1,0 +1,296 @@
+{
+ "data": [
+  {
+   "assessment": "suspected_bottleneck",
+   "code": "high_link_utilization",
+   "direction": "rx",
+   "dropped_pkts": 0,
+   "end_mono_ns": 1241811003923,
+   "end_utc": "2026-12-10T15:58:49.032285+00:00",
+   "first_window_index": 3,
+   "last_window_index": 5,
+   "link_name": "leaf1-spine1",
+   "raw_reference": {
+    "counters": "000b80a1e7424bc09ab2f5261628141b/kernel-counters.json",
+    "requests": "000b80a1e7424bc09ab2f5261628141b/requests.csv",
+    "run_id": "000b80a1e7424bc09ab2f5261628141b",
+    "server_logs": [
+     "000b80a1e7424bc09ab2f5261628141b/server-events-a1.jsonl",
+     "000b80a1e7424bc09ab2f5261628141b/server-events-a2.jsonl"
+    ]
+   },
+   "run_totals": {
+    "app_response_mean_ms": 294.3268,
+    "app_response_p95_ms": 905.949103,
+    "failed_samples": 0,
+    "goodput_s2c_mbps": 20.97152,
+    "offered_s2c_mbps": 20.97152,
+    "scope": "whole measurement window"
+   },
+   "signals": [
+    {
+     "criterion": ">= 2 x reference",
+     "name": "transfer_time_p50",
+     "reason": null,
+     "reference": 23.859,
+     "reference_run_id": "0765f645e99049e788c02d5f1c3d33a4",
+     "samples": 107,
+     "state": "met",
+     "unit": "ms",
+     "value": 544.958323
+    },
+    {
+     "criterion": "< 0.9 x offered load and more than one burst short",
+     "name": "goodput",
+     "reason": null,
+     "reference": 21.21783129672205,
+     "samples": 120,
+     "state": "not_met",
+     "unit": "Mbps",
+     "value": 22.809168643976204
+    }
+   ],
+   "start_mono_ns": 1238845830003,
+   "start_utc": "2026-12-10T15:58:46.101015+00:00",
+   "threshold_pct": 80,
+   "title": "Nghi nghẽn tại leaf1-spine1 (máy chủ → client)",
+   "utilization_pct": 92.76678135127771,
+   "utilization_peak_pct": 97.79750269231617,
+   "windows": 3,
+   "windows_required": 3
+  },
+  {
+   "assessment": "suspected_bottleneck",
+   "code": "high_link_utilization",
+   "direction": "rx",
+   "dropped_pkts": 0,
+   "end_mono_ns": 1255811360998,
+   "end_utc": "2026-12-10T15:59:03.033242+00:00",
+   "first_window_index": 7,
+   "last_window_index": 19,
+   "link_name": "leaf1-spine1",
+   "raw_reference": {
+    "counters": "000b80a1e7424bc09ab2f5261628141b/kernel-counters.json",
+    "requests": "000b80a1e7424bc09ab2f5261628141b/requests.csv",
+    "run_id": "000b80a1e7424bc09ab2f5261628141b",
+    "server_logs": [
+     "000b80a1e7424bc09ab2f5261628141b/server-events-a1.jsonl",
+     "000b80a1e7424bc09ab2f5261628141b/server-events-a2.jsonl"
+    ]
+   },
+   "run_totals": {
+    "app_response_mean_ms": 294.3268,
+    "app_response_p95_ms": 905.949103,
+    "failed_samples": 0,
+    "goodput_s2c_mbps": 20.97152,
+    "offered_s2c_mbps": 20.97152,
+    "scope": "whole measurement window"
+   },
+   "signals": [
+    {
+     "criterion": ">= 2 x reference",
+     "name": "transfer_time_p50",
+     "reason": null,
+     "reference": 23.859,
+     "reference_run_id": "0765f645e99049e788c02d5f1c3d33a4",
+     "samples": 520,
+     "state": "met",
+     "unit": "ms",
+     "value": 169.462644
+    },
+    {
+     "criterion": "< 0.9 x offered load and more than one burst short",
+     "name": "goodput",
+     "reason": null,
+     "reference": 21.001187608768344,
+     "samples": 520,
+     "state": "not_met",
+     "unit": "Mbps",
+     "value": 21.687764895978077
+    }
+   ],
+   "start_mono_ns": 1242829725622,
+   "start_utc": "2026-12-10T15:58:50.069306+00:00",
+   "threshold_pct": 80,
+   "title": "Nghi nghẽn tại leaf1-spine1 (máy chủ → client)",
+   "utilization_pct": 88.45194997175412,
+   "utilization_peak_pct": 97.2817251641592,
+   "windows": 13,
+   "windows_required": 3
+  },
+  {
+   "assessment": "suspected_bottleneck",
+   "code": "high_link_utilization",
+   "direction": "rx",
+   "dropped_pkts": 15,
+   "end_mono_ns": 1241811003923,
+   "end_utc": "2026-12-10T15:58:49.032285+00:00",
+   "first_window_index": 3,
+   "last_window_index": 5,
+   "link_name": "spine1-leaf2",
+   "raw_reference": {
+    "counters": "000b80a1e7424bc09ab2f5261628141b/kernel-counters.json",
+    "requests": "000b80a1e7424bc09ab2f5261628141b/requests.csv",
+    "run_id": "000b80a1e7424bc09ab2f5261628141b",
+    "server_logs": [
+     "000b80a1e7424bc09ab2f5261628141b/server-events-a1.jsonl",
+     "000b80a1e7424bc09ab2f5261628141b/server-events-a2.jsonl"
+    ]
+   },
+   "run_totals": {
+    "app_response_mean_ms": 294.3268,
+    "app_response_p95_ms": 905.949103,
+    "failed_samples": 0,
+    "goodput_s2c_mbps": 20.97152,
+    "offered_s2c_mbps": 20.97152,
+    "scope": "whole measurement window"
+   },
+   "signals": [
+    {
+     "criterion": ">= 2 x reference",
+     "name": "transfer_time_p50",
+     "reason": null,
+     "reference": 23.859,
+     "reference_run_id": "0765f645e99049e788c02d5f1c3d33a4",
+     "samples": 107,
+     "state": "met",
+     "unit": "ms",
+     "value": 544.958323
+    },
+    {
+     "criterion": "< 0.9 x offered load and more than one burst short",
+     "name": "goodput",
+     "reason": null,
+     "reference": 21.21783129672205,
+     "samples": 120,
+     "state": "not_met",
+     "unit": "Mbps",
+     "value": 22.809168643976204
+    }
+   ],
+   "start_mono_ns": 1238845830003,
+   "start_utc": "2026-12-10T15:58:46.101015+00:00",
+   "threshold_pct": 80,
+   "title": "Nghi nghẽn tại spine1-leaf2 (máy chủ → client)",
+   "utilization_pct": 92.88060531326971,
+   "utilization_peak_pct": 97.89456682865737,
+   "windows": 3,
+   "windows_required": 3
+  },
+  {
+   "assessment": "suspected_bottleneck",
+   "code": "high_link_utilization",
+   "direction": "rx",
+   "dropped_pkts": 75,
+   "end_mono_ns": 1255811360998,
+   "end_utc": "2026-12-10T15:59:03.033242+00:00",
+   "first_window_index": 7,
+   "last_window_index": 19,
+   "link_name": "spine1-leaf2",
+   "raw_reference": {
+    "counters": "000b80a1e7424bc09ab2f5261628141b/kernel-counters.json",
+    "requests": "000b80a1e7424bc09ab2f5261628141b/requests.csv",
+    "run_id": "000b80a1e7424bc09ab2f5261628141b",
+    "server_logs": [
+     "000b80a1e7424bc09ab2f5261628141b/server-events-a1.jsonl",
+     "000b80a1e7424bc09ab2f5261628141b/server-events-a2.jsonl"
+    ]
+   },
+   "run_totals": {
+    "app_response_mean_ms": 294.3268,
+    "app_response_p95_ms": 905.949103,
+    "failed_samples": 0,
+    "goodput_s2c_mbps": 20.97152,
+    "offered_s2c_mbps": 20.97152,
+    "scope": "whole measurement window"
+   },
+   "signals": [
+    {
+     "criterion": ">= 2 x reference",
+     "name": "transfer_time_p50",
+     "reason": null,
+     "reference": 23.859,
+     "reference_run_id": "0765f645e99049e788c02d5f1c3d33a4",
+     "samples": 520,
+     "state": "met",
+     "unit": "ms",
+     "value": 169.462644
+    },
+    {
+     "criterion": "< 0.9 x offered load and more than one burst short",
+     "name": "goodput",
+     "reason": null,
+     "reference": 21.001187608768344,
+     "samples": 520,
+     "state": "not_met",
+     "unit": "Mbps",
+     "value": 21.687764895978077
+    }
+   ],
+   "start_mono_ns": 1242829725622,
+   "start_utc": "2026-12-10T15:58:50.069306+00:00",
+   "threshold_pct": 80,
+   "title": "Nghi nghẽn tại spine1-leaf2 (máy chủ → client)",
+   "utilization_pct": 88.43013843996005,
+   "utilization_peak_pct": 97.26969669385366,
+   "windows": 13,
+   "windows_required": 3
+  }
+ ],
+ "data_source": "real",
+ "method": "nhom18-link-monitor-v3",
+ "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+ "network_session_id": "45ba44ea5aa1a631",
+ "profile": "A",
+ "raw_source": [
+  {
+   "relative_path": "000b80a1e7424bc09ab2f5261628141b/kernel-counters.json",
+   "sha256": "2d01df248d93ae3a568e7572fd24e47639bf3bb992249d390ed32cae55ec73c2"
+  },
+  {
+   "relative_path": "000b80a1e7424bc09ab2f5261628141b/requests.csv",
+   "sha256": "47063e567e135a0d7b70096b3995c98c3aa85054e6c5a4f4bb7cff9e158e0b49"
+  },
+  {
+   "relative_path": "000b80a1e7424bc09ab2f5261628141b/runner-summary.json",
+   "sha256": "99076f77ed1b44d121a2b92905e460a9a49f3c3e7a77a3c2ac5122530401193a"
+  },
+  {
+   "relative_path": "000b80a1e7424bc09ab2f5261628141b/server-events-a1.jsonl",
+   "sha256": "3505b740bb90b99795919241071efa65649c9ce2fc69ae84dfba3755ee2c0fa5"
+  },
+  {
+   "relative_path": "000b80a1e7424bc09ab2f5261628141b/server-events-a2.jsonl",
+   "sha256": "13c3402ac7ca1cb26641eb36ebb64c24006dec14e43b7ace240336a07dace299"
+  }
+ ],
+ "run_id": "000b80a1e7424bc09ab2f5261628141b",
+ "sample_count": 190,
+ "schema_version": 1,
+ "units": {
+  "drops": "packets",
+  "latency": "ms",
+  "throughput": "Mbps",
+  "utilization": "%",
+  "window": "s"
+ },
+ "validity": {
+  "all_requests_ok": true,
+  "complete_link_coverage": true,
+  "load_sustained": true,
+  "paths_verified": true,
+  "shaping_verified": true
+ },
+ "windows": {
+  "end_utc": "2026-12-10T15:59:04.255029Z",
+  "expected_window_s": 20,
+  "measurement_end_mono_ns": 1256809321803,
+  "measurement_start_mono_ns": 1236809321803,
+  "measurement_window_complete": true,
+  "start_utc": "2026-12-10T15:58:33.286021Z",
+  "t0_mono_ns": 1226809321803
+ },
+ "workload_config_hash": "43a0ebd6413659162aa2dabea707aca8e6b17859f069fa7517918ffcbca82daa",
+ "data_status": "ready",
+ "provider_sha256": "a3bd224c2433f64831fd18acfeabb46032a8f5e29ffc0d12a5db376fdd6036c7"
+}

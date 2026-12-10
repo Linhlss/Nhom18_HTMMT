@@ -1,0 +1,59 @@
+{
+ "data": [],
+ "data_source": "real",
+ "method": "nhom18-link-monitor-v3",
+ "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+ "network_session_id": "45ba44ea5aa1a631",
+ "profile": "A",
+ "raw_source": [
+  {
+   "relative_path": "f7e95fc281a74cf890d9c8a31d54dffb/kernel-counters.json",
+   "sha256": "d7e1e451ef454cf967f717299e42d730b521aabfb4dde754d9df188665b26d54"
+  },
+  {
+   "relative_path": "f7e95fc281a74cf890d9c8a31d54dffb/requests.csv",
+   "sha256": "3b340941f17d9d75c39e753e3b40802a43f99467f21c324217f3df38c8056c07"
+  },
+  {
+   "relative_path": "f7e95fc281a74cf890d9c8a31d54dffb/runner-summary.json",
+   "sha256": "4f2888fc4203ef9645a02998b0426c25a4ee9d8dcb524bb6c251f431b3b376b1"
+  },
+  {
+   "relative_path": "f7e95fc281a74cf890d9c8a31d54dffb/server-events-a1.jsonl",
+   "sha256": "409643a183c3621da194a3c949f606377b44434b139433530ec475adf7448979"
+  },
+  {
+   "relative_path": "f7e95fc281a74cf890d9c8a31d54dffb/server-events-a2.jsonl",
+   "sha256": "09873f6efbf57957f33dff51b7e774428ca21b0fbddc32baea1d3e3421f0991f"
+  }
+ ],
+ "run_id": "f7e95fc281a74cf890d9c8a31d54dffb",
+ "sample_count": 190,
+ "schema_version": 1,
+ "units": {
+  "drops": "packets",
+  "latency": "ms",
+  "throughput": "Mbps",
+  "utilization": "%",
+  "window": "s"
+ },
+ "validity": {
+  "all_requests_ok": true,
+  "complete_link_coverage": true,
+  "load_sustained": true,
+  "paths_verified": true,
+  "shaping_verified": true
+ },
+ "windows": {
+  "end_utc": "2026-12-10T15:58:31.697317Z",
+  "expected_window_s": 20,
+  "measurement_end_mono_ns": 1224314159308,
+  "measurement_start_mono_ns": 1204314159308,
+  "measurement_window_complete": true,
+  "start_utc": "2026-12-10T15:58:00.745219Z",
+  "t0_mono_ns": 1194314159308
+ },
+ "workload_config_hash": "fed211a5d0ff3386dcf2522ebb66a7ce30647f8ed9942aadfb7d010c538fc6e0",
+ "data_status": "ready",
+ "provider_sha256": "1a0d471d25ceddf24847a7e3492e385a1a364a90ad54721db186c21efc03b7a0"
+}

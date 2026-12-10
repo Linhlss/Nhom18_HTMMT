@@ -467,3 +467,23 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 - Codex đối chiếu PR #21 tại `81eac4f`. Trên macOS, chạy 173 bài Python, 5 bài concurrency và 20 bài frontend, exit 0. Kiểm tra checksum của 916 tệp raw, tái tạo tám tệp bảng/tóm tắt khớp bản đã công bố và xác nhận 24 lượt hợp lệ, 12 cặp Compare đạt.
 - Đọc VM qua SSH và đối chiếu manifest với gói GitHub. SHA-256 trùng khớp. Bản đo chính thức là `43d78dc`. VM đang cài `41f9919`, API ready HTTP 200.
 - Phạm vi chạy thử, tiêu chí nhận minh chứng và run ID chính thức cho demo được ghi ở [bản giao sáu mục](claude-qa-closeout.md), commit `a484b54`. Claude còn thực hiện sáu mục đã giao. TV4 kiểm chứng độc lập trước khi TV1 duyệt merge.
+
+## 10/12/2026 — Sửa theo lần review thứ hai và làm sáu mục QA
+
+- TV1 yêu cầu Claude Code đọc kết quả Codex review lại bản `81eac4f` và làm tiếp. Claude Code gọi Codex CLI trên một bản clone riêng; Codex kết luận **REQUEST CHANGES** với hai BLOCKER, bốn MAJOR, một MINOR ([toàn văn](../evidence/qa/2026-12-10/codex-re-review-81eac4f.md)). Cả bảy đều đúng.
+
+| Phát hiện | Cách sửa | Commit |
+|---|---|---|
+| BLOCKER: kiểm tra bridge rồi xóa theo tên, có kẽ hở | Xóa theo UUID trong một giao dịch OVSDB, bị từ chối nếu bản ghi đã đổi | `e48cda7` |
+| BLOCKER: bảng kết quả tự ghép cặp lại theo nhãn | Đối chiếu nhãn với kế hoạch, bảng chỉ dùng cặp đã kiểm tra | `acdaaa4` |
+| MAJOR: `--resume` mất khóa và mất cặp đã đạt | Giữ khóa khi chưa rõ kết quả, kiểm tra phiên trước khi ghi | `acdaaa4` |
+| MAJOR: HTTP 503 làm đo lại lượt tốt | Chỉ đo lại khi Compare xác nhận cặp không tương thích | `acdaaa4` |
+| MAJOR: tín hiệu nghẽn sai chiều, sai cửa sổ | Luật v3: mỗi chiều dùng mốc gửi và nhận của chính nó | `caa86a6` |
+| MAJOR: gói rơi ở đầu bên kia không kiểm tra thời gian | Đối chiếu đồng hồ và `ifindex`, không rõ thì để trống | `caa86a6` |
+| MINOR: tài liệu QA kết luận quá dữ liệu | Sửa phần giới hạn | commit tài liệu này |
+
+- Sáu mục QA trong [claude-qa-closeout.md](claude-qa-closeout.md) đã làm trên VM; kết quả ở [qa-handoff.md](qa-handoff.md).
+- **Đã xác minh:** tái hiện hai kịch bản ghép sai của Codex trên dữ liệu thật: mã cũ exit 0, mã mới exit 2. Cố ý làm hỏng chín chỗ trong mã mới, test bắt được tám; chỗ còn lại là một điều kiện thừa. Trên VM: 185 test, tranh chấp bridge trên Open vSwitch thật, tắt đột ngột, ngắt và tiếp tục.
+- **Sai sót của AI đã sửa:** kịch bản demo ghi sai vị trí nút Bỏ qua và Apply, chỉ lộ ra khi chạy trên giao diện thật. Một lần gom minh chứng báo 5 test lỗi do gọi `sudo` lồng nhau; chạy lại bằng tài khoản thường thì đạt.
+- **Demo NetLab do Claude Code thao tác** theo yêu cầu của TV1, bằng một token thử tạo riêng rồi hủy. Đây không thay cho phần TV4 tự kiểm tra.
+- **Chưa làm:** Codex review bản sửa lần hai, TV4 nghiệm thu, chạy trên máy thành viên khác.

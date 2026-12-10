@@ -1,0 +1,10 @@
+2026-12-10T15:38:40Z
+21e213db-7894-49d9-8aaf-bd8e0b9a2b3c
+active
+active
+active
+bridges left: leaf1 leaf2 spine1 spine2
+net {'available': False, 'session_id': None, 'profile': None, 'active_commands': None, 'datapath_ok': None, 'datapath_problems': None}
+start succeeded null
+verify succeeded True pings 8
+net {'available': True, 'session_id': 'b13ebc91f0b57baf', 'profile': 'A', 'active_commands': 0, 'datapath_ok': True, 'datapath_problems': []}

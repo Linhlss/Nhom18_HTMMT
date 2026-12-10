@@ -1,6 +1,6 @@
 # Gói kỹ thuật bàn giao TV4 — 10/12/2026
 
-Trạng thái: **đã đo xong, chờ Codex re-review và TV4 nghiệm thu.** Không mục nào ở đây tự coi là đã nghiệm thu.
+Trạng thái: **đã đo xong, chờ Codex review lại và TV4 nghiệm thu.** Không mục nào ở đây tự coi là đã nghiệm thu.
 
 ## Kết quả chính thức
 
@@ -8,11 +8,13 @@ Trạng thái: **đã đo xong, chờ Codex re-review và TV4 nghiệm thu.** Kh
 |---|---|
 | Số liệu | [results/matrix-final/report.md](../results/matrix-final/report.md), kèm CSV và biểu đồ |
 | Quy mô | 24/24 lượt hợp lệ, 12/12 cặp Compare đạt, 26 lượt đã chạy |
-| Bản cài | commit `43d78dc8fdc3e740c1a44800c4c3077b9b35924b`, cài từ clone sạch |
+| Bản cài khi đo | commit `43d78dc8fdc3e740c1a44800c4c3077b9b35924b`, cài từ clone sạch |
 | Môi trường | Ubuntu 24.04 ARM64, kernel 6.8.0-155, VM của TV1 |
 | Phiên mạng / lần khởi động | `1b8ab5aaa034dc8c` / `2f9d52ab-8968-4e36-ae84-ab63ac4a730f` |
 | Thời gian | 10/12/2026, 13:26–13:47 UTC |
-| Dữ liệu gốc | [nhom18-matrix-final.tgz](../results/raw/nhom18-matrix-final.tgz), SHA-256 cạnh tệp |
+| Dữ liệu gốc | [nhom18-matrix-final.tgz](../results/raw/nhom18-matrix-final.tgz), 916 tệp, [SHA-256](../results/raw/nhom18-matrix-final.tgz.sha256) |
+
+Số liệu thuộc về bản `43d78dc`. Các sửa đổi sau đó không đổi bảng hiệu năng nào. Riêng cảnh báo được tính lại từ dữ liệu gốc bằng luật v3, và ra cùng 12 đoạn cảnh báo.
 
 Dựng lại toàn bộ bảng và biểu đồ:
 
@@ -24,7 +26,7 @@ tar xzf results/raw/nhom18-matrix-final.tgz -C results/raw
 python3 analysis/summarize_matrix.py results/raw/nhom18-matrix-final --out /tmp/nhom18-kiem-tra
 ```
 
-Lệnh thứ hai tự tính lại P95 từ từng yêu cầu, đối chiếu checksum và kiểm tra lại 12 cặp. Biểu đồ cần Matplotlib.
+Lệnh thứ hai tính lại P95 từ từng yêu cầu, tính lại cảnh báo từ bộ đếm, đối chiếu checksum và kiểm tra 12 cặp. Biểu đồ cần Matplotlib.
 
 ## Kết luận kỹ thuật
 
@@ -41,44 +43,80 @@ Lệnh thứ hai tự tính lại P95 từ từng yêu cầu, đối chiếu che
 | 4 | giảm 47% | giảm 44% | không đổi |
 | 8 | giảm 48% | giảm 52% | không đổi |
 
-Ở 2, 4 và 8 luồng, cả ba lần lặp cùng chiều và vượt nhiễu đo. **B không cải thiện khi chỉ có 1 luồng**, vì luồng đó vẫn đi Spine 1.
+Ở 2, 4 và 8 luồng, cả ba lần lặp cùng chiều, và mức giảm lớn hơn chênh lệch lớn nhất quan sát được giữa A và B ở 1 luồng (10,8%). **B không cải thiện khi chỉ có 1 luồng**, vì luồng đó vẫn đi Spine 1.
 
 ## Giới hạn phải ghi trong báo cáo
 
-- Ngưỡng phát hiện được chọn trên chính testbed này với cùng kiểu tải. RQ2 cho thấy luật nhất quán, **chưa phải kiểm chứng độc lập**.
+- Ngưỡng phát hiện được chọn trên chính testbed này với cùng kiểu tải. Luật v3 còn được sửa sau khi đã có số liệu. RQ2 cho thấy luật nhất quán, **chưa phải kiểm chứng độc lập**.
 - P95 của A ở 8 luồng tăng dần qua ba lần lặp: 185, 207, 232 ms. Chỉ có ba lần nên chưa biết là ngẫu nhiên hay do máy chậm dần.
-- VM thỉnh thoảng bị khựng. Hai lượt bị loại và đo lại, mỗi profile một lượt. Lượt A bị loại có P95 299 ms, cao hơn các lượt được giữ, nên lợi ích của B nếu lệch thì lệch về phía thấp.
+- Hai lượt bị loại rồi đo lại. **Chưa xác định được nguyên nhân gốc**, và không đủ dữ liệu để nói việc loại làm kết quả lệch về phía nào:
+
+| Lượt | Job | Lý do ghi trong manifest | Quan sát kèm theo |
+|---|---|---|---|
+| `r3-A-f8` lần 1 | `e4ba6f6dd6604882a36089be6fd6d81e` | Không có số đo liên kết, lỗi `EAGAIN` | gửi trễ tối đa 114 ms, P95 299 ms |
+| `r3-B-f8` lần 1 | `c410632a972c4b95876de11ac2df1e0d` | Gửi trễ 157,9 ms, ngưỡng 100 ms | đồng hồ độc lập trễ tới 178 ms |
+
 - Mọi luồng gửi cùng lúc theo lịch cố định, nên mỗi đợt là trường hợp dồn tải nặng.
 - Một VM, một kiểu tải, tối đa 21 Mbit/s. Không suy rộng ra thiết bị thật.
+
+## Sáu mục Codex giao
+
+Yêu cầu gốc: [claude-qa-closeout.md](claude-qa-closeout.md). Bản cài khi thử: `acdaaa480c8d15b12afa072375feb86e49c5ac6b`, phiên `45ba44ea5aa1a631`.
+
+| Mục | Kết quả | Minh chứng |
+|---|---|---|
+| 7. Ngắt và tiếp tục | Ngắt khi job `a703c3be…` đang chạy (exit 130). `--resume` thu đúng job đó một lần, giữ lượt đã xong, hoàn tất 4 ô và 2 cặp (exit 0) | [report](../evidence/qa/2026-12-10/closeout/qa07/report.json), [manifest trước](../evidence/qa/2026-12-10/closeout/qa07/manifest-before.json), [sau](../evidence/qa/2026-12-10/closeout/qa07/manifest-after.json), [lệnh](../evidence/qa/2026-12-10/closeout/qa07.py) |
+| 13. Thiếu dữ liệu | Tải 85–88% nhưng cỡ gói chưa có mức tham chiếu: cảnh báo `insufficient_data`, không đề xuất B. Lượt `f7e95fc2…` | [report](../evidence/qa/2026-12-10/closeout/qa13-24/report.json), mục `insufficient_data` |
+| 13. Spine 2 hết dư địa | Spine 1 nghi nghẽn (88–93%), `leaf1-spine2` chạm 64% nên **không** đề xuất B. Lượt `000b80a1…` | cùng tệp, mục `spine2_busy`; [lệnh](../evidence/qa/2026-12-10/closeout/qa13_24.py) |
+| 20. Demo NetLab | Đủ vòng trên giao diện: A `a194f7af…` → cảnh báo → Bỏ qua → Apply B → Verify 8/8 → B `67629970…` → Compare. P95 202,6 → 100,2 ms | [12 ảnh và mã thao tác](../evidence/qa/2026-12-10/closeout/netlab/) |
+| 23. Lý do loại lượt | Đã sửa ở phần giới hạn phía trên | [attempts.csv](../results/matrix-final/attempts.csv) |
+| 24. PCAP TCP/8000 | Bốn tệp, xem bảng dưới | [thư mục](../evidence/qa/2026-12-10/closeout/qa13-24/) |
+
+**Điều cần biết khi nghiệm thu:**
+
+- Ở ca Spine 2, profile A không đưa luồng nào qua Spine 2. Tải ở đó là **tải nền tạo riêng cho phép thử**: khung Ethernet 15 Mbit/s phát ra cổng `leaf1-eth3`, Spine 2 không chuyển tiếp khung nào. Bộ đếm và HTB là thật. Tải nền cũng làm lượt này chậm hơn bình thường, nên không dùng P95 của nó.
+- Demo NetLab do **Claude Code thao tác theo yêu cầu của TV1**, nhãn người thao tác ghi "TV1". Lần demo dùng token thử tạo riêng, đã hủy; token của nhóm không bị đụng tới. TV4 vẫn cần tự chạy lại.
+
+**PCAP TCP/8000.** Bắt ở cổng hướng về leaf1, network namespace `root`, cả hai chiều, bộ lọc `tcp port 8000`, 96 byte đầu mỗi gói, tối đa 2500 gói.
+
+| Profile, lượt | Cổng | Client thấy được | Gói | SHA-256 |
+|---|---|---|---:|---|
+| A `89dd804e…` | `spine1-eth1` | c1 và c2 | 2500 | `60b1220e…` |
+| A `89dd804e…` | `spine2-eth1` | không có | 0 | `e6e921a5…` |
+| B `de0dd8ca…` | `spine1-eth1` | chỉ c1 | 2500 | `902eb50e…` |
+| B `de0dd8ca…` | `spine2-eth1` | chỉ c2 | 2500 | `e6649036…` |
+
+12 PCAP ICMP trong `verify-network` là minh chứng đường đi; bốn PCAP trên là minh chứng của chính tải ứng dụng.
 
 ## Đối chiếu rubric
 
 | Mã | Minh chứng | Còn lại |
 |---|---|---|
-| E01, E02 | [verify-network](../evidence/qa/2026-12-10/verify-network/result.json): 10 node, HTB 20 đầu, ping, PCAP và bộ đếm cho A/B ba lượt | TV4 kiểm tra |
+| E01, E02 | [verify-network](../evidence/qa/2026-12-10/verify-network/): 10 node, HTB 20 đầu, ping, PCAP và bộ đếm cho A/B ba lượt; PCAP TCP ở trên | TV4 kiểm tra |
 | E03 | [summary.csv](../results/matrix-final/summary.csv), log yêu cầu trong gói dữ liệu gốc | TV4 kiểm tra |
 | E04 | [metrics-spec.md](metrics-spec.md), [idle-ping.csv](../results/matrix-final/idle-ping.csv), bộ đếm trong gói dữ liệu gốc | TV1 kiểm tra |
-| E05, E06 | [thresholds.md](thresholds.md), [test_detect.py](../tests/test_detect.py), [alerts.csv](../results/matrix-final/alerts.csv) | TV3 xác nhận luật, TV4 kiểm tra |
-| E07 | [operator-cycle.json](../evidence/qa/2026-12-10/operator-cycle.json), [edge](../evidence/qa/2026-12-10/edge/report.json), [rollback](../evidence/qa/2026-12-10/rollback/report.json) | TV4 kiểm tra |
+| E05, E06 | [thresholds.md](thresholds.md), [test_detect.py](../tests/test_detect.py), [alerts.csv](../results/matrix-final/alerts.csv), mục 13 ở trên | TV3 xác nhận luật v3, TV4 kiểm tra |
+| E07 | [operator-cycle.json](../evidence/qa/2026-12-10/operator-cycle.json), [edge](../evidence/qa/2026-12-10/edge/report.json), [rollback](../evidence/qa/2026-12-10/rollback/report.json), mục 20 ở trên | TV4 kiểm tra |
 | E08 | [report.md](../results/matrix-final/report.md), [pairs.csv](../results/matrix-final/pairs.csv) | TV1 kiểm tra |
 | E09 | Cài từ clone sạch trên VM TV1 | **Thành viên khác phải chạy trên máy mình** |
 | E10 | Bảng, biểu đồ và [nhật ký AI](ai-prompts-verification-log.md) | TV4 viết báo cáo |
 
-## Lệnh đã chạy
+## Lệnh đã chạy trên `acdaaa4`
 
-| Kiểm tra | Nơi chạy | Commit | Kết quả |
-|---|---|---|---|
-| `python -m unittest discover -s tests` | macOS và Ubuntu VM | `41f9919` | 173 đạt, exit 0 |
-| `python workload/test_concurrency.py` | macOS và Ubuntu VM | `0d2990a` | 5 đạt, exit 0 |
-| `node --test tests/test_ui*.js` | macOS | `0d2990a` | 20 đạt |
-| `scripts/verify-network.py` | Ubuntu VM | `43d78dc` | exit 0 |
-| `scripts/verify-web-edge-cases.py`, `verify-web-rollback.py` | Ubuntu VM | `23d31b3` | exit 0 |
-| Vòng vận hành đầy đủ qua API | Ubuntu VM | `41f9919` | 13/13 bước đạt |
-| Tắt VM đột ngột, dọn bridge có dấu, giữ bridge lạ | Ubuntu VM | `0d2990a` | [log](../evidence/qa/2026-12-10/log-reset.txt), [log](../evidence/qa/2026-12-10/log-bridge.txt) |
+| Kiểm tra | Nơi chạy | Kết quả |
+|---|---|---|
+| `python -m unittest discover -s tests` | macOS và [Ubuntu VM](../evidence/qa/2026-12-10/unittest-ubuntu.log) | 185 đạt, exit 0 |
+| `python workload/test_concurrency.py` | macOS và Ubuntu VM | 5 đạt, exit 0 |
+| `node --test tests/test_ui*.js` | macOS | 20 đạt |
+| `scripts/verify-network.py` | Ubuntu VM | exit 0 |
+| `scripts/verify-web-edge-cases.py`, `verify-web-rollback.py` | Ubuntu VM | exit 0 |
+| Vòng vận hành đầy đủ qua API | Ubuntu VM | [exit 0](../evidence/qa/2026-12-10/log-demo.txt) |
+| Bridge bị thay ngay trước lúc xóa, trên Open vSwitch thật | Ubuntu VM | [5/5 ca](../evidence/qa/2026-12-10/log-bridge-race.txt) |
+| Tắt VM đột ngột rồi khởi động lại testbed | Ubuntu VM | [đạt, Verify 8/8](../evidence/qa/2026-12-10/log-reset3.txt) |
 
-Sau khi đo, mã chỉ đổi một chỗ: hàng chờ kết nối của `networkctl.py`. Thay đổi đó không ảnh hưởng số liệu.
+Codex review lại: [bản `81eac4f`, REQUEST CHANGES](../evidence/qa/2026-12-10/codex-re-review-81eac4f.md). Bảy phát hiện đã sửa, xem mô tả PR #21.
 
 ## Chưa xác minh
 
-- Giao diện NetLab nối với VM thật ở bản này. Cần một người nhập token và làm theo [kịch bản demo](demo-script.md).
 - Cài và chạy trên máy của thành viên khác.
+- TV4 tự thao tác NetLab theo [kịch bản demo](demo-script.md).

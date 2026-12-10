@@ -1,0 +1,12 @@
+2026-12-10T15:34:18Z
+System clock synchronized: yes
+before {'available': True, 'profile': 'B', 'session_id': '7ae3b102a1824e56', 'active_commands': 0}
+stop succeeded
+no testbed daemon
+acdaaa480c8d15b12afa072375feb86e49c5ac6b
+backup /var/tmp/nhom18-backup-20261210T153425Z
+{"backend_ready": {"status": "ready", "worker": {"schema_version": 1, "worker_id": "a1e8bb61f4574aaf949bb27d7657423c"}, "event_cursor": 1039}}
+RELEASE_SHA acdaaa480c8d15b12afa072375feb86e49c5ac6b /opt/nhom18/releases/20261210T153433Z-acdaaa480c8d-xFX4
+active
+active
+active

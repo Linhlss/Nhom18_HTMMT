@@ -1,0 +1,9 @@
+Nhận kết quả của lượt đang dở
+== Lần lặp 1, Profile A: chuyển, Verify và đo ping lúc rảnh
+[2/4] r1-A-f8: OK
+== Lần lặp 1, Profile B: chuyển, Verify và đo ping lúc rảnh
+[3/4] r1-B-f1: OK
+[4/4] r1-B-f8: KHÔNG ĐẠT - send_lag_ms reached 107, limit 100; cause not determined; an independent 20 ms timer was late by up to 53 ms
+[4/4] r1-B-f8: KHÔNG ĐẠT - send_lag_ms reached 279, limit 100; cause not determined; an independent 20 ms timer was late by up to 242 ms
+[4/4] r1-B-f8: OK
+XONG: 4/4 ô có lượt hợp lệ, 2/2 cặp Compare đạt, 7 lượt đã chạy. Kết quả ở /var/tmp/nhom18-qa07/matrix
