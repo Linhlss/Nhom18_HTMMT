@@ -5,7 +5,6 @@ import fcntl
 import json
 import os
 from pathlib import Path
-import re
 import signal
 import socket
 import socketserver
@@ -23,9 +22,14 @@ SOCKET = RUNTIME / 'network.sock'
 
 
 def failure_reason(log):
-    """The message of the last exception in a start log, so the operator sees why without opening the file."""
-    found = re.findall(r'^(?:[\w.]+\.)?\w*(?:Error|Exception): (.+)$', log, re.MULTILINE)
-    return found[-1].strip() if found else None
+    """The error which the network process wrote last, so the operator sees why without opening the file."""
+    for line in reversed(log.splitlines()):
+        try:
+            reason = json.loads(line)['error']
+        except (ValueError, KeyError, TypeError):
+            continue
+        return str(reason)
+    return None
 
 
 def request(payload, timeout=30):

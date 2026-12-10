@@ -110,8 +110,8 @@ class DeadBridgeTests(unittest.TestCase):
 
 class StartMessageTests(unittest.TestCase):
     def test_the_operator_sees_why_a_start_was_refused(self):
-        log = ('*** Error: Warning: sch_htb: quantum is big\nTraceback (most recent call last):\n  File "x.py", line 1\n'
-               'ValueError: first\n\nDuring handling:\nRuntimeError: Bridge spine2 already exists without the mark\n')
+        log = ('*** Error: Warning: sch_htb: quantum is big\n{"event": "dead_bridges_removed", "bridges": []}\n'
+               '{"success": false, "error": "Bridge spine2 already exists without the mark"}\n')
         self.assertEqual(networkctl.failure_reason(log), 'Bridge spine2 already exists without the mark')
         self.assertIsNone(networkctl.failure_reason('*** Error: Warning: sch_htb'))
 
