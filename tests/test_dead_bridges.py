@@ -1,5 +1,8 @@
 """Starting after an abrupt shutdown must clean only this project's dead bridges."""
+import socket
+import socketserver
 import subprocess
+import tempfile
 import unittest
 from unittest import mock
 
@@ -114,6 +117,23 @@ class StartMessageTests(unittest.TestCase):
                '{"success": false, "error": "Bridge spine2 already exists without the mark"}\n')
         self.assertEqual(networkctl.failure_reason(log), 'Bridge spine2 already exists without the mark')
         self.assertIsNone(networkctl.failure_reason('*** Error: Warning: sch_htb'))
+
+
+class ControlSocketTests(unittest.TestCase):
+    def test_a_burst_of_requests_waits_instead_of_failing(self):
+        with tempfile.TemporaryDirectory(dir='/tmp') as directory:
+            path = directory + '/s'
+            with networkctl.ControlServer(path, socketserver.StreamRequestHandler):  # bound, but not accepting yet
+                clients = []
+                try:
+                    for _ in range(40):
+                        client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+                        clients.append(client)
+                        client.settimeout(2)
+                        client.connect(path)
+                finally:
+                    for client in clients:
+                        client.close()
 
 
 class DatapathStatusTests(unittest.TestCase):

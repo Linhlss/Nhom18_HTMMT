@@ -70,6 +70,13 @@ def check_expected_state(network, data):
             raise RuntimeError('Network session/configuration changed before operation')
 
 
+class ControlServer(socketserver.ThreadingUnixStreamServer):
+    daemon_threads = True
+    # The collector asks for twenty interfaces at once. With the default queue of five, a busy VM
+    # refused some connections (EAGAIN) and the whole run lost its link telemetry.
+    request_queue_size = 64
+
+
 def serve(profile):
     from topology.runtime import Network
     RUNTIME.mkdir(mode=0o700, exist_ok=True)
@@ -123,16 +130,13 @@ def serve(profile):
                     result = {'success': False, 'error': str(error)}
                 self.wfile.write(json.dumps(result).encode() + b'\n')
 
-        class Server(socketserver.ThreadingUnixStreamServer):
-            daemon_threads = True
-
         def shutdown(signum, frame):
             if server is not None:
                 threading.Thread(target=server.shutdown, daemon=True).start()
 
         try:
             network.start(profile)
-            server = Server(str(SOCKET), Handler)
+            server = ControlServer(str(SOCKET), Handler)
             os.chmod(SOCKET, 0o600)
             for sig in (signal.SIGTERM, signal.SIGINT):
                 signal.signal(sig, shutdown)
