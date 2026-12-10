@@ -460,3 +460,10 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 - **Đã xác minh VM:** cài từ clone sạch, 173 test, verify-network, edge, rollback, tắt VM đột ngột và vòng vận hành. Đo 24/24 lượt, 12/12 cặp. Chi tiết và commit của từng phép thử: [qa-handoff.md](qa-handoff.md).
 - **Sai sót của AI đã sửa:** bản đầu của đoạn lấy lý do lỗi dùng sai định dạng log nên không hiện gì, chỉ lộ ra khi chạy thật trên VM.
 - **Chưa làm:** Codex re-review, TV4 nghiệm thu, chạy trên máy thành viên khác, thao tác NetLab với VM thật.
+
+## 10/12/2026 — Kiểm chứng lại trước khi giao sáu mục QA
+
+- Yêu cầu của TV1 là giao Claude Code các mục 7, 13, 20, 23, 24 và 25, kèm xác nhận phần kỹ thuật đã có minh chứng.
+- Codex đối chiếu PR #21 tại `81eac4f`. Trên macOS, chạy 173 bài Python, 5 bài concurrency và 20 bài frontend, exit 0. Kiểm tra checksum của 916 tệp raw, tái tạo tám tệp bảng/tóm tắt khớp bản đã công bố và xác nhận 24 lượt hợp lệ, 12 cặp Compare đạt.
+- Đọc VM qua SSH và đối chiếu manifest với gói GitHub. SHA-256 trùng khớp. Bản đo chính thức là `43d78dc`. VM đang cài `41f9919`, API ready HTTP 200.
+- Phạm vi chạy thử, tiêu chí nhận minh chứng và run ID chính thức cho demo được ghi ở [bản giao sáu mục](claude-qa-closeout.md), commit `a484b54`. Claude còn thực hiện sáu mục đã giao. TV4 kiểm chứng độc lập trước khi TV1 duyệt merge.
