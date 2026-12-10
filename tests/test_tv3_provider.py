@@ -60,6 +60,27 @@ class LinkMonitorTests(unittest.TestCase):
         self.assertEqual(link[1]['value_status'], 'counter_reset')
         self.assertIsNone(link[1]['rx_mbps'])
 
+    def test_far_end_drops_need_the_same_time_and_the_same_interface(self):
+        # Codex re-review of PR 21: drops read two seconds later, or across a recreated interface, were added.
+        second = 10**9
+        measured = {'measurement_start_mono_ns': 0, 'measurement_end_mono_ns': 9 * second}
+        rates = {f'{left}-eth{port}': rate for left, _, port, _, rate, *_ in LINKS}
+
+        def drops(late_ns=0, ifindex=1, read_ns=1000):
+            snapshots = [sample(i * second, 0) for i in (2, 3)]
+            for i, snapshot in enumerate(snapshots):
+                far = dict(counters(ifindex if i else 1, 0), qdisc_drops=55 * i)
+                snapshot['c1']['ports']['c1-eth0']['qdisc_drops'] = 0
+                snapshot['gw']['ports']['gw-eth0'] = far
+                snapshot['gw'].update(monotonic_ns=snapshot['gw']['monotonic_ns'] + late_ns, read_ns=read_ns)
+            return next(r for r in link_windows(snapshots, measured, rates) if r['link_name'] == 'c1-gw')['rx_dropped_pkts']
+
+        self.assertEqual(drops(), 55)
+        self.assertEqual(drops(late_ns=50_000_000), 55)
+        for broken in ({'late_ns': 2 * second}, {'late_ns': -2 * second}, {'ifindex': 2}, {'read_ns': 400_000_000}):
+            with self.subTest(broken=broken):
+                self.assertIsNone(drops(**broken))
+
     def test_shaping_requires_htb_and_correct_rate_on_both_ends(self):
         data = {}
         for left, right, lp, rp, rate, delay, queue in LINKS:
@@ -135,6 +156,10 @@ class OverloadedRunTests(unittest.TestCase):
                     row.update(recv_mono_ns=sent + second // 10, app_response_ms=100, server_proc_ms=5, server_service_ms=5,
                                network_residual_est_ms=95, residual_valid=1, req_bytes_sent=1024, resp_bytes_received=65536)
                 writer.writerow(row)
+        (directory / 'run-x/a1').mkdir()
+        (directory / 'run-x/a1/server-events.jsonl').write_text(''.join(
+            json.dumps({'event': 'request', 'req_id': seq, 'server_recv_mono_ns': seq * second // 12 + 1, 'server_send_mono_ns': seq * second // 12 + 5_000_000}) + '\n'
+            for seq in range(60)))
         (directory / 'summary.json').write_text('{}')
         (directory / 'workload-config.json').write_text(json.dumps({'workload': {
             'concurrency': 8, 'rate_rps_per_flow': 10.0, 'req_size_bytes': 1024, 'resp_size_bytes': 65536, 'service_delay_ms': 5.0}}))
@@ -156,10 +181,12 @@ class OverloadedRunTests(unittest.TestCase):
         self.assertEqual(found['leaf1-spine1']['dropped_pkts'], 15)  # queued by the far end, spine1-eth1
         self.assertEqual(found['spine1-leaf2']['dropped_pkts'], 0)
         signals = {s['name']: s['state'] for s in found['leaf1-spine1']['signals']}
-        self.assertEqual(signals, {'app_response_p50': 'met', 'goodput': 'met'})
+        self.assertEqual(signals, {'transfer_time_p50': 'met', 'goodput': 'met'})
         totals = found['leaf1-spine1']['run_totals']
         self.assertEqual((totals['scope'], totals['failed_samples']), ('whole measurement window', 40))
         self.assertEqual(found['leaf1-spine1']['raw_reference']['counters'], 'r/kernel-counters.json')
+        self.assertEqual(found['leaf1-spine1']['raw_reference']['server_logs'], ['r/server-events-a1.jsonl'])
+        self.assertIn('r/server-events-a1.jsonl', [item['relative_path'] for item in data['alerts']['raw_source']])
         advice = data['recommendations']['data']
         self.assertEqual([item['suggested_profile'] for item in advice], ['B'])
         self.assertIs(advice[0]['load_sustained'], False)

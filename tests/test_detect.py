@@ -1,12 +1,15 @@
-"""Rule nhom18-link-monitor-v2. All rows and requests here are synthetic."""
+"""Rule nhom18-link-monitor-v3. All rows and requests here are synthetic."""
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
-from measurement.detect import (ALTERNATE, CONSECUTIVE, INSUFFICIENT, LINK_NAMES, RESPONSE_RATIO, SUSPECTED, UNCONFIRMED,
-                                Requests, assess, response_reference)
+from measurement.detect import (ALTERNATE, CONSECUTIVE, INSUFFICIENT, LINK_NAMES, SUSPECTED, TRANSFER_RATIO, UNCONFIRMED,
+                                Requests, assess, response_reference, server_times)
 
 WORKLOAD = {'req_size_bytes': 1024, 'resp_size_bytes': 65536, 'service_delay_ms': 5.0}
-REFERENCE = response_reference(WORKLOAD)['app_response_p50_ms']
-SLOW, FAST = REFERENCE * (RESPONSE_RATIO + 1), REFERENCE
+REFERENCE = {d: response_reference(WORKLOAD)[f'{d}_transfer_p50_ms'] for d in ('tx', 'rx')}
+SLOW, FAST = TRANSFER_RATIO + 1, 1  # times the reference
 PATHS = {'A': {'c1': {'spine': 'spine1'}, 'c2': {'spine': 'spine1'}}, 'B': {'c1': {'spine': 'spine1'}, 'c2': {'spine': 'spine2'}}}
 SECOND = 10**9
 
@@ -27,19 +30,24 @@ def link_rows(levels, windows=10):
     return rows
 
 
-def requests(response_ms, profile='A', flows=8, rate=5, seconds=12, lost=0.0, workload=WORKLOAD):
-    """response_ms: number, or a function of the client."""
+def requests(rx, profile='A', flows=8, rate=5, seconds=12, lost=0.0, workload=WORKLOAD, tx=FAST, server_log=True):
+    """rx, tx: transfer time of each response and request as a multiple of the reference, or a function of the client."""
+    value = lambda ratio, client, direction: int((ratio(client) if callable(ratio) else ratio) * REFERENCE[direction] * 1e6)  # noqa: E731
+    served = {}
     rows = []
     for flow in range(flows):
         client = 'c1' if flow % 2 == 0 else 'c2'
         for k in range(seconds * rate):
             scheduled = int(k * SECOND / rate)
-            value = response_ms(client) if callable(response_ms) else response_ms
+            reached = scheduled + value(tx, client, 'tx')
+            answered = reached + 5_000_000
             ok = (k % 10) >= lost * 10
-            rows.append(dict(client_host=client, server_host='a1' if flow % 4 < 2 else 'a2', flow_id=flow, scheduled_send_mono_ns=scheduled,
-                             recv_mono_ns=scheduled + int(value * 1e6) if ok else '', status='OK' if ok else 'TIMEOUT',
-                             app_response_ms=value if ok else ''))
-    return Requests(rows, workload, PATHS[profile])
+            if ok and server_log:
+                served[f'{flow}-{k}'] = (reached, answered)
+            rows.append(dict(req_id=f'{flow}-{k}', client_host=client, server_host='a1' if flow % 4 < 2 else 'a2', flow_id=flow,
+                             scheduled_send_mono_ns=scheduled, send_mono_ns=scheduled, status='OK' if ok else 'TIMEOUT',
+                             recv_mono_ns=answered + value(rx, client, 'rx') if ok else ''))
+    return Requests(rows, workload, PATHS[profile], served)
 
 
 BUSY = {('leaf1-spine1', 'rx'): 90, ('spine1-leaf2', 'rx'): 90}
@@ -66,7 +74,7 @@ class FourCases(unittest.TestCase):
 
     def test_missing_evidence_is_not_a_conclusion(self):
         other = dict(WORKLOAD, resp_size_bytes=4096)  # never calibrated
-        for log in (None, requests(SLOW, rate=1, flows=1), requests(SLOW, workload=other)):
+        for log in (None, requests(SLOW, rate=1, flows=1), requests(SLOW, workload=other), requests(SLOW, server_log=False)):
             found, advice, _ = detect(BUSY, log)
             self.assertEqual({state for *_, state in found}, {INSUFFICIENT})
             self.assertEqual(advice, [])
@@ -88,10 +96,10 @@ class Signals(unittest.TestCase):
     def test_lost_goodput_confirms_even_when_surviving_responses_are_fast(self):
         found, _, alerts = detect(BUSY, requests(FAST, lost=0.5))
         self.assertEqual({state for *_, state in found}, {SUSPECTED})
-        self.assertEqual({s['name']: s['state'] for s in alerts[0]['signals']}, {'app_response_p50': 'not_met', 'goodput': 'met'})
+        self.assertEqual({s['name']: s['state'] for s in alerts[0]['signals']}, {'transfer_time_p50': 'not_met', 'goodput': 'met'})
 
     def test_one_burst_crossing_the_window_edge_is_not_lost_goodput(self):
-        _, _, alerts = detect(BUSY, requests(190))  # every last burst arrives after the windows end
+        _, _, alerts = detect(BUSY, requests(8))  # every last burst arrives after the windows end
         self.assertEqual(next(s for s in alerts[0]['signals'] if s['name'] == 'goodput')['state'], 'not_met')
 
     def test_only_traffic_which_crosses_the_link_counts(self):
@@ -112,11 +120,41 @@ class Signals(unittest.TestCase):
         log = requests(FAST)
         for row in log.rows:
             if not 5 * SECOND <= row['scheduled'] < 8 * SECOND:
-                row['response_ms'] = SLOW * 10
+                row['rx'] = (row['rx'][0], row['rx'][1] + 10 * SECOND)
         [item], _, _ = assess(rows, 'A', PATHS['A'], log)
         self.assertEqual((item['dropped_pkts'], item['windows'], item['start_mono_ns'], item['end_mono_ns']), (6, 3, 5 * SECOND, 8 * SECOND))
         self.assertEqual(item['assessment'], UNCONFIRMED)
         self.assertEqual(item['signals'][0]['samples'], 120)
+        # Responses which leave inside the windows but arrive after them say nothing about these windows.
+        for row in log.rows:
+            if 5 * SECOND <= row['scheduled'] < 8 * SECOND:
+                row['rx'] = (row['rx'][0], 9 * SECOND)
+        [item], _, _ = assess(rows, 'A', PATHS['A'], log)
+        self.assertEqual((item['signals'][0]['samples'], item['signals'][0]['state']), (0, 'unknown'))
+
+    def test_slow_responses_do_not_blame_the_request_direction(self):
+        # Codex re-review of PR 21: the server received all 20 requests in time, only the responses came late.
+        up = {('leaf1-spine1', 'tx'): 90}
+        found, advice, alerts = detect(up, requests(SLOW * 60))
+        self.assertEqual((found, advice), ([('leaf1-spine1', 'tx', UNCONFIRMED)], []))
+        goodput = next(s for s in alerts[0]['signals'] if s['name'] == 'goodput')
+        self.assertEqual((goodput['state'], goodput['value']), ('not_met', goodput['reference']))
+        self.assertEqual(detect({('leaf1-spine1', 'rx'): 90}, requests(FAST, tx=SLOW))[0], [('leaf1-spine1', 'rx', UNCONFIRMED)])
+        self.assertEqual(detect(up, requests(FAST, tx=SLOW))[0], [('leaf1-spine1', 'tx', SUSPECTED)])
+
+    def test_unlogged_requests_leave_the_request_direction_undecided(self):
+        _, _, alerts = detect({('leaf1-spine1', 'tx'): 90}, requests(FAST, lost=0.5))
+        self.assertEqual(alerts[0]['assessment'], INSUFFICIENT)
+        self.assertIn('server log', next(s for s in alerts[0]['signals'] if s['name'] == 'goodput')['reason'])
+
+    def test_server_times_come_from_both_servers(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for host in ('a1', 'a2'):
+                (Path(directory) / 'run-x' / host).mkdir(parents=True)
+                (Path(directory) / 'run-x' / host / 'server-events.jsonl').write_text(
+                    '{"event": "listening"}\n' + json.dumps({'event': 'request', 'req_id': host, 'server_recv_mono_ns': 1, 'server_send_mono_ns': 2})
+                    + '\n{"event": "requ')
+            self.assertEqual(server_times(Path(directory)), {'a1': (1, 2), 'a2': (1, 2)})
 
     def test_unknown_drops_stay_unknown(self):
         rows = link_rows(BUSY)

@@ -10,19 +10,18 @@ import tempfile
 
 from backend.adapters.csv_parser_adapter import parse_csv_file
 from backend.web.common import atomic_json, digest
-from measurement.detect import CONSECUTIVE, LINK_NAMES, METHOD, Requests, assess
+from measurement.detect import CONSECUTIVE, LINK_NAMES, METHOD, Requests, assess, server_times
 from measurement.link_monitor import link_windows, observed_paths, verified_shaping
 from workload.config import offered_load_mbps
 
-# Runs published by the previous rule carry the same counters, so a pair of them can still be compared.
-METHODS = (METHOD, 'nhom18-link-monitor-v1')
+# Runs published by an earlier rule carry the same counters, so a pair of them can still be compared.
+METHODS = (METHOD, 'nhom18-link-monitor-v2', 'nhom18-link-monitor-v1')
 
 
-def publish(provider, directory, summary, api_gid):
-    """Publish one run and return whether every link was covered, so alerts could be assessed.
+def assess_run(directory, summary):
+    """Link windows, alerts and advice of one run, computed only from the raw files in its directory.
 
-    A run whose requests failed under overload is still published: its kernel counters are valid and
-    show where the traffic saturated. Compare only accepts succeeded runs with a sustained load.
+    The matrix summary calls this again on the copied files, so published alerts can be reproduced.
     """
     sources = list(directory.glob('run-*/tv3-capture.json'))
     if len(sources) != 1:
@@ -51,8 +50,21 @@ def publish(provider, directory, summary, api_gid):
     requests = None
     if workload:
         with (directory / 'requests.csv').open(newline='') as stream:
-            requests = Requests(list(csv.DictReader(stream)), workload['workload'], paths)
+            requests = Requests(list(csv.DictReader(stream)), workload['workload'], paths, server_times(directory))
     alerts, recommendations, peaks = assess(rows, summary['profile'], paths, requests) if coverage else ([], [], {})
+    return {'source': source, 'conditions': before, 'workload': workload, 'paths': paths, 'rows': rows, 'sample_count': sum(counts.values()),
+            'coverage': coverage, 'alerts': alerts, 'recommendations': recommendations, 'peaks': peaks}
+
+
+def publish(provider, directory, summary, api_gid):
+    """Publish one run and return whether every link was covered, so alerts could be assessed.
+
+    A run whose requests failed under overload is still published: its kernel counters are valid and
+    show where the traffic saturated. Compare only accepts succeeded runs with a sustained load.
+    """
+    run = assess_run(directory, summary)
+    workload, windows, coverage, alerts, recommendations = (
+        run['workload'], summary['windows'], run['coverage'], run['alerts'], run['recommendations'])
     if summary['load_sustained'] is not True:
         # An empty list would read as "nothing to do" exactly when the network is overloaded.
         for item in recommendations:
@@ -69,34 +81,36 @@ def publish(provider, directory, summary, api_gid):
                    'failed_samples': metrics.measurement_rows - metrics.ok_measurement_rows}
     offered = offered_load_mbps(workload)['server_to_client_mbps'] if workload else None
     run_id = summary['run_id']
+    files = [(run['source'], 'kernel-counters.json'), (directory / 'requests.csv', 'requests.csv'), (directory / 'summary.json', 'runner-summary.json')]
+    server_logs = [(path, f'server-events-{path.parent.name}.jsonl') for path in sorted(directory.glob('run-*/*/server-events.jsonl'))]
     for alert in alerts:
         # 'signals' and 'dropped_pkts' cover only the windows of the alert; these totals cover the whole run.
         alert['run_totals'] = {'scope': 'whole measurement window', 'offered_s2c_mbps': offered, 'goodput_s2c_mbps': application['goodput_s2c_mbps'],
                                'app_response_mean_ms': application['mean_ms'], 'app_response_p95_ms': application['p95_ms'],
                                'failed_samples': application['failed_samples']}
-        alert['raw_reference'] = {'run_id': run_id, 'counters': f'{run_id}/kernel-counters.json', 'requests': f'{run_id}/requests.csv'}
+        alert['raw_reference'] = {'run_id': run_id, 'counters': f'{run_id}/kernel-counters.json', 'requests': f'{run_id}/requests.csv',
+                                  'server_logs': [f'{run_id}/{name}' for _, name in server_logs]}
     dest = provider / run_id
     if dest.exists():
         raise FileExistsError(f'TV3 provider output already exists for {run_id}')
     staging = Path(tempfile.mkdtemp(prefix='.tv3-', dir=provider))
     try:
         raw = []
-        for file, name in ((source, 'kernel-counters.json'), (directory / 'requests.csv', 'requests.csv'),
-                           (directory / 'summary.json', 'runner-summary.json')):
+        for file, name in (*files, *server_logs):
             target = staging / name
             shutil.copyfile(file, target)
             raw.append({'relative_path': f'{run_id}/{name}',
                         'sha256': hashlib.sha256(target.read_bytes()).hexdigest()})
         common = {key: summary[key] for key in ('run_id', 'workload_config_hash', 'profile', 'network_session_id',
                                                 'network_config_hash', 'windows')}
-        common.update(schema_version=1, data_source='real', method=METHOD, sample_count=sum(counts.values()),
+        common.update(schema_version=1, data_source='real', method=METHOD, sample_count=run['sample_count'],
                       units={'throughput': 'Mbps', 'utilization': '%', 'latency': 'ms', 'window': 's', 'drops': 'packets'},
                       validity={'shaping_verified': True, 'paths_verified': True, 'complete_link_coverage': coverage,
                                 'all_requests_ok': summary['status'] == 'OK', 'load_sustained': summary['load_sustained']},
                       raw_source=raw)
         atomic_json(staging / 'metrics.json', dict(common, data={
-            'link_metrics': rows, 'paths': paths, 'link_peak_util_pct': peaks,
-            'boot_id': before['boot_id'], 'shaping_hash': digest(before['shaping']),
+            'link_metrics': run['rows'], 'paths': run['paths'], 'link_peak_util_pct': run['peaks'],
+            'boot_id': run['conditions']['boot_id'], 'shaping_hash': digest(run['conditions']['shaping']),
             'application': application,
         }))
         if coverage:

@@ -1,7 +1,7 @@
-"""Bottleneck rule nhom18-link-monitor-v2 (docs/thresholds.md).
+"""Bottleneck rule nhom18-link-monitor-v3 (docs/thresholds.md).
 
 A link is a suspected bottleneck only when, in the same windows and on the traffic which crosses that link:
-it stays highly utilized, and either response time or throughput confirms that requests suffer.
+in the same direction it stays highly utilized, and either transfer time or throughput confirms that requests suffer.
 """
 import json
 from pathlib import Path
@@ -9,11 +9,11 @@ from pathlib import Path
 from tools.stats import percentile_nearest_rank
 from topology.model import LINKS
 
-METHOD = 'nhom18-link-monitor-v2'
+METHOD = 'nhom18-link-monitor-v3'
 HIGH = 80
 CONSECUTIVE = 3
 MIN_SAMPLES = 20
-RESPONSE_RATIO = 2.0
+TRANSFER_RATIO = 2.0
 GOODPUT_RATIO = 0.9
 LINK_NAMES = {f'{left}-{right}' for left, right, *_ in LINKS}
 PRIMARY = {'leaf1-spine1', 'spine1-leaf2'}
@@ -27,20 +27,45 @@ DIRECTIONS = {'tx': 'client → máy chủ', 'rx': 'máy chủ → client'}
 
 
 def response_reference(workload):
-    """Median response of the calibration run with the same payload, or None when it was never measured."""
+    """Transfer times of the calibration run with the same payload, or None when it was never measured."""
     key = {name: workload.get(name) for name in ('req_size_bytes', 'resp_size_bytes', 'service_delay_ms')}
     return next((item for item in json.loads(REFERENCES.read_text())['references'] if item['workload'] == key), None)
 
 
+def server_times(directory):
+    """When each request reached the server and when its response left, from the server logs of one run.
+
+    Client and servers run on one kernel, so their monotonic clocks are the same clock.
+    """
+    times = {}
+    for path in sorted(directory.glob('run-*/*/server-events.jsonl')):
+        for line in path.read_text().splitlines():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue  # the last line of a server which was stopped while writing
+            if event.get('event') == 'request':
+                times[str(event['req_id'])] = (event['server_recv_mono_ns'], event['server_send_mono_ns'])
+    return times
+
+
 class Requests:
-    """Application log of one run, restricted to the traffic and the time of one alert."""
-    def __init__(self, rows, workload, paths):
+    """Application log of one run, restricted to the traffic, the direction and the time of one alert.
+
+    In each direction a message leaves one end and arrives at the other: tx is the request, from the client's
+    send to the server's receipt; rx is the response, from the server's send to the client's receipt.
+    """
+    def __init__(self, rows, workload, paths, served):
         self.workload, self.paths = workload, paths
         self.reference = response_reference(workload)
-        self.rows = [dict(client=row['client_host'], server=row['server_host'], flow=row['flow_id'],
-                          scheduled=int(row['scheduled_send_mono_ns']),
-                          received=int(row['recv_mono_ns']) if row['status'] == 'OK' else None,
-                          response_ms=float(row['app_response_ms']) if row['status'] == 'OK' else None) for row in rows]
+        self.rows = []
+        for row in rows:
+            reached, answered = served.get(str(row['req_id']), (None, None))
+            received = int(row['recv_mono_ns']) if row['status'] == 'OK' else None
+            self.rows.append({'client': row['client_host'], 'server': row['server_host'], 'flow': row['flow_id'],
+                              'scheduled': int(row['scheduled_send_mono_ns']), 'status': row['status'],
+                              'tx': (int(row['send_mono_ns']) if row['send_mono_ns'] else None, reached),
+                              'rx': (answered, received)})
 
     def crosses(self, link, row):
         left, right = link.split('-')
@@ -53,36 +78,43 @@ class Requests:
 
     def signals(self, link, direction, start_ns, end_ns):
         rows = [row for row in self.rows if self.crosses(link, row)]
-        offered = [row for row in rows if start_ns <= row['scheduled'] < end_ns]
-        completed = sum(row['received'] is not None and start_ns <= row['received'] < end_ns for row in rows)
-        responses = [row['response_ms'] for row in offered if row['response_ms'] is not None]
-        return [self.response_signal(responses), self.throughput_signal(offered, completed, direction, (end_ns - start_ns) / 1e9)]
+        return [self.transfer_signal(rows, direction, start_ns, end_ns), self.throughput_signal(rows, direction, start_ns, end_ns)]
 
-    def response_signal(self, responses):
-        signal = {'name': 'app_response_p50', 'unit': 'ms', 'samples': len(responses), 'value': None, 'reference': None,
-                  'criterion': f'>= {RESPONSE_RATIO:g} x reference', 'state': 'unknown', 'reason': None}
+    def transfer_signal(self, rows, direction, start_ns, end_ns):
+        """Only messages which both left and arrived inside the windows. The slowest ones may arrive later and
+        are left out, which can only lower the median, never raise an alert."""
+        times = [(arrived - left) / 1e6 for left, arrived in (row[direction] for row in rows)
+                 if left is not None and arrived is not None and start_ns <= left and arrived < end_ns]
+        signal = {'name': 'transfer_time_p50', 'unit': 'ms', 'samples': len(times), 'value': None, 'reference': None,
+                  'criterion': f'>= {TRANSFER_RATIO:g} x reference', 'state': 'unknown', 'reason': None}
         if self.reference is None:
             signal['reason'] = 'no reference measured for this payload'
-        elif len(responses) < MIN_SAMPLES:
-            signal['reason'] = f'fewer than {MIN_SAMPLES} responses in these windows'
+        elif len(times) < MIN_SAMPLES:
+            signal['reason'] = f'fewer than {MIN_SAMPLES} transfers in this direction inside these windows'
         else:
-            value, reference = percentile_nearest_rank(responses, 50), self.reference['app_response_p50_ms']
+            value, reference = percentile_nearest_rank(times, 50), self.reference[f'{direction}_transfer_p50_ms']
             signal.update(value=value, reference=reference, reference_run_id=self.reference['run_id'],
-                          state='met' if value >= RESPONSE_RATIO * reference else 'not_met')
+                          state='met' if value >= TRANSFER_RATIO * reference else 'not_met')
         return signal
 
-    def throughput_signal(self, offered, completed, direction, seconds):
+    def throughput_signal(self, rows, direction, start_ns, end_ns):
         """Goodput against offered load. Flows send in step, so one burst may straddle the edge of the windows."""
+        offered = [row for row in rows if start_ns <= row['scheduled'] < end_ns]
+        arrivals = [row[direction][1] for row in rows]
+        completed = sum(arrived is not None and start_ns <= arrived < end_ns for arrived in arrivals)
         size = self.workload['resp_size_bytes' if direction == 'rx' else 'req_size_bytes']
-        mbps = lambda count: count * size * 8 / seconds / 1e6  # noqa: E731
-        signal = {'name': 'goodput', 'unit': 'Mbps', 'samples': len(offered), 'value': mbps(completed), 'reference': mbps(len(offered)),
+        mbps = lambda count: count * size * 8 / ((end_ns - start_ns) / 1e9) / 1e6  # noqa: E731
+        signal = {'name': 'goodput', 'unit': 'Mbps', 'samples': len(offered), 'value': None, 'reference': mbps(len(offered)),
                   'criterion': f'< {GOODPUT_RATIO:g} x offered load and more than one burst short', 'state': 'unknown', 'reason': None}
         if len(offered) < MIN_SAMPLES:
             signal['reason'] = f'fewer than {MIN_SAMPLES} requests in these windows'
+        elif direction == 'tx' and any(row['tx'][1] is None for row in rows if row['scheduled'] < end_ns):
+            # The server logs a request once it was answered, so a request it never logged may still have arrived.
+            signal['reason'] = 'the server log does not show when every request arrived'
         else:
             burst = len({row['flow'] for row in offered})
             short = completed < GOODPUT_RATIO * len(offered) and len(offered) - completed > burst
-            signal['state'] = 'met' if short else 'not_met'
+            signal.update(value=mbps(completed), state='met' if short else 'not_met')
         return signal
 
 
@@ -139,10 +171,11 @@ def assess(rows, profile, paths, requests=None):
             and max(peaks[link] for link in ALTERNATE) < 50
             and max(peaks[link] for link in ('c1-gw', 'c2-gw')) * 4 < HIGH):
         worst, spare = max(item['utilization_pct'] for item in busy), max(peaks[link] for link in ALTERNATE)
-        response = next((s for item in busy for s in item['signals'] if s['name'] == 'app_response_p50' and s['value'] is not None), None)
+        transfer = next((s for item in busy for s in item['signals'] if s['name'] == 'transfer_time_p50' and s['value'] is not None), None)
         reason = f'Spine 1 chạy trung bình {worst:.0f}% dung lượng trong các cửa sổ cảnh báo, Spine 2 cao nhất {spare:.0f}%; cả hai client đều phát tải.'
-        if response:
-            reason += f' Thời gian phản hồi gấp {response["value"] / response["reference"]:.1f} lần mức tham chiếu.'.replace('.', ',', 1)
+        if transfer:
+            ratio = f'{transfer["value"] / transfer["reference"]:.1f}'.replace('.', ',')
+            reason += f' Thời gian truyền theo chiều đó gấp {ratio} lần mức tham chiếu.'
         recommendations.append({'code': 'review_profile_b', 'title': 'Cân nhắc thử Profile B', 'reason': reason,
                                 'links': sorted({item['link_name'] for item in busy}), 'suggested_profile': 'B',
                                 'operator_confirmation_required': True})

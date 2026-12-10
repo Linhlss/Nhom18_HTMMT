@@ -6,7 +6,7 @@ Dịch vụ worker trên Ubuntu đọc bộ đếm kernel bằng `ip -s -j link`
 
 Bộ đếm được đọc theo chu kỳ một giây. Throughput và mức sử dụng dùng khoảng cách monotonic thực tế giữa hai lần đọc và rate HTB. Chỉ dùng cửa sổ nằm trọn trong khoảng đo sau warm-up. Interface mất dữ liệu, counter đặt lại và cửa sổ đọc quá chậm có trạng thái riêng. NetLab hiển thị cửa sổ gần nhất của từng liên kết khi lượt chạy kết thúc. Bảng Giám sát cho chọn lại lượt A hoặc B để xem đủ mười liên kết, cảnh báo và khuyến nghị.
 
-> Từ 10/12/2026, luật hiện hành là `nhom18-link-monitor-v2`, thêm tín hiệu xác nhận theo thời gian phản hồi và goodput. Xem [thresholds.md](thresholds.md). Đoạn dưới mô tả luật của lượt pilot.
+> Từ 10/12/2026, luật hiện hành là `nhom18-link-monitor-v3`, thêm tín hiệu xác nhận theo thời gian truyền và goodput. Xem [thresholds.md](thresholds.md). Đoạn dưới mô tả luật của lượt pilot.
 
 Luật pilot `nhom18-link-monitor-v1` báo tải cao theo chiều ở **ít nhất 80% trong ba cửa sổ liên tiếp**. Cảnh báo chỉ ra liên kết nghi nghẽn. Khuyến nghị thử B cần profile A, cả hai client hoạt động và nhánh Spine 2 có đủ dung lượng theo các cửa sổ quan sát. Operator vẫn thao tác Apply và xác nhận preset. Dữ liệu có dưới ba cửa sổ hợp lệ trên mỗi link hoặc có khoảng mất mẫu chưa được dùng để kết luận có hay không có cảnh báo.
 

@@ -22,6 +22,8 @@ NAMESPACES = (ROOT_NS, *HOSTS)
 FIELDS = ('bytes', 'packets', 'dropped')
 INTERVAL_NS = 10**9
 MAX_WINDOW_NS = 1_600_000_000
+MAX_READ_NS = 300_000_000
+MAX_PEER_SKEW_NS = 100_000_000  # both ends of a link are read at most this far apart
 
 
 def read_command(namespace, *command):
@@ -175,17 +177,28 @@ def link_windows(samples, measured, rates):
                 row['window_s'] = (two - one) / INTERVAL_NS
                 before = first['ports'].get(interface)
                 after = last['ports'].get(interface)
-                if not 0 < two - one <= MAX_WINDOW_NS or max(first['read_ns'], last['read_ns']) > 300_000_000:
+                if not 0 < two - one <= MAX_WINDOW_NS or max(first['read_ns'], last['read_ns']) > MAX_READ_NS:
                     row['value_status'] = 'invalid'
                 elif before and after:
                     update_from_counters(row, before, after)
                     if row['value_status'] == 'ok':
                         # Traffic received here was queued, and possibly dropped, by the other end.
                         add_queue_drops(row, 'tx', before, after)
-                        add_queue_drops(row, 'rx', *(side[INTERFACES[peer]].get('ports', {}).get(peer, {})
-                                                     for side in (previous, current)))
+                        far = INTERFACES[peer]
+                        add_queue_drops(row, 'rx', *peer_counters(peer, (previous[far], first), (current[far], last)))
             rows.append(row)
     return rows
+
+
+def peer_counters(peer, *pairs):
+    """The far end's counters, or nothing unless it was read at the same times and was not recreated in between."""
+    ports = []
+    for theirs, ours in pairs:
+        if (theirs.get('monotonic_ns') is None or abs(theirs['monotonic_ns'] - ours['monotonic_ns']) > MAX_PEER_SKEW_NS
+                or theirs['read_ns'] > MAX_READ_NS or peer not in theirs['ports']):
+            return {}, {}
+        ports.append(theirs['ports'][peer])
+    return ports if ports[0]['ifindex'] == ports[1]['ifindex'] else ({}, {})
 
 
 def add_queue_drops(row, direction, before, after):
