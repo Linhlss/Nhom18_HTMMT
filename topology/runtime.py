@@ -26,20 +26,32 @@ def run(argv, check=True, timeout=15):
     return p
 
 
+# Written on every bridge in the same OVS transaction which creates it. A bridge's name, DPID and ports
+# can coincide with another lab's, so only this mark shows that a leftover bridge is ours to delete.
+OWNER_KEY = 'nhom18-session'
+
+
 def interface_exists(name):
-    return run(['ip', 'link', 'show', name], check=False).returncode == 0
+    result = run(['ip', 'link', 'show', name], check=False)
+    if result.returncode == 0:
+        return True
+    if 'does not exist' in result.stderr:
+        return False
+    raise RuntimeError(f'Cannot tell whether interface {name} exists: {result.stderr.strip()}')
 
 
 def remove_dead_bridges():
     """Delete this project's bridges left in the OVS database by an abrupt VM shutdown.
 
-    The caller holds the runtime owner lock, so no live project daemon owns them. Every bridge must
-    match this topology exactly and have lost all its interfaces; otherwise nothing is deleted.
+    The caller holds the runtime owner lock, so no live project daemon owns them. Every bridge must carry
+    the mark of one earlier session, match this topology and have lost all its interfaces; otherwise
+    nothing is deleted and the operator has to inspect it.
     """
     present = run(['ovs-vsctl', '--timeout=10', 'list-br']).stdout.split()
     found = [name for name in SWITCHES if name in present]
     if not found:
         return []
+    sessions = set()
     for name in found:
         def column(key):
             result = run(['ovs-vsctl', '--timeout=10', '--if-exists', 'get', 'bridge', name, key])
@@ -48,6 +60,12 @@ def remove_dead_bridges():
         expected_ports = {f'{node}-eth{port}' for left, right, lp, rp, *_ in LINKS
                           for node, port in ((left, lp), (right, rp)) if node == name}
         ports = run(['ovs-vsctl', '--timeout=10', 'list-ports', name]).stdout.split()
+        owner = column(f'external_ids:{OWNER_KEY}')
+        if not re.fullmatch(r'[0-9a-f]{16}', owner):
+            raise RuntimeError(f'Bridge {name} already exists without the mark of a Nhom18 session, so it is not deleted. '
+                               f'Inspect it with: sudo ovs-vsctl list bridge {name}. If it is yours and unused, '
+                               f'delete it with: sudo ovs-vsctl del-br {name}')
+        sessions.add(owner)
         if column('other_config:datapath-id') != expected_dpid or column('fail_mode') != 'secure' \
                 or not set(ports) <= expected_ports:
             raise RuntimeError(f'Bridge {name} already exists and does not belong to this project; '
@@ -56,6 +74,8 @@ def remove_dead_bridges():
         if alive:
             raise RuntimeError(f'Bridge {name} still has live interfaces {alive}; another testbed may be running. '
                                'If none is, restart the VM and start again')
+    if len(sessions) != 1:
+        raise RuntimeError(f'Bridges {found} belong to different sessions {sorted(sessions)}; inspect them before starting')
     run(['ovs-vsctl', '--timeout=10', *(arg for name in found for arg in ('--', '--if-exists', 'del-br', name))])
     return found
 
@@ -108,7 +128,7 @@ class Network:
         from mininet.log import setLogLevel
         setLogLevel('warning')
         # A collision is an error: never invoke global mn -c on another testbed.
-        # Only dead bridges of this exact topology are removed, e.g. after the VM lost power.
+        # Only dead bridges marked by an earlier session are removed, e.g. after the VM lost power.
         removed = remove_dead_bridges()
         if removed:
             print(json.dumps({'utc': utc(), 'event': 'dead_bridges_removed', 'bridges': removed}), flush=True)
@@ -116,7 +136,13 @@ class Network:
             for name in (f'{left}-eth{lp}', f'{right}-eth{rp}'):
                 if interface_exists(name):
                     raise RuntimeError(f'Interface collision: {name}')
-        self.net = Mininet(controller=None, switch=OVSSwitch, link=TCLink, build=False,
+        session_id = self.session_id
+
+        class OwnedSwitch(OVSSwitch):
+            def bridgeOpts(self):
+                return super().bridgeOpts() + f' external_ids:{OWNER_KEY}={session_id}'
+
+        self.net = Mininet(controller=None, switch=OwnedSwitch, link=TCLink, build=False,
                            autoSetMacs=False)
         self.owns = True
         for i, name in enumerate(HOSTS, 1):
@@ -129,6 +155,10 @@ class Network:
                              max_queue_size=queue, use_htb=True)
         self.net.build()
         self.net.start()
+        for name in SWITCHES:
+            mark = run(['ovs-vsctl', '--timeout=10', '--if-exists', 'get', 'bridge', name, f'external_ids:{OWNER_KEY}'])
+            if mark.stdout.strip().strip('"') != session_id:
+                raise RuntimeError(f'Bridge {name} was created without this session\'s ownership mark')
         for host, addresses in ADDRESSES.items():
             for intf, ip in addresses:
                 self.host_checked(host, ['ip', 'addr', 'flush', 'dev', intf])

@@ -7,6 +7,9 @@ from topology import runtime
 from topology.model import LINKS, SWITCHES, flow_rules
 
 
+SESSION = '0123456789abcdef'
+
+
 def ports_of(switch):
     return sorted(f'{node}-eth{port}' for left, right, lp, rp, *_ in LINKS
                   for node, port in ((left, lp), (right, rp)) if node == switch)
@@ -15,16 +18,19 @@ def ports_of(switch):
 class FakeHost:
     """A minimal ovs-vsctl/ip stand-in which records every deletion."""
     def __init__(self):
-        self.bridges = {name: {'other_config:datapath-id': f'"{i:016x}"', 'fail_mode': 'secure', 'ports': ports_of(name)}
+        self.bridges = {name: {'other_config:datapath-id': f'"{i:016x}"', 'fail_mode': 'secure', 'external_ids:nhom18-session': f'"{SESSION}"', 'ports': ports_of(name)}
                         for i, name in enumerate(SWITCHES, 1)}
         self.bridges['lab-other'] = {'other_config:datapath-id': '"0000000000000009"', 'fail_mode': 'standalone', 'ports': []}
         self.interfaces = set()
+        self.ip_error = None
         self.deletions = []
 
     def run(self, argv, check=True, timeout=15):
-        out, rc = '', 0
+        out, rc, err = '', 0, ''
         if argv[0] == 'ip':
             rc = 0 if argv[-1] in self.interfaces else 1
+            err = self.ip_error or (f'Device "{argv[-1]}" does not exist.' if rc else '')
+            rc = 1 if self.ip_error else rc
         elif 'list-br' in argv:
             out = '\n'.join(self.bridges)
         elif 'list-ports' in argv:
@@ -38,7 +44,7 @@ class FakeHost:
                 del self.bridges[name]
         else:
             raise AssertionError(argv)
-        return subprocess.CompletedProcess(argv, rc, out + '\n', '')
+        return subprocess.CompletedProcess(argv, rc, out + '\n', err)
 
 
 class DeadBridgeTests(unittest.TestCase):
@@ -70,6 +76,27 @@ class DeadBridgeTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, 'does not belong'):
                     runtime.remove_dead_bridges()
                 self.assertEqual(self.host.deletions, [])
+
+    def test_an_empty_bridge_of_another_lab_is_kept_even_with_our_name_and_dpid(self):
+        # Codex review of PR 21: name, DPID and fail mode alone cannot prove ownership.
+        for mark in ('', 'not-a-session', '0123456789ABCDEF'):
+            with self.subTest(mark=mark):
+                self.host.bridges['spine2'].update({'ports': [], 'external_ids:nhom18-session': mark})
+                with self.assertRaisesRegex(RuntimeError, 'without the mark.*ovs-vsctl list bridge spine2'):
+                    runtime.remove_dead_bridges()
+                self.assertEqual(self.host.deletions, [])
+
+    def test_bridges_of_two_sessions_are_kept(self):
+        self.host.bridges['spine2']['external_ids:nhom18-session'] = 'f' * 16
+        with self.assertRaisesRegex(RuntimeError, 'different sessions'):
+            runtime.remove_dead_bridges()
+        self.assertEqual(self.host.deletions, [])
+
+    def test_nothing_is_deleted_when_an_interface_state_is_unknown(self):
+        self.host.ip_error = 'RTNETLINK answers: Operation not permitted'
+        with self.assertRaisesRegex(RuntimeError, 'Cannot tell'):
+            runtime.remove_dead_bridges()
+        self.assertEqual(self.host.deletions, [])
 
     def test_nothing_is_deleted_while_an_interface_is_alive(self):
         # Even when OVS no longer lists the port, a live kernel interface means a testbed may be running.
