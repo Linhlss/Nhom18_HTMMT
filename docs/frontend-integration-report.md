@@ -75,5 +75,5 @@ Harness chạy `create_app` thật cùng một worker giả lập trong scratchp
 ## 6. Kịch bản thử trên VM (người dùng tự nhập token)
 
 1. Trong VM: checkout nhánh này, chạy `install-web-backend.sh`, thêm `NHOM18_ORIGINS=http://127.0.0.1:8081,http://localhost:8081` vào `/etc/nhom18/api.env`, rồi `sudo systemctl restart nhom18-api`.
-2. Trên Mac: `ssh -N -L 8080:127.0.0.1:8080 …` và `python3 -m http.server 8081 --bind 127.0.0.1` tại gốc repo.
+2. Trên Mac: `ssh -N -L 8080:127.0.0.1:8080 …` và `python3 scripts/serve-ui.py --port 8081` tại gốc repo.
 3. Lặp lại các ca ở mục 4 với Mininet thật. Thêm ca: Apply B khi run đang chạy phải trả 409. Ghi run ID, operation ID, ảnh chụp và log `journalctl` vào evidence.

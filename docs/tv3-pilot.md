@@ -22,6 +22,8 @@ Lệnh dùng cùng bản ghi cấu hình cho A và B với bốn luồng, 10 yê
 
 ## Điều kiện Compare
 
+Lượt quá tải có yêu cầu hết hạn vẫn giữ trạng thái `failed`, nhưng hệ thống vẫn xuất số đo liên kết, cảnh báo và khuyến nghị nếu đã đo hết cửa sổ. Khuyến nghị khi đó ghi `load_sustained=false` và chỉ dùng để chẩn đoán.
+
 Hai lượt phải thành công, cùng bản ghi cấu hình, cùng hash workload, giữ được tải và hoàn tất cửa sổ đo. Bộ so sánh đối chiếu thêm UUID boot, phiên testbed, cấu hình HTB ở 20 đầu interface, đường đi, số mẫu hợp lệ và tốc độ đo trên từng luồng. Phần trăm delta lấy A làm mẫu số. Khi A bằng 0, phần trăm để trống. Kết quả dẫn đến raw và SHA-256 cho từng lượt.
 
 Lượt pilot kiểm tra một cặp. Khi thực hiện ma trận chính thức, giữ cố định cấu hình đo và phiên bản ngưỡng, chạy ít nhất ba lần mỗi tổ hợp, rồi tổng hợp theo mức tải gồm số lần lặp, độ dao động và trường hợp B không cải thiện.

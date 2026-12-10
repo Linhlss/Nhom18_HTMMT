@@ -1,18 +1,16 @@
 # Nhóm 18 — Hệ thống và Mạng máy tính
 
-> **🚨 ƯU TIÊN NGAY — TV1 (NHÓM TRƯỞNG), 19–22/11/2026:** [MỞ CHECKLIST P0 BÀN GIAO CHO CODEX / CLAUDE](docs/TV1_P0_UU_TIEN_BAN_GIAO_19_22_11_2026.md). Thực hiện **P0-01 → P0-02 trước**, sau đó TV2/TV3 tự chạy kiểm chứng (P0-03) và nhóm tích hợp pilot (P0-04). **Đây là việc cần làm, chưa được nghiệm thu.** **Claude Code triển khai, Codex chỉ review PR**; đọc [AGENTS.md](AGENTS.md) và [CLAUDE.md](CLAUDE.md); không viết lại hạ tầng đã có và không làm thay phần TV2–TV4. Hạn ưu tiên: **gói code/tài liệu TV1 ngày 20/11; pilot chung 22/11**.
+## Bắt đầu từ đây
 
-**Issue theo thứ tự:** [#5 — Contract & inventory](https://github.com/Linhlss/Nhom18_HTMMT/issues/5) → [#6 — Verify/handoff](https://github.com/Linhlss/Nhom18_HTMMT/issues/6) → [#7 — TV2/TV3 tự chạy](https://github.com/Linhlss/Nhom18_HTMMT/issues/7) → [#8 — Pilot A/B chung](https://github.com/Linhlss/Nhom18_HTMMT/issues/8). **Claude nhận #5 trước; Codex review PR #5 rồi #6**, không tự đánh dấu #7–#8 DONE.
+| Bạn cần | Mở |
+|---|---|
+| Xem giao diện NetLab | [docs/netlab-handoff.md](docs/netlab-handoff.md) |
+| Cài và vận hành trên VM | [docs/web-backend-guide.md](docs/web-backend-guide.md) |
+| **Đo 24 lượt A/B chính thức** | [docs/experiment-plan.md](docs/experiment-plan.md) |
+| Hiểu luật cảnh báo và khuyến nghị | [docs/thresholds.md](docs/thresholds.md) |
+| Viết báo cáo | [Mã nguồn LaTeX](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md) |
 
-## TV2–TV4 — Issues P0 nước rút (bắt đầu song song, 21/11/2026)
-
-| Người phụ trách | Issue đầu mối | Bàn giao ưu tiên |
-|---|---|---|
-| **TV2** | [#9 — Workload/Runner/Dashboard/Demo](https://github.com/Linhlss/Nhom18_HTMMT/issues/9) | Runner 1/2/4/8 flows và raw log → dashboard/UI |
-| **TV3** | [#10 — Collector/Detect/Recommend/Compare](https://github.com/Linhlss/Nhom18_HTMMT/issues/10) | Metric theo link/cửa sổ → cảnh báo, khuyến nghị, so sánh |
-| **TV4** | [#11 — QA/Report/Slides](https://github.com/Linhlss/Nhom18_HTMMT/issues/11) | QA độc lập song song → nghiệm thu E01–E10, báo cáo 2 chương |
-
-**Mốc đề xuất:** 28/11 pilot workload + collector; 05/12 nguyên mẫu end-to-end; 12/12 thí nghiệm/báo cáo/demo tối thiểu. Giữ các Issues [#7](https://github.com/Linhlss/Nhom18_HTMMT/issues/7) (tự kiểm tra VM) và [#8](https://github.com/Linhlss/Nhom18_HTMMT/issues/8) (pilot A/B) làm **điểm tích hợp chung**, không tạo nhiệm vụ trùng. Mốc phải điều chỉnh theo hạn nộp thực tế của môn học.
+Cả nhóm dùng chung nhánh `main`. Việc còn mở: [#7](https://github.com/Linhlss/Nhom18_HTMMT/issues/7) (TV2/TV3 chạy lại trên máy mình), [#9](https://github.com/Linhlss/Nhom18_HTMMT/issues/9) TV2, [#10](https://github.com/Linhlss/Nhom18_HTMMT/issues/10) TV3, [#11](https://github.com/Linhlss/Nhom18_HTMMT/issues/11) TV4. Kế hoạch nước rút tháng 11 lưu tại [TV1_P0](docs/TV1_P0_UU_TIEN_BAN_GIAO_19_22_11_2026.md).
 
 Prototype giám sát, đánh giá cấu hình mạng Data Center Spine–Leaf cho lưu lượng AI inference giả lập, dùng Mininet/Open vSwitch trong Ubuntu VM.
 
@@ -30,7 +28,7 @@ TV4 tiếp tục từ hai chương hiện có. Phần triển khai và kết qu�
 
 ## Gói hạ tầng TV1 → TV2
 
-Đã triển khai topology **10 node**, routing/gateway/firewall, profile A single-path, profile B phân luồng tĩnh qua hai spine và CLI Apply/Ignore có xác nhận. Phần workload, dashboard và monitoring/analysis của TV2–TV3 tiếp tục phát triển trên hạ tầng này.
+Đã triển khai topology **10 node**, routing/gateway/firewall, profile A single-path, profile B phân luồng tĩnh qua hai spine và CLI Apply/Ignore có xác nhận. Workload, NetLab, giám sát và so sánh của TV2–TV3 đã chạy trên hạ tầng này.
 
 - [Hướng dẫn bàn giao và giao diện CLI/JSON cho TV2](docs/network-handoff.md)
 - [Minh chứng kiểm thử mạng và giới hạn nghiệm thu](evidence/network/README.md)
@@ -71,7 +69,7 @@ sudo /usr/bin/python3 control/networkctl.py verify
 sudo /usr/bin/python3 control/networkctl.py status
 ```
 
-`exec` chạy chương trình trong namespace host. TV2 dùng `a1=10.18.3.11`, `a2=10.18.3.12`, TCP cổng 8000; phân kết nối luân phiên giữa c1/c2 để profile B sử dụng cả hai đường. Chương trình client/server AI inference sẽ do TV2 viết.
+`exec` chạy chương trình trong namespace host. TV2 dùng `a1=10.18.3.11`, `a2=10.18.3.12`, TCP cổng 8000; phân kết nối luân phiên giữa c1/c2 để profile B sử dụng cả hai đường.
 
 ```bash
 # Sau khi dừng các lệnh workload và người vận hành xác nhận:

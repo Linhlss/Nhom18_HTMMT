@@ -30,11 +30,11 @@ Ngày 03/12/2026. Nhánh `codex/tv2-enterprise-ui`, dựa trên HEAD PR #18
 
 ## Mở trên máy hiện tại
 
-Frontend đang được phục vụ từ worktree của nhánh này, không phải checkout `main` ở gốc:
+Giao diện này đã vào `main`. Phục vụ từ gốc checkout bằng lệnh chỉ mở các file giao diện:
 
 ```sh
-cd /Users/thao/Documents/Nhom18_HTMMT/.local/worktrees/tv2-enterprise-ui-20261203
-python3 -m http.server 8080 --bind 127.0.0.1
+cd /Users/thao/Documents/Nhom18_HTMMT
+python3 scripts/serve-ui.py --port 8080
 ```
 
 Tunnel chạy trên **macOS**, không nhập đường dẫn macOS bên trong shell Ubuntu:

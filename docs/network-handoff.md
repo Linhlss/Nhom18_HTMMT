@@ -115,6 +115,8 @@ Bộ test yêu cầu chưa có topology đang chạy, tự tạo và dọn mạn
 
 `--quick` chỉ kiểm tra kết nối và vòng đời, phù hợp kiểm tra clone sạch; không thay thế bộ test đầy đủ. Evidence xuất vào `evidence/network/<UTC>-<label>/`. Đọc `result.json`, `exit-code.txt`, raw JSON/PCAP và source manifest; không chỉnh log để đổi kết quả.
 
+`status` trả thêm `datapath_ok` và `datapath_problems`. Giá trị `false` nghĩa là Open vSwitch đã mất luật OpenFlow hoặc giới hạn băng thông, dù tiến trình quản lý vẫn chạy. Khi đó `verify`, Apply và chạy tải bị từ chối; hãy `stop` rồi `start`. Sau khi VM tắt đột ngột, `start` tự xóa bốn bridge còn sót nếu DPID, fail_mode, cổng đúng mô hình và mọi interface đã mất.
+
 Log tiến trình quản lý: `.local/runtime/network.log`. Nếu tên bridge/interface trùng, startup sẽ báo lỗi thay vì chạy `mn -c`. Không xóa tài nguyên của testbed khác. Khi không cần dùng, chạy `stop`; lệnh dọn đúng các tài nguyên của phiên hiện tại.
 
 ## 7. Tiêu chí TV2 nhận bàn giao

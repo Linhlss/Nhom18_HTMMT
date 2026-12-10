@@ -422,3 +422,25 @@ Môi trường biên tập: macOS, TeX Live 2026/MacTeX (`/Library/TeX/texbin/la
 - Lượt đầu đã thu 140 cửa sổ thật. Provider báo lỗi vì file summary ở thư mục chính không có khóa `evidence_dir`. Giữ raw lượt lỗi. Sửa cách tìm thư mục của runner và kiểm tra lại trên raw cũ. Đồng hồ guest lệch khoảng 9 giờ 26 phút sau khi mở VM, đã đối chiếu và chỉnh theo máy chủ lúc không có job trước khi chạy lại. Δt vẫn dùng monotonic.
 - `sudo /usr/bin/python3 /opt/nhom18/current/scripts/verify-tv3-pilot.py --out <thư-mục-mới> --confirm-apply` trên Ubuntu 24.04 ARM64 trả mã 0. Mỗi profile 680/680 request OK và 140 cửa sổ của 10 link. A cảnh báo hai link của Spine 1 và gợi ý thử B. B dùng cả hai spine và không phát cảnh báo tại cùng tải. Compare HTTP 200. Release VM có SHA-256 của gói mã nguồn trong `.local/runtime-checks/2026-12-10-tv3-pilot/release.sha256`.
 - `python -m unittest discover -s tests` chạy 114 test đạt trên macOS và Ubuntu. `node --test tests/test_ui*.js` chạy 19 test đạt trên macOS. Chrome dùng API thật và xác minh sơ đồ/cửa sổ chi tiết, cảnh báo và khuyến nghị A, trạng thái B, cùng Compare. Đã đối chiếu checksum raw trong gói bằng chứng. VM giữ profile B. Xem [kết quả pilot và lệnh tái lập](tv3-pilot.md). Phạm vi là một cặp, chờ TV4 nghiệm thu và bộ 24 lượt.
+
+## 10/12/2026 — Sửa lỗi quá tải, khởi động lại testbed và bảo mật cục bộ
+
+- TV1 yêu cầu kiểm tra hệ thống khi tải nặng, gặp lỗi, bị gián đoạn và bị tấn công, rồi sửa các lỗi tìm thấy. Công cụ là Claude Code, nhánh `claude/fix-overload-restart-security` từ `caea7af`. Chờ Codex review; TV3 xem lại phần khuyến nghị, TV2 xem lại runner.
+- **Quá tải.** Client có yêu cầu hết hạn thoát mã 1, runner xem như tiến trình sập nên không gộp `requests.csv` và TV3 không xuất cảnh báo. Runner nay nhận kết quả của client nếu có `WORKER_RESULT_JSON` và luồng lỗi. Lượt vẫn là `FAILED`. Worker xuất số đo TV3 cho lượt `failed` đã đo hết cửa sổ. Compare vẫn chỉ nhận lượt thành công. Giao diện ghi rõ số liệu chỉ tính trên yêu cầu thành công, và thay "Đang chờ dữ liệu" bằng lý do.
+- **Khởi động lại.** `networkctl start` tự xóa bốn bridge còn sót sau khi VM tắt đột ngột, chỉ khi DPID, fail_mode và cổng đúng mô hình và mọi interface đã mất. Sai một điều kiện thì không xóa gì. Điều kiện được đối chiếu với bản ghi bridge tồn dư ngày 09/12.
+- **Bảo mật.** `python3 -m http.server` ở gốc repo trả HTTP 200 cho khóa SSH trong `.local/`. Thêm `scripts/serve-ui.py` chỉ phục vụ file giao diện và từ chối Host lạ; cập nhật bốn tài liệu. Năm kiểu dữ liệu sai từng gây HTTP 500 nay trả 401, 403 hoặc 422.
+- Đã chạy trên macOS, mã thoát 0: `python -m unittest discover -s tests` 130 test, `workload/test_concurrency.py` 5 test, `node --test tests/test_ui*.js` 20 test.
+- Mô phỏng 8 luồng × 10 yêu cầu/s qua proxy 25 Mbit/s với runner, client và server thật, phần `networkctl exec` được thay bằng lệnh chạy tại chỗ. Trước khi sửa: không có `requests.csv`, không có số liệu. Sau khi sửa: 514/1360 yêu cầu thành công, có `requests.csv` và đủ cửa sổ đo. Đây là mô phỏng, không dùng làm số liệu báo cáo.
+
+### Thử trên Ubuntu VM và chuẩn bị đo chính thức
+
+TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã sẵn sàng đo chưa. Claude Code cài bản chưa commit lên VM, có sao lưu dữ liệu cũ. Log và dữ liệu nằm ở `.local/runtime-checks/2026-12-10-vm-fix/`, không đưa lên Git. Mọi số dưới đây là **số thử**, không dùng làm số liệu báo cáo.
+
+- **Mạng báo chạy nhưng đã mất luật.** Ubuntu tự cập nhật đã khởi động lại Open vSwitch, xóa luật và giới hạn băng thông. `status` nay trả `datapath_ok`; chạy tải và Apply bị từ chối khi mạng hỏng. Cấu hình needrestart ngăn cập nhật khởi động lại Open vSwitch, cập nhật bảo mật vẫn bật.
+- **Gói rơi bị báo là 0.** Một lượt quá tải có 459 gói rơi ở hàng đợi nhưng số đo ghi 0. Collector nay đọc cả hàng đợi. Cảnh báo kèm tín hiệu hỗ trợ.
+- **Quá tải 8 luồng × 10 yêu cầu/s:** lượt `failed`, 512/1360 yêu cầu thành công, vẫn có đủ số đo, cảnh báo và khuyến nghị. Lượt thường ngay sau đó đạt 680/680.
+- **Tắt VM đột ngột giữa lượt:** sau khi bật lại, lượt chuyển `recovery_required`, xác nhận xong thì khởi động mạng thành công và tự dọn bốn bridge cũ.
+- **Công cụ đo:** `scripts/run-matrix.py` và `analysis/summarize_matrix.py`. Đã chạy thử 1/2/4/8 luồng × A/B (8/8 đạt) và 8 luồng × A/B × 3 lần hai đợt. Đã thử ngắt giữa chừng rồi chạy tiếp.
+- **Nhiễu khi đo:** hai đợt thử cho thấy VM thỉnh thoảng bị khựng, làm P95 của A lên 395 ms so với mức thường 185–219 ms. Thời gian khởi động tăng từ 5 lên 10 giây và lượt có yêu cầu gửi trễ quá 100 ms bị loại.
+- **Sai sót của AI đã sửa:** một lần báo VM "đang chạy 6 lượt" trong khi công cụ đã dừng vì API chưa khởi động xong; kiểm tra log mới phát hiện. Bản công cụ đầu nhận cả lượt bị VM khựng là hợp lệ.
+- **Chưa làm:** 24 lượt chính thức; chạy trên máy của thành viên khác; Codex review.
