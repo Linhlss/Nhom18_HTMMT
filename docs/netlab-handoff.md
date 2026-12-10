@@ -20,6 +20,6 @@ Mở `http://127.0.0.1:8080/he_thong/index.html`, chọn **Kết nối**, nhập
 
 ## TV3 và TV4 kiểm chứng
 
-[Baseline N18-007](metrics-spec.md#81-kịch-bản-baseline-tuần-2--measurementbaselinepy-n18-007) đo ping lúc rảnh và iperf3 theo từng cặp. Phân tích A/B workload vẫn cần collector, Detect, Recommend và Compare theo [hợp đồng provider](web-backend-guide.md#5-tv3-provider). TV4 dùng rubric và log VM để chốt nghiệm thu chéo.
+[Baseline N18-007](metrics-spec.md#81-kịch-bản-baseline-tuần-2--measurementbaselinepy-n18-007) đo ping lúc rảnh và iperf3 theo từng cặp. Collector xuất số đo sau warm-up cho mười liên kết. Mở [hướng dẫn pilot TV3](tv3-pilot.md) để chạy và đối chiếu cảnh báo, khuyến nghị và Compare. TV4 dùng rubric và log VM để chốt nghiệm thu chéo.
 
 Ngày 09/12/2026, NetLab đã mở đủ năm trang với API trên Ubuntu VM. Baseline B `20261209T132920262252Z-tv3-netlab-v2` đạt bốn cặp ping 20/20, bốn lượt iperf3 và xác minh dọn cổng, mã thoát 0. Xem [nhật ký kiểm chứng](ai-prompts-verification-log.md#09122026--netlab-tv2-và-baseline-n18-007-tv3) để biết phiên bản và phạm vi kiểm thử.

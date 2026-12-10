@@ -551,6 +551,11 @@ def orchestrate_mininet(
     servers = {}
     clients = {}
     summaries, rows, errors = [], [], []
+    collector = None
+    if getattr(args, 'collect_links', False):
+        from measurement.link_monitor import Collector
+        collector = Collector(run_dir / 'tv3-capture.json')
+        collector.prepare()
 
     def execute(label, host, command, timeout=exec_timeout):
         try:
@@ -608,6 +613,9 @@ def orchestrate_mininet(
             pending = sync / "start.tmp"
             pending.write_text(json.dumps({"t0_mono_ns": t0}))
             pending.replace(sync / "start.json")
+            if collector:
+                start = t0 + int(args.warmup_sec * 1e9)
+                collector.start(start, start + int(args.duration_sec * 1e9))
             for host, future in clients.items():
                 rc, out, err = future.result()
                 payload = parse_networkctl_worker_output(out, rc, err)
@@ -636,6 +644,8 @@ def orchestrate_mininet(
                 except Exception as error:
                     errors.append(f"{host}: {error}")
             (run_dir / "process-errors.json").write_text(json.dumps(errors, indent=2))
+            if collector:
+                collector.finish()
     if errors:
         raise RuntimeError("Run processes failed: " + " | ".join(errors))
     after_status = query_networkctl_status(networkctl_path)
@@ -775,6 +785,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser.add_argument("--lock-file", default=None)
     parser.add_argument("--csv-out", default=None)
     parser.add_argument("--summary-out", default=None)
+    parser.add_argument("--collect-links", action="store_true", help="Record link evidence on a managed Mininet run")
 
     parser.add_argument("--sync-dir", default=None, help=argparse.SUPPRESS)
     parser.add_argument("--server-out", default=None, help=argparse.SUPPRESS)
@@ -871,7 +882,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         (run_dir / "config.json").write_text(json.dumps(vars(args), indent=2))
         (run_dir / "environment.json").write_text(json.dumps(environment(), indent=2))
         (run_dir / "source-manifest.json").write_text(json.dumps(
-            source_manifest(["workload", "control", "topology", "tools", "backend"]), indent=2))
+            source_manifest(["workload", "control", "topology", "tools", "backend", "measurement"]), indent=2))
         windows = {"start_utc": utc_now_iso()}
         t0 = time.perf_counter()
         if is_local:

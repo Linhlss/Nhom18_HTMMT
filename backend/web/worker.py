@@ -28,9 +28,10 @@ from control import networkctl
 
 
 class Worker:
-    def __init__(self, root, state, runs, api_gid=None):
+    def __init__(self, root, state, runs, api_gid=None, provider=None):
         self.root, self.state, self.runs = Path(root).resolve(), Path(state), Path(runs)
         self.api_gid = api_gid
+        self.provider = provider
         self.state.mkdir(mode=0o700, parents=True, exist_ok=True)
         os.chmod(self.state, 0o700)
         self.runs.mkdir(mode=0o750, parents=True, exist_ok=True)
@@ -271,6 +272,8 @@ class Worker:
                    '--summary-out', str(directory / 'summary.json'), '--ownership-dir', str(ownership),
                    '--expected-session-id', payload['expected_session_id'],
                    '--expected-network-config-hash', payload['expected_network_config_hash']]
+        if self.provider:
+            command.append('--collect-links')
         # The preparing journal entry exists before Popen. Wrapper registers before exec.
         with (directory / 'runner.log').open('xb') as log:
             process = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT,
@@ -333,11 +336,18 @@ class Worker:
                 result, code = self.execute_run(job)
                 self.event(job, 'finalizing', result=result, exit_code=code)
                 cleanup = self.cleanup(job, graceful=1)
-                self.permissions(job)
-                artifacts = self.finalize_artifacts(job)
                 state = 'cancelled' if job.get('cancel_requested') else 'succeeded' if code == 0 and result and result.get('status') == 'OK' else 'failed'
                 if not cleanup['verified']:
                     state = 'recovery_required'
+                if self.provider and state == 'succeeded':
+                    from measurement.tv3_provider import publish
+                    directory = self.runs / job['job_id']
+                    try:
+                        publish(self.provider, directory, result, self.api_gid)
+                    except (ValueError, OSError, RuntimeError, KeyError, TypeError) as error:
+                        atomic_json(directory / 'tv3-provider-error.json', {'message': str(error)})
+                self.permissions(job)
+                artifacts = self.finalize_artifacts(job)
                 self.event(job, state, cleanup=cleanup, artifacts=artifacts,
                            error=None if state == 'succeeded' else {'code': 'cancelled' if state == 'cancelled' else 'execution_failed', 'message': 'Inspect runner evidence and cleanup details'})
             else:
@@ -403,7 +413,8 @@ def main():
     import pwd
     account = pwd.getpwnam(args.api_user)
     assert_release(ROOT)
-    worker = Worker(ROOT, args.state, args.runs, account.pw_gid)
+    provider = os.environ.get('NHOM18_TV3_PROVIDER')
+    worker = Worker(ROOT, args.state, args.runs, account.pw_gid, Path(provider) if provider else None)
     socket_path = Path(args.socket)
     socket_path.parent.mkdir(parents=True, mode=0o750, exist_ok=True)
     os.chown(socket_path.parent, 0, account.pw_gid)

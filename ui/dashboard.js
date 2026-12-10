@@ -358,7 +358,10 @@
       try {
         const res = await client.compare(a.job_id, b.job_id);
         box.style.backgroundColor = "#edf4f0";
-        box.innerHTML = `<b>Kết quả đối chiếu</b><pre class="whitespace-pre-wrap">${esc(JSON.stringify(res.data, null, 2))}</pre>`;
+        const note = res.validity?.pair_count === 1
+          ? "Đã đối chiếu điều kiện mạng và tải. Kết quả của một cặp A/B."
+          : "Đã đối chiếu điều kiện mạng và tải.";
+        box.innerHTML = `<b>Kết quả đối chiếu</b><p>${note}</p><details><summary>Xem số liệu và đường đi</summary><pre class="whitespace-pre-wrap">${esc(JSON.stringify(res.data, null, 2))}</pre></details>`;
       } catch (e) {
         box.style.backgroundColor = "#fbf6eb";
         box.innerHTML = e.code === "dependency_unavailable"

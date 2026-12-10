@@ -89,6 +89,8 @@ def tv3_data(provider_root, job, kind):
                               ('windows', summary.get('windows'))]:
             if not expected or data[key] != expected:
                 raise ValueError(f'Provenance mismatch: {key}')
+        if 'network_config_hash' in data and data['network_config_hash'] != summary.get('network_config_hash'):
+            raise ValueError('Provenance mismatch: network_config_hash')
         if type(data['sample_count']) is not int or data['sample_count'] <= 0 or not data['raw_source']:
             raise ValueError('Missing measured samples/raw provenance')
         if not isinstance(data['units'], dict) or not data['units'] or not isinstance(data['validity'], dict) or data['data'] is None:
@@ -117,7 +119,16 @@ def comparison(provider_root, a, b):
     try:
         path = confined_file(provider_root, f'{a["job_id"]}--{b["job_id"]}/compare.json')
     except (ServiceError, FileNotFoundError) as error:
-        raise ServiceError('dependency_unavailable', 'TV3 comparison has not been produced for this pair', 503) from error
+        if isinstance(error, ServiceError) and error.code != 'artifact_missing':
+            raise
+        from measurement.tv3_provider import METHOD, compare_measured
+        left, right = (tv3_data(provider_root, job, 'metrics') for job in (a, b))
+        if not all(item.get('data_status') == 'ready' and item.get('method') == METHOD for item in (left, right)):
+            raise ServiceError('dependency_unavailable', 'TV3 comparison has not been produced for this pair', 503) from error
+        try:
+            return dict(compare_measured(a, b, left, right), data_status='ready')
+        except (ValueError, TypeError, KeyError) as invalid:
+            raise ServiceError('invalid_pair', str(invalid), 409) from invalid
     try:
         raw = path.read_bytes()
         result = json.loads(raw)

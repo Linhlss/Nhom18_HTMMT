@@ -21,6 +21,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y python3-venv
 id nhom18-api >/dev/null 2>&1 || useradd --system --home-dir /var/lib/nhom18-api --shell /usr/sbin/nologin nhom18-api
 install -d -o root -g root -m 0755 /opt/nhom18 /opt/nhom18/releases
 install -d -o root -g nhom18-api -m 0750 /var/lib/nhom18-worker /var/lib/nhom18-worker/runs
+install -d -o root -g nhom18-api -m 0750 /var/lib/nhom18-tv3
 install -d -o root -g root -m 0700 /var/lib/nhom18-worker/state
 install -d -o nhom18-api -g nhom18-api -m 0700 /var/lib/nhom18-api
 install -d -o root -g nhom18-api -m 0750 /etc/nhom18

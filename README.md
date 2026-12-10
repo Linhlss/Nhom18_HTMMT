@@ -18,7 +18,7 @@ Prototype giám sát, đánh giá cấu hình mạng Data Center Spine–Leaf ch
 
 **Giao diện chính trên `main`: NetLab.** Mở `he_thong/index.html` theo [hướng dẫn NetLab](docs/netlab-handoff.md) để xem topology, cấu hình workload, theo dõi lượt chạy và so sánh. Có mô phỏng tuyến A/B ngoại tuyến để giải thích định tuyến cho demo.
 
-**Đo kiểm:** [baseline ping/iperf3 của TV3](docs/metrics-spec.md#81-kịch-bản-baseline-tuần-2--measurementbaselinepy-n18-007) cung cấp raw và CSV chẩn đoán. Dữ liệu giám sát theo cửa sổ, Detect, Recommend và phân tích Compare dùng hợp đồng [TV3 provider](docs/web-backend-guide.md#5-tv3-provider). [Tài liệu tích hợp ngày 03/12](docs/review-main-integration-2026-12-03.md) lưu lịch sử runner và backend.
+**Đo kiểm:** [baseline ping/iperf3 của TV3](docs/metrics-spec.md#81-kịch-bản-baseline-tuần-2--measurementbaselinepy-n18-007) cung cấp raw và CSV chẩn đoán. Worker thu bộ đếm liên kết thật và xuất dữ liệu cho Detect, Recommend và Compare theo [hướng dẫn pilot TV3](docs/tv3-pilot.md). [Tài liệu tích hợp ngày 03/12](docs/review-main-integration-2026-12-03.md) lưu lịch sử runner và backend.
 
 ## Báo cáo chính cho TV4
 

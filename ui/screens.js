@@ -62,7 +62,10 @@
       const n=state.network,run=focusRun(),m=metricsData(run),d=m?.data;
       $('ov-net-state').textContent=n?.available?'Đang chạy':'Chưa chạy';$('ov-session').textContent=n?.session_id||'—';$('ov-profile').textContent=n?.profile||'—';$('ov-net-hash').textContent=n?.config_hash||'—';$('ov-active-cmds').textContent=n?.active_commands??'—';$('ov-view-mode').textContent=state.viewMode;
       $('ov-kpi-app').textContent=d?unit(d.app_response_mean_ms,'ms')+' / '+unit(d.app_response_p95_ms,'ms'):'—';$('ov-kpi-res').textContent=unit(d?.network_residual_est_mean_ms,'ms');$('ov-kpi-gp').textContent=d?unit(d.goodput?.resp_s2c_mbps,'Mbps')+' / '+unit(d.goodput?.req_c2s_mbps,'Mbps'):'—';
-      const telemetry=mapTelemetry(run);$('ov-kpi-util').textContent=telemetry.status==='ready'?'Có dữ liệu':V.reason(telemetry.status);
+      const telemetry=mapTelemetry(run),linkStatus=$('ov-kpi-util');
+      const linkReason=V.reason(telemetry.status);
+      linkStatus.textContent=({ready:'Có dữ liệu',network_mismatch:'Lượt đo không khớp',dependency_unavailable:'Chưa có nguồn đo'})[telemetry.status]||linkReason;
+      linkStatus.title=telemetry.status==='ready'?'':linkReason;
       $('ov-kpi-src').textContent=run?'Lượt '+run.job_id+' · '+runConcurrency(run)+' luồng · '+V.stateLabel(run.state):'Chưa có lượt chạy.';$('ov-updated-at').textContent=run?.updated_utc||'—';$('ov-focus-run').textContent=run?.job_id||'—';$('ov-tv3-alert').innerHTML=ctx.tv3Summary(run);
       const profile = viewProfile(run);
       $('view-profile').textContent = (state.viewMode === 'REPLAY' ? 'Phát lại' : 'Sơ đồ') + ' · Profile ' + (profile || '—');
@@ -129,11 +132,8 @@
       if(key!==routeKey){routeKey=key;packets=[];$('ov-packets').replaceChildren();if(animate)routes.forEach((r,i)=>{const color=r.client==='c1'?'#2563eb':'#8b5cc5';for(const reverse of [false,true]){const el=svgEl('circle',{r:reverse?4.5:5.4,fill:reverse?'#f8fafc':color,stroke:color,'stroke-width':reverse?2:1,'data-spine':r.spine,'data-client':r.client,class:'flow-dot'});$('ov-packets').appendChild(el);packets.push({el,route:reverse?r.points.slice().reverse():r.points,t:(i/routes.length+(reverse?.4:0))%1,speed:.22});}});}
     }
     function renderFocus(selection){
-      const focus=V.focusContext(selection),links=focus.linkIds.map(id=>V.link(id));
-      svg.classList.toggle('has-focus',!!links.length);
-      $('ov-link-focus').style.display=links.length?'':'none';
-      const path=links.map(l=>'M'+l.p.join(',')+'L'+l.q.join(',')).join(' ');
-      $('ov-hover-link').setAttribute('d',path);$('ov-hover-halo').setAttribute('d',path);
+      const focus=V.focusContext(selection);
+      svg.classList.toggle('has-focus',!!focus.linkIds.length);
       all('#ov-links line').forEach(el=>el.classList.toggle('link-focused',focus.linkIds.includes(el.dataset.path)));
       all('#ov-labels text').forEach(el=>el.classList.toggle('label-focused',focus.linkIds.includes(el.dataset.link)));
       all('#ov-nodes [data-node]').forEach(n=>{
@@ -152,10 +152,12 @@
       if(!anchor)return;
       const base=wrap.getBoundingClientRect(),w=tooltip.offsetWidth,h=tooltip.offsetHeight;
       const x=anchor.left+anchor.width/2-base.left,y=anchor.top+anchor.height/2-base.top;
-      const minTop=Math.max((matchMedia('(min-width:1140px)').matches ? 8 : document.querySelector('.topbar').getBoundingClientRect().bottom+10),$('screen-overview').getBoundingClientRect().top+8)-base.top;
+      const maxTop=innerHeight-base.top-h-8;
+      const visibleTop=Math.max((matchMedia('(min-width:1140px)').matches ? 8 : document.querySelector('.topbar').getBoundingClientRect().bottom+10),$('screen-overview').getBoundingClientRect().top+8)-base.top;
+      const minTop=Math.max(visibleTop,Math.min(8,maxTop));
       const left=Math.max(8,8-base.left),right=Math.max(left,Math.min(base.width-w-8,innerWidth-base.left-w-8));
       const obstacles=all('#ov-nodes [data-node]').map(n=>n.getBoundingClientRect()),high=Math.min(...obstacles.map(n=>n.top))-base.top;
-      const candidates=[[x-w/2,y-h-22],[x-w/2,high-h-18],[x-w/2,y+24],[x-w-24,y-h/2],[x+24,y-h/2]].map(([xx,yy])=>[Math.max(left,Math.min(xx,right)),Math.max(minTop,Math.min(yy,innerHeight-base.top-h-8))]);
+      const candidates=[[x-w/2,y-h-22],[x-w/2,high-h-18],[x-w/2,y+24],[x-w-24,y-h/2],[x+24,y-h/2]].map(([xx,yy])=>[Math.max(left,Math.min(xx,right)),Math.max(minTop,Math.min(yy,maxTop))]);
       const point=candidates.find(([xx,yy])=>!obstacles.some(n=>xx+base.left<n.right+10&&xx+base.left+w>n.left-10&&yy+base.top<n.bottom+10&&yy+base.top+h>n.top-10))||candidates[1];
       tooltip.style.left=point[0]+'px';tooltip.style.top=point[1]+'px';
     }
@@ -179,8 +181,9 @@
       tooltip.classList.remove('hidden');positionInspector();
     }
     V.LINKS.forEach(l=>{
-      const target=svgEl('line',{x1:l.p[0],y1:l.p[1],x2:l.q[0],y2:l.q[1],stroke:'transparent','stroke-width':26,tabindex:0,role:'button','aria-label':'Liên kết '+l.a+' → '+l.b,'data-link':l.id,class:'link-target'});
+      const target=svgEl('line',{x1:l.p[0],y1:l.p[1],x2:l.q[0],y2:l.q[1],stroke:'transparent','stroke-width':34,tabindex:0,role:'button','aria-label':'Liên kết '+l.a+' → '+l.b,'data-link':l.id,class:'link-target'});
       target.addEventListener('pointerleave',leaveItem);
+      target.addEventListener('blur',leaveItem);
       target.addEventListener('pointerenter',()=>selectItem({kind:'link',id:l.id},inspectorPinned));target.addEventListener('focus',()=>selectItem({kind:'link',id:l.id},inspectorPinned));target.addEventListener('click',()=>selectItem({kind:'link',id:l.id},true));target.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();selectItem({kind:'link',id:l.id},true);}});$('ov-targets').appendChild(target);
     });
     all('#ov-nodes [data-node]').forEach(n=>{n.setAttribute('role','button');n.setAttribute('tabindex','0');n.setAttribute('aria-label','Thiết bị '+n.dataset.node);n.addEventListener('pointerenter',()=>selectItem({kind:'node',id:n.dataset.node},inspectorPinned));n.addEventListener('click',()=>selectItem({kind:'node',id:n.dataset.node},true));n.addEventListener('focus',()=>selectItem({kind:'node',id:n.dataset.node}));n.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();selectItem({kind:'node',id:n.dataset.node},true);}});});
@@ -222,7 +225,7 @@
       $('mon-live-stats').textContent=run?V.stateLabel(run.state)+' · '+runConcurrency(run)+' luồng · số đo tổng hợp sau warm-up':'Chưa có dữ liệu.';
       $('mon-app-summary').innerHTML=d?'<div class="metric-label">Phản hồi P95</div><div class="metric-value">'+fmt(d.app_response_p95_ms)+'<small>ms</small></div><p class="section-note">Phần dư mean: '+unit(d.network_residual_est_mean_ms,'ms')+'</p>':pending(m);
       renderLatencyChart();
-      $('mon-telemetry').innerHTML=telemetry.status==='ready'?'<table><thead><tr><th>Liên kết</th><th>TX</th><th>RX</th><th>Capacity</th><th>Mức sử dụng</th></tr></thead><tbody>'+V.LINKS.filter(l=>l.id.includes('spine')).map(l=>{const v=telemetry.links[l.id];return '<tr><td class="mono metric-small">'+l.a+' → '+l.b+'</td><td class="mono metric-small">'+unit(v?.tx,'Mbps')+'</td><td class="mono metric-small">'+unit(v?.rx,'Mbps')+'</td><td class="mono metric-small">'+unit(v?.capacity,'Mbps')+'</td><td><div class="util-cell">'+(V.numeric(v?.utilization)!==null?'<progress value="'+Math.min(v.utilization,100)+'" max="100" aria-label="Mức sử dụng '+l.id+'"></progress>':'')+'<span class="mono">'+unit(v?.utilization,'%')+'</span></div></td></tr>';}).join('')+'</tbody></table>':pending({data_status:telemetry.status,reason:telemetry.reason});
+      $('mon-telemetry').innerHTML=telemetry.status==='ready'?'<table><thead><tr><th>Liên kết</th><th>TX</th><th>RX</th><th>Capacity</th><th>Mức sử dụng</th></tr></thead><tbody>'+V.LINKS.map(l=>{const v=telemetry.links[l.id];return '<tr><td class="mono metric-small">'+l.a+' → '+l.b+'</td><td class="mono metric-small">'+unit(v?.tx,'Mbps')+'</td><td class="mono metric-small">'+unit(v?.rx,'Mbps')+'</td><td class="mono metric-small">'+unit(v?.capacity,'Mbps')+'</td><td><div class="util-cell">'+(V.numeric(v?.utilization)!==null?'<progress value="'+Math.min(v.utilization,100)+'" max="100" aria-label="Mức sử dụng '+l.id+'"></progress>':'')+'<span class="mono">'+unit(v?.utilization,'%')+'</span></div></td></tr>';}).join('')+'</tbody></table>':pending({data_status:telemetry.status,reason:telemetry.reason});
       $('mon-telemetry-raw').textContent=JSON.stringify(run&&state.tv3[run.job_id]?.telemetry||null,null,2);
       $('mon-alert-detail').innerHTML=ctx.tv3Summary(run);
       // Keep the original flow-plan ribbon available in details, without duplicating Overview.
@@ -253,7 +256,7 @@
       return new root.Chart(canvas,{type:'bar',data:{labels:['Profile A','Profile B'],datasets:[{label:unitName,data:[V.numeric(a),V.numeric(b)],backgroundColor:['#65879f','#a293b9'],borderRadius:4,barPercentage:.5}]},options:{...chartOptions(unitName),plugins:{legend:{display:false}}}});
     }
     function renderCompareTable(a,b){
-      const ma=metricsData(a),mb=metricsData(b),reasons=V.pairReasons(a,b,ma,mb);$('cmp-pair-banner').classList.remove('hidden');$('cmp-pair-banner').classList.toggle('reason-error',!!reasons.length);$('cmp-pair-banner').textContent=reasons.length?reasons.join(' '):'Cùng cấu hình và tải đầu vào. Điều kiện mạng chờ kết quả đối chiếu.';
+      const ma=metricsData(a),mb=metricsData(b),reasons=V.pairReasons(a,b,ma,mb);$('cmp-pair-banner').classList.remove('hidden');$('cmp-pair-banner').classList.toggle('reason-error',!!reasons.length);$('cmp-pair-banner').textContent=reasons.length?reasons.join(' '):'Cùng cấu hình và tải đầu vào.';
       const x=ma?.data||{},y=mb?.data||{};
       const data=[['Phản hồi mean (ms)',x.app_response_mean_ms,y.app_response_mean_ms],['Phản hồi P95 (ms)',x.app_response_p95_ms,y.app_response_p95_ms],['Xử lý server mean (ms)',x.server_service_mean_ms,y.server_service_mean_ms],['Phần dư ước lượng mean (ms)',x.network_residual_est_mean_ms,y.network_residual_est_mean_ms],['Goodput s2c (Mbps)',x.goodput?.resp_s2c_mbps,y.goodput?.resp_s2c_mbps],['Goodput c2s (Mbps)',x.goodput?.req_c2s_mbps,y.goodput?.req_c2s_mbps],['Mẫu hợp lệ',ma?.validity?.sample_count,mb?.validity?.sample_count]];
       $('cmp-tbody').innerHTML=data.map(([k,a,b])=>'<tr><td>'+k+'</td><td class="mono metric-small">'+fmt(a)+'</td><td class="mono metric-small">'+fmt(b)+'</td><td class="mono metric-small">'+(V.numeric(a)!==null&&V.numeric(b)!==null?(b-a>0?'+':'')+fmt(b-a):'—')+'</td></tr>').join('');

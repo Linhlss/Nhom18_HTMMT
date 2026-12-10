@@ -410,3 +410,15 @@ Môi trường biên tập: macOS, TeX Live 2026/MacTeX (`/Library/TeX/texbin/la
 - Mở NetLab trên Chrome qua frontend cổng 8080, SSH tunnel cổng 18080 và backend VM đang chạy bản `429abff`. Kiểm tra được năm trang, sơ đồ profile B và thông báo khi lượt đã lưu thuộc phiên mạng khác. Mô phỏng cho c2 chọn Spine 1 ở A và Spine 2 ở B.
 - Chạy `measurement/baseline.py --label tv3-netlab-v2` trong VM trên profile B. Lượt `20261209T132920262252Z-tv3-netlab-v2` trả mã 0. Bốn cặp đều ping 20/20 và iperf3 chạy xong, xác minh đã dọn cổng. Profile, session và hash giữ nguyên trong khi chạy. Đối chiếu SHA-256 của script trong log với bản đã kiểm thử.
 - Ảnh và dữ liệu gốc giữ cục bộ ở `.local/runtime-checks/2026-12-09-netlab-integration`. Phạm vi xác minh gồm giao diện với API đang chạy và baseline chẩn đoán B. TV3 tiếp tục collector và phân tích A/B. TV4 nghiệm thu theo rubric với dữ liệu đo thực tế.
+
+## 09/12/2026 — NetLab: rê chuột trên liên kết và trạng thái dữ liệu
+
+- TV1 yêu cầu giữ bố cục NetLab, làm đường nối nổi rõ khi rê chuột và rút gọn ô Dữ liệu liên kết. Đường đang xem dày lên và giữ màu theo lớp hiển thị. Các đường khác mờ đi. Trạng thái “Lượt đo không khớp” giữ lý do đầy đủ trong tooltip và lớp tải liên kết.
+- Trên macOS, `node --test tests/test_ui*.js` chạy 19 test đạt, mã thoát 0. Kiểm tra Chrome ở 1560 × 945 với API của Ubuntu VM profile B, mã thoát 0. Xác minh rê vào và ra khỏi liên kết, Tab và Escape, màu của lớp tải, trạng thái một dòng và hộp chi tiết nằm dưới hàng thẻ chỉ số. Ảnh trước và trong lúc rê chuột lưu cục bộ tại `.local/runtime-checks/2026-12-09-netlab-hover`.
+
+## 10/12/2026 — TV3: collector, cảnh báo, khuyến nghị và Compare với NetLab
+
+- TV1 yêu cầu nối số đo thật từng liên kết vào NetLab và chạy pilot A/B trước bộ 24 lượt. Runner thu counter đúng namespace, xác minh HTB hai đầu và OpenFlow. Provider xuất dữ liệu có nguồn và checksum. Luật pilot dùng 80% trong ba cửa sổ liên tiếp. Apply được xác nhận qua API.
+- Lượt đầu đã thu 140 cửa sổ thật. Provider báo lỗi vì file summary ở thư mục chính không có khóa `evidence_dir`. Giữ raw lượt lỗi. Sửa cách tìm thư mục của runner và kiểm tra lại trên raw cũ. Đồng hồ guest lệch khoảng 9 giờ 26 phút sau khi mở VM, đã đối chiếu và chỉnh theo máy chủ lúc không có job trước khi chạy lại. Δt vẫn dùng monotonic.
+- `sudo /usr/bin/python3 /opt/nhom18/current/scripts/verify-tv3-pilot.py --out <thư-mục-mới> --confirm-apply` trên Ubuntu 24.04 ARM64 trả mã 0. Mỗi profile 680/680 request OK và 140 cửa sổ của 10 link. A cảnh báo hai link của Spine 1 và gợi ý thử B. B dùng cả hai spine và không phát cảnh báo tại cùng tải. Compare HTTP 200. Release VM có SHA-256 của gói mã nguồn trong `.local/runtime-checks/2026-12-10-tv3-pilot/release.sha256`.
+- `python -m unittest discover -s tests` chạy 114 test đạt trên macOS và Ubuntu. `node --test tests/test_ui*.js` chạy 19 test đạt trên macOS. Chrome dùng API thật và xác minh sơ đồ/cửa sổ chi tiết, cảnh báo và khuyến nghị A, trạng thái B, cùng Compare. Đã đối chiếu checksum raw trong gói bằng chứng. VM giữ profile B. Xem [kết quả pilot và lệnh tái lập](tv3-pilot.md). Phạm vi là một cặp, chờ TV4 nghiệm thu và bộ 24 lượt.
