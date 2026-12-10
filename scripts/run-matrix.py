@@ -13,6 +13,7 @@ import argparse
 from collections import Counter
 import csv
 import hashlib
+from http.client import HTTPException
 import json
 import os
 from pathlib import Path
@@ -21,7 +22,7 @@ import subprocess
 import sys
 import threading
 import time
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 import uuid
 
@@ -126,18 +127,25 @@ class Matrix:
         self.token = TOKEN_FILE.read_text().strip()
         self.manifest_path = self.out / 'manifest.json'
 
-    def http(self, path, payload=None, expected=(200,), key=None):
+    def call(self, path, payload=None, key=None):
+        """One API request: (status code, body). Anything which leaves the outcome unknown is a MatrixError."""
         headers, raw = {'Authorization': 'Bearer ' + self.token}, None
         if payload is not None:
             raw = json.dumps(payload).encode()
             headers.update({'Content-Type': 'application/json', 'Idempotency-Key': key or uuid.uuid4().hex})
         try:
             with urlopen(Request(API + path, raw, headers), timeout=20) as response:
-                code, body = response.status, json.load(response)
+                return response.status, json.load(response)
         except HTTPError as error:
-            code, body = error.code, json.load(error)
-        except URLError as error:
-            raise MatrixError(f'API is not reachable: {error.reason}') from error
+            try:
+                return error.code, json.load(error)
+            except (OSError, HTTPException, ValueError):
+                return error.code, {}
+        except (OSError, HTTPException, ValueError) as error:
+            raise MatrixError(f'No answer from the API: {error}') from error
+
+    def http(self, path, payload=None, expected=(200,), key=None):
+        code, body = self.call(path, payload, key)
         if code not in expected:
             raise MatrixError(f'{path} returned HTTP {code}: {(body.get("error") or {}).get("message")}')
         return body
@@ -207,10 +215,15 @@ class Matrix:
         identity = dict(self.here(), network_session_id=status['session_id'])
         if self.manifest.get('identity') is None:
             self.manifest['identity'] = identity
-        elif self.manifest['identity'] != identity:
-            raise MatrixError('The VM, testbed session or release changed since this matrix started. A/B pairs must share '
-                              'one session: start a new matrix in another directory')
+        self.same_environment(identity)
         self.save()
+
+    def same_environment(self, identity=None):
+        """Stop before anything is written when the saved runs can no longer be completed into pairs."""
+        identity = identity or dict(self.here(), network_session_id=self.http('/network/status').get('session_id'))
+        if self.manifest['identity'] != identity:
+            raise MatrixError('The VM, testbed session or release changed since this matrix started. A/B pairs must share '
+                              'one session: start a new matrix in another directory. The saved matrix was not changed')
 
     def expected(self):
         status = self.network()
@@ -269,18 +282,10 @@ class Matrix:
         if not pending:
             return
         if 'job_id' not in pending:
-            if any(self.manifest['identity'][key] != value for key, value in self.here().items()):
-                pending = self.manifest['pending'] = None
-            else:
-                try:
-                    self.submit()
-                except MatrixError as error:
-                    print(f'Bỏ yêu cầu đang dở: {error}', flush=True)
-                    pending = self.manifest['pending'] = None
-        if pending:
-            print('Nhận kết quả của lượt đang dở', flush=True)
-            self.collect(self.finished())
-        self.save()
+            # The API may already hold this job. Any error stops here and keeps the key, so a later --resume asks again.
+            self.submit()
+        print('Nhận kết quả của lượt đang dở', flush=True)
+        self.collect(self.finished())
 
     def collect(self, job, heartbeat_ms=None):
         cell = self.manifest['pending']['cell']
@@ -314,20 +319,25 @@ class Matrix:
     def compare(self):
         """Ask Compare about every planned pair and record the outcome, also of the pairs which cannot be asked."""
         done = {a['cell']: a for a in self.manifest['attempts'] if a['valid']}
+        accepted = {(pair['run_a_id'], pair['run_b_id']): pair for pair in self.manifest.get('pairs', []) if pair['state'] == 'ready'}
         (self.out / 'compare').mkdir(exist_ok=True)
         pairs = []
         for repeat, flows in sorted({(c['repeat'], c['flows']) for c in self.manifest['plan']}):
             a, b = (done.get(f'r{repeat}-{profile}-f{flows}') for profile in 'AB')
             pair = {'pair': f'r{repeat}-f{flows}', 'repeat': repeat, 'flows': flows, 'run_a_id': a and a['job_id'], 'run_b_id': b and b['job_id'],
                     'state': 'missing', 'reason': 'a run of this pair is missing'}
-            if a and b:
-                result = self.http('/compare', {'run_a_id': a['job_id'], 'run_b_id': b['job_id']}, (200, 409, 503))
+            if a and b and (a['job_id'], b['job_id']) in accepted:
+                pair = accepted[a['job_id'], b['job_id']]
+            elif a and b:
+                code, result = self.call('/compare', {'run_a_id': a['job_id'], 'run_b_id': b['job_id']})
                 body = json.dumps(result, ensure_ascii=False, indent=1) + '\n'
                 file = f'compare/{pair["pair"]}-{a["job_id"][:8]}-{b["job_id"][:8]}.json'
                 (self.out / file).write_text(body)
                 reason = pair_problem(result, self.saved_run(a), self.saved_run(b), self.manifest['identity'])
-                unavailable = (result.get('error') or {}).get('code') == 'dependency_unavailable'
-                pair.update(state='ready' if reason is None else 'unavailable' if unavailable else 'invalid', reason=reason,
+                # Only this answer says that the two runs do not match. Any other failure says nothing about them.
+                refused = code == 409 and (result.get('error') or {}).get('code') == 'invalid_pair'
+                state = 'invalid' if refused else 'ready' if code == 200 and reason is None else 'unavailable'
+                pair.update(state=state, reason=reason or (None if state == 'ready' else f'Compare returned HTTP {code}'), http_status=code,
                             file=file, sha256=hashlib.sha256(body.encode()).hexdigest())
             if pair['state'] != 'ready':
                 print(f'  Cặp {pair["pair"]} KHÔNG ĐẠT: {pair["reason"]}', flush=True)
@@ -335,20 +345,24 @@ class Matrix:
         self.manifest['pairs'] = pairs
 
     def reopen_invalid_pairs(self):
-        """A refused pair is measured again as a whole. Both runs stay on disk and in the manifest."""
-        for pair in self.manifest.get('pairs', []):
-            if pair['state'] == 'invalid':
-                self.manifest.setdefault('refused_pairs', []).append(pair)
-                for attempt in self.manifest['attempts']:
-                    if attempt['valid'] and attempt['job_id'] in (pair['run_a_id'], pair['run_b_id']):
-                        attempt.update(valid=False, reason=f'Compare refused pair {pair["pair"]}: {pair["reason"]}')
-        self.manifest['pairs'] = []
-        self.save()
+        """A refused pair is measured again as a whole. Both runs stay on disk and in the manifest; accepted pairs stay accepted."""
+        refused = [pair for pair in self.manifest.get('pairs', []) if pair['state'] == 'invalid']
+        for pair in refused:
+            for attempt in self.manifest['attempts']:
+                if attempt['valid'] and attempt['job_id'] in (pair['run_a_id'], pair['run_b_id']):
+                    attempt.update(valid=False, reason=f'Compare refused pair {pair["pair"]}: {pair["reason"]}')
+        if refused:
+            self.manifest.setdefault('refused_pairs', []).extend(refused)
+            self.manifest['pairs'] = [pair for pair in self.manifest['pairs'] if pair['state'] != 'invalid']
+            self.manifest['complete'] = False
+            self.save()
 
     def run(self):
         if self.args.resume:
             self.manifest = json.loads(self.manifest_path.read_text())
             self.ready()
+            if self.manifest['identity'] is not None:
+                self.same_environment()
             self.recover_pending()
             self.reopen_invalid_pairs()
         else:

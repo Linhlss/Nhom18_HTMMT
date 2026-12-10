@@ -3,8 +3,8 @@
 
     python3 analysis/summarize_matrix.py results/raw/<matrix> --out results/<matrix>
 
-Latency figures are recomputed from every run's requests.csv and must equal what the dashboard showed, and
-every A/B pair is checked again against the saved Compare result. Result tables appear only when every planned
+Latency figures are recomputed from every run's requests.csv and must equal what the dashboard showed. Link
+figures and alerts are recomputed from the raw counters with the current rule of measurement/detect.py. Every A/B pair is checked again against the saved Compare result, and only those checked pairs are compared. Result tables appear only when every planned
 cell and pair passes. Otherwise the directory gets diagnostic.md and attempts.csv instead.
 
 Exit code: 0 results written, 1 unusable data, 2 matrix incomplete (diagnostics only).
@@ -24,7 +24,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from analysis.pairs import pair_problem  # noqa: E402
-from measurement.detect import SUSPECTED  # noqa: E402
+from measurement.detect import METHOD, SUSPECTED  # noqa: E402
+from measurement.tv3_provider import assess_run  # noqa: E402
 from tools.stats import percentile_nearest_rank  # noqa: E402
 from workload.config import offered_load_mbps  # noqa: E402
 
@@ -54,9 +55,20 @@ def checked_csv(directory, job):
         return list(csv.DictReader(stream))
 
 
+def checked_links(directory, job, telemetry):
+    """Link windows and alerts of one run, recomputed from its raw counters after verifying their checksum."""
+    sources = list((directory / 'raw').glob('run-*/tv3-capture.json'))
+    recorded = next((s['sha256'] for s in telemetry['raw_source'] if s['relative_path'].endswith('/kernel-counters.json')), None)
+    if len(sources) != 1 or hashlib.sha256(sources[0].read_bytes()).hexdigest() != recorded:
+        raise DataError(f'{directory}: the raw link counters differ from the published ones')
+    return assess_run(directory / 'raw', job['result'])
+
+
 def summarize_run(base, attempt, offered, expected_samples):
     directory = base / attempt['directory']
     job, metrics, telemetry = (load(directory / f'{name}.json') for name in ('job', 'metrics', 'telemetry'))
+    if len(job['result']['flows']) != attempt['flows']:
+        raise DataError(f'{directory}: {len(job["result"]["flows"])} flows instead of {attempt["flows"]}')
     rows = [r for r in checked_csv(directory, job) if r['is_warmup'] == '0']
     if any(r['status'] != 'OK' for r in rows):
         raise DataError(f'{directory}: a valid run contains failed requests')
@@ -66,14 +78,17 @@ def summarize_run(base, attempt, offered, expected_samples):
     shown = metrics['data']
     if len(latency) != shown['ok_measurement_rows'] or abs(percentile_nearest_rank(latency, 95) - shown['app_response_p95_ms']) > 1e-6:
         raise DataError(f'{directory}: raw requests do not reproduce the displayed P95')
-    windows = telemetry['data']['link_metrics']
+    links = checked_links(directory, job, telemetry)
+    if not links['coverage']:
+        raise DataError(f'{directory}: some link windows are missing')
+    windows = links['rows']
 
     def utilization(link):
         return [max(w['tx_mbps'], w['rx_mbps']) * 100 / w['capacity_mbps'] for w in windows
                 if w['link_name'] == link and w['value_status'] == 'ok']
     spine = {name: [utilization(link) for link in links] for name, links in SPINE_LINKS.items()}
     drops = [w[f'{d}_dropped_pkts'] for w in windows for d in ('tx', 'rx')]
-    alerts = [a for a in load(directory / 'alerts.json')['data'] if a['assessment'] == SUSPECTED]
+    alerts = [a for a in links['alerts'] if a['assessment'] == SUSPECTED]
     return {'cell': attempt['cell'], 'repeat': attempt['repeat'], 'profile': attempt['profile'], 'flows': attempt['flows'],
             'run_id': attempt['job_id'], 'samples': len(latency), 'offered_s2c_mbps': offered,
             'response_mean_ms': statistics.mean(latency),
@@ -87,7 +102,7 @@ def summarize_run(base, attempt, offered, expected_samples):
             'busiest_util_peak_pct': max(max(x) for links in spine.values() for x in links),
             'dropped_pkts': None if None in drops else sum(drops),
             'alerts': ' '.join(sorted({a['link_name'] for a in alerts})),
-            'recommends_b': any(r.get('suggested_profile') == 'B' for r in load(directory / 'recommendations.json')['data'])}
+            'recommends_b': any(r['suggested_profile'] == 'B' for r in links['recommendations']), 'all_alerts': links['alerts']}
 
 
 def aggregate(runs):
@@ -107,16 +122,14 @@ def aggregate(runs):
     return result
 
 
-def compare(runs):
+def compare(runs, checked):
     """B against A at the same load. Only three or more repeats moving the same way show a direction."""
-    by_cell = {(r['flows'], r['repeat'], r['profile']): r for r in runs}
+    by_id = {r['run_id']: r for r in runs}
     result = []
-    for flows in sorted({r['flows'] for r in runs}):
-        repeats = sorted(n for f, n, p in by_cell if f == flows and p == 'A' and (f, n, 'B') in by_cell)
+    for flows in sorted({pair['flows'] for pair in checked}):
+        sides = [(by_id[pair['run_a_id']], by_id[pair['run_b_id']]) for pair in checked if pair['flows'] == flows]
         for metric in COMPARED:
-            pairs = [(by_cell[flows, n, 'A'][metric], by_cell[flows, n, 'B'][metric]) for n in repeats]
-            if not pairs:
-                continue
+            pairs = [(a[metric], b[metric]) for a, b in sides]
             a, b = (statistics.mean(side) for side in zip(*pairs))
             changes = [(y - x) * 100 / x if x else None for x, y in pairs]
             signs = {0 if abs(y - x) < 1e-3 * abs(x) else (1 if y > x else -1) for x, y in pairs}
@@ -136,29 +149,28 @@ def compare(runs):
     return result
 
 
-def pair_rows(runs):
-    by_cell = {(r['flows'], r['repeat'], r['profile']): r for r in runs}
+def pair_rows(runs, checked):
+    by_id = {r['run_id']: r for r in runs}
     rows = []
-    for (flows, repeat, profile), a in sorted(by_cell.items()):
-        b = by_cell.get((flows, repeat, 'B'))
-        if profile == 'A' and b:
-            for metric in COMPARED:
-                rows.append({'flows': flows, 'repeat': repeat, 'run_a_id': a['run_id'], 'run_b_id': b['run_id'], 'metric': metric,
-                             'A': a[metric], 'B': b[metric], 'delta': b[metric] - a[metric],
-                             'delta_pct': (b[metric] - a[metric]) * 100 / a[metric] if a[metric] else None})
+    for pair in sorted(checked, key=lambda p: (p['flows'], p['repeat'])):
+        a, b = by_id[pair['run_a_id']], by_id[pair['run_b_id']]
+        for metric in COMPARED:
+            rows.append({'flows': pair['flows'], 'repeat': pair['repeat'], 'run_a_id': a['run_id'], 'run_b_id': b['run_id'], 'metric': metric,
+                         'A': a[metric], 'B': b[metric], 'delta': b[metric] - a[metric],
+                         'delta_pct': (b[metric] - a[metric]) * 100 / a[metric] if a[metric] else None})
     return rows
 
 
-def alert_rows(base, attempts):
+def alert_rows(runs):
     rows = []
-    for attempt in attempts:
-        for a in load(base / attempt['directory'] / 'alerts.json')['data']:
+    for run in runs:
+        for a in run['all_alerts']:
             signals = {s['name']: s for s in a['signals']}
-            rows.append({'cell': attempt['cell'], 'run_id': attempt['job_id'], 'link': a['link_name'], 'direction': a['direction'],
+            rows.append({'cell': run['cell'], 'run_id': run['run_id'], 'method': METHOD, 'link': a['link_name'], 'direction': a['direction'],
                          'assessment': a['assessment'], 'windows': a['windows'], 'start_utc': a['start_utc'], 'end_utc': a['end_utc'],
                          'utilization_mean_pct': a['utilization_pct'], 'utilization_peak_pct': a['utilization_peak_pct'],
                          'dropped_pkts': a['dropped_pkts'],
-                         **{f'{name}_{key}': signals.get(name, {}).get(key) for name in ('app_response_p50', 'goodput')
+                         **{f'{name}_{key}': signals.get(name, {}).get(key) for name in ('transfer_time_p50', 'goodput')
                             for key in ('state', 'value', 'reference')}})
     return rows
 
@@ -173,9 +185,39 @@ def attempt_rows(base, manifest):
     return rows
 
 
-def problems(base, manifest):
-    """Everything which keeps this matrix from being published."""
-    found, valid = [], {}
+def cell_name(cell):
+    return f'r{cell["repeat"]}-{cell["profile"]}-f{cell["flows"]}'
+
+
+def plan_problems(manifest):
+    """Every label used to group or pair runs must agree with the plan, and the plan must hold whole pairs."""
+    plan = {cell['cell']: cell for cell in manifest['plan']}
+    found = [f'plan: {name} is labelled {cell_name(cell)}' for name, cell in plan.items() if name != cell_name(cell)]
+    if len(plan) != len(manifest['plan']):
+        found.append('plan: a cell is listed twice')
+    for repeat, flows in sorted({(c['repeat'], c['flows']) for c in plan.values()}):
+        found += [f'plan: r{repeat}-{profile}-f{flows} is missing' for profile in 'AB' if f'r{repeat}-{profile}-f{flows}' not in plan]
+    for attempt in manifest['attempts']:
+        cell = plan.get(attempt['cell'])
+        if cell is None:
+            found.append(f'{attempt["cell"]}: measured outside the plan')
+        elif any(attempt[key] != cell[key] for key in ('repeat', 'profile', 'flows')):
+            found.append(f'{attempt["cell"]}: labelled {cell_name(attempt)}')
+    jobs = [attempt['job_id'] for attempt in manifest['attempts']]
+    found += [f'run {job} is listed more than once' for job in sorted({job for job in jobs if jobs.count(job) > 1})]
+    names = [pair['pair'] for pair in manifest.get('pairs', [])]
+    planned = {f'r{cell["repeat"]}-f{cell["flows"]}' for cell in plan.values()}
+    found += [f'pair {name}: not in the plan' for name in sorted(set(names) - planned)]
+    found += [f'pair {name}: listed more than once' for name in sorted({name for name in names if names.count(name) > 1})]
+    return found
+
+
+def check(base, manifest):
+    """Everything which keeps this matrix from being published, and the A/B pairs which passed every check.
+
+    Tables are made from the returned pairs only, never by pairing the runs a second time.
+    """
+    found, valid, checked = plan_problems(manifest), {}, []
     for attempt in manifest['attempts']:
         if attempt['valid'] and attempt['cell'] in valid:
             found.append(f'{attempt["cell"]}: more than one valid run')
@@ -205,7 +247,9 @@ def problems(base, manifest):
         reason = pair_problem(json.loads(raw), *runs, manifest['identity'])
         if reason:
             found.append(f'pair {name}: {reason}')
-    return found
+        else:
+            checked.append({'pair': name, 'repeat': repeat, 'flows': flows, 'run_a_id': pair['run_a_id'], 'run_b_id': pair['run_b_id']})
+    return found, checked
 
 
 def idle_ping(base):
@@ -256,13 +300,13 @@ def report(manifest, runs, groups, pairs, ping, alerts):
              'busiest_util_peak_pct': 'Đỉnh tải spine (%)'}
     lines += ['', '## B so với A ở cùng mức tải', '',
               'Khoảng là thay đổi nhỏ nhất và lớn nhất giữa các cặp lặp. Chỉ kết luận tăng hoặc giảm khi mọi lần lặp cùng chiều. '
-              'Ở 1 luồng, A và B đi cùng một đường nên chênh lệch ở đó là mức nhiễu của phép đo.', '',
-              '| Luồng | Chỉ số | A | B | Thay đổi | Khoảng | Xu hướng ở B | Vượt nhiễu ở 1 luồng |', '|---:|---|---:|---:|---:|---:|---|---|']
+              'Ở 1 luồng, A và B đi cùng một đường. Cột cuối cho biết thay đổi có lớn hơn chênh lệch lớn nhất quan sát được ở 1 luồng hay không.', '',
+              '| Luồng | Chỉ số | A | B | Thay đổi | Khoảng | Xu hướng ở B | Lớn hơn chênh lệch ở 1 luồng |', '|---:|---|---:|---:|---:|---:|---|---|']
     for p in pairs:
         lines.append(f'| {p["flows"]} | {names[p["metric"]]} | {vn(p["A_mean"])} | {vn(p["B_mean"])} | {vn(p["difference_pct"])}% | '
                      f'{vn(p["pair_pct_min"])}% đến {vn(p["pair_pct_max"])}% | {p["trend"]} | '
                      f'{ {True: "có", False: "không", None: "—"}[p["exceeds_noise"]] } |')
-    lines += ['', '## Điểm nghi nghẽn', '']
+    lines += ['', '## Điểm nghi nghẽn', '', f'Tính lại từ bộ đếm và nhật ký gốc bằng luật `{METHOD}`.', '']
     suspected = {}
     for a in alerts:
         if a['assessment'] == SUSPECTED:
@@ -340,7 +384,7 @@ def main(argv=None):
         parser.error('--out must be new or empty, so results of two matrices cannot mix')
     try:
         manifest = load(args.matrix / 'manifest.json')
-        found = problems(args.matrix, manifest)
+        found, checked = check(args.matrix, manifest)
         attempts = attempt_rows(args.matrix, manifest)
         valid = [a for a in manifest['attempts'] if a['valid']]
         runs = []
@@ -359,7 +403,7 @@ def main(argv=None):
                 hashes.setdefault(attempt['flows'], set()).add(job['result']['workload_config_hash'])
             if any(len(h) != 1 for h in hashes.values()):
                 raise DataError('Runs of one load level used different workload configurations')
-            alerts = alert_rows(args.matrix, valid)
+            alerts = alert_rows(runs)
     except (DataError, OSError, KeyError, TypeError, ValueError, StopIteration) as error:
         print(f'LỖI DỮ LIỆU: {error}', file=sys.stderr)
         return 1
@@ -371,11 +415,11 @@ def main(argv=None):
                                                 + ''.join(f'- {item}\n' for item in found))
         print('CHƯA ĐẠT, không xuất bảng kết quả:\n' + '\n'.join(f'  {item}' for item in found), file=sys.stderr)
         return 2
-    groups, pairs, ping = aggregate(runs), compare(runs), idle_ping(args.matrix)
+    groups, pairs, ping = aggregate(runs), compare(runs, checked), idle_ping(args.matrix)
     write_csv(args.out / 'summary.csv', runs, COLUMNS)
     write_csv(args.out / 'aggregate.csv', groups)
     write_csv(args.out / 'comparison.csv', pairs)
-    write_csv(args.out / 'pairs.csv', pair_rows(runs))
+    write_csv(args.out / 'pairs.csv', pair_rows(runs, checked))
     if alerts:
         write_csv(args.out / 'alerts.csv', alerts)
     if ping:

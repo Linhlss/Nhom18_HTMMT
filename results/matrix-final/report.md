@@ -17,9 +17,9 @@ Giá trị là trung bình ± độ lệch chuẩn mẫu giữa các lần lặp
 
 ## B so với A ở cùng mức tải
 
-Khoảng là thay đổi nhỏ nhất và lớn nhất giữa các cặp lặp. Chỉ kết luận tăng hoặc giảm khi mọi lần lặp cùng chiều. Ở 1 luồng, A và B đi cùng một đường nên chênh lệch ở đó là mức nhiễu của phép đo.
+Khoảng là thay đổi nhỏ nhất và lớn nhất giữa các cặp lặp. Chỉ kết luận tăng hoặc giảm khi mọi lần lặp cùng chiều. Ở 1 luồng, A và B đi cùng một đường. Cột cuối cho biết thay đổi có lớn hơn chênh lệch lớn nhất quan sát được ở 1 luồng hay không.
 
-| Luồng | Chỉ số | A | B | Thay đổi | Khoảng | Xu hướng ở B | Vượt nhiễu ở 1 luồng |
+| Luồng | Chỉ số | A | B | Thay đổi | Khoảng | Xu hướng ở B | Lớn hơn chênh lệch ở 1 luồng |
 |---:|---|---:|---:|---:|---:|---|---|
 | 1 | Phản hồi TB (ms) | 31,4 | 31,3 | -0,3% | -6,1% đến 5,3% | không nhất quán | — |
 | 1 | P95 (ms) | 34,7 | 34,2 | -1,6% | -10,8% đến 7,2% | không nhất quán | — |
@@ -39,6 +39,8 @@ Khoảng là thay đổi nhỏ nhất và lớn nhất giữa các cặp lặp. 
 | 8 | Đỉnh tải spine (%) | 93,0 | 43,6 | -53,1% | -54,1% đến -51,9% | giảm | có |
 
 ## Điểm nghi nghẽn
+
+Tính lại từ bộ đếm và nhật ký gốc bằng luật `nhom18-link-monitor-v3`.
 
 | Profile và tải | Liên kết | Chiều | Lượt có cảnh báo |
 |---|---|---|---:|

@@ -42,7 +42,14 @@ Lượt không đạt được chạy lại, tối đa ba lần cho mỗi ô. M�
 
 Compare phải trả `ready` cho đúng hai lượt đó. Công cụ tổng hợp kiểm tra lại từ dữ liệu đã lưu: cùng bản ghi cấu hình và hash tải, cùng số mẫu, cùng phiên mạng, lần khởi động và HTB, tốc độ gửi thật của từng luồng lệch không quá **10%**. Luật nằm trong [pairs.py](../analysis/pairs.py).
 
-Chỉ cần một ô hoặc một cặp không đạt, `run-matrix.py` thoát mã 1 và `summarize_matrix.py` thoát mã 2, **không xuất bảng kết quả**, chỉ có `diagnostic.md` và `attempts.csv`. Chạy lại với `--resume`: cặp bị từ chối được đo lại cả hai lượt, dữ liệu cũ vẫn giữ.
+Chỉ cần một ô hoặc một cặp không đạt, `run-matrix.py` thoát mã 1 và `summarize_matrix.py` thoát mã 2, **không xuất bảng kết quả**, chỉ có `diagnostic.md` và `attempts.csv`. Chạy lại với `--resume`:
+
+- Cặp bị Compare xác nhận là không tương thích (`invalid_pair`) được đo lại cả hai lượt, dữ liệu cũ vẫn giữ.
+- Lỗi khác như HTTP 503 chỉ được hỏi lại, không đo lại.
+- Cặp đã đạt được giữ nguyên.
+- Nếu VM, phiên mạng hoặc bản cài đã đổi, công cụ dừng và không sửa gì trong thư mục kết quả.
+
+Bảng kết quả chỉ dùng đúng những cặp đã qua kiểm tra. Lượt có nhãn khác với kế hoạch đo sẽ bị từ chối.
 
 ## A ở 8 luồng dao động nhiều
 

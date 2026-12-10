@@ -4,9 +4,11 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import io
 import tempfile
 import unittest
 from unittest import mock
+from urllib.error import HTTPError, URLError
 
 from analysis import summarize_matrix as analysis
 from measurement.detect import LINK_NAMES, METHOD
@@ -204,7 +206,13 @@ class RunnerTests(unittest.TestCase):
             def prepare_profile(self, cell):
                 pass
 
-            def http(self, path, payload=None, expected=(200,), key=None):
+            def call(self, path, payload=None, key=None):
+                answer = self.answer(path, payload, key)
+                return answer if isinstance(answer, tuple) else (201 if path == '/configs' else 200, answer)
+
+            def answer(self, path, payload, key):
+                if path == '/network/status':
+                    return {'session_id': fake.session}
                 if path == '/configs':
                     return {'config_record_id': f'cfg{payload["workload"]["concurrency"]}'}
                 if path == '/runs':
@@ -212,13 +220,13 @@ class RunnerTests(unittest.TestCase):
                         ident = f'job{len(fake.keys)}'
                         fake.keys[key] = ident
                         fake.jobs[ident] = synthetic_run({'cell': ident, 'profile': payload['profile'], 'flows': int(payload['config_record_id'][3:])}, [100.0] * 20)
-                    if fake.die_after_submit:
-                        fake.die_after_submit = False
-                        raise KeyboardInterrupt
+                    if fake.after_submit:
+                        raise fake.after_submit.pop(0)
                     return {'job_id': fake.keys[key]}
                 if path == '/compare':
                     a, b = fake.jobs[payload['run_a_id']], fake.jobs[payload['run_b_id']]
                     flows = len(a['job']['result']['flows'])
+                    fake.compared += 1
                     return refuse[flows] if refuse and flows in refuse else synthetic_compare(a, b)
                 ident, *kind = path.removeprefix('/runs/').split('/')
                 if not kind:
@@ -237,7 +245,7 @@ class RunnerTests(unittest.TestCase):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
         self.runs = Path(self.directory.name) / 'worker'
-        self.keys, self.jobs, self.lags, self.die_after_submit = {}, {}, [], False
+        self.keys, self.jobs, self.lags, self.after_submit, self.session, self.compared = {}, {}, [], [], 's', 0
 
     def test_complete_matrix(self):
         code, manifest = self.run_matrix()
@@ -247,7 +255,7 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(manifest['attempts'][0]['network_session_id'], 's')
 
     def test_refused_pair_fails_and_resume_measures_both_sides_again(self):
-        refuse = {8: {'error': {'code': 'invalid_pair', 'message': 'rates'}}}
+        refuse = {8: (409, {'error': {'code': 'invalid_pair', 'message': 'rates'}})}
         code, manifest = self.run_matrix(refuse)
         self.assertEqual((code, manifest['complete']), (1, False))
         pair = manifest['pairs'][1]
@@ -260,10 +268,14 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(len(manifest['refused_pairs']), 1)
 
     def test_unavailable_compare_fails_without_measuring_again(self):
-        code, manifest = self.run_matrix({8: {'error': {'code': 'dependency_unavailable', 'message': 'later'}}})
-        self.assertEqual((code, manifest['pairs'][1]['state']), (1, 'unavailable'))
-        code, manifest = self.run_matrix(options=['--resume'])
-        self.assertEqual((code, len(manifest['attempts'])), (0, 4))
+        # Codex re-review of PR 21: only 503 dependency_unavailable was seen as temporary; any other 503 measured two good runs again.
+        for number, (status, error) in enumerate(((503, 'dependency_unavailable'), (503, 'storage_unavailable'), (500, None), (409, 'artifact_changed'))):
+            with self.subTest(status=status, error=error):
+                self.keys, self.jobs, out = {}, {}, Path(self.directory.name) / f'u{number}'
+                code, manifest = self.run_matrix({8: (status, {'error': {'code': error, 'message': 'later'}} if error else {})}, out=out)
+                self.assertEqual((code, manifest['pairs'][1]['state']), (1, 'unavailable'))
+                code, manifest = self.run_matrix(options=['--resume'], out=out)
+                self.assertEqual((code, len(manifest['attempts'])), (0, 4))
 
     def test_rejected_runs_are_kept_and_counted(self):
         self.lags = [1.0, 227.0]
@@ -275,12 +287,49 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual((code, manifest['missing'], manifest['pairs'][0]['state']), (1, ['r1-A-f1'], 'missing'))
 
     def test_interrupted_submission_is_not_measured_twice(self):
-        self.die_after_submit = True
+        self.after_submit = [KeyboardInterrupt()]
         code, manifest = self.run_matrix()
         self.assertEqual((code, len(self.jobs)), (130, 1))
         self.assertNotIn('job_id', manifest['pending'])
         code, manifest = self.run_matrix(options=['--resume'])
         self.assertEqual((code, len(self.jobs), len(manifest['attempts'])), (0, 4, 4))
+
+    def test_the_key_survives_a_resume_which_gets_no_answer(self):
+        # Codex re-review of PR 21: a lost answer erased the key, so the job already running was measured twice.
+        self.after_submit = [KeyboardInterrupt(), run_matrix.MatrixError('timed out'), run_matrix.MatrixError('timed out')]
+        self.run_matrix()
+        for _ in range(2):
+            code, manifest = self.run_matrix(options=['--resume'])
+            self.assertEqual((code, list(self.keys)), (2, [manifest['pending']['key']]))
+        code, manifest = self.run_matrix(options=['--resume'])
+        self.assertEqual((code, len(self.jobs), len(manifest['attempts'])), (0, 4, 4))
+
+    def test_resume_on_another_session_changes_nothing(self):
+        # Codex re-review of PR 21: the refused resume had already erased the accepted pairs.
+        self.run_matrix({8: (409, {'error': {'code': 'invalid_pair', 'message': 'rates'}})})
+        path = Path(self.directory.name) / 'm/manifest.json'
+        before = path.read_bytes()
+        for session in ('other', None):
+            self.session = session
+            self.assertEqual(self.run_matrix(options=['--resume'])[0], 2)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_accepted_pairs_are_kept_and_not_asked_again(self):
+        self.run_matrix({8: (503, {})})
+        self.assertEqual(self.compared, 2)
+        code, manifest = self.run_matrix({1: (503, {})}, options=['--resume'])  # would now refuse the pair it accepted
+        self.assertEqual((code, self.compared), (0, 3))
+        self.assertEqual([p['state'] for p in manifest['pairs']], ['ready', 'ready'])
+
+    def test_an_unclear_answer_is_an_error_and_a_clear_one_keeps_its_code(self):
+        matrix = run_matrix.Matrix.__new__(run_matrix.Matrix)
+        matrix.token = 'x'
+        for error in (URLError('refused'), TimeoutError('timed out'), ConnectionResetError()):
+            with mock.patch.object(run_matrix, 'urlopen', side_effect=error), self.assertRaises(run_matrix.MatrixError):
+                matrix.call('/runs')
+        for body, expected in ((b'{"error": {"code": "busy"}}', {'error': {'code': 'busy'}}), (b'<html>', {})):
+            with mock.patch.object(run_matrix, 'urlopen', side_effect=HTTPError('u', 503, 'x', {}, io.BytesIO(body))):
+                self.assertEqual(matrix.call('/runs'), (503, expected))
 
 
 class SummaryTests(unittest.TestCase):
@@ -298,7 +347,7 @@ class SummaryTests(unittest.TestCase):
                 writer.writerows([0, 'OK', value, 2] for value in latency)
             run = documents[cell['cell']] = synthetic_run(cell, latency, hashlib.sha256((directory / 'raw/requests.csv').read_bytes()).hexdigest())
             alert = {'link_name': 'leaf1-spine1', 'direction': 'rx', 'assessment': 'suspected_bottleneck', 'windows': 5, 'start_utc': 's', 'end_utc': 'e',
-                     'utilization_pct': 88, 'utilization_peak_pct': 90, 'dropped_pkts': 1, 'signals': [signal('app_response_p50', 200, 33)]}
+                     'utilization_pct': 88, 'utilization_peak_pct': 90, 'dropped_pkts': 1, 'signals': [signal('transfer_time_p50', 170, 24)]}
             files = dict(run, metrics={'data': {'ok_measurement_rows': len(latency), 'app_response_p95_ms': run['telemetry']['data']['application']['p95_ms'],
                                                 'app_response_mean_ms': 1, 'goodput': {'resp_s2c_mbps': 5.0}}},
                          alerts={'data': [alert, dict(alert, link_name='x', assessment='high_utilization_only')] if slow else []},
@@ -323,7 +372,10 @@ class SummaryTests(unittest.TestCase):
         return manifest
 
     def summarize(self, root):
-        with mock.patch.object(analysis, 'charts', return_value=[]), mock.patch('sys.stdout'), mock.patch('sys.stderr'):
+        def links(directory, job, telemetry):
+            saved = {kind: json.loads((directory / f'{kind}.json').read_text())['data'] for kind in ('alerts', 'recommendations')}
+            return dict(saved, coverage=True, rows=telemetry['data']['link_metrics'])
+        with mock.patch.object(analysis, 'charts', return_value=[]), mock.patch.object(analysis, 'checked_links', links), mock.patch('sys.stdout'), mock.patch('sys.stderr'):
             return analysis.main([str(root), '--out', str(root / 'out')])
 
     def test_tables_come_from_raw_requests(self):
@@ -409,6 +461,47 @@ class SummaryTests(unittest.TestCase):
                                  (drop, 'never asked'), (tamper, 'changed after'), (swap, 'describes other runs')):
             with self.subTest(expected=expected):
                 self.assertIn(expected, self.refused(change))
+
+    def test_labels_which_disagree_with_the_plan_publish_diagnostics_only(self):
+        # Codex re-review of PR 21: the tables paired runs by these labels, not by the pairs which Compare accepted.
+        def swap_repeats(root, m):
+            cells = {a['cell']: a for a in m['attempts']}
+            cells['r1-A-f8']['repeat'], cells['r2-A-f8']['repeat'] = 2, 1
+
+        def drop_from_plan(root, m):
+            m['plan'] = [c for c in m['plan'] if not (c['repeat'] == 1 and c['flows'] == 8)]
+            next(p for p in m['pairs'] if p['pair'] == 'r1-f8').update(state='invalid', reason='rates')
+
+        def drop_one_side(root, m):
+            m['plan'] = [c for c in m['plan'] if c['cell'] != 'r1-B-f8']
+
+        def relabel_plan(root, m):
+            next(c for c in m['plan'] if c['cell'] == 'r1-A-f8')['repeat'] = 2
+
+        def repeat_run(root, m):
+            m['attempts'].append(dict(m['attempts'][0], valid=False))
+
+        for change, expected in ((swap_repeats, 'r1-A-f8: labelled r2-A-f8'), (drop_from_plan, 'r1-A-f8: measured outside the plan'),
+                                 (drop_one_side, 'r1-B-f8 is missing'), (relabel_plan, 'labelled r2-A-f8'), (repeat_run, 'listed more than once'),
+                                 (lambda root, m: m['pairs'].append(m['pairs'][0]), 'pair r1-f1: listed more than once')):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, self.refused(change))
+
+    def test_tables_use_exactly_the_checked_pairs(self):
+        runs = [{'run_id': f'{side}{n}', 'flows': 8, 'repeat': 1, 'profile': side.upper(), **dict.fromkeys(analysis.COMPARED, value)}
+                for side, n, value in (('a', 1, 100.0), ('a', 2, 300.0), ('b', 1, 50.0), ('b', 2, 60.0))]
+        checked = [{'flows': 8, 'repeat': 1, 'run_a_id': 'a1', 'run_b_id': 'b1'}]
+        self.assertEqual({(r['run_a_id'], r['run_b_id'], r['delta']) for r in analysis.pair_rows(runs, checked)}, {('a1', 'b1', -50.0)})
+        self.assertEqual({(r['pairs'], r['A_mean'], r['B_mean']) for r in analysis.compare(runs, checked)}, {(1, 100.0, 50.0)})
+
+    def test_changed_link_counters_are_refused(self):
+        with tempfile.TemporaryDirectory() as directory:
+            run = Path(directory)
+            (run / 'raw/run-x').mkdir(parents=True)
+            (run / 'raw/run-x/tv3-capture.json').write_text('{}')
+            published = {'raw_source': [{'relative_path': 'r/kernel-counters.json', 'sha256': hashlib.sha256(b'{"x": 1}').hexdigest()}]}
+            with self.assertRaisesRegex(analysis.DataError, 'raw link counters differ'):
+                analysis.checked_links(run, {'result': {}}, published)
 
     def test_results_never_mix_with_an_earlier_matrix(self):
         with tempfile.TemporaryDirectory() as directory:
