@@ -28,11 +28,23 @@ Lần 1 đo A rồi B, lần 2 đo B rồi A, lần 3 đo A rồi B. Lần 2 đ�
 
 Lượt thành công, duy trì được tải, đo hết cửa sổ, đủ số đo của 10 liên kết, và đường đi thật đúng với profile. Toàn bộ 24 lượt phải cùng phiên mạng, cùng lần khởi động VM và cùng bản cài.
 
-Thêm một điều kiện để loại lượt bị máy ảo làm khựng: **không yêu cầu nào được gửi trễ quá 100 ms** so với lịch, kể cả lúc khởi động. Đây là ngưỡng nửa khoảng gửi đã có trong [workload-spec](workload-spec.md), nay áp cho từng yêu cầu thay vì P95. Luật chỉ nhìn bên gửi, không nhìn thời gian phản hồi, nên không thiên vị A hay B.
+**Không yêu cầu nào được gửi trễ quá 100 ms** so với lịch, kể cả lúc khởi động. Đây là ngưỡng nửa khoảng gửi đã có trong [workload-spec](workload-spec.md), nay áp cho từng yêu cầu thay vì P95. Luật áp như nhau cho A và B.
 
-Lượt không đạt được chạy lại, tối đa ba lần cho mỗi ô. Mọi lượt đều được lưu kèm lý do trong `manifest.json`. Không xóa lượt xấu.
+Công cụ chỉ ghi điều quan sát được là `send_lag_ms` vượt ngưỡng. Nguyên nhân có thể là VM bị khựng, CPU bận, hoặc lệnh gửi bị mạng giữ lại. Để giúp phân biệt, mỗi lượt có thêm `heartbeat_worst_ms`: độ trễ của một đồng hồ 20 ms chạy độc lập với mạng.
 
-**A ở 8 luồng dao động nhiều**, vì liên kết chạy gần bão hòa và luôn rơi gói. Bảy lượt thử ngày 10/12 cho P95 của A là 185, 211, 219, 330 ms (khởi động 5 s) và 187, 395, 185 ms (khởi động 10 s). Lượt 395 ms có yêu cầu gửi trễ 286 ms nên bị luật trên loại. P95 của B nằm trong 97–118 ms. Báo cáo phải ghi cả độ lệch chuẩn.
+**Ảnh hưởng lên kết luận:** nếu luật loại lượt chậm của A nhiều hơn của B, phần còn lại của A trông tốt hơn thực tế, tức lợi ích của B bị **đánh giá thấp**. Số lần loại theo profile nằm ở `rejected_runs`, số đo của lượt bị loại nằm ở `attempts.csv`.
+
+Lượt không đạt được chạy lại, tối đa ba lần cho mỗi ô. Mọi lượt đều được lưu kèm lý do. Không xóa lượt xấu.
+
+## Điều kiện nhận một cặp A/B
+
+Compare phải trả `ready` cho đúng hai lượt đó. Công cụ tổng hợp kiểm tra lại từ dữ liệu đã lưu: cùng bản ghi cấu hình và hash tải, cùng số mẫu, cùng phiên mạng, lần khởi động và HTB, tốc độ gửi thật của từng luồng lệch không quá **10%**. Luật nằm trong [pairs.py](../analysis/pairs.py).
+
+Chỉ cần một ô hoặc một cặp không đạt, `run-matrix.py` thoát mã 1 và `summarize_matrix.py` thoát mã 2, **không xuất bảng kết quả**, chỉ có `diagnostic.md` và `attempts.csv`. Chạy lại với `--resume`: cặp bị từ chối được đo lại cả hai lượt, dữ liệu cũ vẫn giữ.
+
+## A ở 8 luồng dao động nhiều
+
+Liên kết chạy gần bão hòa và luôn rơi gói. Bảy lượt thử ngày 10/12 cho P95 của A là 185, 211, 219, 330 ms (khởi động 5 s) và 187, 395, 185 ms (khởi động 10 s). Lượt 395 ms có yêu cầu gửi trễ 286 ms nên bị loại. P95 của B nằm trong 97–118 ms. Báo cáo phải ghi cả độ lệch chuẩn.
 
 ## Cách chạy
 
@@ -68,15 +80,27 @@ Chép thư mục kết quả về `results/raw/` trên máy Mac rồi chạy:
 python3 analysis/summarize_matrix.py results/raw/nhom18-matrix-01 --out results/matrix-01
 ```
 
-Kết quả gồm `summary.csv` (từng lượt), `aggregate.csv` (trung bình, độ lệch chuẩn), `comparison.csv` (B so với A), `report.md` và biểu đồ PDF cho báo cáo. Công cụ tính lại P95 từ từng yêu cầu gốc và dừng nếu dữ liệu không khớp.
+Thư mục `--out` phải mới hoặc rỗng. Kết quả gồm:
+
+| Tệp | Nội dung |
+|---|---|
+| `report.md` | Bảng tổng hợp, so sánh, điểm nghi nghẽn |
+| `summary.csv` | Từng lượt |
+| `aggregate.csv` | Trung bình, độ lệch chuẩn, nhỏ nhất, lớn nhất |
+| `pairs.csv`, `comparison.csv` | Từng cặp và tổng hợp B so với A |
+| `alerts.csv` | Cảnh báo kèm liên kết, chiều và tín hiệu |
+| `attempts.csv` | Mọi lượt, kể cả lượt bị loại |
+| `*.pdf`, `*.png` | Biểu đồ, cần Matplotlib |
+
+Công cụ tính lại P95 từ từng yêu cầu gốc và dừng nếu dữ liệu không khớp.
 
 ## Trả lời câu hỏi nghiên cứu
 
 | Câu hỏi | Dữ liệu |
 |---|---|
 | RQ1: hiệu năng thay đổi thế nào theo tải | `aggregate.csv`, profile A, 1 → 8 luồng |
-| RQ2: có phát hiện đúng điểm nghẽn không | Cột `alerts`: A ở 8 luồng phải báo đúng liên kết Spine 1, các mức thấp không được báo |
-| RQ3: B có tốt hơn A không | `comparison.csv`. Chỉ kết luận khi cả ba lần lặp cùng chiều |
+| RQ2: có phát hiện đúng điểm nghẽn không | `alerts.csv`: A ở 8 luồng phải báo đúng liên kết Spine 1 và chiều máy chủ → client, các mức thấp không được báo. Luật: [thresholds.md](thresholds.md) |
+| RQ3: B có tốt hơn A không | `comparison.csv`. Chỉ kết luận khi cả ba lần lặp cùng chiều và chênh lệch lớn hơn nhiễu đo ở 1 luồng |
 
 ## Giới hạn phải ghi trong báo cáo
 

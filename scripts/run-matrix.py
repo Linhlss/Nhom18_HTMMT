@@ -5,15 +5,21 @@
 
 Default: profiles A/B x 1/2/4/8 flows x 3 repeats = 24 runs, about 30 minutes. Every attempt is kept and
 listed in manifest.json, including failures. --resume repeats only the cells which have no valid run yet.
+
+Exit code: 0 only when every cell has a valid run and Compare accepted every A/B pair; 1 when some are
+missing or refused; 2 when measuring had to stop.
 """
 import argparse
+from collections import Counter
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
@@ -23,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from analysis.pairs import pair_problem  # noqa: E402
+
 API = 'http://127.0.0.1:8080/api/v1'
 TOKEN_FILE = Path('/etc/nhom18/api.token')
 RUNS = Path('/var/lib/nhom18-worker/runs')
@@ -31,6 +39,27 @@ KINDS = ('metrics', 'telemetry', 'alerts', 'recommendations')
 TERMINAL = ('succeeded', 'failed', 'cancelled', 'recovery_required')
 PATHS = {'A': {'c1': 'spine1', 'c2': 'spine1'}, 'B': {'c1': 'spine1', 'c2': 'spine2'}}
 MIN_FREE_BYTES = 10**9
+
+
+class Heartbeat(threading.Thread):
+    """A 20 ms timer beside the run. Only this independent signal may suggest that the whole VM paused."""
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.done, self.worst_ms = threading.Event(), 0.0
+
+    def run(self):
+        last = time.monotonic()
+        while not self.done.wait(.02):
+            now = time.monotonic()
+            self.worst_ms, last = max(self.worst_ms, (now - last - .02) * 1000), now
+
+    def __enter__(self):
+        self.start()
+        return self
+
+    def __exit__(self, *_):
+        self.done.set()
+        self.join()
 
 
 class MatrixError(RuntimeError):
@@ -57,12 +86,16 @@ def worst_send_lag_ms(path):
         return None
 
 
-def stall(lag, rate):
-    """The sender must keep its schedule. This sees a stalled VM, never the measured response times, so it cannot favour A or B."""
+def late_send(lag, rate, heartbeat_ms=None):
+    """Refuse a run whose sender left its schedule, for A and B alike. State what was seen, not a guessed cause:
+    a paused VM, a busy CPU and a send blocked by the network all look the same in send_lag_ms."""
     limit = 500 / rate  # half the interval between two requests of a flow, as in docs/workload-spec.md section 5
     if lag is None:
         return 'request log is missing or incomplete'
-    return f'VM stalled: a request left {lag:.0f} ms late, limit {limit:.0f} ms' if lag > limit else None
+    if lag <= limit:
+        return None
+    beat = '' if heartbeat_ms is None else f'; an independent 20 ms timer was late by up to {heartbeat_ms:.0f} ms'
+    return f'send_lag_ms reached {lag:.0f}, limit {limit:.0f}; cause not determined{beat}'
 
 
 def rejection(job, data, profile, flows):
@@ -93,11 +126,11 @@ class Matrix:
         self.token = TOKEN_FILE.read_text().strip()
         self.manifest_path = self.out / 'manifest.json'
 
-    def http(self, path, payload=None, expected=(200,)):
+    def http(self, path, payload=None, expected=(200,), key=None):
         headers, raw = {'Authorization': 'Bearer ' + self.token}, None
         if payload is not None:
             raw = json.dumps(payload).encode()
-            headers.update({'Content-Type': 'application/json', 'Idempotency-Key': uuid.uuid4().hex})
+            headers.update({'Content-Type': 'application/json', 'Idempotency-Key': key or uuid.uuid4().hex})
         try:
             with urlopen(Request(API + path, raw, headers), timeout=20) as response:
                 code, body = response.status, json.load(response)
@@ -145,7 +178,7 @@ class Matrix:
             raise MatrixError(f'{name} {job["state"]}: {job.get("error")}')
         return job
 
-    def preflight(self):
+    def ready(self):
         for remaining in range(14, -1, -1):  # the services may have just been restarted
             try:
                 self.http('/health/ready')
@@ -154,6 +187,13 @@ class Matrix:
                 if not remaining:
                     raise
                 time.sleep(1)
+
+    @staticmethod
+    def here():
+        return {'boot_id': Path('/proc/sys/kernel/random/boot_id').read_text().strip(), 'release': (ROOT / 'RELEASE_SHA').read_text().strip()}
+
+    def preflight(self):
+        self.ready()
         if shutil.disk_usage(self.out).free < MIN_FREE_BYTES:
             raise MatrixError('Less than 1 GB is free')
         for unit in ('apt-daily-upgrade.service', 'apt-daily.service'):
@@ -164,9 +204,7 @@ class Matrix:
         if not status.get('available'):
             self.operation('start', {'profile': 'A'})
             status = self.network()
-        boot = Path('/proc/sys/kernel/random/boot_id').read_text().strip()
-        identity = {'network_session_id': status['session_id'], 'boot_id': boot,
-                    'release': (ROOT / 'RELEASE_SHA').read_text().strip()}
+        identity = dict(self.here(), network_session_id=status['session_id'])
         if self.manifest.get('identity') is None:
             self.manifest['identity'] = identity
         elif self.manifest['identity'] != identity:
@@ -207,20 +245,50 @@ class Matrix:
 
     def measure(self, cell):
         _, guard = self.expected()
-        submitted = self.http('/runs', dict(guard, profile=cell['profile'], config_record_id=self.record(cell['flows'])), (200, 202))
-        self.manifest['pending'] = {'cell': cell, 'job_id': submitted['job_id']}
+        # Saved before it is sent: if this program dies in between, --resume repeats the same key and gets the same job.
+        self.manifest['pending'] = {'cell': cell, 'key': uuid.uuid4().hex,
+                                    'payload': dict(guard, profile=cell['profile'], config_record_id=self.record(cell['flows']))}
         self.save()
-        return self.collect()
+        self.submit()
+        with Heartbeat() as beat:
+            job = self.finished()
+        return self.collect(job, beat.worst_ms)
 
-    def collect(self):
-        """Wait for the submitted run and keep its result, also after this program was interrupted."""
-        cell = self.manifest['pending']['cell']
+    def submit(self):
+        pending = self.manifest['pending']
+        pending['job_id'] = self.http('/runs', pending['payload'], (200, 202), pending['key'])['job_id']
+        self.save()
+
+    def finished(self):
         execution = self.manifest['base_config']['execution']
-        job = self.wait('runs', self.manifest['pending'], execution['warmup_sec'] + execution['duration_sec'] + 160)
+        return self.wait('runs', self.manifest['pending'], execution['warmup_sec'] + execution['duration_sec'] + 160)
+
+    def recover_pending(self):
+        """Keep the run which was going on when this program was interrupted."""
+        pending = self.manifest.get('pending')
+        if not pending:
+            return
+        if 'job_id' not in pending:
+            if any(self.manifest['identity'][key] != value for key, value in self.here().items()):
+                pending = self.manifest['pending'] = None
+            else:
+                try:
+                    self.submit()
+                except MatrixError as error:
+                    print(f'Bỏ yêu cầu đang dở: {error}', flush=True)
+                    pending = self.manifest['pending'] = None
+        if pending:
+            print('Nhận kết quả của lượt đang dở', flush=True)
+            self.collect(self.finished())
+        self.save()
+
+    def collect(self, job, heartbeat_ms=None):
+        cell = self.manifest['pending']['cell']
         data = {kind: self.http(f'/runs/{job["job_id"]}/{kind}') for kind in KINDS}
         source = RUNS / job['job_id']
         lag = worst_send_lag_ms(source / 'requests.csv')
-        reason = rejection(job, data, cell['profile'], cell['flows']) or stall(lag, self.manifest['base_config']['workload']['rate_rps_per_flow'])
+        reason = rejection(job, data, cell['profile'], cell['flows']) or late_send(
+            lag, self.manifest['base_config']['workload']['rate_rps_per_flow'], heartbeat_ms)
         attempt = 1 + sum(a['cell'] == cell['cell'] for a in self.manifest['attempts'])
         name = cell['cell'] + (f'-attempt{attempt}' if attempt > 1 else '')
         directory = self.out / 'runs' / name
@@ -230,30 +298,59 @@ class Matrix:
             (directory / f'{kind}.json').write_text(json.dumps(value, ensure_ascii=False, indent=1) + '\n')
         if source.is_dir():
             shutil.copytree(source, directory / 'raw', ignore=shutil.ignore_patterns('sync'))
-        self.manifest['attempts'].append(dict(cell, attempt=attempt, job_id=job['job_id'], directory=f'runs/{name}',
-                                              state=job['state'], valid=reason is None, reason=reason, worst_send_lag_ms=lag,
-                                              finished_utc=job['updated_utc']))
+        result = job.get('result') or {}
+        self.manifest['attempts'].append(dict(
+            cell, attempt=attempt, job_id=job['job_id'], directory=f'runs/{name}', state=job['state'], valid=reason is None, reason=reason,
+            worst_send_lag_ms=lag, heartbeat_worst_ms=heartbeat_ms, config_record_id=job['payload']['config_record_id'],
+            workload_config_hash=result.get('workload_config_hash'), network_config_hash=result.get('network_config_hash'),
+            network_session_id=result.get('network_session_id'), finished_utc=job['updated_utc']))
         self.manifest['pending'] = None
         self.save()
         return reason
 
+    def saved_run(self, attempt):
+        return {kind: json.loads((self.out / attempt['directory'] / f'{kind}.json').read_text()) for kind in ('job', 'telemetry')}
+
     def compare(self):
-        done = {a['cell']: a['job_id'] for a in self.manifest['attempts'] if a['valid']}
+        """Ask Compare about every planned pair and record the outcome, also of the pairs which cannot be asked."""
+        done = {a['cell']: a for a in self.manifest['attempts'] if a['valid']}
         (self.out / 'compare').mkdir(exist_ok=True)
-        for name, run_a in sorted(done.items()):
-            run_b = done.get(name.replace('-A-', '-B-'))
-            if '-A-' in name and run_b:
-                result = self.http('/compare', {'run_a_id': run_a, 'run_b_id': run_b}, (200, 409, 503))
-                if result.get('data_status') != 'ready':
-                    print(f'  Compare {name}: {(result.get("error") or {}).get("message")}', flush=True)
-                (self.out / 'compare' / f'{name.replace("-A-", "-")}.json').write_text(json.dumps(result, ensure_ascii=False, indent=1) + '\n')
+        pairs = []
+        for repeat, flows in sorted({(c['repeat'], c['flows']) for c in self.manifest['plan']}):
+            a, b = (done.get(f'r{repeat}-{profile}-f{flows}') for profile in 'AB')
+            pair = {'pair': f'r{repeat}-f{flows}', 'repeat': repeat, 'flows': flows, 'run_a_id': a and a['job_id'], 'run_b_id': b and b['job_id'],
+                    'state': 'missing', 'reason': 'a run of this pair is missing'}
+            if a and b:
+                result = self.http('/compare', {'run_a_id': a['job_id'], 'run_b_id': b['job_id']}, (200, 409, 503))
+                body = json.dumps(result, ensure_ascii=False, indent=1) + '\n'
+                file = f'compare/{pair["pair"]}-{a["job_id"][:8]}-{b["job_id"][:8]}.json'
+                (self.out / file).write_text(body)
+                reason = pair_problem(result, self.saved_run(a), self.saved_run(b), self.manifest['identity'])
+                unavailable = (result.get('error') or {}).get('code') == 'dependency_unavailable'
+                pair.update(state='ready' if reason is None else 'unavailable' if unavailable else 'invalid', reason=reason,
+                            file=file, sha256=hashlib.sha256(body.encode()).hexdigest())
+            if pair['state'] != 'ready':
+                print(f'  Cặp {pair["pair"]} KHÔNG ĐẠT: {pair["reason"]}', flush=True)
+            pairs.append(pair)
+        self.manifest['pairs'] = pairs
+
+    def reopen_invalid_pairs(self):
+        """A refused pair is measured again as a whole. Both runs stay on disk and in the manifest."""
+        for pair in self.manifest.get('pairs', []):
+            if pair['state'] == 'invalid':
+                self.manifest.setdefault('refused_pairs', []).append(pair)
+                for attempt in self.manifest['attempts']:
+                    if attempt['valid'] and attempt['job_id'] in (pair['run_a_id'], pair['run_b_id']):
+                        attempt.update(valid=False, reason=f'Compare refused pair {pair["pair"]}: {pair["reason"]}')
+        self.manifest['pairs'] = []
+        self.save()
 
     def run(self):
         if self.args.resume:
             self.manifest = json.loads(self.manifest_path.read_text())
-            if self.manifest.get('pending'):
-                print('Nhận kết quả của lượt đang dở', flush=True)
-                self.collect()
+            self.ready()
+            self.recover_pending()
+            self.reopen_invalid_pairs()
         else:
             self.out.mkdir(mode=0o755, parents=True)
             config = json.loads(self.args.config.read_text())
@@ -280,12 +377,14 @@ class Matrix:
             else:
                 missing.append(cell['cell'])
         self.compare()
-        self.manifest['finished_utc'] = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
-        self.manifest['missing'] = missing
+        bad = [pair['pair'] for pair in self.manifest['pairs'] if pair['state'] != 'ready']
+        attempts = self.manifest['attempts']
+        self.manifest.update(finished_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), missing=missing, complete=not missing and not bad,
+                             rejected_runs=dict(Counter(f'{a["profile"]}-f{a["flows"]}' for a in attempts if not a['valid'])))
         self.save()
-        valid = sum(a['valid'] for a in self.manifest['attempts'])
-        print(f'Xong: {valid}/{len(plan)} ô có số liệu hợp lệ, {len(self.manifest["attempts"])} lượt đã chạy. Kết quả ở {self.out}')
-        return 1 if missing else 0
+        print(f'{"XONG" if self.manifest["complete"] else "CHƯA ĐẠT"}: {sum(a["valid"] for a in attempts)}/{len(plan)} ô có lượt hợp lệ, '
+              f'{len(self.manifest["pairs"]) - len(bad)}/{len(self.manifest["pairs"])} cặp Compare đạt, {len(attempts)} lượt đã chạy. Kết quả ở {self.out}')
+        return 0 if self.manifest['complete'] else 1
 
 
 def main(argv=None):
