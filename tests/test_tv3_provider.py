@@ -8,7 +8,7 @@ from unittest import mock
 
 from measurement import link_monitor
 from measurement.link_monitor import INTERFACES, link_windows, observed_paths, verified_shaping
-from measurement.tv3_provider import METHOD, assess, compare_measured, LINK_NAMES, publish
+from measurement.tv3_provider import METHOD, compare_measured, publish
 from topology.model import LINKS, SWITCHES, flow_rules
 
 
@@ -119,20 +119,25 @@ class OverloadedRunTests(unittest.TestCase):
             {'before': conditions[0], 'after': conditions[1], 'samples': samples, 'error': None}))
         columns = ['run_id', 'flow_id', 'is_warmup', 'status', 'send_mono_ns', 'recv_mono_ns', 'req_bytes_sent',
                    'resp_bytes_received', 'app_response_ms', 'server_proc_ms', 'server_service_ms',
-                   'network_residual_est_ms', 'residual_valid', 'send_lag_ms', 'seq', 'req_id', 'profile', 'config_id']
+                   'network_residual_est_ms', 'residual_valid', 'send_lag_ms', 'seq', 'req_id', 'profile', 'config_id',
+                   'client_host', 'server_host', 'scheduled_send_mono_ns']
         with (directory / 'requests.csv').open('w', newline='') as stream:
             writer = csv.DictWriter(stream, columns)
             writer.writeheader()
-            for seq, state in enumerate(('OK', 'TIMEOUT', 'TIMEOUT')):
+            # Two clients, 60 requests over the five seconds; two of three fail under overload.
+            for seq in range(60):
+                state = 'OK' if seq % 3 == 0 or status == 'OK' else 'TIMEOUT'
+                sent = seq * second // 12
                 row = dict.fromkeys(columns, '')
-                row.update(run_id='r', flow_id=0, is_warmup=0, status=state, send_mono_ns=second, seq=seq, req_id=seq)
+                row.update(run_id='r', flow_id=seq % 2, is_warmup=0, status=state, send_mono_ns=sent, scheduled_send_mono_ns=sent,
+                           client_host=f'c{seq % 2 + 1}', server_host='a1', seq=seq // 2, req_id=seq)
                 if state == 'OK':
-                    row.update(recv_mono_ns=2 * second, app_response_ms=1000, server_proc_ms=5, server_service_ms=5,
-                               network_residual_est_ms=995, residual_valid=1, req_bytes_sent=1024, resp_bytes_received=65536)
+                    row.update(recv_mono_ns=sent + second // 10, app_response_ms=100, server_proc_ms=5, server_service_ms=5,
+                               network_residual_est_ms=95, residual_valid=1, req_bytes_sent=1024, resp_bytes_received=65536)
                 writer.writerow(row)
         (directory / 'summary.json').write_text('{}')
         (directory / 'workload-config.json').write_text(json.dumps({'workload': {
-            'concurrency': 8, 'rate_rps_per_flow': 10.0, 'req_size_bytes': 1024, 'resp_size_bytes': 65536}}))
+            'concurrency': 8, 'rate_rps_per_flow': 10.0, 'req_size_bytes': 1024, 'resp_size_bytes': 65536, 'service_delay_ms': 5.0}}))
         summary = dict(run_id='r', workload_config_hash='w', profile='A', network_session_id='s', network_config_hash='h',
                        status=status, load_sustained=sustained,
                        flows=[{'client_host': 'c1'}, {'client_host': 'c2'}],
@@ -146,18 +151,21 @@ class OverloadedRunTests(unittest.TestCase):
         covered, data = self.publish('FAILED', False)
         self.assertTrue(covered)
         self.assertEqual({a['link_name'] for a in data['alerts']['data']}, {'leaf1-spine1', 'spine1-leaf2'})
-        evidence = {a['link_name']: a['supporting_evidence'] for a in data['alerts']['data']}
-        self.assertEqual(evidence['leaf1-spine1']['dropped_pkts'], 15)  # queued by the far end, spine1-eth1
-        self.assertEqual(evidence['spine1-leaf2']['dropped_pkts'], 0)
-        self.assertAlmostEqual(evidence['leaf1-spine1']['offered_s2c_mbps'], 41.94304)
-        self.assertLess(evidence['leaf1-spine1']['goodput_ratio'], 0.1)
-        self.assertEqual(evidence['leaf1-spine1']['failed_samples'], 2)
+        found = {a['link_name']: a for a in data['alerts']['data']}
+        self.assertEqual({a['assessment'] for a in found.values()}, {'suspected_bottleneck'})
+        self.assertEqual(found['leaf1-spine1']['dropped_pkts'], 15)  # queued by the far end, spine1-eth1
+        self.assertEqual(found['spine1-leaf2']['dropped_pkts'], 0)
+        signals = {s['name']: s['state'] for s in found['leaf1-spine1']['signals']}
+        self.assertEqual(signals, {'app_response_p50': 'met', 'goodput': 'met'})
+        totals = found['leaf1-spine1']['run_totals']
+        self.assertEqual((totals['scope'], totals['failed_samples']), ('whole measurement window', 40))
+        self.assertEqual(found['leaf1-spine1']['raw_reference']['counters'], 'r/kernel-counters.json')
         advice = data['recommendations']['data']
         self.assertEqual([item['suggested_profile'] for item in advice], ['B'])
         self.assertIs(advice[0]['load_sustained'], False)
         self.assertIn('không dùng làm cặp so sánh', advice[0]['reason'])
         self.assertIs(data['metrics']['validity']['all_requests_ok'], False)
-        self.assertEqual(data['metrics']['data']['application']['failed_samples'], 2)
+        self.assertEqual(data['metrics']['data']['application']['failed_samples'], 40)
 
     def test_successful_run_advice_is_unchanged(self):
         _, data = self.publish('OK', True)
@@ -166,30 +174,7 @@ class OverloadedRunTests(unittest.TestCase):
         self.assertNotIn('chẩn đoán', advice[0]['reason'])
 
 
-class Tv3RulesTests(unittest.TestCase):
-    def setUp(self):
-        self.rows = [{'link_name': link, 'window_index': i, 'capacity_mbps': 25 if 'spine' in link else 100,
-                      'window_start_utc': str(i), 'window_end_utc': str(i+1), 'tx_mbps': 0,
-                      'rx_mbps': 22 if link == 'leaf1-spine1' else 10}
-                     for i in range(1, 4) for link in sorted(LINK_NAMES)]
-
-    def test_sustained_high_detected_once_and_a_recommends_b_with_headroom(self):
-        alerts, recs, _ = assess(self.rows, 'A', {'c1': {}, 'c2': {}})
-        self.assertEqual([(a['link_name'], a['direction']) for a in alerts], [('leaf1-spine1', 'rx')])
-        self.assertEqual(recs[0]['suggested_profile'], 'B')
-        self.assertTrue(recs[0]['operator_confirmation_required'])
-        self.assertFalse(assess(self.rows, 'B', {'c1': {}, 'c2': {}})[1])
-
-    def test_non_consecutive_low_or_no_alternative(self):
-        for row in self.rows:
-            if row['window_index'] == 2:
-                row['rx_mbps'] = 1
-        self.assertFalse(assess(self.rows, 'A', {'c1': {}, 'c2': {}})[0])
-        for row in self.rows:
-            if row['link_name'] in ('leaf1-spine1', 'leaf1-spine2'):
-                row['rx_mbps'] = 22
-        self.assertFalse(assess(self.rows, 'A', {'c1': {}, 'c2': {}})[1])
-
+class CompareTests(unittest.TestCase):
     def test_compare_withholds_result_when_shaping_or_offered_rate_differs(self):
         def example(profile, rate):
             job = {'job_id': profile, 'payload': {'config_record_id': 'fixed'},
@@ -209,6 +194,12 @@ class Tv3RulesTests(unittest.TestCase):
         b['result']['flows'][0]['actual_rate_rps'] = 6
         with self.assertRaisesRegex(ValueError, 'rates'):
             compare_measured(a, b, left, right)
+        b['result']['flows'][0]['actual_rate_rps'] = 10
+        right['method'] = 'nhom18-link-monitor-v1'
+        with self.assertRaisesRegex(ValueError, 'matched'):
+            compare_measured(a, b, left, right)
+        left['method'] = right['method']  # two runs of the earlier rule still form a pair
+        self.assertEqual(compare_measured(a, b, left, right)['method'], 'nhom18-link-monitor-v1')
         right['data']['shaping_hash'] = 'different'
         with self.assertRaisesRegex(ValueError, 'HTB'):
             compare_measured(a, b, left, right)

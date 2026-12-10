@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "note": "Median response of one lightly loaded flow on an otherwise idle testbed. Fixed before the official matrix; see docs/thresholds.md.",
+  "references": [
+    {
+      "workload": {
+        "req_size_bytes": 1024,
+        "resp_size_bytes": 65536,
+        "service_delay_ms": 5.0
+      },
+      "app_response_p50_ms": 32.701,
+      "samples": 150,
+      "run_id": "0765f645e99049e788c02d5f1c3d33a4",
+      "profile": "A",
+      "flows": 1,
+      "rate_rps_per_flow": 5.0,
+      "measured_utc": "2026-12-10T11:36:57.997905Z"
+    }
+  ]
+}

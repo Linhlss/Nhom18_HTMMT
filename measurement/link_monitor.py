@@ -165,7 +165,8 @@ def link_windows(samples, measured, rates):
             first, last = previous[namespace], current[namespace]
             row = {'link_name': f'{left}-{right}', 'interface': interface, 'window_index': index,
                    'capacity_mbps': rates[interface], 'window_start_utc': first.get('utc'),
-                   'window_end_utc': last.get('utc'), 'window_s': None, 'value_status': 'missing',
+                   'window_end_utc': last.get('utc'), 'window_start_mono_ns': first.get('monotonic_ns'),
+                   'window_end_mono_ns': last.get('monotonic_ns'), 'window_s': None, 'value_status': 'missing',
                    'tx_mbps': None, 'rx_mbps': None, 'tx_dropped_pkts': None, 'rx_dropped_pkts': None}
             one, two = first.get('monotonic_ns'), last.get('monotonic_ns')
             if one is not None and two is not None:

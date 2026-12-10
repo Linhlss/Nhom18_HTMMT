@@ -126,9 +126,9 @@ def comparison(provider_root, a, b):
     except (ServiceError, FileNotFoundError) as error:
         if isinstance(error, ServiceError) and error.code != 'artifact_missing':
             raise
-        from measurement.tv3_provider import METHOD, compare_measured
+        from measurement.tv3_provider import METHODS, compare_measured
         left, right = (tv3_data(provider_root, job, 'metrics') for job in (a, b))
-        if not all(item.get('data_status') == 'ready' and item.get('method') == METHOD for item in (left, right)):
+        if not all(item.get('data_status') == 'ready' and item.get('method') in METHODS for item in (left, right)):
             raise ServiceError('dependency_unavailable', 'TV3 comparison has not been produced for this pair', 503) from error
         try:
             return dict(compare_measured(a, b, left, right), data_status='ready')
