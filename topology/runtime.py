@@ -40,34 +40,55 @@ def interface_exists(name):
     raise RuntimeError(f'Cannot tell whether interface {name} exists: {result.stderr.strip()}')
 
 
+BRIDGE_COLUMNS = ('name', 'external_ids', 'other_config', 'fail_mode', 'ports')
+
+
+def ovsdb(*operations):
+    """Run one atomic OVSDB transaction. ovsdb-client exits 0 even when the database refused it."""
+    argv = ['ovsdb-client', '--timeout=10', 'transact', json.dumps(['Open_vSwitch', *operations])]
+    results = json.loads(run(argv).stdout)
+    errors = [item.get('details') or item['error'] for item in results if item and 'error' in item]
+    if errors or len(results) < len(operations):
+        raise RuntimeError(f'Open vSwitch refused the transaction: {errors or results}')
+    return results
+
+
+def ovsdb_items(value):
+    """Elements of an OVSDB set; a set of one element is sent as the bare element."""
+    return value[1] if isinstance(value, list) and value[0] == 'set' else [value]
+
+
 def remove_dead_bridges():
     """Delete this project's bridges left in the OVS database by an abrupt VM shutdown.
 
     The caller holds the runtime owner lock, so no live project daemon owns them. Every bridge must carry
     the mark of one earlier session, match this topology and have lost all its interfaces; otherwise
-    nothing is deleted and the operator has to inspect it.
+    nothing is deleted and the operator has to inspect it. The deletion names the checked records by UUID and
+    is refused by the database if any of them changed, so a bridge made meanwhile under the same name survives.
     """
-    present = run(['ovs-vsctl', '--timeout=10', 'list-br']).stdout.split()
-    found = [name for name in SWITCHES if name in present]
+    bridges, ports = (result['rows'] for result in ovsdb(
+        {'op': 'select', 'table': 'Bridge', 'where': [], 'columns': ['_uuid', *BRIDGE_COLUMNS]},
+        {'op': 'select', 'table': 'Port', 'where': [], 'columns': ['_uuid', 'name']}))
+    port_names = {row['_uuid'][1]: row['name'] for row in ports}
+    by_name = {row['name']: row for row in bridges}
+    found = [name for name in SWITCHES if name in by_name]
     if not found:
         return []
     sessions = set()
     for name in found:
-        def column(key):
-            result = run(['ovs-vsctl', '--timeout=10', '--if-exists', 'get', 'bridge', name, key])
-            return result.stdout.strip().strip('"')
-        expected_dpid = f'{SWITCHES.index(name) + 1:016x}'
+        row = by_name[name]
         expected_ports = {f'{node}-eth{port}' for left, right, lp, rp, *_ in LINKS
                           for node, port in ((left, lp), (right, rp)) if node == name}
-        ports = run(['ovs-vsctl', '--timeout=10', 'list-ports', name]).stdout.split()
-        owner = column(f'external_ids:{OWNER_KEY}')
+        owner = dict(row['external_ids'][1]).get(OWNER_KEY, '')
         if not re.fullmatch(r'[0-9a-f]{16}', owner):
             raise RuntimeError(f'Bridge {name} already exists without the mark of a Nhom18 session, so it is not deleted. '
                                f'Inspect it with: sudo ovs-vsctl list bridge {name}. If it is yours and unused, '
                                f'delete it with: sudo ovs-vsctl del-br {name}')
         sessions.add(owner)
-        if column('other_config:datapath-id') != expected_dpid or column('fail_mode') != 'secure' \
-                or not set(ports) <= expected_ports:
+        # A bridge's own internal port carries the bridge's name.
+        own_ports = {port_names.get(uuid) for _, uuid in ovsdb_items(row['ports'])} - {name}
+        if dict(row['other_config'][1]).get('datapath-id') != f'{SWITCHES.index(name) + 1:016x}' \
+                or row['fail_mode'] != 'secure' or not own_ports <= expected_ports:
             raise RuntimeError(f'Bridge {name} already exists and does not belong to this project; '
                                'inspect its owner before starting')
         alive = sorted(port for port in expected_ports if interface_exists(port))
@@ -76,7 +97,15 @@ def remove_dead_bridges():
                                'If none is, restart the VM and start again')
     if len(sessions) != 1:
         raise RuntimeError(f'Bridges {found} belong to different sessions {sorted(sessions)}; inspect them before starting')
-    run(['ovs-vsctl', '--timeout=10', *(arg for name in found for arg in ('--', '--if-exists', 'del-br', name))])
+    checked = [by_name[name] for name in found]
+    try:
+        ovsdb(*({'op': 'wait', 'table': 'Bridge', 'where': [['_uuid', '==', row['_uuid']]], 'columns': list(BRIDGE_COLUMNS),
+                 'until': '==', 'rows': [{column: row[column] for column in BRIDGE_COLUMNS}], 'timeout': 0} for row in checked),
+              {'op': 'mutate', 'table': 'Open_vSwitch', 'where': [],
+               'mutations': [['bridges', 'delete', ['set', [row['_uuid'] for row in checked]]]]})
+    except RuntimeError as error:
+        raise RuntimeError(f'Bridges {found} changed while they were being checked, so none was deleted; '
+                           f'start again ({error})') from error
     return found
 
 

@@ -151,7 +151,7 @@ Bộ test yêu cầu chưa có topology đang chạy, tự tạo và dọn mạn
 2. DPID, fail_mode và cổng đúng mô hình.
 3. Mọi interface đã mất.
 
-Thiếu một điều kiện, `start` dừng và không xóa gì. Bridge do bản cũ tạo ra chưa có dấu, nên cần kiểm tra bằng `sudo ovs-vsctl list bridge <tên>` rồi tự xóa nếu đúng là của nhóm.
+Thiếu một điều kiện, `start` dừng và không xóa gì. Lệnh xóa nhắm đúng bản ghi đã kiểm tra theo UUID; nếu bridge vừa bị đổi hoặc thay thế, cơ sở dữ liệu OVS từ chối cả giao dịch. Bridge do bản cũ tạo ra chưa có dấu, nên cần kiểm tra bằng `sudo ovs-vsctl list bridge <tên>` rồi tự xóa nếu đúng là của nhóm.
 
 Log tiến trình quản lý: `.local/runtime/network.log`. Nếu tên bridge/interface trùng, startup sẽ báo lỗi thay vì chạy `mn -c`. Không xóa tài nguyên của testbed khác. Khi không cần dùng, chạy `stop`; lệnh dọn đúng các tài nguyên của phiên hiện tại.
 

@@ -1,4 +1,5 @@
 """Starting after an abrupt shutdown must clean only this project's dead bridges."""
+import json
 import socket
 import socketserver
 import subprocess
@@ -20,35 +21,52 @@ def ports_of(switch):
 
 
 class FakeHost:
-    """A minimal ovs-vsctl/ip stand-in which records every deletion."""
+    """A minimal OVSDB/ip stand-in which records every deletion."""
     def __init__(self):
-        self.bridges = {name: {'other_config:datapath-id': f'"{i:016x}"', 'fail_mode': 'secure', 'external_ids:nhom18-session': f'"{SESSION}"', 'ports': ports_of(name)}
-                        for i, name in enumerate(SWITCHES, 1)}
-        self.bridges['lab-other'] = {'other_config:datapath-id': '"0000000000000009"', 'fail_mode': 'standalone', 'ports': []}
-        self.interfaces = set()
-        self.ip_error = None
-        self.deletions = []
+        self.bridges, self.interfaces, self.ip_error, self.deletions = {}, set(), None, []
+        for i, name in enumerate(SWITCHES, 1):
+            self.add(name, f'{i:016x}', ports_of(name), SESSION)
+        self.add('lab-other', '0000000000000009', [], '', 'standalone')
+        self.before_delete = lambda: None
+
+    def add(self, name, dpid, ports, owner, fail_mode='secure'):
+        ids = [['nhom18-session', owner]] if owner else []
+        self.bridges[name] = {'_uuid': ['uuid', f'{name}-{len(self.bridges)}-{dpid}-{owner}'], 'name': name, 'external_ids': ['map', ids],
+                              'other_config': ['map', [['datapath-id', dpid]] if dpid else []], 'fail_mode': fail_mode,
+                              'ports': ['set', [['uuid', port] for port in (*ports, name)]]}
 
     def run(self, argv, check=True, timeout=15):
-        out, rc, err = '', 0, ''
         if argv[0] == 'ip':
-            rc = 0 if argv[-1] in self.interfaces else 1
-            err = self.ip_error or (f'Device "{argv[-1]}" does not exist.' if rc else '')
-            rc = 1 if self.ip_error else rc
-        elif 'list-br' in argv:
-            out = '\n'.join(self.bridges)
-        elif 'list-ports' in argv:
-            out = '\n'.join(self.bridges[argv[-1]]['ports'])
-        elif 'get' in argv:
-            out = self.bridges[argv[-2]].get(argv[-1], '')
-        elif 'del-br' in argv:
-            names = [argv[i + 1] for i, arg in enumerate(argv) if arg == 'del-br']
-            self.deletions.append(names)
-            for name in names:
-                del self.bridges[name]
-        else:
+            rc = 0 if argv[-1] in self.interfaces and not self.ip_error else 1
+            return subprocess.CompletedProcess(argv, rc, '', self.ip_error or f'Device "{argv[-1]}" does not exist.')
+        if argv[0] != 'ovsdb-client':
             raise AssertionError(argv)
-        return subprocess.CompletedProcess(argv, rc, out + '\n', err)
+        return subprocess.CompletedProcess(argv, 0, json.dumps(self.transact(json.loads(argv[-1])[1:])), '')
+
+    def transact(self, operations):
+        if operations[-1]['op'] == 'mutate':
+            self.before_delete()
+        results = []
+        for operation in operations:
+            if operation['op'] == 'select':
+                rows = list(self.bridges.values()) if operation['table'] == 'Bridge' else [
+                    {'_uuid': uuid, 'name': uuid[1]} for row in self.bridges.values() for uuid in row['ports'][1]]
+                results.append({'rows': [{column: row[column] for column in operation['columns']} for row in rows]})
+            elif operation['op'] == 'wait':
+                [[column, _, uuid]] = operation['where']
+                now = [{c: row[c] for c in operation['columns']} for row in self.bridges.values() if row[column] == uuid]
+                if now != operation['rows']:
+                    return results + [{'error': 'timed out', 'details': '"where" clause test failed'}]
+                results.append({})
+            else:
+                [[column, action, [_, uuids]]] = operation['mutations']
+                assert (operation['table'], column, action) == ('Open_vSwitch', 'bridges', 'delete')
+                gone = [name for name, row in self.bridges.items() if row['_uuid'] in uuids]
+                self.deletions.append(gone)
+                for name in gone:
+                    del self.bridges[name]
+                results.append({'count': 1})
+        return results
 
 
 class DeadBridgeTests(unittest.TestCase):
@@ -67,16 +85,19 @@ class DeadBridgeTests(unittest.TestCase):
     def test_partial_leftovers_are_removed(self):
         for name in SWITCHES[:3]:
             del self.host.bridges[name]
-        self.host.bridges['spine2']['ports'] = []
-        self.assertEqual(runtime.remove_dead_bridges(), ['spine2'])
+        self.host.add('spine2', '0000000000000004', [], SESSION)
+        self.host.bridges['spine2']['ports'] = ['uuid', 'spine2']  # a set of one element is sent bare
+        with mock.patch.object(self.host, 'transact', wraps=self.host.transact) as transact:
+            transact.side_effect = lambda ops: ([{'rows': [self.host.bridges['spine2']]}, {'rows': [{'_uuid': ['uuid', 'spine2'], 'name': 'spine2'}]}]
+                                                if ops[0]['op'] == 'select' else mock.DEFAULT)
+            self.assertEqual(runtime.remove_dead_bridges(), ['spine2'])
+        self.assertEqual(self.host.deletions, [['spine2']])
 
     def test_nothing_is_deleted_when_any_bridge_is_foreign(self):
-        for key, value in (('other_config:datapath-id', '"00000000000000ff"'), ('other_config:datapath-id', ''),
-                           ('fail_mode', 'standalone'), ('ports', ['eth0'])):
-            with self.subTest(key=key, value=value):
-                self.host.bridges['spine2'].update({'other_config:datapath-id': '"0000000000000004"',
-                                                    'fail_mode': 'secure', 'ports': ports_of('spine2')})
-                self.host.bridges['spine2'][key] = value
+        for dpid, ports, fail_mode in (('00000000000000ff', [], 'secure'), ('', [], 'secure'), ('0000000000000004', [], 'standalone'),
+                                       ('0000000000000004', [], ['set', []]), ('0000000000000004', ['eth0'], 'secure')):
+            with self.subTest(dpid=dpid, ports=ports, fail_mode=fail_mode):
+                self.host.add('spine2', dpid, ports, SESSION, fail_mode)
                 with self.assertRaisesRegex(RuntimeError, 'does not belong'):
                     runtime.remove_dead_bridges()
                 self.assertEqual(self.host.deletions, [])
@@ -85,16 +106,37 @@ class DeadBridgeTests(unittest.TestCase):
         # Codex review of PR 21: name, DPID and fail mode alone cannot prove ownership.
         for mark in ('', 'not-a-session', '0123456789ABCDEF'):
             with self.subTest(mark=mark):
-                self.host.bridges['spine2'].update({'ports': [], 'external_ids:nhom18-session': mark})
+                self.host.add('spine2', '0000000000000004', [], mark)
                 with self.assertRaisesRegex(RuntimeError, 'without the mark.*ovs-vsctl list bridge spine2'):
                     runtime.remove_dead_bridges()
                 self.assertEqual(self.host.deletions, [])
 
     def test_bridges_of_two_sessions_are_kept(self):
-        self.host.bridges['spine2']['external_ids:nhom18-session'] = 'f' * 16
+        self.host.add('spine2', '0000000000000004', [], 'f' * 16)
         with self.assertRaisesRegex(RuntimeError, 'different sessions'):
             runtime.remove_dead_bridges()
         self.assertEqual(self.host.deletions, [])
+
+    def test_a_bridge_replaced_or_changed_after_the_check_is_kept(self):
+        # Codex re-review of PR 21: another lab takes over the name between the check and the deletion.
+        def replace():
+            del self.host.bridges['spine2']
+            self.host.add('spine2', '0000000000000004', [], '')
+
+        def relabel():
+            self.host.bridges['spine2']['external_ids'] = ['map', []]
+
+        def extend():
+            self.host.bridges['spine2']['ports'] = ['set', [['uuid', 'eth0']]]
+
+        for change in (replace, relabel, extend, lambda: self.host.bridges.pop('spine2')):
+            with self.subTest(change=change):
+                self.host.add('spine2', '0000000000000004', ports_of('spine2'), SESSION)
+                self.host.before_delete = change
+                with self.assertRaisesRegex(RuntimeError, 'changed while they were being checked, so none was deleted'):
+                    runtime.remove_dead_bridges()
+                self.assertEqual(self.host.deletions, [])
+                self.assertIn('leaf1', self.host.bridges)
 
     def test_nothing_is_deleted_when_an_interface_state_is_unknown(self):
         self.host.ip_error = 'RTNETLINK answers: Operation not permitted'
@@ -104,7 +146,7 @@ class DeadBridgeTests(unittest.TestCase):
 
     def test_nothing_is_deleted_while_an_interface_is_alive(self):
         # Even when OVS no longer lists the port, a live kernel interface means a testbed may be running.
-        self.host.bridges['leaf1']['ports'] = []
+        self.host.add('leaf1', '0000000000000001', [], SESSION)
         self.host.interfaces = {'leaf1-eth2'}
         with self.assertRaisesRegex(RuntimeError, 'live interfaces'):
             runtime.remove_dead_bridges()
