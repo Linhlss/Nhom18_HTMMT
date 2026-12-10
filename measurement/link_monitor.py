@@ -35,9 +35,16 @@ def read_command(namespace, *command):
 
 def counter_snapshot(namespace):
     started = time.monotonic_ns()
-    raw = json.loads(read_command(namespace, 'ip', '-s', '-j', 'link', 'show'))
+    output = read_command(namespace, 'sh', '-c', 'ip -s -j link show && tc -s -j qdisc show')
     finished = time.monotonic_ns()
-    ports = {item['ifname']: item for item in raw if INTERFACES.get(item['ifname']) == namespace}
+    decoder = json.JSONDecoder()
+    links, end = decoder.raw_decode(output)
+    qdiscs, _ = decoder.raw_decode(output[end:].lstrip())
+    ports = {item['ifname']: item for item in links if INTERFACES.get(item['ifname']) == namespace}
+    for qdisc in qdiscs:
+        # Congestion drops packets in the HTB/netem queue. Interface counters do not include them.
+        if qdisc.get('root') and qdisc.get('dev') in ports:
+            ports[qdisc['dev']]['qdisc_drops'] = qdisc['drops']
     return {'monotonic_ns': (started + finished) // 2, 'read_ns': finished - started,
             'utc': datetime.now(timezone.utc).isoformat(), 'ports': ports}
 
@@ -152,8 +159,8 @@ def link_windows(samples, measured, rates):
     end_ns = measured['measurement_end_mono_ns']
     rows = []
     for index, (previous, current) in enumerate(zip(samples, samples[1:]), 1):
-        for left, right, lp, _rp, *_ in LINKS:
-            interface = f'{left}-eth{lp}'
+        for left, right, lp, rp, *_ in LINKS:
+            interface, peer = f'{left}-eth{lp}', f'{right}-eth{rp}'
             namespace = INTERFACES[interface]
             first, last = previous[namespace], current[namespace]
             row = {'link_name': f'{left}-{right}', 'interface': interface, 'window_index': index,
@@ -171,8 +178,21 @@ def link_windows(samples, measured, rates):
                     row['value_status'] = 'invalid'
                 elif before and after:
                     update_from_counters(row, before, after)
+                    if row['value_status'] == 'ok':
+                        # Traffic received here was queued, and possibly dropped, by the other end.
+                        add_queue_drops(row, 'tx', before, after)
+                        add_queue_drops(row, 'rx', *(side[INTERFACES[peer]].get('ports', {}).get(peer, {})
+                                                     for side in (previous, current)))
             rows.append(row)
     return rows
+
+
+def add_queue_drops(row, direction, before, after):
+    one, two = before.get('qdisc_drops'), after.get('qdisc_drops')
+    if one is None or two is None or two < one:
+        row[f'{direction}_dropped_pkts'] = None  # unknown is not zero
+    else:
+        row[f'{direction}_dropped_pkts'] += two - one
 
 
 def update_from_counters(row, before, after):

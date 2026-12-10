@@ -40,7 +40,9 @@ class ConfigError(ValueError):
 def _num(value, integer=False):
     if isinstance(value, bool):
         return False
-    return isinstance(value, int) if integer else isinstance(value, (int, float)) and math.isfinite(value)
+    if isinstance(value, int):
+        return abs(value) < 2**53  # larger integers overflow the float arithmetic below
+    return not integer and isinstance(value, float) and math.isfinite(value)
 
 
 def validate(cfg):

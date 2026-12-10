@@ -55,6 +55,10 @@ def atomic_json(path, value, mode=0o600):
 
 
 def workload_config(cfg):
+    try:  # reject NaN/Infinity and lone surrogates anywhere, before they reach a hash or response
+        json.dumps(cfg, ensure_ascii=False, allow_nan=False).encode('utf-8')
+    except (ValueError, TypeError, RecursionError) as error:
+        raise ServiceError('invalid_config', 'Config must contain only finite numbers and valid Unicode text', 422) from error
     problems = validate(cfg)
     if problems:
         raise ServiceError('invalid_config', 'Workload config is invalid', 422, problems)

@@ -118,7 +118,10 @@ def create_app(settings=None, worker=None):
                              'request_id': getattr(request.state, 'request_id', None), 'details': details}}, status_code=status)
 
     async def guarded(request, call_next, origin):
-        host = urlsplit('//' + request.headers.get('host', '')).hostname
+        try:
+            host = urlsplit('//' + request.headers.get('host', '')).hostname
+        except ValueError:  # malformed, e.g. an unclosed IPv6 bracket
+            host = None
         if host not in settings.hosts:
             return failure(request, 'forbidden_host', 'Use the configured localhost SSH tunnel', 403)
         if origin and origin not in settings.origins:
@@ -127,17 +130,20 @@ def create_app(settings=None, worker=None):
             return Response(status_code=204)
         if request.url.path != '/api/v1/health/live':
             auth = request.headers.get('authorization', '')
-            if not hmac.compare_digest(auth, 'Bearer ' + settings.token):
+            # Bytes: compare_digest raises on a non-ASCII str supplied by the client.
+            if not hmac.compare_digest(auth.encode('utf-8', 'surrogateescape'), ('Bearer ' + settings.token).encode()):
                 return failure(request, 'unauthorized', 'Bearer token required', 401)
         length = request.headers.get('content-length')
         if request.method == 'POST' and (length is None or request.headers.get('transfer-encoding')):
             return failure(request, 'length_required', 'POST requests require Content-Length and no Transfer-Encoding', 411)
-        if length and (not length.isdigit() or int(length) > 262144):
+        if length and (not (length.isascii() and length.isdigit()) or len(length) > 9 or int(length) > 262144):
             return failure(request, 'request_too_large', 'Request exceeds 256 KiB', 413)
         try:
             return await call_next(request)
         except ServiceError as error:
             return failure(request, error.code, str(error), error.status, error.details)
+        except UnicodeEncodeError:
+            return failure(request, 'invalid_request', 'Text must be valid Unicode', 422)
         except (sqlite3.Error, OSError):
             return failure(request, 'storage_unavailable', 'Local storage is unavailable; retry using the same idempotency key', 503)
 

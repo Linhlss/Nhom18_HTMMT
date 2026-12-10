@@ -26,6 +26,40 @@ def run(argv, check=True, timeout=15):
     return p
 
 
+def interface_exists(name):
+    return run(['ip', 'link', 'show', name], check=False).returncode == 0
+
+
+def remove_dead_bridges():
+    """Delete this project's bridges left in the OVS database by an abrupt VM shutdown.
+
+    The caller holds the runtime owner lock, so no live project daemon owns them. Every bridge must
+    match this topology exactly and have lost all its interfaces; otherwise nothing is deleted.
+    """
+    present = run(['ovs-vsctl', '--timeout=10', 'list-br']).stdout.split()
+    found = [name for name in SWITCHES if name in present]
+    if not found:
+        return []
+    for name in found:
+        def column(key):
+            result = run(['ovs-vsctl', '--timeout=10', '--if-exists', 'get', 'bridge', name, key])
+            return result.stdout.strip().strip('"')
+        expected_dpid = f'{SWITCHES.index(name) + 1:016x}'
+        expected_ports = {f'{node}-eth{port}' for left, right, lp, rp, *_ in LINKS
+                          for node, port in ((left, lp), (right, rp)) if node == name}
+        ports = run(['ovs-vsctl', '--timeout=10', 'list-ports', name]).stdout.split()
+        if column('other_config:datapath-id') != expected_dpid or column('fail_mode') != 'secure' \
+                or not set(ports) <= expected_ports:
+            raise RuntimeError(f'Bridge {name} already exists and does not belong to this project; '
+                               'inspect its owner before starting')
+        alive = sorted(port for port in expected_ports if interface_exists(port))
+        if alive:
+            raise RuntimeError(f'Bridge {name} still has live interfaces {alive}; another testbed may be running. '
+                               'If none is, restart the VM and start again')
+    run(['ovs-vsctl', '--timeout=10', *(arg for name in found for arg in ('--', '--if-exists', 'del-br', name))])
+    return found
+
+
 class Network:
     def __init__(self, runtime_dir):
         self.directory = Path(runtime_dir)
@@ -74,12 +108,13 @@ class Network:
         from mininet.log import setLogLevel
         setLogLevel('warning')
         # A collision is an error: never invoke global mn -c on another testbed.
-        bridges = run(['ovs-vsctl', '--timeout=10', 'list-br']).stdout.split()
-        if any(s in bridges for s in SWITCHES):
-            raise RuntimeError('A project bridge already exists; inspect its owner before starting')
+        # Only dead bridges of this exact topology are removed, e.g. after the VM lost power.
+        removed = remove_dead_bridges()
+        if removed:
+            print(json.dumps({'utc': utc(), 'event': 'dead_bridges_removed', 'bridges': removed}), flush=True)
         for left, right, lp, rp, *_ in LINKS:
             for name in (f'{left}-eth{lp}', f'{right}-eth{rp}'):
-                if run(['ip', 'link', 'show', name], check=False).returncode == 0:
+                if interface_exists(name):
                     raise RuntimeError(f'Interface collision: {name}')
         self.net = Mininet(controller=None, switch=OVSSwitch, link=TCLink, build=False,
                            autoSetMacs=False)
@@ -143,7 +178,28 @@ class Network:
             finally:
                 Path(filename).unlink(missing_ok=True)
 
+    def flow_problems(self, dumps):
+        """Switches whose rules differ from the active profile."""
+        expected = flow_rules(self.profile)
+        return [f'{s}: OpenFlow rules differ from profile {self.profile}' for s in SWITCHES
+                if flow_signature(dumps[s]) != flow_signature('\n'.join(expected[s]))]
+
+    def shaping_problems(self):
+        """Switch ports without their HTB rate. Host ports live in namespaces which OVS never touches."""
+        problems = []
+        for left, right, lp, rp, rate, *_ in LINKS:
+            for node, port in ((left, lp), (right, rp)):
+                if node in SWITCHES:
+                    name = f'{node}-eth{port}'
+                    classes = run(['tc', 'class', 'show', 'dev', name], check=False).stdout
+                    if not re.search(rf'\bhtb\b.*\brate {rate}Mbit\b', classes):
+                        problems.append(f'{name}: {rate} Mbit/s limit is missing')
+        return problems
+
     def status(self):
+        # An Open vSwitch restart (e.g. an automatic package update) silently erases rules and limits
+        # while this process lives on, so report what the switches do rather than what was configured.
+        problems = (self.flow_problems(self.dumps()) if self.profile else ['profile is unknown']) + self.shaping_problems()
         ports = {}
         for switch in SWITCHES:
             ports[switch] = run(['ovs-ofctl', '-O', 'OpenFlow13', 'show', switch]).stdout
@@ -151,7 +207,8 @@ class Network:
                 'profile': self.profile, 'config_hash': config_hash(self.profile) if self.profile else None,
                 'hosts': list(HOSTS), 'switches': list(SWITCHES), 'endpoints': IPS,
                 'addresses': ADDRESSES, 'routes': ROUTES, 'links': LINKS, 'ports': ports,
-                'active_commands': self.active_commands}
+                'active_commands': self.active_commands,
+                'datapath_ok': not problems, 'datapath_problems': problems}
 
     def save_state(self):
         temp = self.directory / 'state.tmp'
@@ -172,11 +229,12 @@ class Network:
                                    and match[1] == match[2] == '3' and float(match[3]) == 0})
         flow_dump = self.dumps()
         # Verify expected rules, not just connectivity or the in-memory profile label.
-        rules_ok = all(flow_signature(flow_dump[s]) == flow_signature('\n'.join(flow_rules(self.profile)[s]))
-                       for s in SWITCHES)
+        rules_ok = not self.flow_problems(flow_dump)
+        shaping = self.shaping_problems()
         inventory_ok = (len(self.net.hosts) == 6 and len(self.net.switches) == 4 and len(self.net.links) == 10)
-        return {'success': rules_ok and inventory_ok and all(c['success'] for c in checks),
+        return {'success': rules_ok and inventory_ok and not shaping and all(c['success'] for c in checks),
                 'profile': self.profile, 'rules_ok': rules_ok, 'inventory_ok': inventory_ok,
+                'shaping_ok': not shaping, 'shaping_problems': shaping,
                 'pings': checks, 'flows': flow_dump}
 
     def apply(self, profile, decision, confirm, actor):
@@ -188,6 +246,9 @@ class Network:
             raise ValueError('Apply requires explicit --confirm / confirmed=true')
         if decision == 'apply' and self.active_commands:
             raise RuntimeError('Stop workload commands before changing profile; rerun at the same load afterwards')
+        if decision == 'apply' and self.shaping_problems():
+            # New rules alone would leave the links unlimited and make any A/B comparison meaningless.
+            raise RuntimeError('Open vSwitch lost the link limits; stop and start the testbed before applying a profile')
         before = self.dumps()
         old = self.profile
         event = {'timestamp_utc': utc(), 'session_id': self.session_id, 'actor': actor,

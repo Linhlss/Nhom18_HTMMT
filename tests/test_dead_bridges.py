@@ -1,0 +1,125 @@
+"""Starting after an abrupt shutdown must clean only this project's dead bridges."""
+import subprocess
+import unittest
+from unittest import mock
+
+from topology import runtime
+from topology.model import LINKS, SWITCHES, flow_rules
+
+
+def ports_of(switch):
+    return sorted(f'{node}-eth{port}' for left, right, lp, rp, *_ in LINKS
+                  for node, port in ((left, lp), (right, rp)) if node == switch)
+
+
+class FakeHost:
+    """A minimal ovs-vsctl/ip stand-in which records every deletion."""
+    def __init__(self):
+        self.bridges = {name: {'other_config:datapath-id': f'"{i:016x}"', 'fail_mode': 'secure', 'ports': ports_of(name)}
+                        for i, name in enumerate(SWITCHES, 1)}
+        self.bridges['lab-other'] = {'other_config:datapath-id': '"0000000000000009"', 'fail_mode': 'standalone', 'ports': []}
+        self.interfaces = set()
+        self.deletions = []
+
+    def run(self, argv, check=True, timeout=15):
+        out, rc = '', 0
+        if argv[0] == 'ip':
+            rc = 0 if argv[-1] in self.interfaces else 1
+        elif 'list-br' in argv:
+            out = '\n'.join(self.bridges)
+        elif 'list-ports' in argv:
+            out = '\n'.join(self.bridges[argv[-1]]['ports'])
+        elif 'get' in argv:
+            out = self.bridges[argv[-2]].get(argv[-1], '')
+        elif 'del-br' in argv:
+            names = [argv[i + 1] for i, arg in enumerate(argv) if arg == 'del-br']
+            self.deletions.append(names)
+            for name in names:
+                del self.bridges[name]
+        else:
+            raise AssertionError(argv)
+        return subprocess.CompletedProcess(argv, rc, out + '\n', '')
+
+
+class DeadBridgeTests(unittest.TestCase):
+    def setUp(self):
+        self.host = FakeHost()
+        patch = mock.patch.object(runtime, 'run', self.host.run)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def test_reboot_leftovers_are_removed_in_one_transaction(self):
+        self.assertEqual(runtime.remove_dead_bridges(), list(SWITCHES))
+        self.assertEqual(self.host.deletions, [list(SWITCHES)])
+        self.assertEqual(list(self.host.bridges), ['lab-other'])
+        self.assertEqual(runtime.remove_dead_bridges(), [])
+
+    def test_partial_leftovers_are_removed(self):
+        for name in SWITCHES[:3]:
+            del self.host.bridges[name]
+        self.host.bridges['spine2']['ports'] = []
+        self.assertEqual(runtime.remove_dead_bridges(), ['spine2'])
+
+    def test_nothing_is_deleted_when_any_bridge_is_foreign(self):
+        for key, value in (('other_config:datapath-id', '"00000000000000ff"'), ('other_config:datapath-id', ''),
+                           ('fail_mode', 'standalone'), ('ports', ['eth0'])):
+            with self.subTest(key=key, value=value):
+                self.host.bridges['spine2'].update({'other_config:datapath-id': '"0000000000000004"',
+                                                    'fail_mode': 'secure', 'ports': ports_of('spine2')})
+                self.host.bridges['spine2'][key] = value
+                with self.assertRaisesRegex(RuntimeError, 'does not belong'):
+                    runtime.remove_dead_bridges()
+                self.assertEqual(self.host.deletions, [])
+
+    def test_nothing_is_deleted_while_an_interface_is_alive(self):
+        # Even when OVS no longer lists the port, a live kernel interface means a testbed may be running.
+        self.host.bridges['leaf1']['ports'] = []
+        self.host.interfaces = {'leaf1-eth2'}
+        with self.assertRaisesRegex(RuntimeError, 'live interfaces'):
+            runtime.remove_dead_bridges()
+        self.assertEqual(self.host.deletions, [])
+
+
+class DatapathStatusTests(unittest.TestCase):
+    """An Open vSwitch restart leaves the daemon alive but the switches empty."""
+    def setUp(self):
+        self.net = runtime.Network('/nonexistent')
+        self.net.profile = 'A'
+        self.flows = {s: '\n'.join(flow_rules('A')[s]) for s in SWITCHES}
+        self.limits = True
+        self.net.dumps = lambda: self.flows
+        patch = mock.patch.object(runtime, 'run', self.run_command)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def run_command(self, argv, check=True, timeout=15):
+        out = ''
+        if argv[0] == 'tc' and self.limits:
+            rate = next(rate for left, right, lp, rp, rate, *_ in LINKS
+                        if argv[-1] in (f'{left}-eth{lp}', f'{right}-eth{rp}'))
+            out = f'class htb 5:1 root prio 0 rate {rate}Mbit ceil {rate}Mbit burst 15Kb\n'
+        return subprocess.CompletedProcess(argv, 0, out, '')
+
+    def test_healthy_switches(self):
+        status = self.net.status()
+        self.assertTrue(status['success'])
+        self.assertEqual((status['datapath_ok'], status['datapath_problems']), (True, []))
+
+    def test_lost_rules_and_limits_are_reported(self):
+        self.flows = dict.fromkeys(SWITCHES, 'OFPST_FLOW reply (OF1.3) (xid=0x2):')
+        self.limits = False
+        status = self.net.status()
+        self.assertTrue(status['success'])  # the daemon itself still answers, so Stop remains possible
+        self.assertIs(status['datapath_ok'], False)
+        text = ' '.join(status['datapath_problems'])
+        for expected in (*SWITCHES, 'leaf1-eth2: 25 Mbit/s', 'leaf2-eth3: 100 Mbit/s'):
+            self.assertIn(expected, text)
+        self.assertNotIn('c1-eth0', text)
+
+    def test_wrong_profile_rules_are_reported(self):
+        self.flows = {s: '\n'.join(flow_rules('B')[s]) for s in SWITCHES}
+        self.assertIs(self.net.status()['datapath_ok'], False)
+
+
+if __name__ == '__main__':
+    unittest.main()

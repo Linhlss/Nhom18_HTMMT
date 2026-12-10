@@ -11,6 +11,7 @@ from backend.adapters.csv_parser_adapter import parse_csv_file
 from backend.web.common import atomic_json, digest
 from measurement.link_monitor import link_windows, observed_paths, verified_shaping
 from topology.model import LINKS
+from workload.config import offered_load_mbps
 
 METHOD = 'nhom18-link-monitor-v1'
 HIGH = 80
@@ -57,7 +58,23 @@ def assess(rows, profile, paths):
     return alerts, recommendations, peaks
 
 
+def supporting_evidence(alert, rows, application, offered):
+    """Other signals at the same time. They describe the effect; only utilization decides the alert."""
+    drops = [row[f'{alert["direction"]}_dropped_pkts'] for row in rows if row['link_name'] == alert['link_name']]
+    goodput = application['goodput_s2c_mbps']
+    return {'dropped_pkts': None if None in drops else sum(drops),
+            'offered_s2c_mbps': offered, 'goodput_s2c_mbps': goodput,
+            'goodput_ratio': goodput / offered if goodput is not None and offered else None,
+            'app_response_mean_ms': application['mean_ms'], 'app_response_p95_ms': application['p95_ms'],
+            'failed_samples': application['failed_samples']}
+
+
 def publish(provider, directory, summary, api_gid):
+    """Publish one run and return whether every link was covered, so alerts could be assessed.
+
+    A run whose requests failed under overload is still published: its kernel counters are valid and
+    show where the traffic saturated. Compare only accepts succeeded runs with a sustained load.
+    """
     sources = list(directory.glob('run-*/tv3-capture.json'))
     if len(sources) != 1:
         raise ValueError('Expected one runner link capture')
@@ -81,9 +98,24 @@ def publish(provider, directory, summary, api_gid):
     coverage = (set(counts) == LINK_NAMES and min(counts.values()) >= CONSECUTIVE
                 and sum(counts.values()) == len(rows))
     alerts, recommendations, peaks = assess(rows, summary['profile'], paths) if coverage else ([], [], {})
+    if summary['load_sustained'] is not True:
+        # An empty list would read as "nothing to do" exactly when the network is overloaded.
+        for item in recommendations:
+            item['load_sustained'] = False
+            item['reason'] += (' Lượt này chưa duy trì được tải hoặc có yêu cầu lỗi: '
+                               'dùng để chẩn đoán, không dùng làm cặp so sánh A/B.')
     metrics = parse_csv_file(directory / 'requests.csv', data_source='real',
                              window_duration_s=windows['expected_window_s'],
                              measurement_start_ns=windows['measurement_start_mono_ns'])
+    application = {'p95_ms': metrics.app_response_p95_ms, 'mean_ms': metrics.app_response_mean_ms,
+                   'goodput_s2c_mbps': metrics.goodput.resp_s2c_mbps,
+                   'goodput_c2s_mbps': metrics.goodput.req_c2s_mbps,
+                   'samples': metrics.ok_measurement_rows,
+                   'failed_samples': metrics.measurement_rows - metrics.ok_measurement_rows}
+    config = directory / 'workload-config.json'
+    offered = offered_load_mbps(json.loads(config.read_text()))['server_to_client_mbps'] if config.exists() else None
+    for alert in alerts:
+        alert['supporting_evidence'] = supporting_evidence(alert, rows, application, offered)
     run_id = summary['run_id']
     dest = provider / run_id
     if dest.exists():
@@ -101,19 +133,17 @@ def publish(provider, directory, summary, api_gid):
                                                 'network_config_hash', 'windows')}
         common.update(schema_version=1, data_source='real', method=METHOD, sample_count=sum(counts.values()),
                       units={'throughput': 'Mbps', 'utilization': '%', 'latency': 'ms', 'window': 's', 'drops': 'packets'},
-                      validity={'shaping_verified': True, 'paths_verified': True, 'complete_link_coverage': coverage},
+                      validity={'shaping_verified': True, 'paths_verified': True, 'complete_link_coverage': coverage,
+                                'all_requests_ok': summary['status'] == 'OK', 'load_sustained': summary['load_sustained']},
                       raw_source=raw)
         atomic_json(staging / 'metrics.json', dict(common, data={
             'link_metrics': rows, 'paths': paths, 'link_peak_util_pct': peaks,
             'boot_id': before['boot_id'], 'shaping_hash': digest(before['shaping']),
-            'application': {'p95_ms': metrics.app_response_p95_ms, 'mean_ms': metrics.app_response_mean_ms,
-                            'goodput_s2c_mbps': metrics.goodput.resp_s2c_mbps,
-                            'goodput_c2s_mbps': metrics.goodput.req_c2s_mbps,
-                            'samples': metrics.ok_measurement_rows},
+            'application': application,
         }))
         if coverage:
             atomic_json(staging / 'alerts.json', dict(common, data=alerts))
-            atomic_json(staging / 'recommendations.json', dict(common, data=recommendations if summary['load_sustained'] else []))
+            atomic_json(staging / 'recommendations.json', dict(common, data=recommendations))
         for path in staging.iterdir():
             if api_gid is not None:
                 os.chown(path, -1, api_gid)
@@ -122,6 +152,7 @@ def publish(provider, directory, summary, api_gid):
             os.chown(staging, -1, api_gid)
         staging.chmod(0o750)
         staging.rename(dest)
+        return coverage
     finally:
         if staging.exists():
             shutil.rmtree(staging)

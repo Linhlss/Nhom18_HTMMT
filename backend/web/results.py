@@ -69,10 +69,15 @@ def tv3_data(provider_root, job, kind):
         return {'schema_version': 1, 'run_id': job['job_id'], 'data_status': 'dependency_unavailable', 'data': None}
     try:
         path = confined_file(provider_root, f'{job["job_id"]}/{kind}.json')
-    except FileNotFoundError:
-        return {'schema_version': 1, 'run_id': job['job_id'], 'data_status': 'pending', 'data': None}
-    except ServiceError as error:
-        return {'schema_version': 1, 'run_id': job['job_id'], 'data_status': 'pending' if error.code == 'artifact_missing' else 'invalid', 'data': None, 'reason': str(error)}
+    except (FileNotFoundError, ServiceError) as error:
+        missing = {'schema_version': 1, 'run_id': job['job_id'], 'data': None}
+        if isinstance(error, ServiceError) and error.code != 'artifact_missing':
+            return dict(missing, data_status='invalid', reason=str(error))
+        # Once a run ended without publishing, its data never arrives: do not tell the operator to wait.
+        if job.get('tv3_error') or job['state'] in ('failed', 'cancelled', 'recovery_required'):
+            return dict(missing, data_status='unavailable',
+                        reason=job.get('tv3_error') or 'Lượt chạy không hoàn tất nên không có số đo liên kết.')
+        return dict(missing, data_status='pending')
     try:
         raw = path.read_bytes()
         data = json.loads(raw)

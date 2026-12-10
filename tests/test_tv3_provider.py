@@ -1,8 +1,13 @@
+import csv
+import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from measurement.link_monitor import link_windows, observed_paths, verified_shaping
+from unittest import mock
+
+from measurement import link_monitor
+from measurement.link_monitor import INTERFACES, link_windows, observed_paths, verified_shaping
 from measurement.tv3_provider import METHOD, assess, compare_measured, LINK_NAMES, publish
 from topology.model import LINKS, SWITCHES, flow_rules
 
@@ -30,6 +35,17 @@ class LinkMonitorTests(unittest.TestCase):
             capture.write_text('{"before":null,"after":null,"error":"read timed out"}')
             with self.assertRaisesRegex(ValueError, 'read timed out'):
                 publish(Path(scratch), Path(scratch), {'run_id': 'example'}, None)
+
+    def test_snapshot_reads_queue_drops_which_interface_counters_miss(self):
+        links = [dict(counters(1, 0), ifname=name) for name in ('leaf1-eth2', 'lo')]
+        qdiscs = [{'kind': 'htb', 'dev': 'leaf1-eth2', 'root': True, 'drops': 459},
+                  {'kind': 'netem', 'dev': 'leaf1-eth2', 'parent': '5:1', 'drops': 459},
+                  {'kind': 'noqueue', 'dev': 'lo', 'root': True, 'drops': 0}]
+        output = json.dumps(links) + '\n' + json.dumps(qdiscs) + '\n\n'
+        with mock.patch.object(link_monitor, 'read_command', return_value=output):
+            ports = link_monitor.counter_snapshot('root')['ports']
+        self.assertEqual(list(ports), ['leaf1-eth2'])
+        self.assertEqual(ports['leaf1-eth2']['qdisc_drops'], 459)
 
     def test_real_window_throughput_and_reset(self):
         measured = {'measurement_start_mono_ns': 2_000_000_000, 'measurement_end_mono_ns': 5_000_000_000}
@@ -64,6 +80,90 @@ class LinkMonitorTests(unittest.TestCase):
             self.assertEqual(result['c2'], {'spine': c2, 'packets_delta': 5})
         with self.assertRaisesRegex(ValueError, 'No positive'):
             observed_paths(dump('A', 5), dump('A', 5), 'A', ['c2'])
+
+
+class OverloadedRunTests(unittest.TestCase):
+    """Synthetic capture of a saturated profile A run; these are not measured values."""
+    def publish(self, status, sustained):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        directory, provider = root / 'job', root / 'provider'
+        (directory / 'run-x').mkdir(parents=True)
+        provider.mkdir()
+        second = 10**9
+        rates = {f'{left}-eth{port}': rate for left, _, port, _, rate, *_ in LINKS}
+        busy = {'leaf1-eth2', 'spine1-eth2'}
+        samples = [sample(i * second, 0) for i in range(6)]
+        for i, snapshot in enumerate(samples):
+            for left, right, lp, rp, *_ in LINKS:  # far ends are only read for their queue drops
+                far = f'{right}-eth{rp}'
+                snapshot[INTERFACES[far]]['ports'].setdefault(far, counters(1, 0))
+            for item in snapshot.values():
+                for name, port in item['ports'].items():
+                    port['stats64']['rx']['bytes'] = int(i * (24 if name in busy else 1) * 1e6 / 8)
+                    port['qdisc_drops'] = 0
+        shaping = {}
+        for left, right, lp, rp, rate, delay, queue in LINKS:
+            for endpoint in (f'{left}-eth{lp}', f'{right}-eth{rp}'):
+                shaping[endpoint] = {'class': f'class htb 5:1 root rate {rate}Mbit ceil {rate}Mbit',
+                                     'qdisc': f'qdisc htb 5: root\nqdisc netem 10: parent 5:1 limit {queue} delay {delay}'}
+        self.assertEqual(len(rates), len(LINKS))
+        conditions = [{'shaping': shaping, 'boot_id': 'b', 'apply_size': 0,
+                       'flows': {switch: '\n'.join(rule.replace('priority=', f'n_packets={packets},priority=')
+                                                   for rule in flow_rules('A')[switch]) for switch in SWITCHES}}
+                      for packets in (0, 5)]
+        for i, snapshot in enumerate(samples):
+            snapshot['root']['ports']['spine1-eth1']['qdisc_drops'] = i * 3
+        (directory / 'run-x/tv3-capture.json').write_text(json.dumps(
+            {'before': conditions[0], 'after': conditions[1], 'samples': samples, 'error': None}))
+        columns = ['run_id', 'flow_id', 'is_warmup', 'status', 'send_mono_ns', 'recv_mono_ns', 'req_bytes_sent',
+                   'resp_bytes_received', 'app_response_ms', 'server_proc_ms', 'server_service_ms',
+                   'network_residual_est_ms', 'residual_valid', 'send_lag_ms', 'seq', 'req_id', 'profile', 'config_id']
+        with (directory / 'requests.csv').open('w', newline='') as stream:
+            writer = csv.DictWriter(stream, columns)
+            writer.writeheader()
+            for seq, state in enumerate(('OK', 'TIMEOUT', 'TIMEOUT')):
+                row = dict.fromkeys(columns, '')
+                row.update(run_id='r', flow_id=0, is_warmup=0, status=state, send_mono_ns=second, seq=seq, req_id=seq)
+                if state == 'OK':
+                    row.update(recv_mono_ns=2 * second, app_response_ms=1000, server_proc_ms=5, server_service_ms=5,
+                               network_residual_est_ms=995, residual_valid=1, req_bytes_sent=1024, resp_bytes_received=65536)
+                writer.writerow(row)
+        (directory / 'summary.json').write_text('{}')
+        (directory / 'workload-config.json').write_text(json.dumps({'workload': {
+            'concurrency': 8, 'rate_rps_per_flow': 10.0, 'req_size_bytes': 1024, 'resp_size_bytes': 65536}}))
+        summary = dict(run_id='r', workload_config_hash='w', profile='A', network_session_id='s', network_config_hash='h',
+                       status=status, load_sustained=sustained,
+                       flows=[{'client_host': 'c1'}, {'client_host': 'c2'}],
+                       windows={'measurement_window_complete': True, 'expected_window_s': 5,
+                                'measurement_start_mono_ns': 0, 'measurement_end_mono_ns': 5 * second})
+        covered = publish(provider, directory, summary, None)
+        return covered, {name: json.loads((provider / 'r' / f'{name}.json').read_text())
+                         for name in ('metrics', 'alerts', 'recommendations')}
+
+    def test_failed_overload_still_publishes_alerts_and_advice(self):
+        covered, data = self.publish('FAILED', False)
+        self.assertTrue(covered)
+        self.assertEqual({a['link_name'] for a in data['alerts']['data']}, {'leaf1-spine1', 'spine1-leaf2'})
+        evidence = {a['link_name']: a['supporting_evidence'] for a in data['alerts']['data']}
+        self.assertEqual(evidence['leaf1-spine1']['dropped_pkts'], 15)  # queued by the far end, spine1-eth1
+        self.assertEqual(evidence['spine1-leaf2']['dropped_pkts'], 0)
+        self.assertAlmostEqual(evidence['leaf1-spine1']['offered_s2c_mbps'], 41.94304)
+        self.assertLess(evidence['leaf1-spine1']['goodput_ratio'], 0.1)
+        self.assertEqual(evidence['leaf1-spine1']['failed_samples'], 2)
+        advice = data['recommendations']['data']
+        self.assertEqual([item['suggested_profile'] for item in advice], ['B'])
+        self.assertIs(advice[0]['load_sustained'], False)
+        self.assertIn('không dùng làm cặp so sánh', advice[0]['reason'])
+        self.assertIs(data['metrics']['validity']['all_requests_ok'], False)
+        self.assertEqual(data['metrics']['data']['application']['failed_samples'], 2)
+
+    def test_successful_run_advice_is_unchanged(self):
+        _, data = self.publish('OK', True)
+        advice = data['recommendations']['data']
+        self.assertNotIn('load_sustained', advice[0])
+        self.assertNotIn('chẩn đoán', advice[0]['reason'])
 
 
 class Tv3RulesTests(unittest.TestCase):
