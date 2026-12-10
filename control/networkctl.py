@@ -5,6 +5,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import re
 import signal
 import socket
 import socketserver
@@ -19,6 +20,12 @@ from topology.model import ENDPOINTS, HOSTS, config_hash
 
 RUNTIME = Path('/run/nhom18')
 SOCKET = RUNTIME / 'network.sock'
+
+
+def failure_reason(log):
+    """The message of the last exception in a start log, so the operator sees why without opening the file."""
+    found = re.findall(r'^(?:[\w.]+\.)?\w*(?:Error|Exception): (.+)$', log, re.MULTILINE)
+    return found[-1].strip() if found else None
 
 
 def request(payload, timeout=30):
@@ -167,6 +174,7 @@ def main():
             logs = ROOT / '.local/runtime'
             logs.mkdir(parents=True, exist_ok=True)
             with (logs / 'network.log').open('a') as log:
+                log_start = log.tell()
                 daemon = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '_serve',
                                            '--profile', args.profile], stdout=log, stderr=log,
                                           cwd=ROOT, start_new_session=True)
@@ -177,7 +185,8 @@ def main():
                     print(json.dumps(result))
                     return 0 if result['success'] else 1
                 if daemon.poll() is not None:
-                    raise RuntimeError(f'Start failed; see {logs / "network.log"}')
+                    reason = failure_reason((logs / 'network.log').read_bytes()[log_start:].decode(errors='replace'))
+                    raise RuntimeError(f'Start failed{": " + reason if reason else ""}; see {logs / "network.log"}')
                 time.sleep(0.2)
             daemon.terminate()
             daemon.wait(timeout=15)
