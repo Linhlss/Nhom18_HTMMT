@@ -1,0 +1,14 @@
+$ python3 workload/test_concurrency.py
+2026-12-11T03:12:56Z
+test_alternating_plan_1_2_4_8_flows (__main__.TestConcurrencyRunner.test_alternating_plan_1_2_4_8_flows) ... ok
+test_eight_concurrent_flows_and_direct_csv_adapter_read (__main__.TestConcurrencyRunner.test_eight_concurrent_flows_and_direct_csv_adapter_read) ... ok
+test_invalid_concurrency_raises (__main__.TestConcurrencyRunner.test_invalid_concurrency_raises) ... ok
+test_networkctl_json_envelope_success_and_failures (__main__.TestConcurrencyRunner.test_networkctl_json_envelope_success_and_failures) ... ok
+test_profile_mismatch_and_run_lock (__main__.TestConcurrencyRunner.test_profile_mismatch_and_run_lock) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.182s
+
+OK
+exit 0
+2026-12-11T03:12:57Z

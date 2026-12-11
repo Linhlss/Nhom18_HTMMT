@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "label": "qa07",
+  "started_utc": "2026-12-11T03:16:36Z",
+  "kernel": "6.8.0-155-generic",
+  "base_config": {
+    "schema_version": 1,
+    "config_id": "matrix_base",
+    "description": "Cấu hình gốc của ma trận A/B chính thức. scripts/run-matrix.py thay concurrency bằng 1/2/4/8. Lý do chọn tham số: docs/experiment-plan.md.",
+    "run_kind": "benchmark",
+    "protocol": "tcp-binary-v1",
+    "network": {
+      "clients": [
+        {
+          "name": "c1",
+          "ip": "10.18.1.10"
+        },
+        {
+          "name": "c2",
+          "ip": "10.18.2.10"
+        }
+      ],
+      "servers": [
+        {
+          "name": "a1",
+          "ip": "10.18.3.11",
+          "port": 8000
+        },
+        {
+          "name": "a2",
+          "ip": "10.18.3.12",
+          "port": 8000
+        }
+      ],
+      "client_assignment": "round_robin"
+    },
+    "workload": {
+      "req_size_bytes": 1024,
+      "resp_size_bytes": 65536,
+      "rate_rps_per_flow": 5.0,
+      "concurrency": 4,
+      "service_delay_ms": 5.0
+    },
+    "execution": {
+      "warmup_sec": 10,
+      "duration_sec": 30,
+      "max_requests_per_flow": null,
+      "timeout_ms": 5000,
+      "seed": 42
+    }
+  },
+  "identity": {
+    "boot_id": "0787c46e-232a-4fb2-82d4-81eed6649b97",
+    "release": "e80c6fa68831906d381e17c1b058369a4f664b30",
+    "network_session_id": "a31ab2cef8e71439"
+  },
+  "configs": {
+    "1": "6429cbfc51a442dca6e5e1b9969f2506",
+    "8": "ea79ec05950d437a9818748ff27406a2"
+  },
+  "plan": [
+    {
+      "cell": "r1-A-f1",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 1
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8
+    },
+    {
+      "cell": "r1-B-f1",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 1
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8
+    }
+  ],
+  "attempts": [
+    {
+      "cell": "r1-A-f1",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 1,
+      "attempt": 1,
+      "job_id": "61061feab3bd4e0e9d5bdb2485cfa774",
+      "directory": "runs/r1-A-f1",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 81.450349,
+      "heartbeat_worst_ms": 83.12029699997538,
+      "config_record_id": "6429cbfc51a442dca6e5e1b9969f2506",
+      "workload_config_hash": "e990af47bf3a16e4c93f8aef634692502c6719fd734e68e5e5e0ac63ae85a8d5",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "a31ab2cef8e71439",
+      "finished_utc": "2026-12-11T03:17:40.973204Z"
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8,
+      "attempt": 1,
+      "job_id": "19f38121db3f41c995519606db50c47b",
+      "directory": "runs/r1-A-f8",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 79.213881,
+      "heartbeat_worst_ms": null,
+      "config_record_id": "ea79ec05950d437a9818748ff27406a2",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "a31ab2cef8e71439",
+      "finished_utc": "2026-12-11T03:18:24.757964Z"
+    },
+    {
+      "cell": "r1-B-f1",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 1,
+      "attempt": 1,
+      "job_id": "06056a510aa942a99815289e9a2535d1",
+      "directory": "runs/r1-B-f1",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 5.048086,
+      "heartbeat_worst_ms": 59.64449999997213,
+      "config_record_id": "6429cbfc51a442dca6e5e1b9969f2506",
+      "workload_config_hash": "e990af47bf3a16e4c93f8aef634692502c6719fd734e68e5e5e0ac63ae85a8d5",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "a31ab2cef8e71439",
+      "finished_utc": "2026-12-11T03:19:33.028914Z"
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8,
+      "attempt": 1,
+      "job_id": "8481ccc600fa4a3c80e14055ae8a0a73",
+      "directory": "runs/r1-B-f8",
+      "state": "succeeded",
+      "valid": false,
+      "reason": "send_lag_ms reached 109, limit 100; cause not determined; an independent 20 ms timer was late by up to 92 ms",
+      "worst_send_lag_ms": 108.710603,
+      "heartbeat_worst_ms": 91.77984500000093,
+      "config_record_id": "ea79ec05950d437a9818748ff27406a2",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "a31ab2cef8e71439",
+      "finished_utc": "2026-12-11T03:20:21.577511Z"
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8,
+      "attempt": 2,
+      "job_id": "34f4d3e754574f42af3d159fe53be80d",
+      "directory": "runs/r1-B-f8-attempt2",
+      "state": "succeeded",
+      "valid": false,
+      "reason": "send_lag_ms reached 142, limit 100; cause not determined; an independent 20 ms timer was late by up to 136 ms",
+      "worst_send_lag_ms": 141.578552,
+      "heartbeat_worst_ms": 136.36024299999463,
+      "config_record_id": "ea79ec05950d437a9818748ff27406a2",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "a31ab2cef8e71439",
+      "finished_utc": "2026-12-11T03:21:06.296036Z"
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8,
+      "attempt": 3,
+      "job_id": "8665b63423bb4ec780f360431ac325c4",
+      "directory": "runs/r1-B-f8-attempt3",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 56.782436,
+      "heartbeat_worst_ms": 123.78406200000882,
+      "config_record_id": "ea79ec05950d437a9818748ff27406a2",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "a31ab2cef8e71439",
+      "finished_utc": "2026-12-11T03:21:50.368991Z"
+    }
+  ],
+  "pending": null,
+  "pairs": [
+    {
+      "pair": "r1-f1",
+      "repeat": 1,
+      "flows": 1,
+      "run_a_id": "61061feab3bd4e0e9d5bdb2485cfa774",
+      "run_b_id": "06056a510aa942a99815289e9a2535d1",
+      "state": "ready",
+      "reason": null,
+      "http_status": 200,
+      "file": "compare/r1-f1-61061fea-06056a51.json",
+      "sha256": "8f80fe9fd03273d9626d1dbc40c9ffc09f7a1fed8c4e44eb5f0d4314973b22cb"
+    },
+    {
+      "pair": "r1-f8",
+      "repeat": 1,
+      "flows": 8,
+      "run_a_id": "19f38121db3f41c995519606db50c47b",
+      "run_b_id": "8665b63423bb4ec780f360431ac325c4",
+      "state": "ready",
+      "reason": null,
+      "http_status": 200,
+      "file": "compare/r1-f8-19f38121-8665b634.json",
+      "sha256": "e5255b5e9dd3098857e91e60ac1ad8f1541a59338f052af4c3fc68c0fba03512"
+    }
+  ],
+  "finished_utc": "2026-12-11T03:21:51Z",
+  "missing": [],
+  "complete": true,
+  "rejected_runs": {
+    "B-f8": 2
+  }
+}

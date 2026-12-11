@@ -498,4 +498,6 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 | Script QA cần `vmapi` nằm ngoài repo | Đưa helper và bốn script QA vào `scripts/qa` |
 
 - **Đã xác minh trên macOS:** tái hiện cả hai ca trước khi sửa (exit 0 dù tệp hỏng), sau khi sửa tệp được khôi phục đúng. 190 test Python, 5 bài concurrency, 20 bài frontend đạt. Bảng số liệu dựng lại không đổi.
-- **Chưa xác minh trên Ubuntu VM:** thư mục dự án đã bị dời, macOS chặn UTM đọc tệp đĩa của VM nên VM không khởi động được.
+- **Đã xác minh trên Ubuntu VM**, bản `e80c6fa`: 190 test, bốn script QA và ca xóa, sửa tệp Compare rồi `--resume` đều đạt. Minh chứng: [2026-12-11](../evidence/qa/2026-12-11/). Trong mục 7, hai lượt bị loại vì gửi trễ quá 100 ms rồi được đo lại; lúc đó Mac đang cài Windows trong một máy ảo khác.
+- **Can thiệp trên máy:** VM không khởi động được vì thư mục dự án đã bị dời và UTM mất quyền đọc `seed.iso`. Theo yêu cầu của TV1, Claude Code chọn lại tệp đó trong UTM, không đổi quyền riêng tư của macOS.
+- **Chưa làm:** Codex review lại, TV4 nghiệm thu, chạy trên máy thành viên khác.

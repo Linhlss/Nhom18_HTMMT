@@ -1,0 +1,108 @@
+$ sudo python3 -B scripts/qa/qa07.py --out /var/tmp/nhom18-qa-e80c6fa/qa07 --confirm-apply
+2026-12-11T03:16:36Z
+{
+ "command": [
+  "/usr/bin/python3",
+  "-u",
+  "/opt/nhom18/current/scripts/run-matrix.py",
+  "--out",
+  "/var/tmp/nhom18-qa-e80c6fa/qa07/matrix",
+  "--confirm-apply",
+  "--flows",
+  "1,8",
+  "--repeats",
+  "1",
+  "--label",
+  "qa07"
+ ],
+ "before": {
+  "release": "e80c6fa68831906d381e17c1b058369a4f664b30",
+  "session_id": "a31ab2cef8e71439",
+  "boot_id": "0787c46e-232a-4fb2-82d4-81eed6649b97",
+  "utc": "2026-12-11T03:16:36Z"
+ },
+ "interrupted": {
+  "utc": "2026-12-11T03:17:49Z",
+  "runner_pid": 12182,
+  "pending_job": "19f38121db3f41c995519606db50c47b",
+  "pending_state": "running",
+  "exit_code": 130
+ },
+ "at_resume": {
+  "release": "e80c6fa68831906d381e17c1b058369a4f664b30",
+  "session_id": "a31ab2cef8e71439",
+  "boot_id": "0787c46e-232a-4fb2-82d4-81eed6649b97",
+  "utc": "2026-12-11T03:17:49Z"
+ },
+ "resume_exit_code": 0,
+ "after": {
+  "release": "e80c6fa68831906d381e17c1b058369a4f664b30",
+  "session_id": "a31ab2cef8e71439",
+  "boot_id": "0787c46e-232a-4fb2-82d4-81eed6649b97",
+  "utc": "2026-12-11T03:21:51Z"
+ },
+ "attempts_before": [
+  {
+   "cell": "r1-A-f1",
+   "attempt": 1,
+   "job_id": "61061feab3bd4e0e9d5bdb2485cfa774",
+   "valid": true,
+   "reason": null
+  }
+ ],
+ "attempts_after": [
+  {
+   "cell": "r1-A-f1",
+   "attempt": 1,
+   "job_id": "61061feab3bd4e0e9d5bdb2485cfa774",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-A-f8",
+   "attempt": 1,
+   "job_id": "19f38121db3f41c995519606db50c47b",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-B-f1",
+   "attempt": 1,
+   "job_id": "06056a510aa942a99815289e9a2535d1",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-B-f8",
+   "attempt": 1,
+   "job_id": "8481ccc600fa4a3c80e14055ae8a0a73",
+   "valid": false,
+   "reason": "send_lag_ms reached 109, limit 100; cause not determined; an independent 20 ms timer was late by up to 92 ms"
+  },
+  {
+   "cell": "r1-B-f8",
+   "attempt": 2,
+   "job_id": "34f4d3e754574f42af3d159fe53be80d",
+   "valid": false,
+   "reason": "send_lag_ms reached 142, limit 100; cause not determined; an independent 20 ms timer was late by up to 136 ms"
+  },
+  {
+   "cell": "r1-B-f8",
+   "attempt": 3,
+   "job_id": "8665b63423bb4ec780f360431ac325c4",
+   "valid": true,
+   "reason": null
+  }
+ ],
+ "checks": {
+  "same boot, release and session": true,
+  "finished runs kept their ids": true,
+  "the pending job was collected, once": true,
+  "no finished cell was measured again": true,
+  "every run is used once": true,
+  "4 cells and 2 pairs": true,
+  "interrupted with 130, resumed with 0": true
+ }
+}
+exit 0
+2026-12-11T03:21:51Z

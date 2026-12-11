@@ -1,0 +1,17 @@
+$ sudo python3 -B scripts/qa/operator_cycle.py --out /var/tmp/nhom18-qa-e80c6fa/operator --confirm-apply
+2026-12-11T03:12:57Z
+PASS testbed at A {"job": "769226499af144b5a3e811fc2167e7dc"}
+PASS run A, 8 flows {"job": "580ed27ecbce41f6b5b6e1f3952cebc2"}
+PASS detect {"alerts": [["leaf1-spine1", "rx", "suspected_bottleneck", 85.9], ["spine1-leaf2", "rx", "suspected_bottleneck", 85.9]]}
+PASS recommend {"reason": "Spine 1 chạy trung bình 86% dung lượng trong các cửa sổ cảnh báo, Spine 2 cao nhất 0%; cả hai client đều phát tải. Thời gian truyền theo chiều đó gấp 7,1 lần mức tham chiếu."}
+PASS Ignore keeps A {"job": "520561273fe449fea830f801efd2611c", "profile": "A"}
+PASS Apply without confirmation is refused {"http": 422, "error": {"code": "confirmation_required", "message": "Apply requires explicit confirmed=true", "request_id": "955fe12421f5432fb4ebc11ce752e264", "details": null}}
+PASS Apply during a run is refused {"http": 409, "error": {"code": "busy", "message": "An operation is active or needs recovery", "request_id": "ceb27a43fe6e4c2d9dfd0fd9d581b20e", "details": {"job_id": "9d1685b8a77f40abb143bc4de0e6699e"}}}
+PASS cancel cleans up {"job": "9d1685b8a77f40abb143bc4de0e6699e", "cleanup": {"active_commands": 0, "network_session_matches": true, "network_status": {"active_commands": 0, "addresses": {"a1": [["a1-eth0", "10.18.3.11/24"]], "a2": [["a2-eth0", "10.18.
+PASS Apply B with confirmation {"job": "4ac10fa4e2654ac09850bf4879ac690e"}
+PASS Verify B {"pings": 8, "job": "7da933a46a1f425ebcd963cd47dd2cc7"}
+PASS run B, same configuration {"job": "836a51c67cae46d093e0fc3ef1575e5e"}
+PASS no alert on B {}
+PASS Compare {"application": {"p95_ms": {"A": 204.85, "B": 103.55, "delta_pct": -49.45}, "mean_ms": {"A": 177.11, "B": 91.77, "delta_pct": -48.18}, "goodput_s2c_mbps": {"A": 20.97, "B": 20.97, "delta_pct": 0.0}, "goodput_c2s_mbps": {"A": 0.33,
+exit 0
+2026-12-11T03:14:12Z

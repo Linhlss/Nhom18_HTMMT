@@ -1,0 +1,13 @@
+$ sudo python3 -B scripts/qa/qa13_24.py --out /var/tmp/nhom18-qa-e80c6fa/qa13 --confirm-apply
+2026-12-11T03:14:12Z
+PASS 24: A carries both clients over Spine 1 only {"run_id": "ee4e689430e0468fb355b307d52ca871"}
+PASS 13: control, a normal busy A recommends B {"run_id": "ee4e689430e0468fb355b307d52ca871"}
+PASS 13: high load without evidence is insufficient_data and recommends nothing {"run_id": "e0de080b46c8462596cc36373d87c1dc", "alerts": [["leaf1-spine1", "insufficient_data", ["no reference measured for this payload", null]], ["spine1-leaf2", "insufficient_data", ["no reference measured for this payload", null]]]}
+PASS 13: Spine 1 suspected, but a busy Spine 2 blocks the advice {"run_id": "2a5742e9b7354d939fe2fa1df7f6f546", "leaf1_spine2_peak": 62.201879432235934, "leaf1_spine1_peak": 95.49726342580873}
+PASS 13: the testbed is healthy after the background traffic stopped {"job": "f5f102ba4a0c4ad8a928ef18b26db9a7"}
+PASS 24: B applied {"job": "15ea498688f14a06bd03500079750b6f"}
+PASS 24: B carries c1 over Spine 1 and c2 over Spine 2 {"run_id": "969d8badefa34d91a7c388e81b7c0151"}
+PASS 24: Compare accepts the two captured runs {"p95": {"A": 185.755415, "B": 108.513869, "delta": -77.241546, "delta_pct": -41.58239263173028}}
+PASS restored to A {"job": "742713e55fd144aebdc1385901239fc1"}
+exit 0
+2026-12-11T03:16:36Z

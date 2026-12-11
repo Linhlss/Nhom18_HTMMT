@@ -101,7 +101,7 @@ Chạy trong Ubuntu VM, ở thư mục clone, sau khi đã cài bản web. Khôn
 
 Đạt khi exit 0. Kết quả nằm trong `report.json` hoặc `operator-cycle.json`. Exit 1 nghĩa là có điều kiện không đạt, xem mục `checks`. Mục 7 còn exit 1 nếu VM quá bận làm một lượt gửi trễ ba lần liên tiếp; khi đó chạy lại với thư mục mới.
 
-Minh chứng trong bảng trên được tạo bằng bản đầu của các script này, ở commit `b2bc368`. Bản đóng gói chỉ đổi cách nạp helper và tham số.
+Ngày 11/12 cả bốn script chạy lại từ clone sạch của `e80c6fa` trên Ubuntu VM, đều exit 0: [mục 7](../evidence/qa/2026-12-11/qa07/report.json), [mục 13 và 24](../evidence/qa/2026-12-11/qa13/report.json), [vòng vận hành](../evidence/qa/2026-12-11/operator/operator-cycle.json), [tranh chấp bridge](../evidence/qa/2026-12-11/bridge_race.log). Trong lúc chạy, helper cũ trên VM được giấu đi để chắc script không còn cần nó.
 
 ## Đối chiếu rubric
 
@@ -118,18 +118,18 @@ Minh chứng trong bảng trên được tạo bằng bản đầu của các sc
 
 ## Lệnh đã chạy
 
-Các dòng Ubuntu VM chạy trên `acdaaa4`. Sau đó mã chỉ đổi phần `--resume` của `run-matrix.py` và thêm `scripts/qa`; **hai thay đổi này mới được kiểm thử trên macOS**.
+Các dòng ghi ngày 11/12 chạy trên `e80c6fa`, các dòng Ubuntu VM khác chạy trên `acdaaa4`. Giữa hai bản, mã chỉ đổi phần `--resume` của `run-matrix.py` và thêm `scripts/qa`.
 
 | Kiểm tra | Nơi chạy | Kết quả |
 |---|---|---|
-| `python -m unittest discover -s tests` | macOS, bản mới nhất | 190 đạt, exit 0 |
-| `python -m unittest discover -s tests` | [Ubuntu VM](../evidence/qa/2026-12-10/unittest-ubuntu.log) | 185 đạt, exit 0 |
+| `python -m unittest discover -s tests` | macOS và [Ubuntu VM, 11/12](../evidence/qa/2026-12-11/unittest.log) | 190 đạt, exit 0 |
 | `python workload/test_concurrency.py` | macOS và Ubuntu VM | 5 đạt, exit 0 |
 | `node --test tests/test_ui*.js` | macOS | 20 đạt |
 | `scripts/verify-network.py` | Ubuntu VM | exit 0 |
 | `scripts/verify-web-edge-cases.py`, `verify-web-rollback.py` | Ubuntu VM | exit 0 |
 | Vòng vận hành đầy đủ qua API | Ubuntu VM | [exit 0](../evidence/qa/2026-12-10/log-demo.txt) |
 | Bridge bị thay ngay trước lúc xóa, trên Open vSwitch thật | Ubuntu VM | [5/5 ca](../evidence/qa/2026-12-10/log-bridge-race.txt) |
+| Xóa, rồi sửa tệp Compare của một ma trận thật, sau đó `--resume` | [Ubuntu VM, 11/12](../evidence/qa/2026-12-11/compare-repair.log) | exit 0, tệp được hỏi lại, bước tổng hợp đạt |
 | Tắt VM đột ngột rồi khởi động lại testbed | Ubuntu VM | [đạt, Verify 8/8](../evidence/qa/2026-12-10/log-reset3.txt) |
 
 Codex review lại: [bản `81eac4f`, REQUEST CHANGES](../evidence/qa/2026-12-10/codex-re-review-81eac4f.md). Bảy phát hiện đã sửa, xem mô tả PR #21.
@@ -137,5 +137,4 @@ Codex review lại: [bản `81eac4f`, REQUEST CHANGES](../evidence/qa/2026-12-10
 ## Chưa xác minh
 
 - Cài và chạy trên máy của thành viên khác.
-- Các script trong `scripts/qa` và phần `--resume` mới, trên Ubuntu VM.
 - TV4 tự thao tác NetLab theo [kịch bản demo](demo-script.md).
