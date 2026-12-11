@@ -41,6 +41,10 @@ class DataError(ValueError):
     """The matrix data is inconsistent; no table may be produced from it."""
 
 
+# What damaged or incomplete files can raise while they are read.
+UNUSABLE = (DataError, OSError, LookupError, TypeError, ValueError, AttributeError, StopIteration, csv.Error)
+
+
 def load(path):
     return json.loads(Path(path).read_text())
 
@@ -252,6 +256,33 @@ def check(base, manifest):
     return found, checked
 
 
+def examine(base, manifest):
+    """(problems, checked pairs, attempts, runs, alerts): every check the tables depend on, or an UNUSABLE error.
+
+    scripts/run-matrix.py calls this too, so it never reports a complete matrix which would be refused here.
+    """
+    found, checked = check(base, manifest)
+    attempts = attempt_rows(base, manifest)
+    if found:
+        return found, checked, attempts, [], []
+    valid = [a for a in manifest['attempts'] if a['valid']]
+    offered = {}
+    workload, execution = manifest['base_config']['workload'], manifest['base_config']['execution']
+    for flows in {a['flows'] for a in valid}:
+        config = json.loads(json.dumps(manifest['base_config']))
+        config['workload']['concurrency'] = flows
+        offered[flows] = offered_load_mbps(config)['server_to_client_mbps']
+    per_flow = round(workload['rate_rps_per_flow'] * execution['duration_sec'])
+    runs = [summarize_run(base, a, offered[a['flows']], per_flow * a['flows']) for a in valid]
+    hashes = {}
+    for attempt in valid:
+        job = load(base / attempt['directory'] / 'job.json')
+        hashes.setdefault(attempt['flows'], set()).add(job['result']['workload_config_hash'])
+    if any(len(h) != 1 for h in hashes.values()):
+        raise DataError('Runs of one load level used different workload configurations')
+    return found, checked, attempts, runs, alert_rows(runs)
+
+
 def idle_ping(base):
     rows = []
     for path in sorted((base / 'baseline').glob('*/baseline-summary.csv')):
@@ -384,27 +415,8 @@ def main(argv=None):
         parser.error('--out must be new or empty, so results of two matrices cannot mix')
     try:
         manifest = load(args.matrix / 'manifest.json')
-        found, checked = check(args.matrix, manifest)
-        attempts = attempt_rows(args.matrix, manifest)
-        valid = [a for a in manifest['attempts'] if a['valid']]
-        runs = []
-        if not found:
-            offered = {}
-            workload, execution = manifest['base_config']['workload'], manifest['base_config']['execution']
-            for flows in {a['flows'] for a in valid}:
-                config = json.loads(json.dumps(manifest['base_config']))
-                config['workload']['concurrency'] = flows
-                offered[flows] = offered_load_mbps(config)['server_to_client_mbps']
-            per_flow = round(workload['rate_rps_per_flow'] * execution['duration_sec'])
-            runs = [summarize_run(args.matrix, a, offered[a['flows']], per_flow * a['flows']) for a in valid]
-            hashes = {}
-            for attempt in valid:
-                job = load(args.matrix / attempt['directory'] / 'job.json')
-                hashes.setdefault(attempt['flows'], set()).add(job['result']['workload_config_hash'])
-            if any(len(h) != 1 for h in hashes.values()):
-                raise DataError('Runs of one load level used different workload configurations')
-            alerts = alert_rows(runs)
-    except (DataError, OSError, KeyError, TypeError, ValueError, StopIteration) as error:
+        found, checked, attempts, runs, alerts = examine(args.matrix, manifest)
+    except UNUSABLE as error:
         print(f'LỖI DỮ LIỆU: {error}', file=sys.stderr)
         return 1
     args.out.mkdir(parents=True, exist_ok=True)

@@ -127,6 +127,14 @@ def synthetic_compare(a, b):
     return dict(compare_measured(a['job'], b['job'], a['telemetry'], b['telemetry']), data_status='ready')
 
 
+def synthetic_links(directory, job, telemetry):
+    """Stands in for analysis.checked_links: the synthetic runs have no kernel counters."""
+    if (directory / 'changed-counters').exists():
+        raise analysis.DataError('the raw link counters differ')
+    saved = {kind: json.loads((directory / f'{kind}.json').read_text())['data'] for kind in ('alerts', 'recommendations')}
+    return dict(saved, coverage=True, rows=telemetry['data']['link_metrics'])
+
+
 def signal(name, value, reference):
     return {'name': name, 'state': 'met', 'value': value, 'reference': reference}
 
@@ -237,6 +245,7 @@ class RunnerTests(unittest.TestCase):
         argv = ['--confirm-apply', '--out', str(out), '--flows', '1,8', '--repeats', '1', *options]
         with mock.patch.object(run_matrix, 'Matrix', Fake), mock.patch.object(run_matrix, 'RUNS', self.runs), \
                 mock.patch.object(run_matrix, 'worst_send_lag_ms', lambda path: self.lags.pop(0) if self.lags else 1.0), \
+                mock.patch.object(run_matrix, 'examine', self.examine), \
                 mock.patch('sys.stdout'), mock.patch('sys.stderr'):
             code = run_matrix.main(argv)
         return code, json.loads((out / 'manifest.json').read_text())
@@ -246,6 +255,42 @@ class RunnerTests(unittest.TestCase):
         self.addCleanup(self.directory.cleanup)
         self.runs = Path(self.directory.name) / 'worker'
         self.keys, self.jobs, self.lags, self.after_submit, self.session, self.compared = {}, {}, [], [], 's', 0
+        self.examine = lambda out, manifest: ([], [], [], [], [])  # the fake runs have no raw files
+
+    def test_damaged_run_files_never_leave_a_complete_matrix(self):
+        # Found while reviewing the fix above: resume checked the Compare files only, so it still reported a complete
+        # matrix when the raw files of a run were lost or changed and the summary refused them.
+        def append(path, text):
+            path.write_text(path.read_text() + text)
+
+        damages = {'nothing': lambda run: None,
+                   'requests lost': lambda run: (run / 'raw/requests.csv').unlink(),
+                   'requests changed': lambda run: append(run / 'raw/requests.csv', '0,OK,1\n'),
+                   'counters changed': lambda run: (run / 'changed-counters').touch(),
+                   'metrics lost': lambda run: (run / 'metrics.json').unlink(),
+                   'metrics not json': lambda run: (run / 'metrics.json').write_bytes(b'\xff'),
+                   'job is a list': lambda run: (run / 'job.json').write_text('[]'),
+                   'telemetry is empty': lambda run: (run / 'telemetry.json').write_text('{}')}
+        self.examine = analysis.examine
+        for number, (name, damage) in enumerate(damages.items()):
+            with self.subTest(damage=name), mock.patch.object(analysis, 'checked_links', synthetic_links):
+                out = Path(self.directory.name) / f'e{number}'
+                manifest = SummaryTests().build(out)
+                for run in manifest['attempts']:
+                    self.jobs[run['job_id']] = {kind: json.loads((out / run['directory'] / f'{kind}.json').read_text()) for kind in ('job', 'telemetry')}
+                (out / 'manifest.json').write_text(json.dumps(dict(manifest, complete=True)))
+                damage(out / 'runs/r1-A-f8')
+                code, manifest = self.run_matrix(options=['--resume'], out=out)
+                good = name == 'nothing'
+                self.assertEqual((code, manifest['complete'], len(manifest['attempts'])), (0 if good else 1, good, 12))
+                self.assertEqual(SummaryTests().summarize(out) == 0, good)
+
+    def test_a_resume_which_stops_half_way_is_not_complete(self):
+        out = Path(self.directory.name) / 'm'
+        self.assertTrue(self.run_matrix()[1]['complete'])
+        with mock.patch.object(run_matrix.Matrix, 'reopen_invalid_pairs', side_effect=KeyboardInterrupt):
+            code, manifest = self.run_matrix(options=['--resume'], out=out)
+        self.assertEqual((code, manifest['complete']), (130, False))
 
     def test_complete_matrix(self):
         code, manifest = self.run_matrix()
@@ -400,10 +445,7 @@ class SummaryTests(unittest.TestCase):
         return manifest
 
     def summarize(self, root):
-        def links(directory, job, telemetry):
-            saved = {kind: json.loads((directory / f'{kind}.json').read_text())['data'] for kind in ('alerts', 'recommendations')}
-            return dict(saved, coverage=True, rows=telemetry['data']['link_metrics'])
-        with mock.patch.object(analysis, 'charts', return_value=[]), mock.patch.object(analysis, 'checked_links', links), mock.patch('sys.stdout'), mock.patch('sys.stderr'):
+        with mock.patch.object(analysis, 'charts', return_value=[]), mock.patch.object(analysis, 'checked_links', synthetic_links), mock.patch('sys.stdout'), mock.patch('sys.stderr'):
             return analysis.main([str(root), '--out', str(root / 'out')])
 
     def test_tables_come_from_raw_requests(self):

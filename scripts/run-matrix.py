@@ -6,8 +6,8 @@
 Default: profiles A/B x 1/2/4/8 flows x 3 repeats = 24 runs, about 30 minutes. Every attempt is kept and
 listed in manifest.json, including failures. --resume repeats only the cells which have no valid run yet.
 
-Exit code: 0 only when every cell has a valid run and Compare accepted every A/B pair; 1 when some are
-missing or refused; 2 when measuring had to stop.
+Exit code: 0 only when every cell has a valid run, Compare accepted every A/B pair and the saved files pass every
+check of analysis/summarize_matrix.py; 1 when some are missing or refused; 2 when measuring had to stop.
 """
 import argparse
 from collections import Counter
@@ -31,6 +31,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from analysis.pairs import pair_problem  # noqa: E402
+from analysis.summarize_matrix import UNUSABLE, examine  # noqa: E402
 
 API = 'http://127.0.0.1:8080/api/v1'
 TOKEN_FILE = Path('/etc/nhom18/api.token')
@@ -317,12 +318,12 @@ class Matrix:
         return {kind: json.loads((self.out / attempt['directory'] / f'{kind}.json').read_text()) for kind in ('job', 'telemetry')}
 
     def still_accepted(self, pair, a, b):
-        """Whether the saved files still prove that Compare accepted this pair, as analysis/summarize_matrix.py will check."""
+        """Whether the saved files still prove that Compare accepted this pair."""
         try:
             raw = (self.out / pair['file']).read_bytes()
             return (hashlib.sha256(raw).hexdigest() == pair['sha256']
                     and pair_problem(json.loads(raw), self.saved_run(a), self.saved_run(b), self.manifest['identity']) is None)
-        except (OSError, ValueError):
+        except UNUSABLE:
             return False
 
     def compare(self):
@@ -340,14 +341,14 @@ class Matrix:
                 pair = before
             elif a and b:
                 if before:
-                    print(f'  Cặp {pair["pair"]}: tệp Compare đã lưu bị mất hoặc đã đổi, hỏi lại', flush=True)
+                    print(f'  Cặp {pair["pair"]}: tệp đã lưu bị mất hoặc đã đổi, hỏi lại Compare', flush=True)
                 code, result = self.call('/compare', {'run_a_id': a['job_id'], 'run_b_id': b['job_id']})
                 body = json.dumps(result, ensure_ascii=False, indent=1) + '\n'
                 file = f'compare/{pair["pair"]}-{a["job_id"][:8]}-{b["job_id"][:8]}.json'
                 (self.out / file).write_text(body)
                 try:
                     reason = pair_problem(result, self.saved_run(a), self.saved_run(b), self.manifest['identity'])
-                except (OSError, ValueError) as error:
+                except UNUSABLE as error:
                     reason = f'the saved files of a run cannot be read: {error}'
                 # Only this answer says that the two runs do not match. Any other failure says nothing about them.
                 refused = code == 409 and (result.get('error') or {}).get('code') == 'invalid_pair'
@@ -358,6 +359,13 @@ class Matrix:
                 print(f'  Cặp {pair["pair"]} KHÔNG ĐẠT: {pair["reason"]}', flush=True)
             pairs.append(pair)
         self.manifest['pairs'] = pairs
+
+    def unusable_data(self):
+        """Why the summary would refuse these files, so a lost or changed file never counts as a complete matrix."""
+        try:
+            return examine(self.out, self.manifest)[0]
+        except UNUSABLE as error:
+            return [f'{type(error).__name__}: {error}']
 
     def reopen_invalid_pairs(self):
         """A refused pair is measured again as a whole. Both runs stay on disk and in the manifest; accepted pairs stay accepted."""
@@ -378,6 +386,8 @@ class Matrix:
             self.ready()
             if self.manifest['identity'] is not None:
                 self.same_environment()
+            self.manifest['complete'] = False  # until this resume has checked everything again
+            self.save()
             self.recover_pending()
             self.reopen_invalid_pairs()
         else:
@@ -408,7 +418,11 @@ class Matrix:
         self.compare()
         bad = [pair['pair'] for pair in self.manifest['pairs'] if pair['state'] != 'ready']
         attempts = self.manifest['attempts']
-        self.manifest.update(finished_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), missing=missing, complete=not missing and not bad,
+        unusable = [] if missing or bad else self.unusable_data()
+        for problem in unusable:
+            print(f'  Dữ liệu đã lưu KHÔNG ĐẠT: {problem}', flush=True)
+        self.manifest.update(finished_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), missing=missing, unusable_data=unusable,
+                             complete=not missing and not bad and not unusable,
                              rejected_runs=dict(Counter(f'{a["profile"]}-f{a["flows"]}' for a in attempts if not a['valid'])))
         self.save()
         print(f'{"XONG" if self.manifest["complete"] else "CHƯA ĐẠT"}: {sum(a["valid"] for a in attempts)}/{len(plan)} ô có lượt hợp lệ, '
