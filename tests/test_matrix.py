@@ -112,7 +112,7 @@ def synthetic_run(cell, latency, digest='', **telemetry):
     job = {'job_id': run_id, 'state': 'succeeded', 'error': None, 'updated_utc': 'now', 'payload': {'config_record_id': f'cfg{cell["flows"]}'},
            'artifacts': [{'name': 'requests.csv', 'sha256': digest}],
            'result': {'profile': cell['profile'], 'workload_config_hash': f'h{cell["flows"]}', 'hash_schema_version': 2, 'load_sustained': True,
-                      'network_config_hash': cell['profile'], 'network_session_id': 's', 'windows': {'measurement_window_complete': True},
+                      'network_config_hash': cell['profile'], 'network_session_id': 's', 'windows': {'measurement_window_complete': True, 'expected_window_s': 30},
                       'flows': [{'flow_id': i, 'client_host': f'c{i % 2 + 1}', 'server_host': 'a1', 'actual_rate_rps': 5.0} for i in range(cell['flows'])]}}
     application = {'p95_ms': sorted(latency)[len(latency) * 95 // 100 - 1], 'mean_ms': sum(latency) / len(latency),
                    'goodput_s2c_mbps': 5.0, 'goodput_c2s_mbps': .1, 'samples': len(latency)}
@@ -415,9 +415,9 @@ class SummaryTests(unittest.TestCase):
             latency = [(200 if slow else 100) + cell['repeat'] + i % 20 for i in range(SAMPLES[cell['flows']])]
             with (directory / 'raw/requests.csv').open('w', newline='') as stream:
                 writer = csv.writer(stream)
-                writer.writerow(['is_warmup', 'status', 'app_response_ms', 'send_lag_ms'])
-                writer.writerow([1, 'OK', 9999, 0])
-                writer.writerows([0, 'OK', value, 2] for value in latency)
+                writer.writerow(['is_warmup', 'status', 'app_response_ms', 'send_lag_ms', 'resp_bytes_received'])
+                writer.writerow([1, 'OK', 9999, 0, 65536])
+                writer.writerows([0, 'OK', value, 2, 125000 // cell['flows']] for value in latency)
             run = documents[cell['cell']] = synthetic_run(cell, latency, hashlib.sha256((directory / 'raw/requests.csv').read_bytes()).hexdigest())
             alert = {'link_name': 'leaf1-spine1', 'direction': 'rx', 'assessment': 'suspected_bottleneck', 'windows': 5, 'start_utc': 's', 'end_utc': 'e',
                      'utilization_pct': 88, 'utilization_peak_pct': 90, 'dropped_pkts': 1, 'signals': [signal('transfer_time_p50', 170, 24)]}
@@ -477,7 +477,7 @@ class SummaryTests(unittest.TestCase):
             self.assertIn('chưa đủ lần lặp', (root / 'out/report.md').read_text())
 
     def test_edited_raw_or_mixed_configurations_are_refused(self):
-        for damage in ('csv', 'config', 'failed'):
+        for damage in ('csv', 'config', 'failed', 'goodput'):
             with self.subTest(damage=damage), tempfile.TemporaryDirectory() as directory:
                 root = Path(directory)
                 self.build(root)
@@ -491,7 +491,10 @@ class SummaryTests(unittest.TestCase):
                     (target / 'job.json').write_text(json.dumps(job))
                 else:
                     metrics = json.loads((target / 'metrics.json').read_text())
-                    metrics['data']['app_response_p95_ms'] += 1
+                    if damage == 'goodput':
+                        metrics['data']['goodput']['resp_s2c_mbps'] = 12.0
+                    else:
+                        metrics['data']['app_response_p95_ms'] += 1
                     (target / 'metrics.json').write_text(json.dumps(metrics))
                 self.assertEqual(self.summarize(root), 2 if damage == 'config' else 1)  # mixed configurations also break the pair
                 self.assertFalse((root / 'out/summary.csv').exists())

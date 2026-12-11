@@ -3,8 +3,10 @@
 
     sudo python3 -B scripts/qa/qa13_24.py --out /var/tmp/nhom18-qa --confirm-apply
 """
-import hashlib, json, re, socket, subprocess, sys, threading, time
+from concurrent.futures import ThreadPoolExecutor
+import hashlib, json, os, socket, subprocess, sys, threading, time
 from pathlib import Path
+from pcap import INTERFACES, PACKET_LIMIT, matches_profile, read_capture
 from vmapi import RELEASE, arguments, boot_id, exp, http, net, op, release, testbed_at, utc, wait
 out = arguments(__doc__).out; out.mkdir(parents=True)
 testbed_at('A')
@@ -37,44 +39,42 @@ def result(job, name):
             'recommendations': documents['recommendations']['data'], 'link_peak_util_pct': documents['telemetry']['data']['link_peak_util_pct'], 'windows_util_pct': windows}
 
 # ---- item 24
-FLOW = re.compile(r'IP (\S+)\.(\d+) > (\S+)\.(\d+):')
-def capture(profile):
-    """tcpdump on the two spine ports which face leaf1, in the root namespace; both packet directions."""
-    entries = []
-    def go():
-        time.sleep(14)  # inside the measurement window
-        procs = []
-        for spine in ('spine1', 'spine2'):
-            interface = f'{spine}-eth1'; path = out / f'tcp8000-{profile}-{interface}.pcap'
-            argv = ['timeout', '6', 'tcpdump', '-n', '-i', interface, '-s', '96', '-c', '2500', '-w', str(path), 'tcp', 'port', '8000']
-            procs.append((interface, path, argv, utc(), subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)))
-        for interface, path, argv, started, process in procs:
-            log = process.communicate()[0]
-            count = {}
-            for line in shell('tcpdump', '-n', '-r', str(path)).splitlines():
-                m = FLOW.search(line)
-                if m:
-                    side = f'{m[1]} -> {m[3]} (port 8000)' if m[4] == '8000' else f'{m[1]} (port 8000) -> {m[3]}'
-                    count[side] = count.get(side, 0) + 1
-            entries.append({'profile': profile, 'interface': interface, 'namespace': 'root (Open vSwitch port, not a Mininet host)', 'faces': 'leaf1', 'filter': 'tcp port 8000',
-                            'command': ' '.join(argv), 'started_utc': started, 'ended_utc': utc(), 'exit_code': process.returncode, 'packet_count_by_direction': count,
-                            'file': path.name, 'sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'tcpdump_log': log.strip().splitlines()[-3:]})
-    thread = threading.Thread(target=go); thread.start()
-    return thread, entries
+def capture(profile, interface):
+    """Capture one spine port facing leaf1, in the root namespace."""
+    path = out / f'tcp8000-{profile}-{interface}.pcap'
+    argv = ['timeout', '6', 'tcpdump', '-n', '-i', interface, '-s', '96', '-c', str(PACKET_LIMIT), '-w', str(path), 'tcp', 'port', '8000']
+    started = utc()
+    process = subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                             timeout=10, env=dict(os.environ, LC_ALL='C'))
+    ended = utc()
+    counts = read_capture(path, process.returncode, process.stdout)
+    return {'profile': profile, 'interface': interface, 'namespace': 'root (Open vSwitch port, not a Mininet host)',
+            'faces': 'leaf1', 'filter': 'tcp port 8000', 'command': ' '.join(argv),
+            'started_utc': started, 'ended_utc': ended, 'exit_code': process.returncode,
+            'packet_count_by_direction': counts, 'file': path.name,
+            'sha256': hashlib.sha256(path.read_bytes()).hexdigest(),
+            'tcpdump_log': process.stdout.strip().splitlines()[-3:]}
+
+
 def captured(record, profile):
-    box = []
-    job = run(record, profile, lambda: box.append(capture(profile)))
-    box[0][0].join()
-    for e in box[0][1]: e['run_id'] = job['job_id']
-    return job, box[0][1]
-def clients(entries, interface):
-    return {ip for e in entries if e['interface'] == interface for side in e['packet_count_by_direction'] for ip in re.findall(r'10\.18\.[12]\.10', side)}
-C1, C2 = '10.18.1.10', '10.18.2.10'
+    with ThreadPoolExecutor(max_workers=len(INTERFACES)) as pool:
+        captures = []
+
+        def start_captures():
+            time.sleep(14)  # inside the measurement window
+            captures.extend(pool.submit(capture, profile, interface) for interface in INTERFACES)
+
+        job = run(record, profile, start_captures)
+        entries = [future.result() for future in captures]
+    for entry in entries:
+        entry['run_id'] = job['job_id']
+    return job, entries
+
 
 shared = config('qa-tcp-f8')
 job_a, entries = captured(shared, 'A'); report['tcp_captures'] = entries
 a = report['control_A'] = result(job_a, 'control-A')
-check('24: A carries both clients over Spine 1 only', (clients(entries, 'spine1-eth1'), clients(entries, 'spine2-eth1')) == ({C1, C2}, set()), run_id=a['run_id'])
+check('24: A carries both clients over Spine 1 only', matches_profile(entries, 'A'), run_id=a['run_id'])
 check('13: control, a normal busy A recommends B', [r['suggested_profile'] for r in a['recommendations']] == ['B'], run_id=a['run_id'])
 
 # ---- item 13, missing evidence: a payload which was never calibrated, so the response time has no reference
@@ -113,7 +113,7 @@ verified = op('verify', **exp()); check('13: the testbed is healthy after the ba
 applied = op('decisions', **exp(), profile='B', decision='apply', confirmed=True); check('24: B applied', applied['state'] == 'succeeded' and net()['profile'] == 'B', job=applied['job_id'])
 job_b, entries = captured(shared, 'B'); report['tcp_captures'] += entries
 b = report['run_B'] = result(job_b, 'run-B')
-check('24: B carries c1 over Spine 1 and c2 over Spine 2', (clients(entries, 'spine1-eth1'), clients(entries, 'spine2-eth1')) == ({C1}, {C2}), run_id=b['run_id'])
+check('24: B carries c1 over Spine 1 and c2 over Spine 2', matches_profile(entries, 'B'), run_id=b['run_id'])
 code, pair = http('/compare', {'run_a_id': job_a['job_id'], 'run_b_id': job_b['job_id']}); save('compare.json', pair)
 check('24: Compare accepts the two captured runs', code == 200 and pair['data_status'] == 'ready', p95=pair.get('data', {}).get('application', {}).get('p95_ms'))
 back = op('decisions', **exp(), profile='A', decision='apply', confirmed=True); check('restored to A', back['state'] == 'succeeded' and net()['profile'] == 'A', job=back['job_id'])

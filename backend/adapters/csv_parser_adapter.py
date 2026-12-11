@@ -358,6 +358,10 @@ def load_csv_samples(
     return samples, detected_run_id
 
 
+def goodput_mbps(byte_count: int, window_duration_s: float) -> float:
+    return round((byte_count * 8.0) / (window_duration_s * 1_000_000.0), 6)
+
+
 def compute_directional_goodput(
     measurement_samples: Sequence[ParsedSample],
     window_duration_s: Optional[float] = None,
@@ -392,8 +396,8 @@ def compute_directional_goodput(
         )
 
     return DirectionalGoodput(
-        req_c2s_mbps=round((req_total * 8.0) / (dur_s * 1_000_000.0), 6),
-        resp_s2c_mbps=round((resp_total * 8.0) / (dur_s * 1_000_000.0), 6),
+        req_c2s_mbps=goodput_mbps(req_total, dur_s),
+        resp_s2c_mbps=goodput_mbps(resp_total, dur_s),
         window_duration_s=round(dur_s, 6),
         req_bytes_total=req_total,
         resp_bytes_total=resp_total,

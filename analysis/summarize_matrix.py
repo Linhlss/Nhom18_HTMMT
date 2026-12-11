@@ -13,7 +13,9 @@ Tables need only the standard library. Charts are added when matplotlib is insta
 import argparse
 import csv
 import hashlib
+import io
 import json
+import math
 from pathlib import Path
 import re
 import statistics
@@ -24,6 +26,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from analysis.pairs import pair_problem  # noqa: E402
+from backend.adapters.csv_parser_adapter import goodput_mbps  # noqa: E402
 from measurement.detect import METHOD, SUSPECTED  # noqa: E402
 from measurement.tv3_provider import assess_run  # noqa: E402
 from tools.stats import percentile_nearest_rank  # noqa: E402
@@ -53,10 +56,10 @@ def checked_csv(directory, job):
     """requests.csv of one run, verified against the checksum recorded by the worker."""
     path = directory / 'raw' / 'requests.csv'
     expected = next((a['sha256'] for a in job['artifacts'] if a['name'] == 'requests.csv'), None)
-    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected:
         raise DataError(f'{path}: checksum differs from the worker manifest')
-    with path.open(newline='') as stream:
-        return list(csv.DictReader(stream))
+    return list(csv.DictReader(io.StringIO(raw.decode('utf-8-sig'), newline='')))
 
 
 def checked_links(directory, job, telemetry):
@@ -82,6 +85,13 @@ def summarize_run(base, attempt, offered, expected_samples):
     shown = metrics['data']
     if len(latency) != shown['ok_measurement_rows'] or abs(percentile_nearest_rank(latency, 95) - shown['app_response_p95_ms']) > 1e-6:
         raise DataError(f'{directory}: raw requests do not reproduce the displayed P95')
+    window_s = float(job['result']['windows']['expected_window_s'])
+    response_bytes = [int(row['resp_bytes_received']) for row in rows]
+    if not math.isfinite(window_s) or window_s <= 0 or any(size < 0 for size in response_bytes):
+        raise DataError(f'{directory}: invalid measurement window or response byte counts for goodput')
+    goodput = goodput_mbps(sum(response_bytes), window_s)
+    if goodput != shown['goodput']['resp_s2c_mbps']:
+        raise DataError(f'{directory}: raw requests do not reproduce the displayed goodput')
     links = checked_links(directory, job, telemetry)
     if not links['coverage']:
         raise DataError(f'{directory}: some link windows are missing')
@@ -100,7 +110,7 @@ def summarize_run(base, attempt, offered, expected_samples):
             'response_p95_ms': percentile_nearest_rank(latency, 95),
             'response_p99_ms': percentile_nearest_rank(latency, 99), 'response_max_ms': max(latency),
             'send_lag_max_ms': max(float(r['send_lag_ms']) for r in rows),
-            'goodput_s2c_mbps': shown['goodput']['resp_s2c_mbps'],
+            'goodput_s2c_mbps': goodput,
             'spine1_util_mean_pct': max(statistics.mean(x) for x in spine['spine1']),
             'spine2_util_mean_pct': max(statistics.mean(x) for x in spine['spine2']),
             'busiest_util_peak_pct': max(max(x) for links in spine.values() for x in links),
