@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
 """Items 13 and 24 on the real testbed: TCP/8000 captures for A and B, missing evidence, and a busy Spine 2. Run as root in the VM.
 
-    sudo python3 qa13_24.py <new output directory>
+    sudo python3 -B scripts/qa/qa13_24.py --out /var/tmp/nhom18-qa --confirm-apply
 """
 import hashlib, json, re, socket, subprocess, sys, threading, time
 from pathlib import Path
-sys.path.insert(0, '/var/tmp/nhom18-check')
-from vmapi import exp, http, net, op, wait
-out = Path(sys.argv[1]); out.mkdir(parents=True)
-utc = lambda: time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
+from vmapi import RELEASE, arguments, boot_id, exp, http, net, op, release, testbed_at, utc, wait
+out = arguments(__doc__).out; out.mkdir(parents=True)
+testbed_at('A')
 save = lambda name, value: (out / name).write_text(json.dumps(value, indent=1, ensure_ascii=False) + '\n')
 shell = lambda *a: subprocess.run(a, capture_output=True, text=True).stdout.strip()
-report = {'release': Path('/opt/nhom18/current/RELEASE_SHA').read_text().strip(), 'boot_id': Path('/proc/sys/kernel/random/boot_id').read_text().strip(),
+report = {'release': release(), 'boot_id': boot_id(),
           'session_id': net()['session_id'], 'started_utc': utc(), 'checks': {}}
 def check(name, ok, **detail):
     report['checks'][name] = dict(ok=bool(ok), **detail); print('PASS' if ok else 'FAIL', name, json.dumps(detail, ensure_ascii=False)[:400], flush=True)
 def config(name, resp=65536):
-    c = json.load(open('/opt/nhom18/current/workload/configs/matrix-base.json'))
+    c = json.loads((RELEASE / 'workload/configs/matrix-base.json').read_text())
     c['config_id'] = name; c['workload'].update(concurrency=8, resp_size_bytes=resp); c['execution'].update(warmup_sec=10, duration_sec=20)
     code, record = http('/configs', c); assert code == 201, record
     return record['config_record_id']
@@ -72,7 +71,6 @@ def clients(entries, interface):
     return {ip for e in entries if e['interface'] == interface for side in e['packet_count_by_direction'] for ip in re.findall(r'10\.18\.[12]\.10', side)}
 C1, C2 = '10.18.1.10', '10.18.2.10'
 
-assert net()['available'] and net()['profile'] == 'A', net()
 shared = config('qa-tcp-f8')
 job_a, entries = captured(shared, 'A'); report['tcp_captures'] = entries
 a = report['control_A'] = result(job_a, 'control-A')

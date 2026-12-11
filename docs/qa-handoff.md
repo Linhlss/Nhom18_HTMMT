@@ -1,6 +1,6 @@
 # Gói kỹ thuật bàn giao TV4 — 10/12/2026
 
-Trạng thái: **đã đo xong, chờ Codex review lại và TV4 nghiệm thu.** Không mục nào ở đây tự coi là đã nghiệm thu.
+Trạng thái: **đã đo xong, chờ TV4 nghiệm thu.** Không mục nào ở đây tự coi là đã nghiệm thu.
 
 ## Kết quả chính thức
 
@@ -65,9 +65,9 @@ Yêu cầu gốc: [claude-qa-closeout.md](claude-qa-closeout.md). Bản cài khi
 
 | Mục | Kết quả | Minh chứng |
 |---|---|---|
-| 7. Ngắt và tiếp tục | Ngắt khi job `a703c3be…` đang chạy (exit 130). `--resume` thu đúng job đó một lần, giữ lượt đã xong, hoàn tất 4 ô và 2 cặp (exit 0) | [report](../evidence/qa/2026-12-10/closeout/qa07/report.json), [manifest trước](../evidence/qa/2026-12-10/closeout/qa07/manifest-before.json), [sau](../evidence/qa/2026-12-10/closeout/qa07/manifest-after.json), [lệnh](../evidence/qa/2026-12-10/closeout/qa07.py) |
+| 7. Ngắt và tiếp tục | Ngắt khi job `a703c3be…` đang chạy (exit 130). `--resume` thu đúng job đó một lần, giữ lượt đã xong, hoàn tất 4 ô và 2 cặp (exit 0) | [report](../evidence/qa/2026-12-10/closeout/qa07/report.json), [manifest trước](../evidence/qa/2026-12-10/closeout/qa07/manifest-before.json), [sau](../evidence/qa/2026-12-10/closeout/qa07/manifest-after.json), [script](../scripts/qa/qa07.py) |
 | 13. Thiếu dữ liệu | Tải 85–88% nhưng cỡ gói chưa có mức tham chiếu: cảnh báo `insufficient_data`, không đề xuất B. Lượt `f7e95fc2…` | [report](../evidence/qa/2026-12-10/closeout/qa13-24/report.json), mục `insufficient_data` |
-| 13. Spine 2 hết dư địa | Spine 1 nghi nghẽn (88–93%), `leaf1-spine2` chạm 64% nên **không** đề xuất B. Lượt `000b80a1…` | cùng tệp, mục `spine2_busy`; [lệnh](../evidence/qa/2026-12-10/closeout/qa13_24.py) |
+| 13. Spine 2 hết dư địa | Spine 1 nghi nghẽn (88–93%), `leaf1-spine2` chạm 64% nên **không** đề xuất B. Lượt `000b80a1…` | cùng tệp, mục `spine2_busy`; [script](../scripts/qa/qa13_24.py) |
 | 20. Demo NetLab | Đủ vòng trên giao diện: A `a194f7af…` → cảnh báo → Bỏ qua → Apply B → Verify 8/8 → B `67629970…` → Compare. P95 202,6 → 100,2 ms | [12 ảnh và mã thao tác](../evidence/qa/2026-12-10/closeout/netlab/) |
 | 23. Lý do loại lượt | Đã sửa ở phần giới hạn phía trên | [attempts.csv](../results/matrix-final/attempts.csv) |
 | 24. PCAP TCP/8000 | Bốn tệp, xem bảng dưới | [thư mục](../evidence/qa/2026-12-10/closeout/qa13-24/) |
@@ -88,6 +88,21 @@ Yêu cầu gốc: [claude-qa-closeout.md](claude-qa-closeout.md). Bản cài khi
 
 12 PCAP ICMP trong `verify-network` là minh chứng đường đi; bốn PCAP trên là minh chứng của chính tải ứng dụng.
 
+## Chạy lại các bài QA
+
+Chạy trong Ubuntu VM, ở thư mục clone, sau khi đã cài bản web. Không cần tệp nào ngoài repo. Script tự khởi động testbed hoặc chuyển về A; `--confirm-apply` là xác nhận của người vận hành. `--out` phải là thư mục chưa có.
+
+| Bài | Thời gian | Lệnh |
+|---|---|---|
+| Mục 7 | 4–7 phút | `sudo python3 -B scripts/qa/qa07.py --out /var/tmp/qa07 --confirm-apply` |
+| Mục 13 và 24 | 3 phút | `sudo python3 -B scripts/qa/qa13_24.py --out /var/tmp/qa13 --confirm-apply` |
+| Vòng vận hành qua API | 2 phút | `sudo python3 -B scripts/qa/operator_cycle.py --out /var/tmp/operator --confirm-apply` |
+| Tranh chấp bridge | 10 giây | Dừng testbed trước, rồi `sudo python3 -B scripts/qa/bridge_race.py` |
+
+Đạt khi exit 0. Kết quả nằm trong `report.json` hoặc `operator-cycle.json`. Exit 1 nghĩa là có điều kiện không đạt, xem mục `checks`. Mục 7 còn exit 1 nếu VM quá bận làm một lượt gửi trễ ba lần liên tiếp; khi đó chạy lại với thư mục mới.
+
+Minh chứng trong bảng trên được tạo bằng bản đầu của các script này, ở commit `b2bc368`. Bản đóng gói chỉ đổi cách nạp helper và tham số.
+
 ## Đối chiếu rubric
 
 | Mã | Minh chứng | Còn lại |
@@ -101,11 +116,14 @@ Yêu cầu gốc: [claude-qa-closeout.md](claude-qa-closeout.md). Bản cài khi
 | E09 | Cài từ clone sạch trên VM TV1 | **Thành viên khác phải chạy trên máy mình** |
 | E10 | Bảng, biểu đồ và [nhật ký AI](ai-prompts-verification-log.md) | TV4 viết báo cáo |
 
-## Lệnh đã chạy trên `acdaaa4`
+## Lệnh đã chạy
+
+Các dòng Ubuntu VM chạy trên `acdaaa4`. Sau đó mã chỉ đổi phần `--resume` của `run-matrix.py` và thêm `scripts/qa`; **hai thay đổi này mới được kiểm thử trên macOS**.
 
 | Kiểm tra | Nơi chạy | Kết quả |
 |---|---|---|
-| `python -m unittest discover -s tests` | macOS và [Ubuntu VM](../evidence/qa/2026-12-10/unittest-ubuntu.log) | 185 đạt, exit 0 |
+| `python -m unittest discover -s tests` | macOS, bản mới nhất | 190 đạt, exit 0 |
+| `python -m unittest discover -s tests` | [Ubuntu VM](../evidence/qa/2026-12-10/unittest-ubuntu.log) | 185 đạt, exit 0 |
 | `python workload/test_concurrency.py` | macOS và Ubuntu VM | 5 đạt, exit 0 |
 | `node --test tests/test_ui*.js` | macOS | 20 đạt |
 | `scripts/verify-network.py` | Ubuntu VM | exit 0 |
@@ -119,4 +137,5 @@ Codex review lại: [bản `81eac4f`, REQUEST CHANGES](../evidence/qa/2026-12-10
 ## Chưa xác minh
 
 - Cài và chạy trên máy của thành viên khác.
+- Các script trong `scripts/qa` và phần `--resume` mới, trên Ubuntu VM.
 - TV4 tự thao tác NetLab theo [kịch bản demo](demo-script.md).

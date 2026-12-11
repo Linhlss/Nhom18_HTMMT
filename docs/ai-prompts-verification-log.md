@@ -487,3 +487,15 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 - **Sai sót của AI đã sửa:** kịch bản demo ghi sai vị trí nút Bỏ qua và Apply, chỉ lộ ra khi chạy trên giao diện thật. Một lần gom minh chứng báo 5 test lỗi do gọi `sudo` lồng nhau; chạy lại bằng tài khoản thường thì đạt.
 - **Demo NetLab do Claude Code thao tác** theo yêu cầu của TV1, bằng một token thử tạo riêng rồi hủy. Đây không thay cho phần TV4 tự kiểm tra.
 - **Chưa làm:** Codex review bản sửa lần hai, TV4 nghiệm thu, chạy trên máy thành viên khác.
+
+## 11/12/2026 — Sửa hai điểm ở lần review thứ ba
+
+- Codex kiểm tra `b2bc368`, xác nhận lại số liệu (916 tệp, 24 lượt, 12 cặp) và nêu hai điểm P2. TV1 yêu cầu Claude Code kiểm tra và sửa. Cả hai đều đúng.
+
+| Điểm | Cách sửa |
+|---|---|
+| `--resume` báo hoàn tất khi tệp Compare đã mất hoặc sai checksum | Trước khi giữ cặp `ready`, kiểm tra checksum và luật ghép cặp như bước tổng hợp. Không đạt thì hỏi lại Compare; chưa hỏi được thì exit 1 |
+| Script QA cần `vmapi` nằm ngoài repo | Đưa helper và bốn script QA vào `scripts/qa` |
+
+- **Đã xác minh trên macOS:** tái hiện cả hai ca trước khi sửa (exit 0 dù tệp hỏng), sau khi sửa tệp được khôi phục đúng. 190 test Python, 5 bài concurrency, 20 bài frontend đạt. Bảng số liệu dựng lại không đổi.
+- **Chưa xác minh trên Ubuntu VM:** thư mục dự án đã bị dời, macOS chặn UTM đọc tệp đĩa của VM nên VM không khởi động được.

@@ -1,18 +1,15 @@
 #!/usr/bin/env python3
 """Item 7: interrupt scripts/run-matrix.py during a run, resume it, and compare the manifests. Run as root in the VM.
 
-    sudo python3 qa07.py <new output directory>
+    sudo python3 -B scripts/qa/qa07.py --out /var/tmp/nhom18-qa --confirm-apply
 """
 import json, os, shutil, signal, subprocess, sys, time
-from pathlib import Path
-sys.path.insert(0, '/var/tmp/nhom18-check')
-from vmapi import http, net
-out = Path(sys.argv[1]); out.mkdir(parents=True); matrix = out / 'matrix'
-command = ['/usr/bin/python3', '-u', '/opt/nhom18/current/scripts/run-matrix.py', '--out', str(matrix), '--confirm-apply',
+from vmapi import RELEASE, arguments, boot_id, http, net, release, testbed_at, utc
+out = arguments(__doc__).out; out.mkdir(parents=True); matrix = out / 'matrix'
+testbed_at('A')
+command = ['/usr/bin/python3', '-u', str(RELEASE / 'scripts/run-matrix.py'), '--out', str(matrix), '--confirm-apply',
            '--flows', '1,8', '--repeats', '1', '--label', 'qa07']
-utc = lambda: time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
-where = lambda: {'release': Path('/opt/nhom18/current/RELEASE_SHA').read_text().strip(), 'session_id': net().get('session_id'),
-                 'boot_id': Path('/proc/sys/kernel/random/boot_id').read_text().strip(), 'utc': utc()}
+where = lambda: {'release': release(), 'session_id': net().get('session_id'), 'boot_id': boot_id(), 'utc': utc()}
 report = {'command': command, 'before': where()}
 with (out / 'runner-1.log').open('w') as log:
     runner = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT)
