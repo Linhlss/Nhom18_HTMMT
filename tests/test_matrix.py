@@ -321,6 +321,34 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual((code, self.compared), (0, 3))
         self.assertEqual([p['state'] for p in manifest['pairs']], ['ready', 'ready'])
 
+    def test_an_accepted_pair_whose_file_is_lost_or_changed_is_asked_again(self):
+        # Codex, third review of PR 21: resume reported a complete matrix which the summary then refused.
+        def damaged(pair, out):
+            return {'missing': lambda: (out / pair['file']).unlink(), 'changed': lambda: (out / pair['file']).write_text('{}'),
+                    'same data, other checksum': lambda: (out / pair['file']).write_text((out / pair['file']).read_text() + ' '),
+                    'not json': lambda: (out / pair['file']).write_bytes(b'\xff{')}
+
+        for number, damage in enumerate(('missing', 'changed', 'same data, other checksum', 'not json')):
+            with self.subTest(damage=damage):
+                self.keys, self.jobs, out = {}, {}, Path(self.directory.name) / f'd{number}'
+                _, manifest = self.run_matrix(out=out)
+                damaged(manifest['pairs'][0], out)[damage]()
+                asked = self.compared
+                code, manifest = self.run_matrix({1: (503, {})}, options=['--resume'], out=out)  # cannot be repaired now
+                self.assertEqual((code, manifest['complete'], [p['state'] for p in manifest['pairs']]), (1, False, ['unavailable', 'ready']))
+                code, manifest = self.run_matrix(options=['--resume'], out=out)
+                self.assertEqual((code, manifest['complete'], len(manifest['attempts']), self.compared - asked), (0, True, 4, 2))
+                for pair in manifest['pairs']:
+                    self.assertEqual(hashlib.sha256((out / pair['file']).read_bytes()).hexdigest(), pair['sha256'])
+
+    def test_a_lost_run_file_is_reported_instead_of_a_complete_matrix(self):
+        _, manifest = self.run_matrix()
+        out = Path(self.directory.name) / 'm'
+        (out / manifest['attempts'][0]['directory'] / 'job.json').unlink()
+        code, manifest = self.run_matrix(options=['--resume'])
+        self.assertEqual((code, manifest['complete'], manifest['pairs'][0]['state']), (1, False, 'unavailable'))
+        self.assertIn('cannot be read', manifest['pairs'][0]['reason'])
+
     def test_an_unclear_answer_is_an_error_and_a_clear_one_keeps_its_code(self):
         matrix = run_matrix.Matrix.__new__(run_matrix.Matrix)
         matrix.token = 'x'

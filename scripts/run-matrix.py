@@ -316,6 +316,15 @@ class Matrix:
     def saved_run(self, attempt):
         return {kind: json.loads((self.out / attempt['directory'] / f'{kind}.json').read_text()) for kind in ('job', 'telemetry')}
 
+    def still_accepted(self, pair, a, b):
+        """Whether the saved files still prove that Compare accepted this pair, as analysis/summarize_matrix.py will check."""
+        try:
+            raw = (self.out / pair['file']).read_bytes()
+            return (hashlib.sha256(raw).hexdigest() == pair['sha256']
+                    and pair_problem(json.loads(raw), self.saved_run(a), self.saved_run(b), self.manifest['identity']) is None)
+        except (OSError, ValueError):
+            return False
+
     def compare(self):
         """Ask Compare about every planned pair and record the outcome, also of the pairs which cannot be asked."""
         done = {a['cell']: a for a in self.manifest['attempts'] if a['valid']}
@@ -326,14 +335,20 @@ class Matrix:
             a, b = (done.get(f'r{repeat}-{profile}-f{flows}') for profile in 'AB')
             pair = {'pair': f'r{repeat}-f{flows}', 'repeat': repeat, 'flows': flows, 'run_a_id': a and a['job_id'], 'run_b_id': b and b['job_id'],
                     'state': 'missing', 'reason': 'a run of this pair is missing'}
-            if a and b and (a['job_id'], b['job_id']) in accepted:
-                pair = accepted[a['job_id'], b['job_id']]
+            before = accepted.get((a['job_id'], b['job_id'])) if a and b else None
+            if before and self.still_accepted(before, a, b):
+                pair = before
             elif a and b:
+                if before:
+                    print(f'  Cặp {pair["pair"]}: tệp Compare đã lưu bị mất hoặc đã đổi, hỏi lại', flush=True)
                 code, result = self.call('/compare', {'run_a_id': a['job_id'], 'run_b_id': b['job_id']})
                 body = json.dumps(result, ensure_ascii=False, indent=1) + '\n'
                 file = f'compare/{pair["pair"]}-{a["job_id"][:8]}-{b["job_id"][:8]}.json'
                 (self.out / file).write_text(body)
-                reason = pair_problem(result, self.saved_run(a), self.saved_run(b), self.manifest['identity'])
+                try:
+                    reason = pair_problem(result, self.saved_run(a), self.saved_run(b), self.manifest['identity'])
+                except (OSError, ValueError) as error:
+                    reason = f'the saved files of a run cannot be read: {error}'
                 # Only this answer says that the two runs do not match. Any other failure says nothing about them.
                 refused = code == 409 and (result.get('error') or {}).get('code') == 'invalid_pair'
                 state = 'invalid' if refused else 'ready' if code == 200 and reason is None else 'unavailable'
