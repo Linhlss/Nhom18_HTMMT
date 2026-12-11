@@ -99,7 +99,7 @@ Chạy trong Ubuntu VM, ở thư mục clone, sau khi đã cài bản web. Khôn
 | Vòng vận hành qua API | 2 phút | `sudo python3 -B scripts/qa/operator_cycle.py --out /var/tmp/operator --confirm-apply` |
 | Tranh chấp bridge | 10 giây | Dừng testbed trước, rồi `sudo python3 -B scripts/qa/bridge_race.py` |
 
-Đạt khi exit 0. Kết quả nằm trong `report.json` hoặc `operator-cycle.json`. Exit 1 nghĩa là có điều kiện không đạt, xem mục `checks`. Mục 7 còn exit 1 nếu VM quá bận làm một lượt gửi trễ ba lần liên tiếp; khi đó chạy lại với thư mục mới.
+Đạt khi exit 0. Kết quả nằm trong `report.json` hoặc `operator-cycle.json`. Exit 1 nghĩa là có điều kiện không đạt, xem mục `checks`. Mục 7 còn exit 1 nếu VM quá bận làm một lượt gửi trễ ba lần liên tiếp; khi đó chạy lại với thư mục mới. Trên `85480c2` mục 7 đã [không đạt vì lý do này](../evidence/qa/2026-12-11/resume-85480c2/qa07-mac-qua-tai/report.json): Mac đang chạy thêm một máy ảo Windows, hết RAM và phải dùng bộ nhớ swap. **Trước khi đo hoặc demo, tắt các máy ảo và ứng dụng nặng khác.**
 
 Ngày 11/12 cả bốn script chạy lại từ clone sạch của `e80c6fa` trên Ubuntu VM, đều exit 0: [mục 7](../evidence/qa/2026-12-11/qa07/report.json), [mục 13 và 24](../evidence/qa/2026-12-11/qa13/report.json), [vòng vận hành](../evidence/qa/2026-12-11/operator/operator-cycle.json), [tranh chấp bridge](../evidence/qa/2026-12-11/bridge_race.log). Trong lúc chạy, helper cũ trên VM được giấu đi để chắc script không còn cần nó.
 
@@ -118,11 +118,11 @@ Ngày 11/12 cả bốn script chạy lại từ clone sạch của `e80c6fa` tr�
 
 ## Lệnh đã chạy
 
-Các dòng ghi ngày 11/12 chạy trên `e80c6fa`, các dòng Ubuntu VM khác chạy trên `acdaaa4`. Giữa hai bản, mã chỉ đổi phần `--resume` của `run-matrix.py` và thêm `scripts/qa`.
+Các dòng ghi ngày 11/12 chạy trên `e80c6fa` hoặc `85480c2`, các dòng Ubuntu VM khác chạy trên `acdaaa4`. Từ `acdaaa4` đến nay, mã chỉ đổi phần kiểm tra của `--resume` và thêm `scripts/qa`.
 
 | Kiểm tra | Nơi chạy | Kết quả |
 |---|---|---|
-| `python -m unittest discover -s tests` | macOS và [Ubuntu VM, 11/12](../evidence/qa/2026-12-11/unittest.log) | 190 đạt, exit 0 |
+| `python -m unittest discover -s tests` | macOS và [Ubuntu VM, 11/12](../evidence/qa/2026-12-11/resume-85480c2/unittest.log), `85480c2` | 192 đạt, exit 0 |
 | `python workload/test_concurrency.py` | macOS và Ubuntu VM | 5 đạt, exit 0 |
 | `node --test tests/test_ui*.js` | macOS | 20 đạt |
 | `scripts/verify-network.py` | Ubuntu VM | exit 0 |
@@ -130,6 +130,7 @@ Các dòng ghi ngày 11/12 chạy trên `e80c6fa`, các dòng Ubuntu VM khác ch
 | Vòng vận hành đầy đủ qua API | Ubuntu VM | [exit 0](../evidence/qa/2026-12-10/log-demo.txt) |
 | Bridge bị thay ngay trước lúc xóa, trên Open vSwitch thật | Ubuntu VM | [5/5 ca](../evidence/qa/2026-12-10/log-bridge-race.txt) |
 | Xóa, rồi sửa tệp Compare của một ma trận thật, sau đó `--resume` | [Ubuntu VM, 11/12](../evidence/qa/2026-12-11/compare-repair.log) | exit 0, tệp được hỏi lại, bước tổng hợp đạt |
+| Làm mất hoặc sửa tệp gốc của một lượt, sau đó `--resume` | [Ubuntu VM, 11/12](../evidence/qa/2026-12-11/resume-85480c2/damaged-files.log), `85480c2` | 7/7 ca đúng: tệp Compare được lấy lại, tệp khác thì báo chưa đạt |
 | Tắt VM đột ngột rồi khởi động lại testbed | Ubuntu VM | [đạt, Verify 8/8](../evidence/qa/2026-12-10/log-reset3.txt) |
 
 Codex review lại: [bản `81eac4f`, REQUEST CHANGES](../evidence/qa/2026-12-10/codex-re-review-81eac4f.md). Bảy phát hiện đã sửa, xem mô tả PR #21.

@@ -1,0 +1,15 @@
+release 85480c2dbe0298e7175aa3083d54aeeefe1dcf95
+2026-12-11T04:25:51Z
+nothing: resume exit 0, complete True, summary exit 0
+requests-lost: resume exit 1, complete False, summary exit 1
+  Dữ liệu đã lưu KHÔNG ĐẠT: FileNotFoundError: [Errno 2] No such file or directory: '/var/tmp/nhom18-qa-85480c2/work/runs/r1-A-f1/raw/requests.csv'
+requests-changed: resume exit 1, complete False, summary exit 1
+  Dữ liệu đã lưu KHÔNG ĐẠT: DataError: /var/tmp/nhom18-qa-85480c2/work/runs/r1-A-f1/raw/requests.csv: checksum differs from the worker manifest
+counters-changed: resume exit 1, complete False, summary exit 1
+  Dữ liệu đã lưu KHÔNG ĐẠT: DataError: /var/tmp/nhom18-qa-85480c2/work/runs/r1-A-f1: the raw link counters differ from the published ones
+metrics-lost: resume exit 1, complete False, summary exit 1
+  Dữ liệu đã lưu KHÔNG ĐẠT: FileNotFoundError: [Errno 2] No such file or directory: '/var/tmp/nhom18-qa-85480c2/work/runs/r1-A-f1/metrics.json'
+job-is-a-list: resume exit 1, complete False, summary exit 2
+  Cặp r1-f1 KHÔNG ĐẠT: the saved files of a run cannot be read: 'list' object has no attribute 'get'
+compare-file-lost: resume exit 0, complete True, summary exit 0
+2026-12-11T04:26:00Z

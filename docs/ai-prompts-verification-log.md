@@ -501,3 +501,11 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 - **Đã xác minh trên Ubuntu VM**, bản `e80c6fa`: 190 test, bốn script QA và ca xóa, sửa tệp Compare rồi `--resume` đều đạt. Minh chứng: [2026-12-11](../evidence/qa/2026-12-11/). Trong mục 7, hai lượt bị loại vì gửi trễ quá 100 ms rồi được đo lại; lúc đó Mac đang cài Windows trong một máy ảo khác.
 - **Can thiệp trên máy:** VM không khởi động được vì thư mục dự án đã bị dời và UTM mất quyền đọc `seed.iso`. Theo yêu cầu của TV1, Claude Code chọn lại tệp đó trong UTM, không đổi quyền riêng tư của macOS.
 - **Chưa làm:** Codex review lại, TV4 nghiệm thu, chạy trên máy thành viên khác.
+
+### Tự kiểm tra lại hai sửa đổi trên
+
+- TV1 yêu cầu Claude Code xem lại hai chỗ vừa sửa. Claude làm hỏng bản sao dữ liệu chính thức theo nhiều cách và thấy sửa lần đầu **chưa đủ**: khi mất hoặc sửa `requests.csv`, bộ đếm hay `metrics.json`, `--resume` vẫn báo hoàn tất dù bước tổng hợp từ chối. Không có số liệu nào sai.
+- **Cách sửa (`85480c2`):** `run-matrix.py` gọi chính bộ kiểm tra của `summarize_matrix.py` trước khi báo hoàn tất. `--resume` bị ngắt giữa chừng không còn giữ `complete=true` cũ.
+- **Đã xác minh:** 192 test trên macOS và Ubuntu VM; bảy cách phá mã đều bị test bắt; [bảy ca trên Ubuntu VM](../evidence/qa/2026-12-11/resume-85480c2/damaged-files.log) đều đúng; bảng số liệu dựng lại không đổi.
+- **Lần chạy không dùng được:** lần thử đầu trên VM có một ô bị loại cả ba lần vì Mac quá tải, nên kết quả bị bỏ và chạy lại sau khi ma trận đủ ô.
+- **Chưa làm:** Codex review lại.

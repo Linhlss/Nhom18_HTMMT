@@ -1,0 +1,8 @@
+Nhận kết quả của lượt đang dở
+== Lần lặp 1, Profile B: chuyển, Verify và đo ping lúc rảnh
+[3/4] r1-B-f1: OK
+[4/4] r1-B-f8: KHÔNG ĐẠT - send_lag_ms reached 168, limit 100; cause not determined; an independent 20 ms timer was late by up to 135 ms
+[4/4] r1-B-f8: KHÔNG ĐẠT - send_lag_ms reached 179, limit 100; cause not determined; an independent 20 ms timer was late by up to 212 ms
+[4/4] r1-B-f8: KHÔNG ĐẠT - alerts is unavailable: Thiếu số đo ở một số liên kết nên chưa thể đánh giá cảnh báo.
+  Cặp r1-f8 KHÔNG ĐẠT: a run of this pair is missing
+CHƯA ĐẠT: 3/4 ô có lượt hợp lệ, 1/2 cặp Compare đạt, 6 lượt đã chạy. Kết quả ở /var/tmp/nhom18-qa-85480c2/qa07/matrix
