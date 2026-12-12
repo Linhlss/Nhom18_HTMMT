@@ -527,3 +527,8 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 
 - TV1 yêu cầu gộp toàn bộ các nhánh vào `main` rồi dọn các nhánh đã gộp. Codex giữ lịch sử của nhánh QA, chuyển workflow tái lập Ubuntu sang chạy thủ công và giữ nguyên bản phát hành dùng để tái lập (`a3c01eb`).
 - Kiểm tra cấu hình YAML, cú pháp Bash của từng bước và `git diff --cached --check` trên macOS. [Lượt tái lập Ubuntu trước khi đổi cách kích hoạt](https://github.com/Linhlss/Nhom18_HTMMT/actions/runs/48933504204)
+
+### Cập nhật README chính
+
+- TV1 yêu cầu cập nhật README sau khi gộp các nhánh vào `main`. Codex đối chiếu hướng dẫn cài VM, kết nối NetLab, ma trận A/B, workflow tái lập Ubuntu và các issue đang mở trên GitHub.
+- Xác minh 34 liên kết nội bộ, kiểm tra cú pháp các đoạn Bash và chạy thử máy chủ giao diện trên localhost. Trang NetLab trả HTTP 200 và có hộp kết nối backend.

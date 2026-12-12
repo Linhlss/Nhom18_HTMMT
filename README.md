@@ -1,95 +1,76 @@
 # Nhóm 18 — Hệ thống và Mạng máy tính
 
+NetLab là hệ thống thực nghiệm giám sát mạng trung tâm dữ liệu Spine–Leaf với lưu lượng AI inference giả lập. Testbed có 10 node, chạy trên Mininet và Open vSwitch trong Ubuntu 24.04 VM. Giao diện kết nối với backend để phát tải, đọc số đo từng liên kết, hiển thị cảnh báo và so sánh các lượt A/B.
+
 ## Bắt đầu từ đây
 
-| Bạn cần | Mở |
+| Bạn cần | Tài liệu |
 |---|---|
-| Xem giao diện NetLab | [docs/netlab-handoff.md](docs/netlab-handoff.md) |
-| Cài và vận hành trên VM | [docs/web-backend-guide.md](docs/web-backend-guide.md) |
-| **Xem số liệu chính thức và gói nghiệm thu** | [docs/qa-handoff.md](docs/qa-handoff.md) |
-| Đo lại 24 lượt A/B | [docs/experiment-plan.md](docs/experiment-plan.md) |
-| Trình diễn hệ thống | [docs/demo-script.md](docs/demo-script.md) |
-| Hiểu luật cảnh báo và khuyến nghị | [docs/thresholds.md](docs/thresholds.md) |
-| Viết báo cáo | [Mã nguồn LaTeX](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md) |
+| Mở NetLab và kết nối VM | [Chạy NetLab](#chạy-netlab) · [Hướng dẫn giao diện](docs/netlab-handoff.md) |
+| Xem kiến trúc và luồng xử lý | [Sơ đồ HTML](Nhom18_So_do_he_thong.html) · [Bàn giao hạ tầng](docs/network-handoff.md) |
+| Xem kết quả A/B và minh chứng | [Kết quả chính thức](results/matrix-final/report.md) · [Chỉ mục QA](docs/qa-handoff.md) |
+| Trình diễn hệ thống | [Kịch bản demo](docs/demo-script.md) · [Slide](slides/README.md) · [Ảnh demo](evidence/qa/2026-12-12/netlab/) |
+| Hoàn thiện báo cáo | [Mã nguồn LaTeX và cách biên dịch](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md) · [PDF bản thảo](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/main.pdf) |
 
-Cả nhóm dùng chung nhánh `main`. Việc còn mở: [#7](https://github.com/Linhlss/Nhom18_HTMMT/issues/7) (TV2/TV3 chạy lại trên máy mình), [#9](https://github.com/Linhlss/Nhom18_HTMMT/issues/9) TV2, [#10](https://github.com/Linhlss/Nhom18_HTMMT/issues/10) TV3, [#11](https://github.com/Linhlss/Nhom18_HTMMT/issues/11) TV4. Kế hoạch nước rút tháng 11 lưu tại [TV1_P0](docs/TV1_P0_UU_TIEN_BAN_GIAO_19_22_11_2026.md).
+Để mở sơ đồ tương tác, tải file HTML bằng **Download raw file** trên GitHub rồi mở trong trình duyệt. Phần tiến độ trong sơ đồ là ảnh chụp ngày 10/12/2026. [Sơ đồ HTML](Nhom18_So_do_he_thong.html)
 
-Prototype giám sát, đánh giá cấu hình mạng Data Center Spine–Leaf cho lưu lượng AI inference giả lập, dùng Mininet/Open vSwitch trong Ubuntu VM.
+## Chạy NetLab
 
-**Giao diện chính trên `main`: NetLab.** Mở `he_thong/index.html` theo [hướng dẫn NetLab](docs/netlab-handoff.md) để xem topology, cấu hình workload, theo dõi lượt chạy và so sánh. Có mô phỏng tuyến A/B ngoại tuyến để giải thích định tuyến cho demo.
+### 1. Cài backend trong Ubuntu 24.04 VM
 
-[**Sơ đồ hệ thống và tiến độ Nhóm 18**](Nhom18_So_do_he_thong.html) hiển thị luồng NetLab, đầu việc theo thành viên và tỷ lệ hoàn thành tại ngày 10/12/2026. Trên GitHub, chọn **Download raw file** rồi mở file bằng trình duyệt để dùng các tương tác.
+Dùng Ubuntu ARM64 trên Mac Apple Silicon hoặc Ubuntu AMD64 trên máy Windows Intel/AMD và Mac Intel. Với VM đã cài NetLab, làm theo hướng dẫn nâng release trong tài liệu backend. [Ma trận môi trường](docs/env-matrix.md) · [Vận hành backend](docs/web-backend-guide.md)
 
-**Đo kiểm:** [baseline ping/iperf3 của TV3](docs/metrics-spec.md#81-kịch-bản-baseline-tuần-2--measurementbaselinepy-n18-007) cung cấp raw và CSV chẩn đoán. Worker thu bộ đếm liên kết thật và xuất dữ liệu cho Detect, Recommend và Compare theo [hướng dẫn pilot TV3](docs/tv3-pilot.md). [Tài liệu tích hợp ngày 03/12](docs/review-main-integration-2026-12-03.md) lưu lịch sử runner và backend.
-
-## Slide và minh chứng demo
-
-[Bộ trình bày NetLab](slides/README.md) · [Kế hoạch QA tích hợp](qa/integration-plan.md) · [Minh chứng kỹ thuật](docs/qa-handoff.md)
-
-## Báo cáo chính cho TV4
-
-[Mã nguồn LaTeX và hướng dẫn biên dịch](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md) · [Bản PDF 57 trang](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/main.pdf)
-
-TV4 tiếp tục từ hai chương hiện có. Phần triển khai và kết quả trong Chương 2 cần đối chiếu với [kiểm thử tích hợp 03/12](docs/review-main-integration-2026-12-03.md), [kiểm tra runtime 04/12](docs/reviews/runtime-review-2026-12-04.md) và minh chứng mới của nhóm.
-
-## Gói hạ tầng TV1 → TV2
-
-Đã triển khai topology **10 node**, routing/gateway/firewall, profile A single-path, profile B phân luồng tĩnh qua hai spine và CLI Apply/Ignore có xác nhận. Workload, NetLab, giám sát và so sánh của TV2–TV3 đã chạy trên hạ tầng này.
-
-- [Hướng dẫn bàn giao và giao diện CLI/JSON cho TV2](docs/network-handoff.md)
-- [Minh chứng kiểm thử mạng và giới hạn nghiệm thu](evidence/network/README.md)
-- [Môi trường, cách dựng Ubuntu VM](docs/env-matrix.md)
-- [Phân công 12 tuần](Nhom18_Phan_cong_Checklist_12_tuan.md)
-- [Bảng tiến độ](Nhom18_Progress_Tracker.xlsx)
-- [AI Prompts & Verification Log](docs/ai-prompts-verification-log.md)
-- [Bộ đề cương gốc](README_BAT_DAU.md)
-
-## Tuần 1 — đặc tả và bài thử của TV2, TV3, TV4
-
-| Task | Tài liệu | Mã | Minh chứng | Trạng thái |
-|---|---|---|---|---|
-| N18-002 (TV2) | [workload-spec.md](docs/workload-spec.md) | [workload/](workload/) | [evidence/tv2-week1](evidence/tv2-week1/README.md) | Hoàn thành (TV3 đã review) |
-| N18-003 (TV3) | [metrics-spec.md](docs/metrics-spec.md) | [measurement/](measurement/) | [evidence/tv3-week1](evidence/tv3-week1/README.md) | Hoàn thành (TV1 đã review) |
-| N18-004 (TV4) | [scope-rubric.md](docs/scope-rubric.md) | [qa/](qa/) | [evidence/tv4-week1](evidence/tv4-week1/README.md) | Hoàn thành (TV2 đã review, TV1 phê duyệt) |
-
-Biên bản review: [qa/week1-review.md](qa/week1-review.md). Review chéo đã đạt và **G1 đã chốt** theo xác nhận của nhóm trưởng TV1 ngày 18/11/2026. Bài thử tuần 1 chạy trên VM của TV1; lệnh để mỗi thành viên chạy lại trên máy của mình:
+Trong VM mới có Git, chạy các lệnh sau.
 
 ```bash
-python3 -m unittest discover -s tests -v
-sudo /usr/bin/python3 control/networkctl.py start --profile A
-sudo /usr/bin/python3 workload/smoke_test.py --label tv2-smoke --negative
-sudo /usr/bin/python3 measurement/week1_probe.py --label tv3-probe
-sudo /usr/bin/python3 control/networkctl.py stop
-python3 qa/check_week1_logs.py --tv2 evidence/tv2-week1/<run> --tv3 evidence/tv3-week1/<run> --out evidence/tv4-week1/<UTC>-tv4-logcheck
-```
-
-Trong **Ubuntu 24.04 VM** đúng kiến trúc:
-
-```bash
-git clone https://github.com/Linhlss/Nhom18_HTMMT.git
+git clone --branch main https://github.com/Linhlss/Nhom18_HTMMT.git
 cd Nhom18_HTMMT
 sudo bash scripts/setup-ubuntu.sh
-python3 -m unittest discover -s tests -v
-sudo /usr/bin/python3 control/networkctl.py start --profile A
-sudo /usr/bin/python3 control/networkctl.py verify
-sudo /usr/bin/python3 control/networkctl.py status
+sudo bash scripts/install-web-backend.sh
+sudo systemctl status nhom18-api nhom18-worker --no-pager
 ```
 
-`exec` chạy chương trình trong namespace host. TV2 dùng `a1=10.18.3.11`, `a2=10.18.3.12`, TCP cổng 8000; phân kết nối luân phiên giữa c1/c2 để profile B sử dụng cả hai đường.
+### 2. Mở giao diện trên máy cá nhân
+
+Mở terminal trên máy Mac hoặc Windows để chuyển tiếp API ra cổng 18080. Ví dụ dưới đây dùng NAT với SSH của VM được chuyển tiếp qua `127.0.0.1:2222`. Thay thông tin SSH theo VM của bạn. [Cách cấu hình tunnel](docs/web-backend-guide.md#3-truy-cập-từ-windows-hoặc-mac)
 
 ```bash
-# Sau khi dừng các lệnh workload và người vận hành xác nhận:
-sudo /usr/bin/python3 control/networkctl.py apply --profile B --decision apply --confirm --actor TV2
-sudo /usr/bin/python3 control/networkctl.py stop
-
-# Bộ kiểm thử tự dựng/dọn topology, chỉ chạy khi chưa có testbed đang hoạt động:
-sudo /usr/bin/python3 scripts/verify-network.py --label tv2-local
+ssh -N -L 18080:127.0.0.1:8080 -p 2222 ubuntu@127.0.0.1
 ```
 
-N18-001 đã được TV4 nghiệm thu theo xác nhận của người dùng ngày 16/11/2026. Các task hạ tầng N18-005/009/013/017/021/025/029/033/037 đã được TV4 review và chuyển **Hoàn thành** theo xác nhận của nhóm trưởng TV1 ngày 18/11/2026; N18-041 vẫn **Đang làm**. G1 đã chốt; các gate sau vẫn phụ thuộc đầu ra tương ứng của cả nhóm. [Bài thử tuần 1](evidence/week1/README.md) được giữ nguyên log gốc.
+Giữ terminal SSH mở. Trong terminal khác, từ gốc bản clone trên **máy cá nhân**, chạy lệnh sau. Trên Windows có thể dùng `python` thay cho `python3`.
 
-VM, image, seed, SSH key và runtime không nằm trong Git. Bản kiểm thử trên VM TV1 không thay thế việc TV2 tự chạy lại trên máy của mình. Các phép đo iperf3 trong evidence là kiểm tra hạ tầng, chưa phải kết quả benchmark AI inference.
+```bash
+python3 scripts/serve-ui.py --port 8080
+```
 
-## Backend web TV2 trong Ubuntu VM
+Mở [NetLab trên máy cá nhân](http://127.0.0.1:8080/he_thong/index.html), chọn **Kết nối** rồi nhập API base URL `http://127.0.0.1:18080/api/v1`. Trong một phiên SSH riêng vào VM, dùng `sudo cat /etc/nhom18/api.token` để lấy token. Dán vào ô **Bearer token**, nhập tên người thao tác rồi chọn **Kết nối & kiểm tra**. Khi thấy **Sẵn sàng**, có thể khởi động testbed bằng NetLab. [Hướng dẫn NetLab](docs/netlab-handoff.md)
 
-Backend localhost gồm FastAPI không root, worker RPC đặc quyền, Start/Cancel bền vững, lịch sử/artifact/SSE và thao tác operator có Confirm. Xem [hướng dẫn cài đặt và API](docs/web-backend-guide.md), [OpenAPI](backend/openapi.json) và [báo cáo nối dashboard](docs/frontend-integration-report.md). Dashboard `he_thong/index.html` gọi API thật qua SSH tunnel (cách mở ở mục 3 của hướng dẫn); trang Studio minh họa cũ đã bỏ. Nguồn collector/Detect/Recommend/Compare TV3 được giữ theo hợp đồng riêng.
+## Hệ thống hoạt động thế nào
+
+- **Topology và định tuyến.** Profile A đưa lưu lượng giữa hai leaf qua Spine 1. Profile B dùng luật OpenFlow tĩnh để đưa c1 qua Spine 1 và c2 qua Spine 2. [Topology và quy tắc định tuyến](docs/network-handoff.md)
+- **Workload và điều khiển.** FastAPI tiếp nhận lệnh từ NetLab. Worker trong VM thực thi workload TCP/8000 ở các mức 1, 2, 4 và 8 luồng. Người vận hành xác nhận trước khi Apply và dùng Verify để kiểm tra lại mạng. [Đặc tả workload](docs/workload-spec.md) · [OpenAPI](backend/openapi.json)
+- **Giám sát và Compare.** Collector lấy bộ đếm thật trên từng liên kết. NetLab hiển thị mức sử dụng, cảnh báo, khuyến nghị và kết quả đối chiếu hai lượt A/B có cùng cấu hình tải. Mục **Khám phá tuyến A/B** mô phỏng đường đi trên giao diện và có thể dùng ngoại tuyến. [Luật cảnh báo](docs/thresholds.md) · [Hướng dẫn pilot](docs/tv3-pilot.md)
+
+## Kết quả A/B và kiểm chứng
+
+Ma trận chính thức có **24 lượt hợp lệ, 12 cặp Compare**, gồm 2 profile × 4 mức tải × 3 lần lặp. Ở mức 8 luồng, P95 trung bình giảm từ **208,0 ms ở A xuống 100,4 ms ở B**, trong khi goodput của cả hai là **21,0 Mbit/s**. Kết quả được đo trên một testbed Mininet với bộ tải giả lập của nhóm. [Bảng kết quả và biểu đồ](results/matrix-final/) · [Dữ liệu gốc và SHA-256](results/raw/) · [Quy trình đo](docs/experiment-plan.md)
+
+- **Ubuntu VM của nhóm.** Đã kiểm chứng vòng Bỏ qua → Apply có xác nhận → Verify → chạy B → Compare, đường đi TCP/8000 và bài resume đủ 4 ô, 2 cặp. [Chỉ mục QA](docs/qa-handoff.md) · [Phân tích PCAP](qa/protocol-capture.md)
+- **Ubuntu độc lập.** Lượt GitHub Actions đã xác minh bản `a3c01eb`. Có thể chạy lại đúng bản này từ nhánh `main` bằng nút **Run workflow**. [Workflow tái lập](https://github.com/Linhlss/Nhom18_HTMMT/actions/workflows/nhom18-independent-repro.yml) · [Lượt đã chạy](https://github.com/Linhlss/Nhom18_HTMMT/actions/runs/48933504204) · [Log lưu trong repo](evidence/qa/2026-12-12/hosted-ubuntu/)
+
+## Tiến độ bàn giao
+
+Phần triển khai kỹ thuật, bộ số đo và minh chứng QA đã có trên `main` sau khi gộp PR #21. Các mục dưới đây vẫn mở trên GitHub. [PR #21](https://github.com/Linhlss/Nhom18_HTMMT/pull/21)
+
+| Issue | Việc cần chốt |
+|---|---|
+| [#7 — E09](https://github.com/Linhlss/Nhom18_HTMMT/issues/7) | TV2 và TV3 chạy từ clone sạch trên VM riêng, gửi SHA, thông tin môi trường, lệnh và log để TV4 kiểm tra |
+| [#8 — Pilot A/B](https://github.com/Linhlss/Nhom18_HTMMT/issues/8) | Đối chiếu minh chứng pilot và chốt bàn giao sau khi có xác nhận E09 |
+| [#11 — TV4](https://github.com/Linhlss/Nhom18_HTMMT/issues/11) | Nghiệm thu theo E01–E10 và chốt báo cáo, slide, demo |
+
+## Tài liệu của nhóm
+
+- [Đề cương và tài liệu gốc](README_BAT_DAU.md) · [Phân công 12 tuần](Nhom18_Phan_cong_Checklist_12_tuan.md) · [Bảng tiến độ](Nhom18_Progress_Tracker.xlsx)
+- [Review tuần 1 và gate G1](qa/week1-review.md) · [Minh chứng hạ tầng](evidence/network/README.md) · [Kế hoạch nghiệm thu E01–E10](qa/integration-plan.md)
+- [AI Prompts & Verification Log](docs/ai-prompts-verification-log.md)
