@@ -1,0 +1,11 @@
+{"success": true, "summary": {"run_id": "20261212T045805377298Z-hosted-qa", "config_id": null, "profile": "A", "src_host": "c1", "dst_host": "a1", "packets_tx": 20, "packets_rx": 20, "icmp_loss_pct": 0.0, "ping_reported_loss_pct": 0.0, "rtt_sample_count": 20, "icmp_rtt_min_ms": 4.13, "icmp_rtt_mean_ms": 4.158, "icmp_rtt_p50_ms": 4.16, "icmp_rtt_p95_ms": 4.18, "icmp_rtt_p99_ms": 4.18, "icmp_rtt_max_ms": 4.18, "ping_reported_min_ms": 4.132, "ping_reported_avg_ms": 4.158, "ping_reported_max_ms": 4.179, "ping_reported_mdev_ms": 0.009, "percentile_method": "nearest-rank", "first_sample_utc": "2026-12-12T04:58:05.486404Z", "last_sample_utc": "2026-12-12T04:58:09.294597Z", "raw_file": "ping-c1-a1.txt", "raw_sha256": "ba8ebe4272d0b2124cecbe9d050304aed4c44334de139eabdb9f0e3da7ef5547"}}
+{"success": true, "summary": {"run_id": "20261212T045805377298Z-hosted-qa", "config_id": null, "profile": "A", "src_host": "c1", "dst_host": "a1", "protocol": "TCP", "parallel_streams": 1, "omit_s": 2, "duration_s_requested": 10, "test_start_utc": "2026-12-12T04:58:09.000000Z", "measured_intervals": 10, "timing_suspect_intervals": 0, "measured_bytes_from_intervals": 29753344, "interval_bytes_match_sender": 1, "sender_seconds": 10.000318, "sender_bytes": 29753344, "sender_goodput_mbps": 23.801918, "tcp_retransmits": 2, "receiver_seconds": 10.058302, "receiver_bytes": 30015488, "receiver_goodput_mbps": 23.873205, "interval_goodput_min_mbps": 19.922146, "interval_goodput_max_mbps": 30.408735, "measurement_window_note": "window = sender_seconds/receiver_seconds from iperf3 end.sum_*; interval start/end are relative to the post-omit time base", "metric_note": "iperf3 TCP payload goodput, not interface throughput; includes no headers", "raw_file": "iperf3-c1-a1-client.json", "raw_sha256": "91cd673543af3659ffe6d3283d3c369f769ac4c2743bd84aece4c274ea022a33"}}
+PASS testbed_running_profile_A
+PASS ping_exit_0
+PASS iperf3_server_listening
+PASS iperf3_client_exit_0
+PASS iperf3_server_exit_0
+PASS ping_csv_ok
+PASS iperf3_csv_ok
+PASS ping_20_of_20
+EVIDENCE evidence/tv3-week1/20261212T045805377298Z-hosted-qa

@@ -1,0 +1,160 @@
+{
+ "schema_version": 1,
+ "data_source": "real",
+ "method": "nhom18-link-monitor-v3",
+ "input_provenance": {
+  "08b40541d23a467aad05bd6053b88f66": {
+   "workload_config_hash": "43a0ebd6413659162aa2dabea707aca8e6b17859f069fa7517918ffcbca82daa",
+   "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+   "network_session_id": "03fd706ef051d998",
+   "profile": "A",
+   "windows": {
+    "end_utc": "2026-12-11T12:40:08.761251Z",
+    "expected_window_s": 20,
+    "measurement_end_mono_ns": 1597621844160,
+    "measurement_start_mono_ns": 1577621844160,
+    "measurement_window_complete": true,
+    "start_utc": "2026-12-11T12:39:35.283569Z",
+    "t0_mono_ns": 1567621844160
+   }
+  },
+  "198bf388086f44c3941ab19190c0c883": {
+   "workload_config_hash": "43a0ebd6413659162aa2dabea707aca8e6b17859f069fa7517918ffcbca82daa",
+   "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+   "network_session_id": "03fd706ef051d998",
+   "profile": "B",
+   "windows": {
+    "end_utc": "2026-12-11T12:42:23.792477Z",
+    "expected_window_s": 20,
+    "measurement_end_mono_ns": 1733007890236,
+    "measurement_start_mono_ns": 1713007890236,
+    "measurement_window_complete": true,
+    "start_utc": "2026-12-11T12:41:50.575814Z",
+    "t0_mono_ns": 1703007890236
+   }
+  }
+ },
+ "validity": {
+  "network_condition_equivalent": true,
+  "pair_count": 1
+ },
+ "raw_source": [
+  {
+   "relative_path": "08b40541d23a467aad05bd6053b88f66/kernel-counters.json",
+   "sha256": "33b0f79dd6e91f20387a0873188d82d4d9b3e45c8b7bb8595b18fa4bd1c64f86"
+  },
+  {
+   "relative_path": "08b40541d23a467aad05bd6053b88f66/requests.csv",
+   "sha256": "0aa5d9a4b51d2fc07184cb101ccfe5e5eed2b60c37d892c121f5ff27b9b412ca"
+  },
+  {
+   "relative_path": "08b40541d23a467aad05bd6053b88f66/runner-summary.json",
+   "sha256": "2540f8d1c4a771d8fa5791c455a2f90655d01cb2c445d96b7d7d4f6d42ee4536"
+  },
+  {
+   "relative_path": "08b40541d23a467aad05bd6053b88f66/server-events-a1.jsonl",
+   "sha256": "bc9471c186e58d841a0bef4e442239efcbaa79ce5defc06bebde930fd12527c0"
+  },
+  {
+   "relative_path": "08b40541d23a467aad05bd6053b88f66/server-events-a2.jsonl",
+   "sha256": "43c18c18e8aa44826ae01064e201909bbd5bf5bb8e44192ead889211d8865c8a"
+  },
+  {
+   "relative_path": "198bf388086f44c3941ab19190c0c883/kernel-counters.json",
+   "sha256": "5ade36c04e342552afd5243d94328a4f338f4b52077524f9d6378dde5c251aed"
+  },
+  {
+   "relative_path": "198bf388086f44c3941ab19190c0c883/requests.csv",
+   "sha256": "bdcb6dcd54bd5ef4094ae993406960a3fdf07fbc1022f6568005cda395b0b013"
+  },
+  {
+   "relative_path": "198bf388086f44c3941ab19190c0c883/runner-summary.json",
+   "sha256": "18e2506b24f89fd8b0e117cc47b1b00871f95ad9bce8c7080575618c9bd8e986"
+  },
+  {
+   "relative_path": "198bf388086f44c3941ab19190c0c883/server-events-a1.jsonl",
+   "sha256": "e28d1a632ee291c16352b63dcb9aa146375585079b8f6370049ca015d5244f1c"
+  },
+  {
+   "relative_path": "198bf388086f44c3941ab19190c0c883/server-events-a2.jsonl",
+   "sha256": "b6dab0a8594bd6eccff6c12695dfcd40ab4ddd57ff96db40e12737c5177361cf"
+  }
+ ],
+ "data": {
+  "application": {
+   "p95_ms": {
+    "A": 1179.547135,
+    "B": 183.075671,
+    "delta": -996.471464,
+    "delta_pct": -84.47915597709455
+   },
+   "mean_ms": {
+    "A": 407.4783,
+    "B": 117.6502,
+    "delta": -289.8281,
+    "delta_pct": -71.12724775773336
+   },
+   "goodput_s2c_mbps": {
+    "A": 20.97152,
+    "B": 20.97152,
+    "delta": 0.0,
+    "delta_pct": 0.0
+   },
+   "goodput_c2s_mbps": {
+    "A": 0.32768,
+    "B": 0.32768,
+    "delta": 0.0,
+    "delta_pct": 0.0
+   }
+  },
+  "paths": {
+   "A": {
+    "c1": {
+     "packets_delta": 13744,
+     "spine": "spine1"
+    },
+    "c2": {
+     "packets_delta": 13653,
+     "spine": "spine1"
+    }
+   },
+   "B": {
+    "c1": {
+     "packets_delta": 14045,
+     "spine": "spine1"
+    },
+    "c2": {
+     "packets_delta": 13995,
+     "spine": "spine2"
+    }
+   }
+  },
+  "peak_util_pct": {
+   "A": {
+    "c1-gw": 11.317195223770211,
+    "c2-gw": 11.845012766153513,
+    "fw-leaf1": 22.460496463594026,
+    "gw-fw": 22.425373775209078,
+    "leaf1-spine1": 89.68635117895057,
+    "leaf1-spine2": 0.0022328986298701743,
+    "leaf2-a1": 11.401847682326615,
+    "leaf2-a2": 11.769352882588667,
+    "spine1-leaf2": 89.7347731806669,
+    "spine2-leaf2": 0.0022328986298701743
+   },
+   "B": {
+    "c1-gw": 11.654843438260706,
+    "c2-gw": 12.014313596729302,
+    "fw-leaf1": 24.348133610666828,
+    "gw-fw": 24.03343475997261,
+    "leaf1-spine1": 46.969333213292344,
+    "leaf1-spine2": 47.07270213483891,
+    "leaf2-a1": 12.30791337269833,
+    "leaf2-a2": 11.915140413092155,
+    "spine1-leaf2": 46.77554919707658,
+    "spine2-leaf2": 46.87891811862315
+   }
+  }
+ },
+ "data_status": "ready"
+}

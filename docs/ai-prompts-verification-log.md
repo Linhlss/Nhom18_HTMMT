@@ -509,3 +509,14 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 - **Đã xác minh:** 192 test trên macOS và Ubuntu VM; bảy cách phá mã đều bị test bắt; [bảy ca trên Ubuntu VM](../evidence/qa/2026-12-11/resume-85480c2/damaged-files.log) đều đúng; bảng số liệu dựng lại không đổi.
 - **Lần chạy không dùng được:** lần thử đầu trên VM có một ô bị loại cả ba lần vì Mac quá tải, nên kết quả bị bỏ và chạy lại sau khi ma trận đủ ô.
 - **Chưa làm:** Codex review lại.
+
+
+## 12/12/2026 — Chốt QA và bàn giao kỹ thuật
+
+- TV1 yêu cầu Codex hoàn tất các mục còn lại, gồm kiểm thử tích hợp, tái lập trên máy độc lập và gói trình bày. Phần biên soạn báo cáo thuộc nhóm.
+- Codex chạy lại resume `9ef444e` sau khi khởi động lại Ubuntu. Kết quả 7/7, 4 ô, 2 cặp, exit 0. Kiểm tra hash của dữ liệu chính thức và tái tạo tám tệp bảng. [Chỉ mục QA](qa-handoff.md)
+- Codex chạy NetLab bằng Chrome/Playwright và đối chiếu bằng hai run ID cùng bản ghi cấu hình. Verify đạt 8/8. [Minh chứng](../evidence/qa/2026-12-12/netlab/)
+- Trên Ubuntu do GitHub cấp, cài sạch phát hiện worker từ chối release khi thư mục cha có quyền ghi nhóm/khác hoặc cache Python không đạt kiểm tra quyền. Sửa tại `a3c01eb`. Cài lại trên Ubuntu VM của nhóm, thử edge-case và rollback, chạy 195 bài Python và 5 bài concurrency. [Kết quả Ubuntu](../evidence/qa/2026-12-12/ubuntu-checks.json)
+- Lượt đầu trên macOS bị sandbox chặn mở cổng loopback. Sau khi cấp quyền loopback, 5 bài concurrency và 20 bài frontend đều đạt. Bộ 195 bài Python chạy với 9 bài bỏ qua theo điều kiện môi trường.
+
+- Tái lập `a3c01eb` trên Ubuntu x86_64 được GitHub cấp. Setup, Verify, smoke, probe, operator, PCAP và resume đều thành công. Log xác thực ghi tác nhân là GitHub Actions do Codex khởi chạy. [Minh chứng](../evidence/qa/2026-12-12/hosted-ubuntu/)

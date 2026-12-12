@@ -33,3 +33,5 @@ B chia tải tĩnh theo client, không phải ECMP. Hệ thống chỉ khuyến 
 Nếu có sự cố: báo "Testbed cần khởi động lại" thì mở **Điều khiển testbed**, Dừng rồi Khởi động. Nếu VM vừa được mở lại, chạy `sudo systemctl restart systemd-timesyncd` trước.
 
 Ảnh chụp từng bước của lần chạy ngày 10/12/2026: [evidence/qa/2026-12-10/closeout/netlab](../evidence/qa/2026-12-10/closeout/netlab/).
+
+Lượt kiểm tra lại ngày 12/12/2026 ghi hai run ID và kết quả P95 184,8 → 97,2 ms. [Ảnh Chrome và kết quả](../evidence/qa/2026-12-12/netlab/)

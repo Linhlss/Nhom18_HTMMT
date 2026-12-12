@@ -1,0 +1,70 @@
+{
+  "release": "a3c01ebf7493b16c8c9fbb349b5e53881bfa5fdf",
+  "ubuntu": "Ubuntu 24.04.5 LTS",
+  "architecture": "aarch64",
+  "boot_id": "6c3c8880-c014-4f51-9f1d-ee052aa69e3c",
+  "reports": {
+    "edge": {
+      "status": "passed",
+      "started_utc": "2026-12-12T04:58:43Z",
+      "driver_sha256": "69cd601f5968337d265ab94fcb044062886ae4a228041cd6f17063781b6a78ed",
+      "passed_steps": [
+        "network-status-http",
+        "edge-testbed-initially-idle",
+        "/api/v1/network/start-accepted",
+        "edge-start-network",
+        "config-created",
+        "edge-config-reordered-saved",
+        "network-status-http",
+        "run-accepted",
+        "three-flow-cap-and-assignment",
+        "warmup-only-no-measurement-fallback",
+        "network-status-http",
+        "cleanup-active-commands-zero",
+        "config-created",
+        "network-status-http",
+        "eight-concurrent-http-retries-one-run",
+        "early-cancel-after-concurrent-start",
+        "network-status-http",
+        "cleanup-active-commands-zero",
+        "network-status-http",
+        "network-status-http",
+        "/api/v1/network/stop-accepted",
+        "stop-only-owned-session"
+      ]
+    },
+    "rollback": {
+      "status": "passed",
+      "started_utc": "2026-12-12T04:58:57Z",
+      "driver_sha256": "e67b18ac79d3ad15d14559fb22db72f9e916bb898002441d5dd97c451e6be7fe",
+      "passed_steps": [
+        "network-status-http",
+        "rollback-initially-idle",
+        "/api/v1/network/start-accepted",
+        "rollback-started-owned-A",
+        "break-only-owned-spine2-link",
+        "network-status-http",
+        "/api/v1/network/decisions-accepted",
+        "apply-fails-and-rolls-back-A",
+        "restore-owned-spine2-link",
+        "inject-owned-firewall-verification-failure",
+        "network-status-http",
+        "/api/v1/network/decisions-accepted",
+        "failed-rollback-exposes-unknown-profile",
+        "restore-owned-firewall-rule",
+        "network-status-http",
+        "/api/v1/network/stop-accepted",
+        "stop-owned-unknown-profile-with-null-hash",
+        "network-status-http"
+      ]
+    },
+    "unittest": {
+      "tests": 195,
+      "exit_code": 0
+    },
+    "concurrency": {
+      "tests": 5,
+      "exit_code": 0
+    }
+  }
+}

@@ -58,19 +58,21 @@ Thay đổi phạm vi theo đề cương C.2: `yêu cầu → lý do → ảnh h
 
 ## 4. Rubric nghiệm thu E01–E10 (cho cả dự án)
 
+[Đối chiếu minh chứng kỹ thuật ngày 12/12](qa-handoff.md)
+
 Rubric áp dụng toàn dự án; **không** yêu cầu đạt hết ở tuần 1. Chủ trì và người review khớp sheet `Nghiệm thu` của tracker. Trạng thái dưới đây là trạng thái **thực tế** sau review tuần 1.
 
 | Mã | Tiêu chí | Chủ trì | Bằng chứng bắt buộc | Review | Điều kiện đạt | Mốc | Trạng thái |
 |---|---|---|---|---|---|---|---|
 | **E01** | Topology 10 node, routing đúng; gateway/firewall không nghẽn ngoài ý muốn | TV1 | `topology/`, `network-state.json`, `tc.json`, ping 8 hướng, kết quả verify | TV4 | Đủ 10 node/10 link; rate từng interface đúng; 8 hướng client↔server 0 % loss; firewall chỉ mở 8000, 5201–5208 | G2/W3 | Hoàn thành |
 | **E02** | Profile A/B đi khác nhau, có counter/trace | TV1 | PCAP + delta counter từng spine cho A và B, ≥ 3 lượt mỗi profile | TV4 | A: chỉ Spine 1 có lưu lượng; B: c1 qua Spine 1, c2 qua Spine 2; gọi đúng tên flow-splitting | G4/W6 | Hoàn thành |
-| **E03** | Client/server request/response theo tham số, 1/2/4/8 flow từ 2 client | TV2 | `workload/`, config đã validate, `client-requests.csv`, `server-events.jsonl`, summary có `load_sustained` | TV4 | Mỗi mức tải: mọi request mong đợi có status; ID/size khớp client–server; rate thực đạt được đánh dấu; mã thoát đúng | G3/W4 | Chưa làm (tuần 1 mới có bài thử 1 flow) |
-| **E04** | RTT, throughput, per-link utilization có raw, đơn vị, cửa sổ; `d_trans = L/R` minh bạch | TV3 | Raw ping/iperf3/counter, CSV sinh bằng mã, `metrics-spec.md` | TV1 | Mọi metric có công thức + đơn vị + cửa sổ; CSV đối chiếu được raw (sha256); không có 0 thay dữ liệu thiếu | W6 | Chưa làm (tuần 1 có bài đo chẩn đoán) |
-| **E05** | Detect đúng link; test bão hòa và test tải thấp | TV3 | `monitoring/detect.py`, `tests/test_detection.py`, log alert | TV4 | Ca quá tải chỉ ra đúng link; ca tải thấp không cảnh báo; rule/threshold công bố trước khi đo chính | W7 | Chưa làm |
-| **E06** | Recommend theo rule minh bạch, có lý do | TV3 | `monitoring/recommend.py`, test rule | TV1 | Mỗi khuyến nghị có điều kiện đo được + lý do; không hứa cải thiện trước khi Verify; không khuyến nghị khi cả hai đường bão hòa | W8 | Chưa làm |
+| **E03** | Client/server request/response theo tham số, 1/2/4/8 flow từ 2 client | TV2 | `workload/`, config đã validate, `client-requests.csv`, `server-events.jsonl`, summary có `load_sustained` | TV4 | Mỗi mức tải: mọi request mong đợi có status; ID/size khớp client–server; rate thực đạt được đánh dấu; mã thoát đúng | G3/W4 | Đã kiểm chứng workload 1/2/4/8 luồng |
+| **E04** | RTT, throughput, per-link utilization có raw, đơn vị, cửa sổ; `d_trans = L/R` minh bạch | TV3 | Raw ping/iperf3/counter, CSV sinh bằng mã, `metrics-spec.md` | TV1 | Mọi metric có công thức + đơn vị + cửa sổ; CSV đối chiếu được raw (sha256); không có 0 thay dữ liệu thiếu | W6 | Đã đối chiếu bộ đếm và dữ liệu gốc |
+| **E05** | Detect đúng link; test bão hòa và test tải thấp | TV3 | `monitoring/detect.py`, `tests/test_detection.py`, log alert | TV4 | Ca quá tải chỉ ra đúng link; ca tải thấp không cảnh báo; rule/threshold công bố trước khi đo chính | W7 | Đã kiểm chứng ca tải thấp và nghi nghẽn |
+| **E06** | Recommend theo rule minh bạch, có lý do | TV3 | `monitoring/recommend.py`, test rule | TV1 | Mỗi khuyến nghị có điều kiện đo được + lý do; không hứa cải thiện trước khi Verify; không khuyến nghị khi cả hai đường bão hòa | W8 | Đã kiểm chứng khuyến nghị và ca chặn |
 | **E07** | Apply có xác nhận, Ignore không đổi, log old/new | TV1 | `apply.jsonl`, flow dump trước/sau, test Ignore/thiếu confirm/busy/lỗi | TV4 | Thiếu confirm hoặc Ignore → flow table không đổi; Apply đổi đúng preset, verify lại đường đi, rollback khi lỗi | G5/W9 | Hoàn thành |
-| **E08** | Compare A/B cùng tải, ≥ 3 lần, thống kê có nguồn | TV3 | `analysis/compare.py`, `results/summary.csv`, raw từng lượt | TV1 | Chỉ ghép cặp cùng `config_id` và `load_sustained=true`; % delta + độ dao động; nêu cả trường hợp không cải thiện | G6/W10 | Chưa làm |
-| **E09** | Tái lập từ VM sạch bằng README + script | TV1 | README, setup log, kết quả chạy trên máy thành viên khác | TV4 | Người khác clone, setup, chạy verify + workload + đo theo README không cần thao tác ngầm; số liệu không chỉnh tay | G7/W12 | Đang làm |
+| **E08** | Compare A/B cùng tải, ≥ 3 lần, thống kê có nguồn | TV3 | `analysis/compare.py`, `results/summary.csv`, raw từng lượt | TV1 | Chỉ ghép cặp cùng `config_id` và `load_sustained=true`; % delta + độ dao động; nêu cả trường hợp không cải thiện | G6/W10 | Đã đối chiếu 24 lượt và 12 cặp |
+| **E09** | Tái lập từ VM sạch bằng README + script | TV1 | README, setup log, kết quả chạy trên máy thành viên khác | TV4 | Người khác clone, setup, chạy verify + workload + đo theo README không cần thao tác ngầm; số liệu không chỉnh tay | G7/W12 | Đã tái lập trên Ubuntu x86_64 độc lập, chờ xác nhận theo Issue #7 |
 | **E10** | Báo cáo đúng 2 chương; protocol/OSI-TCP/IP, metric, AI networking; AI log nếu dùng AI | TV4 | `report/`, `docs/ai-prompts-verification-log.md` | TV1 | Đủ 1.1–1.5 và 2.1–2.5; số liệu truy được tới run_id; trích dẫn có nguồn; AI log có prompt/lỗi/kiểm chứng | G7/W12 | Chưa làm |
 
 ### 4.1. Bảng vấn đề → chức năng → bằng chứng

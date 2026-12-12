@@ -1,6 +1,27 @@
-# Gói kỹ thuật bàn giao TV4 — 10/12/2026
+# Gói kỹ thuật bàn giao TV4
 
 Trạng thái: **đã đo xong, chờ TV4 nghiệm thu.** Không mục nào ở đây tự coi là đã nghiệm thu.
+
+## Đối chiếu bản bàn giao ngày 12/12/2026
+
+Codex thực hiện kiểm thử và ghi minh chứng trên Ubuntu VM của TV1 và môi trường độc lập. Mỗi lượt ghi SHA thực thi. [PR #21](https://github.com/Linhlss/Nhom18_HTMMT/pull/21) · [Kế hoạch QA E01–E10](../qa/integration-plan.md) · [Slide và kịch bản nộp](../slides/README.md)
+
+| Mục | SHA và lệnh | Kết quả kiểm chứng |
+|---|---|---|
+| 7 — Resume | `9ef444e`, `scripts/qa/qa07.py` | Exit 0, 7/7, 4 ô và 2 cặp, 0 lượt bị loại. Job A 8 luồng đang chạy được thu đúng một lần. [Báo cáo](../evidence/qa/2026-12-12/resume/report.json) · [Manifest trước](../evidence/qa/2026-12-12/resume/manifest-before.json) · [Manifest sau](../evidence/qa/2026-12-12/resume/manifest-after.json) |
+| 13 — Cảnh báo | `9ef444e`, `scripts/qa/qa13_24.py` | Exit 0. Thiếu tham chiếu báo `insufficient_data`, Spine 2 bận chặn khuyến nghị, Verify đạt sau khi dừng tải nền. [QA cảnh báo](../evidence/qa/2026-12-12/pcap/report.json) |
+| 20 — NetLab | `9ef444e`, [kịch bản](demo-script.md) trên Chrome | Ignore giữ A, xác nhận để Apply B, Verify 8/8, Run B và Compare đúng hai lượt. P95 184,8 → 97,2 ms, goodput 21 Mbit/s cả hai lượt. [Run ID và ảnh](../evidence/qa/2026-12-12/netlab/) |
+| 23 — Loại lượt | `9ef444e`, `analysis/summarize_matrix.py` | 916 checksum khớp, tái tạo đúng tám tệp đã công bố, 24 lượt/12 cặp. Lý do của hai lượt bị loại theo [attempts.csv](../results/matrix-final/attempts.csv). |
+| 24 — PCAP | `9ef444e`, `scripts/qa/qa13_24.py` | Bốn PCAP TCP/8000. A bắt được 2.500 gói ở Spine 1 và 0 ở Spine 2. B bắt được 2.500 ở mỗi spine, đúng client. [Run ID, lệnh và SHA-256](../evidence/qa/2026-12-12/pcap/report.json) |
+| 25 — Chỉ mục PR | [QA](../qa/integration-plan.md), [log AI](ai-prompts-verification-log.md) và bộ slide | Có lệnh chạy, tiêu chí, SHA và đường dẫn minh chứng. Gói chính thức truy về bản đo `43d78dc`. |
+
+Sau khi Ubuntu VM khởi động lại sạch, độ trễ gửi tối đa của A 8 luồng là 4,53 ms và B 1 luồng là 11,37 ms với ngưỡng 100 ms. Log cũ ghi đồng hồ độc lập cũng bị trễ cùng lúc. Phạm vi quan sát được là lịch chạy trong VM. [Đối chiếu resume](../evidence/qa/2026-12-12/resume/verification.json)
+
+Bản `a3c01eb` giữ kiểm tra quyền của worker và tránh tạo bytecode trong release. Trên Ubuntu VM của nhóm, cài bản này thành công. 195 bài Python, 5 bài concurrency, edge-case và rollback đều đạt. [Kết quả Ubuntu](../evidence/qa/2026-12-12/ubuntu-checks.json)
+
+### Cài sạch trên máy Ubuntu độc lập
+
+GitHub Actions checkout `a3c01eb` trên Ubuntu 24.04 x86_64. Setup, Verify 8 hướng, smoke, probe, operator 13/13, PCAP 9/9 và resume 7/7 đều chạy thành công. Cả 4 ô và 2 cặp Compare trong bài resume đạt. Workflow chuẩn hóa quyền thư mục `/opt` trong máy dùng một lần trước khi chạy installer. [Log GitHub](https://github.com/Linhlss/Nhom18_HTMMT/actions/runs/48933504204) · [Minh chứng lưu trong repo](../evidence/qa/2026-12-12/hosted-ubuntu/)
 
 ## Kết quả chính thức
 
@@ -113,12 +134,12 @@ Ngày 11/12 cả bốn script chạy lại từ clone sạch của `e80c6fa` tr�
 | E05, E06 | [thresholds.md](thresholds.md), [test_detect.py](../tests/test_detect.py), [alerts.csv](../results/matrix-final/alerts.csv), mục 13 ở trên | TV3 xác nhận luật v3, TV4 kiểm tra |
 | E07 | [operator-cycle.json](../evidence/qa/2026-12-10/operator-cycle.json), [edge](../evidence/qa/2026-12-10/edge/report.json), [rollback](../evidence/qa/2026-12-10/rollback/report.json), mục 20 ở trên | TV4 kiểm tra |
 | E08 | [report.md](../results/matrix-final/report.md), [pairs.csv](../results/matrix-final/pairs.csv) | TV1 kiểm tra |
-| E09 | Cài từ clone sạch trên VM TV1 | **Thành viên khác phải chạy trên máy mình** |
+| E09 | [Cài và chạy từ clone sạch trên Ubuntu x86_64 của GitHub](../evidence/qa/2026-12-12/hosted-ubuntu/) | [Xác nhận theo thành viên nhận bàn giao](https://github.com/Linhlss/Nhom18_HTMMT/issues/7) |
 | E10 | Bảng, biểu đồ và [nhật ký AI](ai-prompts-verification-log.md) | TV4 viết báo cáo |
 
 ## Lệnh đã chạy
 
-Các dòng ghi ngày 11/12 chạy trên `e80c6fa` hoặc `85480c2`, các dòng Ubuntu VM khác chạy trên `acdaaa4`. Từ `acdaaa4` đến nay, mã chỉ đổi phần kiểm tra của `--resume` và thêm `scripts/qa`.
+Các dòng ghi ngày 11/12 chạy trên `e80c6fa` hoặc `85480c2`, các dòng Ubuntu VM khác chạy trên `acdaaa4`. Các kết quả mới hơn nằm ở phần đối chiếu ngày 12/12 phía trên.
 
 | Kiểm tra | Nơi chạy | Kết quả |
 |---|---|---|
@@ -137,5 +158,5 @@ Codex review lại: [bản `81eac4f`, REQUEST CHANGES](../evidence/qa/2026-12-10
 
 ## Chưa xác minh
 
-- Cài và chạy trên máy của thành viên khác.
-- TV4 tự thao tác NetLab theo [kịch bản demo](demo-script.md).
+- Xác nhận E09 từ máy thuộc thành viên nhận bàn giao. [Issue #7](https://github.com/Linhlss/Nhom18_HTMMT/issues/7)
+- Xác nhận của thành viên khi nghiệm thu và báo cáo do nhóm hoàn thiện. Lượt demo kỹ thuật ngày 12/12 ghi rõ Codex thao tác.

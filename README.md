@@ -22,6 +22,10 @@ Prototype giám sát, đánh giá cấu hình mạng Data Center Spine–Leaf ch
 
 **Đo kiểm:** [baseline ping/iperf3 của TV3](docs/metrics-spec.md#81-kịch-bản-baseline-tuần-2--measurementbaselinepy-n18-007) cung cấp raw và CSV chẩn đoán. Worker thu bộ đếm liên kết thật và xuất dữ liệu cho Detect, Recommend và Compare theo [hướng dẫn pilot TV3](docs/tv3-pilot.md). [Tài liệu tích hợp ngày 03/12](docs/review-main-integration-2026-12-03.md) lưu lịch sử runner và backend.
 
+## Slide và minh chứng demo
+
+[Bộ trình bày NetLab](slides/README.md) · [Kế hoạch QA tích hợp](qa/integration-plan.md) · [Minh chứng kỹ thuật](docs/qa-handoff.md)
+
 ## Báo cáo chính cho TV4
 
 [Mã nguồn LaTeX và hướng dẫn biên dịch](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md) · [Bản PDF 57 trang](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/main.pdf)

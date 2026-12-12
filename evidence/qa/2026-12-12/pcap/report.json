@@ -1,0 +1,1828 @@
+{
+ "release": "9ef444e4fe7efdd582d8e833d6d6831f40bdcb5c",
+ "boot_id": "f512aac0-062a-489f-86a7-05b5af47f3d4",
+ "session_id": "03fd706ef051d998",
+ "started_utc": "2026-12-11T12:39:31Z",
+ "checks": {
+  "24: A carries both clients over Spine 1 only": {
+   "ok": true,
+   "run_id": "08b40541d23a467aad05bd6053b88f66"
+  },
+  "13: control, a normal busy A recommends B": {
+   "ok": true,
+   "run_id": "08b40541d23a467aad05bd6053b88f66"
+  },
+  "13: high load without evidence is insufficient_data and recommends nothing": {
+   "ok": true,
+   "run_id": "5a8f41e40d11443b9d83707d70b3bef4",
+   "alerts": [
+    [
+     "leaf1-spine1",
+     "insufficient_data",
+     [
+      "no reference measured for this payload",
+      null
+     ]
+    ],
+    [
+     "spine1-leaf2",
+     "insufficient_data",
+     [
+      "no reference measured for this payload",
+      null
+     ]
+    ]
+   ]
+  },
+  "13: Spine 1 suspected, but a busy Spine 2 blocks the advice": {
+   "ok": true,
+   "run_id": "36bbfb0a1a554520bcb7beaff1cb3fef",
+   "leaf1_spine2_peak": 63.21344809721809,
+   "leaf1_spine1_peak": 90.93650036625245
+  },
+  "13: the testbed is healthy after the background traffic stopped": {
+   "ok": true,
+   "job": "4800d4609fcb470ba781a09cc816b0c3"
+  },
+  "24: B applied": {
+   "ok": true,
+   "job": "5b0fe878be434153921ab428f564150e"
+  },
+  "24: B carries c1 over Spine 1 and c2 over Spine 2": {
+   "ok": true,
+   "run_id": "198bf388086f44c3941ab19190c0c883"
+  },
+  "24: Compare accepts the two captured runs": {
+   "ok": true,
+   "p95": {
+    "A": 1179.547135,
+    "B": 183.075671,
+    "delta": -996.471464,
+    "delta_pct": -84.47915597709455
+   }
+  },
+  "restored to A": {
+   "ok": true,
+   "job": "7101878e8ec443739df1187620a2ff80"
+  }
+ },
+ "tcp_captures": [
+  {
+   "profile": "A",
+   "interface": "spine1-eth1",
+   "namespace": "root (Open vSwitch port, not a Mininet host)",
+   "faces": "leaf1",
+   "filter": "tcp port 8000",
+   "command": "timeout 6 tcpdump -n -i spine1-eth1 -s 96 -c 2500 -w /var/tmp/nhom18-qa-9ef444e-solo.WKrHv1/qa13/tcp8000-A-spine1-eth1.pcap tcp port 8000",
+   "started_utc": "2026-12-11T12:39:50Z",
+   "ended_utc": "2026-12-11T12:39:52Z",
+   "exit_code": 0,
+   "packet_count_by_direction": {
+    "10.18.1.10 -> 10.18.3.11 (port 8000)": 606,
+    "10.18.2.10 -> 10.18.3.12 (port 8000)": 625,
+    "10.18.3.12 (port 8000) -> 10.18.2.10": 653,
+    "10.18.3.11 (port 8000) -> 10.18.1.10": 616
+   },
+   "file": "tcp8000-A-spine1-eth1.pcap",
+   "sha256": "bef5f20cda476dcadb56ae24361d36b4e71673ff28483239740170d63da275a1",
+   "tcpdump_log": [
+    "2500 packets captured",
+    "3098 packets received by filter",
+    "0 packets dropped by kernel"
+   ],
+   "run_id": "08b40541d23a467aad05bd6053b88f66"
+  },
+  {
+   "profile": "A",
+   "interface": "spine2-eth1",
+   "namespace": "root (Open vSwitch port, not a Mininet host)",
+   "faces": "leaf1",
+   "filter": "tcp port 8000",
+   "command": "timeout 6 tcpdump -n -i spine2-eth1 -s 96 -c 2500 -w /var/tmp/nhom18-qa-9ef444e-solo.WKrHv1/qa13/tcp8000-A-spine2-eth1.pcap tcp port 8000",
+   "started_utc": "2026-12-11T12:39:50Z",
+   "ended_utc": "2026-12-11T12:39:56Z",
+   "exit_code": 124,
+   "packet_count_by_direction": {},
+   "file": "tcp8000-A-spine2-eth1.pcap",
+   "sha256": "e6e921a5f8b60a91e54000028fff8b2e467771814f752355a25dc336a56b0f95",
+   "tcpdump_log": [
+    "0 packets captured",
+    "0 packets received by filter",
+    "0 packets dropped by kernel"
+   ],
+   "run_id": "08b40541d23a467aad05bd6053b88f66"
+  },
+  {
+   "profile": "B",
+   "interface": "spine1-eth1",
+   "namespace": "root (Open vSwitch port, not a Mininet host)",
+   "faces": "leaf1",
+   "filter": "tcp port 8000",
+   "command": "timeout 6 tcpdump -n -i spine1-eth1 -s 96 -c 2500 -w /var/tmp/nhom18-qa-9ef444e-solo.WKrHv1/qa13/tcp8000-B-spine1-eth1.pcap tcp port 8000",
+   "started_utc": "2026-12-11T12:42:05Z",
+   "ended_utc": "2026-12-11T12:42:09Z",
+   "exit_code": 0,
+   "packet_count_by_direction": {
+    "10.18.3.11 (port 8000) -> 10.18.1.10": 1256,
+    "10.18.1.10 -> 10.18.3.11 (port 8000)": 1244
+   },
+   "file": "tcp8000-B-spine1-eth1.pcap",
+   "sha256": "14fd97bcc9398e6dd6dd470085e473e0d9d8b050c18a2bf4f5816fd636d8f643",
+   "tcpdump_log": [
+    "2500 packets captured",
+    "2947 packets received by filter",
+    "0 packets dropped by kernel"
+   ],
+   "run_id": "198bf388086f44c3941ab19190c0c883"
+  },
+  {
+   "profile": "B",
+   "interface": "spine2-eth1",
+   "namespace": "root (Open vSwitch port, not a Mininet host)",
+   "faces": "leaf1",
+   "filter": "tcp port 8000",
+   "command": "timeout 6 tcpdump -n -i spine2-eth1 -s 96 -c 2500 -w /var/tmp/nhom18-qa-9ef444e-solo.WKrHv1/qa13/tcp8000-B-spine2-eth1.pcap tcp port 8000",
+   "started_utc": "2026-12-11T12:42:05Z",
+   "ended_utc": "2026-12-11T12:42:09Z",
+   "exit_code": 0,
+   "packet_count_by_direction": {
+    "10.18.3.12 (port 8000) -> 10.18.2.10": 1257,
+    "10.18.2.10 -> 10.18.3.12 (port 8000)": 1243
+   },
+   "file": "tcp8000-B-spine2-eth1.pcap",
+   "sha256": "b6d52c24baa8234b9b899b1a68d4b8ddacb45d9fa740957815247ec8c9c431cb",
+   "tcpdump_log": [
+    "2500 packets captured",
+    "2943 packets received by filter",
+    "0 packets dropped by kernel"
+   ],
+   "run_id": "198bf388086f44c3941ab19190c0c883"
+  }
+ ],
+ "control_A": {
+  "run_id": "08b40541d23a467aad05bd6053b88f66",
+  "state": "succeeded",
+  "profile": "A",
+  "method": "nhom18-link-monitor-v3",
+  "alerts": [
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 13,
+    "utilization_pct": 86.70901175259876,
+    "start_utc": "2026-12-11T12:39:47.632548+00:00",
+    "end_utc": "2026-12-11T12:40:00.639481+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 203.287812,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 21.205945794708295,
+      "reference": 20.964052876897934,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 5,
+    "utilization_pct": 84.05218179359954,
+    "start_utc": "2026-12-11T12:40:01.642392+00:00",
+    "end_utc": "2026-12-11T12:40:06.647359+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 325.026075,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.452371529617842,
+      "reference": 20.976791312428556,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 13,
+    "utilization_pct": 86.73884654527936,
+    "start_utc": "2026-12-11T12:39:47.632548+00:00",
+    "end_utc": "2026-12-11T12:40:00.639481+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 203.287812,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 21.205945794708295,
+      "reference": 20.964052876897934,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 5,
+    "utilization_pct": 84.00513959046876,
+    "start_utc": "2026-12-11T12:40:01.642392+00:00",
+    "end_utc": "2026-12-11T12:40:06.647359+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 325.026075,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.452371529617842,
+      "reference": 20.976791312428556,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "recommendations": [
+   {
+    "code": "review_profile_b",
+    "links": [
+     "leaf1-spine1",
+     "spine1-leaf2"
+    ],
+    "operator_confirmation_required": true,
+    "reason": "Spine 1 chạy trung bình 87% dung lượng trong các cửa sổ cảnh báo, Spine 2 cao nhất 0%; cả hai client đều phát tải. Thời gian truyền theo chiều đó gấp 8,5 lần mức tham chiếu.",
+    "suggested_profile": "B",
+    "title": "Cân nhắc thử Profile B"
+   }
+  ],
+  "link_peak_util_pct": {
+   "c1-gw": 11.317195223770211,
+   "c2-gw": 11.845012766153513,
+   "fw-leaf1": 22.460496463594026,
+   "gw-fw": 22.425373775209078,
+   "leaf1-spine1": 89.68635117895057,
+   "leaf1-spine2": 0.0022328986298701743,
+   "leaf2-a1": 11.401847682326615,
+   "leaf2-a2": 11.769352882588667,
+   "spine1-leaf2": 89.7347731806669,
+   "spine2-leaf2": 0.0022328986298701743
+  },
+  "windows_util_pct": {
+   "leaf1-spine1": [
+    {
+     "tx": 3.2,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 87.4
+    },
+    {
+     "tx": 3.3,
+     "rx": 88.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 88.5
+    },
+    {
+     "tx": 3.4,
+     "rx": 89.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 89.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.6
+    },
+    {
+     "tx": 3.3,
+     "rx": 84.3
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.9
+    },
+    {
+     "tx": 3.2,
+     "rx": 83.9
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.7
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.1
+    },
+    {
+     "tx": 3.0,
+     "rx": 78.9
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.5
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.1
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.8
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.4
+    },
+    {
+     "tx": 3.1,
+     "rx": 81.6
+    }
+   ],
+   "leaf1-spine2": [
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    }
+   ],
+   "spine1-leaf2": [
+    {
+     "tx": 3.2,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 87.4
+    },
+    {
+     "tx": 3.3,
+     "rx": 88.4
+    },
+    {
+     "tx": 3.2,
+     "rx": 88.5
+    },
+    {
+     "tx": 3.5,
+     "rx": 89.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 89.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.9
+    },
+    {
+     "tx": 3.3,
+     "rx": 84.1
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.4
+    },
+    {
+     "tx": 3.3,
+     "rx": 87.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.4
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.0
+    },
+    {
+     "tx": 2.9,
+     "rx": 78.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 84.5
+    },
+    {
+     "tx": 3.3,
+     "rx": 84.8
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.8
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.4
+    },
+    {
+     "tx": 3.1,
+     "rx": 81.6
+    }
+   ],
+   "spine2-leaf2": [
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    }
+   ]
+  }
+ },
+ "insufficient_data": {
+  "run_id": "5a8f41e40d11443b9d83707d70b3bef4",
+  "state": "succeeded",
+  "profile": "A",
+  "method": "nhom18-link-monitor-v3",
+  "alerts": [
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "insufficient_data",
+    "windows": 16,
+    "utilization_pct": 85.45330982243368,
+    "start_utc": "2026-12-11T12:40:27.322020+00:00",
+    "end_utc": "2026-12-11T12:40:43.328529+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "unknown",
+      "value": null,
+      "reference": null,
+      "reason": "no reference measured for this payload"
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.92633527291954,
+      "reference": 20.796358035199543,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "insufficient_data",
+    "windows": 16,
+    "utilization_pct": 85.47188610347689,
+    "start_utc": "2026-12-11T12:40:27.322020+00:00",
+    "end_utc": "2026-12-11T12:40:43.328529+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "unknown",
+      "value": null,
+      "reference": null,
+      "reason": "no reference measured for this payload"
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.92633527291954,
+      "reference": 20.796358035199543,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "recommendations": [],
+  "link_peak_util_pct": {
+   "c1-gw": 11.388487909360617,
+   "c2-gw": 12.227239113203439,
+   "fw-leaf1": 23.214970821928972,
+   "gw-fw": 23.142702772657046,
+   "leaf1-spine1": 92.96256492871662,
+   "leaf1-spine2": 0.0022255141307484724,
+   "leaf2-a1": 11.308327892747984,
+   "leaf2-a2": 12.142611961531935,
+   "spine1-leaf2": 92.8176202763288,
+   "spine2-leaf2": 0.0022788090571119477
+  },
+  "windows_util_pct": {
+   "leaf1-spine1": [
+    {
+     "tx": 3.2,
+     "rx": 84.4
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.4
+    },
+    {
+     "tx": 3.2,
+     "rx": 83.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.2
+    },
+    {
+     "tx": 3.2,
+     "rx": 82.8
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.6
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 87.9
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.5
+    },
+    {
+     "tx": 3.3,
+     "rx": 87.3
+    },
+    {
+     "tx": 3.1,
+     "rx": 82.6
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.7
+    },
+    {
+     "tx": 3.2,
+     "rx": 83.6
+    },
+    {
+     "tx": 3.4,
+     "rx": 93.0
+    },
+    {
+     "tx": 2.3,
+     "rx": 42.6
+    },
+    {
+     "tx": 3.1,
+     "rx": 81.8
+    },
+    {
+     "tx": 3.2,
+     "rx": 83.0
+    }
+   ],
+   "leaf1-spine2": [
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    }
+   ],
+   "spine1-leaf2": [
+    {
+     "tx": 3.3,
+     "rx": 84.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.5
+    },
+    {
+     "tx": 3.2,
+     "rx": 82.7
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.4
+    },
+    {
+     "tx": 3.1,
+     "rx": 82.9
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 84.6
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 88.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 84.2
+    },
+    {
+     "tx": 3.2,
+     "rx": 87.3
+    },
+    {
+     "tx": 3.2,
+     "rx": 82.3
+    },
+    {
+     "tx": 3.3,
+     "rx": 87.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 83.8
+    },
+    {
+     "tx": 3.4,
+     "rx": 92.8
+    },
+    {
+     "tx": 2.3,
+     "rx": 42.0
+    },
+    {
+     "tx": 3.1,
+     "rx": 81.7
+    },
+    {
+     "tx": 3.2,
+     "rx": 83.1
+    }
+   ],
+   "spine2-leaf2": [
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    }
+   ]
+  }
+ },
+ "background_traffic": {
+  "interface": "leaf1-eth3 (leaf1 towards spine2)",
+  "frames": 51199,
+  "frame_bytes": 1500,
+  "target_mbps": 15,
+  "ethertype": "0x88b5",
+  "stopped_utc": "2026-12-11T12:41:33Z"
+ },
+ "spine2_busy": {
+  "run_id": "36bbfb0a1a554520bcb7beaff1cb3fef",
+  "state": "succeeded",
+  "profile": "A",
+  "method": "nhom18-link-monitor-v3",
+  "alerts": [
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 7,
+    "utilization_pct": 84.8317053272342,
+    "start_utc": "2026-12-11T12:41:08.020159+00:00",
+    "end_utc": "2026-12-11T12:41:15.029990+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 182.412895,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.809440400716067,
+      "reference": 20.959148605037765,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 3,
+    "utilization_pct": 86.59946049640054,
+    "start_utc": "2026-12-11T12:41:19.036006+00:00",
+    "end_utc": "2026-12-11T12:41:22.039392+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 257.813049,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 21.130501302464417,
+      "reference": 20.955869060295292,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 4,
+    "utilization_pct": 83.37059223543731,
+    "start_utc": "2026-12-11T12:41:23.047965+00:00",
+    "end_utc": "2026-12-11T12:41:27.045281+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 579.032921,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.441113530126213,
+      "reference": 20.965244646283296,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 7,
+    "utilization_pct": 84.87380783107399,
+    "start_utc": "2026-12-11T12:41:08.020159+00:00",
+    "end_utc": "2026-12-11T12:41:15.029990+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 182.412895,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.809440400716067,
+      "reference": 20.959148605037765,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 5,
+    "utilization_pct": 85.12086316773275,
+    "start_utc": "2026-12-11T12:41:17.022101+00:00",
+    "end_utc": "2026-12-11T12:41:22.039392+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 263.458735,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.721509710773407,
+      "reference": 20.930817889670113,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 4,
+    "utilization_pct": 83.4094332522528,
+    "start_utc": "2026-12-11T12:41:23.047965+00:00",
+    "end_utc": "2026-12-11T12:41:27.045281+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 579.032921,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.441113530126213,
+      "reference": 20.965244646283296,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "recommendations": [],
+  "link_peak_util_pct": {
+   "c1-gw": 12.365774492934944,
+   "c2-gw": 10.957235010220401,
+   "fw-leaf1": 22.76631952562012,
+   "gw-fw": 22.662095180134575,
+   "leaf1-spine1": 90.93650036625245,
+   "leaf1-spine2": 63.21344809721809,
+   "leaf2-a1": 11.975410887159132,
+   "leaf2-a2": 11.653652549024565,
+   "spine1-leaf2": 90.79196152788492,
+   "spine2-leaf2": 0.002238535205534118
+  },
+  "windows_util_pct": {
+   "leaf1-spine1": [
+    {
+     "tx": 3.3,
+     "rx": 87.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.5
+    },
+    {
+     "tx": 3.2,
+     "rx": 82.9
+    },
+    {
+     "tx": 3.3,
+     "rx": 87.7
+    },
+    {
+     "tx": 3.2,
+     "rx": 80.6
+    },
+    {
+     "tx": 3.2,
+     "rx": 83.7
+    },
+    {
+     "tx": 3.2,
+     "rx": 79.6
+    },
+    {
+     "tx": 3.1,
+     "rx": 77.5
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.1,
+     "rx": 79.8
+    },
+    {
+     "tx": 3.3,
+     "rx": 90.9
+    },
+    {
+     "tx": 3.2,
+     "rx": 86.2
+    },
+    {
+     "tx": 3.1,
+     "rx": 82.6
+    },
+    {
+     "tx": 2.9,
+     "rx": 74.9
+    },
+    {
+     "tx": 3.1,
+     "rx": 82.4
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.6
+    },
+    {
+     "tx": 3.1,
+     "rx": 83.4
+    },
+    {
+     "tx": 3.1,
+     "rx": 83.1
+    }
+   ],
+   "leaf1-spine2": [
+    {
+     "tx": 59.8,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.6,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.4,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.5,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.7,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.7,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.9,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.8,
+     "rx": 0.0
+    },
+    {
+     "tx": 54.9,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 56.3,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.1,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.8,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.2,
+     "rx": 0.0
+    },
+    {
+     "tx": 56.4,
+     "rx": 0.0
+    },
+    {
+     "tx": 63.2,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.4,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.5,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.7,
+     "rx": 0.0
+    }
+   ],
+   "spine1-leaf2": [
+    {
+     "tx": 3.3,
+     "rx": 87.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.3
+    },
+    {
+     "tx": 3.2,
+     "rx": 83.3
+    },
+    {
+     "tx": 3.3,
+     "rx": 87.4
+    },
+    {
+     "tx": 3.2,
+     "rx": 80.6
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 79.3
+    },
+    {
+     "tx": 3.0,
+     "rx": 77.6
+    },
+    {
+     "tx": 3.1,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.2,
+     "rx": 80.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 90.8
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.3
+    },
+    {
+     "tx": 3.1,
+     "rx": 82.7
+    },
+    {
+     "tx": 2.9,
+     "rx": 74.7
+    },
+    {
+     "tx": 3.1,
+     "rx": 82.3
+    },
+    {
+     "tx": 3.2,
+     "rx": 84.7
+    },
+    {
+     "tx": 3.1,
+     "rx": 83.5
+    },
+    {
+     "tx": 3.1,
+     "rx": 83.2
+    }
+   ],
+   "spine2-leaf2": [
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    }
+   ]
+  },
+  "htb": {
+   "leaf1-eth2": "class htb 5:1 root leaf 10: prio 0 rate 25Mbit ceil 25Mbit burst 15Kb cburst 1600b",
+   "leaf1-eth3": "class htb 5:1 root leaf 10: prio 0 rate 25Mbit ceil 25Mbit burst 15Kb cburst 1600b"
+  },
+  "frames_spine2_forwarded_towards_leaf2": 0,
+  "spine2_flows": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=125.828s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=125.828s, table=0, n_packets=0, n_bytes=0, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=125.827s, table=0, n_packets=50962, n_bytes=76428700, priority=0 actions=drop"
+ },
+ "run_B": {
+  "run_id": "198bf388086f44c3941ab19190c0c883",
+  "state": "succeeded",
+  "profile": "B",
+  "method": "nhom18-link-monitor-v3",
+  "alerts": [],
+  "recommendations": [],
+  "link_peak_util_pct": {
+   "c1-gw": 11.654843438260706,
+   "c2-gw": 12.014313596729302,
+   "fw-leaf1": 24.348133610666828,
+   "gw-fw": 24.03343475997261,
+   "leaf1-spine1": 46.969333213292344,
+   "leaf1-spine2": 47.07270213483891,
+   "leaf2-a1": 12.30791337269833,
+   "leaf2-a2": 11.915140413092155,
+   "spine1-leaf2": 46.77554919707658,
+   "spine2-leaf2": 46.87891811862315
+  },
+  "windows_util_pct": {
+   "leaf1-spine1": [
+    {
+     "tx": 1.7,
+     "rx": 43.4
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.6,
+     "rx": 40.7
+    },
+    {
+     "tx": 1.8,
+     "rx": 47.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.3
+    },
+    {
+     "tx": 1.5,
+     "rx": 40.6
+    },
+    {
+     "tx": 1.8,
+     "rx": 44.3
+    },
+    {
+     "tx": 1.7,
+     "rx": 45.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.4
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    }
+   ],
+   "leaf1-spine2": [
+    {
+     "tx": 1.7,
+     "rx": 43.4
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.6,
+     "rx": 40.6
+    },
+    {
+     "tx": 1.8,
+     "rx": 47.1
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.3
+    },
+    {
+     "tx": 1.5,
+     "rx": 40.6
+    },
+    {
+     "tx": 1.7,
+     "rx": 44.3
+    },
+    {
+     "tx": 1.7,
+     "rx": 45.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.5
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.4
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    }
+   ],
+   "spine1-leaf2": [
+    {
+     "tx": 1.7,
+     "rx": 43.4
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.6,
+     "rx": 40.9
+    },
+    {
+     "tx": 1.8,
+     "rx": 46.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.3
+    },
+    {
+     "tx": 1.5,
+     "rx": 40.6
+    },
+    {
+     "tx": 1.8,
+     "rx": 44.3
+    },
+    {
+     "tx": 1.7,
+     "rx": 45.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.4
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    }
+   ],
+   "spine2-leaf2": [
+    {
+     "tx": 1.7,
+     "rx": 43.5
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 40.8
+    },
+    {
+     "tx": 1.8,
+     "rx": 46.9
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.3
+    },
+    {
+     "tx": 1.5,
+     "rx": 40.6
+    },
+    {
+     "tx": 1.7,
+     "rx": 44.3
+    },
+    {
+     "tx": 1.7,
+     "rx": 45.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.5
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.4
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    }
+   ]
+  }
+ },
+ "ended_utc": "2026-12-11T12:42:34Z"
+}

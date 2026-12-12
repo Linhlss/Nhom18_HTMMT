@@ -1,0 +1,48 @@
+{
+  "release": "9ef444e4fe7efdd582d8e833d6d6831f40bdcb5c",
+  "boot_id": "6c3c8880-c014-4f51-9f1d-ee052aa69e3c",
+  "session_id": "1c24f3bb0c4ac26e",
+  "utc": "2026-12-12T04:57:16Z",
+  "operator": "Codex QA",
+  "browser": "Chrome via Playwright",
+  "profile_A": "df80b7078e1b432aa3c31664331abfba",
+  "profile_B": "b30ea887afbb458fb196c5801584c1ba",
+  "config_record_id": "8f9cefdd0a93432db41efbb2e552dab3",
+  "alerts_A": [
+    "leaf1-spine1",
+    "spine1-leaf2"
+  ],
+  "alerts_B": 0,
+  "recommended_profile": "B",
+  "ignore_job": "20b6b9246d134a5181b7bbff886a3948",
+  "apply_job": "1168e1c0460549cd8734b157c925308a",
+  "verify_job": "879256bf1a7d4cebb16d1b72388a3f69",
+  "pings_passed": 8,
+  "compare_status": "ready",
+  "application": {
+    "p95_ms": {
+      "A": 184.763297,
+      "B": 97.247218,
+      "delta": -87.51607899999999,
+      "delta_pct": -47.36659305229869
+    },
+    "mean_ms": {
+      "A": 173.2524,
+      "B": 89.1652,
+      "delta": -84.0872,
+      "delta_pct": -48.53450803567512
+    },
+    "goodput_s2c_mbps": {
+      "A": 20.97152,
+      "B": 20.97152,
+      "delta": 0.0,
+      "delta_pct": 0.0
+    },
+    "goodput_c2s_mbps": {
+      "A": 0.32768,
+      "B": 0.32768,
+      "delta": 0.0,
+      "delta_pct": 0.0
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "release": "9ef444e4fe7efdd582d8e833d6d6831f40bdcb5c",
+  "validated_saved_runs": 24,
+  "validated_saved_pairs": 12,
+  "source_manifest_sha256": "6bc79f7808d90bb6d6e5947f4d3a071324400adcc33bff50e577c99ec8c2151c",
+  "changed_job": "59d6a0fb59974181a6809f5a69217928",
+  "original_goodput_mbps": 2.62144,
+  "changed_goodput_mbps": 12.62144,
+  "changed_copy_rejected": true,
+  "reason": "/var/tmp/nhom18-qa-9ef444e.v7CrIc/goodput-qa-copy/runs/r1-A-f1: raw requests do not reproduce the displayed goodput"
+}

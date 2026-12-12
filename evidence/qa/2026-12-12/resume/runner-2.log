@@ -1,0 +1,5 @@
+Nhận kết quả của lượt đang dở
+== Lần lặp 1, Profile B: chuyển, Verify và đo ping lúc rảnh
+[3/4] r1-B-f1: OK
+[4/4] r1-B-f8: OK
+XONG: 4/4 ô có lượt hợp lệ, 2/2 cặp Compare đạt, 4 lượt đã chạy. Kết quả ở /var/tmp/nhom18-qa-send-lag.dX5l2d/qa07/matrix
