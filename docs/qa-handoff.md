@@ -19,6 +19,8 @@ Sau khi Ubuntu VM khởi động lại sạch, độ trễ gửi tối đa của
 
 Bản `a3c01eb` giữ kiểm tra quyền của worker và tránh tạo bytecode trong release. Trên Ubuntu VM của nhóm, cài bản này thành công. 195 bài Python, 5 bài concurrency, edge-case và rollback đều đạt. [Kết quả Ubuntu](../evidence/qa/2026-12-12/ubuntu-checks.json)
 
+Bài kiểm chứng trên `a3c01eb` bổ sung tám PCAP TCP/8000 tại c1, c2 và hai spine. Hai lượt dùng cùng bản ghi cấu hình và Compare trả `ready`. [Phân tích giao thức và lệnh bắt gói](../qa/protocol-capture.md)
+
 ### Cài sạch trên máy Ubuntu độc lập
 
 GitHub Actions checkout `a3c01eb` trên Ubuntu 24.04 x86_64. Setup, Verify 8 hướng, smoke, probe, operator 13/13, PCAP 9/9 và resume 7/7 đều chạy thành công. Cả 4 ô và 2 cặp Compare trong bài resume đạt. Workflow chuẩn hóa quyền thư mục `/opt` trong máy dùng một lần trước khi chạy installer. [Log GitHub](https://github.com/Linhlss/Nhom18_HTMMT/actions/runs/48933504204) · [Minh chứng lưu trong repo](../evidence/qa/2026-12-12/hosted-ubuntu/)

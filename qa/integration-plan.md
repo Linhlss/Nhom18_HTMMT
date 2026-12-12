@@ -17,6 +17,8 @@ Dùng bản cài Ubuntu từ commit đang nghiệm thu. Ghi SHA của checkout v
 
 Python và frontend test chạy bằng dữ liệu dựng sẵn hoặc loopback. Kết quả Ubuntu đính kèm trong chỉ mục có mã thoát, nguồn đầu vào và các phép đo trên Mininet/Open vSwitch thật.
 
+[Đối chiếu Ethernet, IPv4, TCP và PCAP tại c1/c2 và hai spine](protocol-capture.md)
+
 ## Tái lập trên Ubuntu 24.04
 
 Chọn commit trong chỉ mục và chạy trên VM dành riêng cho bài thử, khi không có workload đang hoạt động. Cài, kiểm tra topology, rồi dùng đúng nhánh đó cho phép thử web và demo.

@@ -33,6 +33,8 @@ sudo systemctl status nhom18-api nhom18-worker --no-pager
 
 Installer yêu cầu tracked code đã commit, dùng `git archive HEAD` tạo release mới, cài venv API riêng và systemd services. Mininet/runner dùng `/usr/bin/python3` hệ thống. Không commit token, SQLite, journal, socket, venv hoặc image VM. Cấu hình API tùy chọn trong `/etc/nhom18/api.env`, ví dụ `NHOM18_ORIGINS=http://127.0.0.1:8081,http://localhost:8081`. Origin phải khớp chính xác; `file://`/Origin null bị từ chối. Service bind localhost; bật lại services sau reboot không tự dựng topology. Sau khi VM tắt đột ngột, bấm Khởi động: bridge cũ của dự án được dọn tự động. Nếu NetLab báo **Testbed cần khởi động lại**, Open vSwitch đã mất luật hoặc giới hạn băng thông (thường do Ubuntu tự cập nhật); hãy Dừng rồi Khởi động. Installer đã cấu hình để cập nhật không tự khởi động lại Open vSwitch.
 
+Worker yêu cầu mọi thư mục cha của release, gồm `/opt`, thuộc root và chặn ghi từ group/other. Installer báo rõ thư mục cần kiểm tra trước khi cài. Trong VM thử một lần của GitHub, workflow kiểm tra và chuẩn hóa quyền `/opt` trước khi cài. [Minh chứng Ubuntu độc lập](../evidence/qa/2026-12-12/hosted-ubuntu/)
+
 Khi nâng release, kiểm tra danh sách run/operation và trạng thái mạng, chờ job kết thúc rồi chủ động dừng API/worker trước khi chạy installer. Dừng worker lúc đang chạy sẽ kích hoạt recovery ở lần khởi động kế tiếp. Không sửa DB/journal để xóa trạng thái busy.
 
 Mac ARM dùng guest ARM64; Windows Intel/AMD dùng Ubuntu AMD64 VM. Script không phụ thuộc UTM nhưng image ARM64 đang dùng trên Mac không thay thế guest AMD64 trên Windows. Việc import VM và thao tác trình duyệt Windows cần kiểm chứng trên máy đích.

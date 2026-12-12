@@ -520,3 +520,5 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 - Lượt đầu trên macOS bị sandbox chặn mở cổng loopback. Sau khi cấp quyền loopback, 5 bài concurrency và 20 bài frontend đều đạt. Bộ 195 bài Python chạy với 9 bài bỏ qua theo điều kiện môi trường.
 
 - Tái lập `a3c01eb` trên Ubuntu x86_64 được GitHub cấp. Setup, Verify, smoke, probe, operator, PCAP và resume đều thành công. Log xác thực ghi tác nhân là GitHub Actions do Codex khởi chạy. [Minh chứng](../evidence/qa/2026-12-12/hosted-ubuntu/)
+
+- Codex bắt tám PCAP TCP/8000 tại hai client và hai spine trên bản `a3c01eb`, đối chiếu SHA-256, Ethernet/IPv4/TCP và hai run ID, rồi dọn đúng phiên QA. [Đối chiếu giao thức](../qa/protocol-capture.md)
