@@ -59,7 +59,14 @@ jobs:
         run: |
           set -euo pipefail
           evidence="$GITHUB_WORKSPACE/evidence"
-          sudo -n bash scripts/install-web-backend.sh | tee "$evidence/web-install.log"
+          stat -c 'release parent %U:%G %a %n' / /opt | tee "$evidence/release-root-before.txt"
+          # This job owns its disposable VM. Keep the release ancestor protected for the worker.
+          sudo -n chown root:root /opt
+          sudo -n chmod go-w /opt
+          if ! sudo -n bash scripts/install-web-backend.sh | tee "$evidence/web-install.log"; then
+            sudo -n journalctl -u nhom18-worker -u nhom18-api --no-pager -n 65 | tee "$evidence/service-error.log"
+            exit 1
+          fi
           test "$(sudo -n cat /opt/nhom18/current/RELEASE_SHA)" = "$TESTED_SHA"
           sudo -n /usr/bin/python3 -B scripts/qa/bridge_race.py | tee "$evidence/bridge.log"
           sudo -n /usr/bin/python3 -B scripts/qa/operator_cycle.py --out "$evidence/operator" --confirm-apply | tee "$evidence/operator.log"
