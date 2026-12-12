@@ -1,0 +1,17 @@
+2026-12-11T03:11:44Z
+System clock synchronized: yes
+before {'available': False, 'profile': None, 'session_id': None, 'active_commands': None}
+leaf1
+leaf2
+spine1
+spine2
+no testbed daemon
+e80c6fa68831906d381e17c1b058369a4f664b30
+backup /var/tmp/nhom18-backup-20261211T031152Z
+Requirement already satisfied: typing_extensions==4.16.0 in /opt/nhom18/venv/lib/python3.12/site-packages (from -r /opt/nhom18/releases/20261211T031217Z-e80c6fa68831-ntaY/backend/requirements.lock (line 16)) (4.16.0)
+Requirement already satisfied: uvicorn==0.55.0 in /opt/nhom18/venv/lib/python3.12/site-packages (from -r /opt/nhom18/releases/20261211T031217Z-e80c6fa68831-ntaY/backend/requirements.lock (line 17)) (0.55.0)
+{"backend_ready": {"status": "ready", "worker": {"schema_version": 1, "worker_id": "a1e8bb61f4574aaf949bb27d7657423c"}, "event_cursor": 1308}}
+RELEASE_SHA e80c6fa68831906d381e17c1b058369a4f664b30 /opt/nhom18/releases/20261211T031217Z-e80c6fa68831-ntaY
+active
+active
+active

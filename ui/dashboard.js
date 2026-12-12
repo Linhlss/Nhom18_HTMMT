@@ -416,7 +416,7 @@
     function renderHistory(){ screenUI.renderHistory(); }
     async function showHistoryDetail(id){
       const run=state.runs.find(r=>r.job_id===id); if(!run)return;
-      if(run.state==='succeeded')await loadMetrics(run);
+      if(['succeeded','failed'].includes(run.state))await loadMetrics(run);
       screenUI.showHistoryDetail(run,state.metrics[run.job_id]);renderHistory();
     }
     function renderAll(){

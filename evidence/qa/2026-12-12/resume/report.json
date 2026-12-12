@@ -1,0 +1,90 @@
+{
+ "command": [
+  "/usr/bin/python3",
+  "-u",
+  "/opt/nhom18/current/scripts/run-matrix.py",
+  "--out",
+  "/var/tmp/nhom18-qa-send-lag.dX5l2d/qa07/matrix",
+  "--confirm-apply",
+  "--flows",
+  "1,8",
+  "--repeats",
+  "1",
+  "--label",
+  "qa07"
+ ],
+ "before": {
+  "release": "9ef444e4fe7efdd582d8e833d6d6831f40bdcb5c",
+  "session_id": "5180ec610903931b",
+  "boot_id": "6c3c8880-c014-4f51-9f1d-ee052aa69e3c",
+  "utc": "2026-12-12T04:39:38Z"
+ },
+ "interrupted": {
+  "utc": "2026-12-12T04:40:50Z",
+  "runner_pid": 2340,
+  "pending_job": "24f27082a58e42a895902f410e0b4a32",
+  "pending_state": "running",
+  "exit_code": 130
+ },
+ "at_resume": {
+  "release": "9ef444e4fe7efdd582d8e833d6d6831f40bdcb5c",
+  "session_id": "5180ec610903931b",
+  "boot_id": "6c3c8880-c014-4f51-9f1d-ee052aa69e3c",
+  "utc": "2026-12-12T04:40:50Z"
+ },
+ "resume_exit_code": 0,
+ "after": {
+  "release": "9ef444e4fe7efdd582d8e833d6d6831f40bdcb5c",
+  "session_id": "5180ec610903931b",
+  "boot_id": "6c3c8880-c014-4f51-9f1d-ee052aa69e3c",
+  "utc": "2026-12-12T04:43:15Z"
+ },
+ "attempts_before": [
+  {
+   "cell": "r1-A-f1",
+   "attempt": 1,
+   "job_id": "6ae7fb11027e4b2187fa6a40c518bf7d",
+   "valid": true,
+   "reason": null
+  }
+ ],
+ "attempts_after": [
+  {
+   "cell": "r1-A-f1",
+   "attempt": 1,
+   "job_id": "6ae7fb11027e4b2187fa6a40c518bf7d",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-A-f8",
+   "attempt": 1,
+   "job_id": "24f27082a58e42a895902f410e0b4a32",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-B-f1",
+   "attempt": 1,
+   "job_id": "84418f4570024ef49c2c8e63914a035f",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-B-f8",
+   "attempt": 1,
+   "job_id": "20f7237862bf48918e1e873d3125399a",
+   "valid": true,
+   "reason": null
+  }
+ ],
+ "checks": {
+  "same boot, release and session": true,
+  "finished runs kept their ids": true,
+  "the pending job was collected, once": true,
+  "no finished cell was measured again": true,
+  "every run is used once": true,
+  "4 cells and 2 pairs": true,
+  "interrupted with 130, resumed with 0": true
+ }
+}

@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "label": "pilot",
+  "started_utc": "2026-12-10T15:39:09Z",
+  "kernel": "6.8.0-155-generic",
+  "base_config": {
+    "schema_version": 1,
+    "config_id": "matrix_base",
+    "description": "Cấu hình gốc của ma trận A/B chính thức. scripts/run-matrix.py thay concurrency bằng 1/2/4/8. Lý do chọn tham số: docs/experiment-plan.md.",
+    "run_kind": "benchmark",
+    "protocol": "tcp-binary-v1",
+    "network": {
+      "clients": [
+        {
+          "name": "c1",
+          "ip": "10.18.1.10"
+        },
+        {
+          "name": "c2",
+          "ip": "10.18.2.10"
+        }
+      ],
+      "servers": [
+        {
+          "name": "a1",
+          "ip": "10.18.3.11",
+          "port": 8000
+        },
+        {
+          "name": "a2",
+          "ip": "10.18.3.12",
+          "port": 8000
+        }
+      ],
+      "client_assignment": "round_robin"
+    },
+    "workload": {
+      "req_size_bytes": 1024,
+      "resp_size_bytes": 65536,
+      "rate_rps_per_flow": 5.0,
+      "concurrency": 4,
+      "service_delay_ms": 5.0
+    },
+    "execution": {
+      "warmup_sec": 10,
+      "duration_sec": 30,
+      "max_requests_per_flow": null,
+      "timeout_ms": 5000,
+      "seed": 42
+    }
+  },
+  "identity": {
+    "boot_id": "21e213db-7894-49d9-8aaf-bd8e0b9a2b3c",
+    "release": "acdaaa480c8d15b12afa072375feb86e49c5ac6b",
+    "network_session_id": "b13ebc91f0b57baf"
+  },
+  "configs": {
+    "1": "7b314a77da9b487190c98191f2f949dd",
+    "8": "81f03348dec94e009cd15f9854dd162b"
+  },
+  "plan": [
+    {
+      "cell": "r1-A-f1",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 1
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8
+    },
+    {
+      "cell": "r1-B-f1",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 1
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8
+    }
+  ],
+  "attempts": [
+    {
+      "cell": "r1-A-f1",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 1,
+      "attempt": 1,
+      "job_id": "f0a183c1c6c9483f88d7f2af3d74f447",
+      "directory": "runs/r1-A-f1",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 5.086856,
+      "heartbeat_worst_ms": 70.64310799999475,
+      "config_record_id": "7b314a77da9b487190c98191f2f949dd",
+      "workload_config_hash": "e990af47bf3a16e4c93f8aef634692502c6719fd734e68e5e5e0ac63ae85a8d5",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "b13ebc91f0b57baf",
+      "finished_utc": "2026-12-10T15:40:10.992116Z"
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8,
+      "attempt": 1,
+      "job_id": "697833999c8d4c3ab56d9220c94522fa",
+      "directory": "runs/r1-A-f8",
+      "state": "succeeded",
+      "valid": false,
+      "reason": "send_lag_ms reached 125, limit 100; cause not determined",
+      "worst_send_lag_ms": 124.704477,
+      "heartbeat_worst_ms": null,
+      "config_record_id": "81f03348dec94e009cd15f9854dd162b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "b13ebc91f0b57baf",
+      "finished_utc": "2026-12-10T15:40:53.631624Z"
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8,
+      "attempt": 2,
+      "job_id": "e64f265b9dc94ba3b8e8f6e72585a436",
+      "directory": "runs/r1-A-f8-attempt2",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 75.543481,
+      "heartbeat_worst_ms": 85.52115600000889,
+      "config_record_id": "81f03348dec94e009cd15f9854dd162b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "b13ebc91f0b57baf",
+      "finished_utc": "2026-12-10T15:41:55.978781Z"
+    },
+    {
+      "cell": "r1-B-f1",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 1,
+      "attempt": 1,
+      "job_id": "cb68e3ceafca4cc39a050b00e4bdcc54",
+      "directory": "runs/r1-B-f1",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 81.195916,
+      "heartbeat_worst_ms": 161.71807100003434,
+      "config_record_id": "7b314a77da9b487190c98191f2f949dd",
+      "workload_config_hash": "e990af47bf3a16e4c93f8aef634692502c6719fd734e68e5e5e0ac63ae85a8d5",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "b13ebc91f0b57baf",
+      "finished_utc": "2026-12-10T15:43:02.791461Z"
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8,
+      "attempt": 1,
+      "job_id": "01f49c5052cf4c99af60617f4a7b066b",
+      "directory": "runs/r1-B-f8",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 49.206703,
+      "heartbeat_worst_ms": 44.27342599999974,
+      "config_record_id": "81f03348dec94e009cd15f9854dd162b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "b13ebc91f0b57baf",
+      "finished_utc": "2026-12-10T15:43:47.631192Z"
+    }
+  ],
+  "pending": null,
+  "pairs": [
+    {
+      "pair": "r1-f1",
+      "repeat": 1,
+      "flows": 1,
+      "run_a_id": "f0a183c1c6c9483f88d7f2af3d74f447",
+      "run_b_id": "cb68e3ceafca4cc39a050b00e4bdcc54",
+      "state": "ready",
+      "reason": null,
+      "http_status": 200,
+      "file": "compare/r1-f1-f0a183c1-cb68e3ce.json",
+      "sha256": "55da70a1c9292d16230097bf8848b0ab8f811bf8bb8d158b2e5c05a690206291"
+    },
+    {
+      "pair": "r1-f8",
+      "repeat": 1,
+      "flows": 8,
+      "run_a_id": "e64f265b9dc94ba3b8e8f6e72585a436",
+      "run_b_id": "01f49c5052cf4c99af60617f4a7b066b",
+      "state": "ready",
+      "reason": null,
+      "http_status": 200,
+      "file": "compare/r1-f8-e64f265b-01f49c50.json",
+      "sha256": "98c4cec6c3a5b417cf5ae7d6051d70ce96bf8f1368b07e2c0897b26fb9eeb536"
+    }
+  ],
+  "finished_utc": "2026-12-10T15:43:48Z",
+  "missing": [],
+  "complete": true,
+  "rejected_runs": {
+    "A-f8": 1
+  }
+}

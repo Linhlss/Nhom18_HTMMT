@@ -1,0 +1,30 @@
+--- 1. interrupted in the second run
+== Lần lặp 1, Profile A: chuyển, Verify và đo ping lúc rảnh
+[1/4] r1-A-f1: OK
+Đã dừng. Chạy lại cùng lệnh và thêm --resume để làm tiếp.
+exit 124
+attempts 1 pending {'cell': "{'cell': 'r1", 'key': 'bb681dd0f7cf', 'payload': "{'expected_s", 'job_id': '697833999c8d'}
+--- 2. resume
+Nhận kết quả của lượt đang dở
+== Lần lặp 1, Profile A: chuyển, Verify và đo ping lúc rảnh
+[2/4] r1-A-f8: OK
+== Lần lặp 1, Profile B: chuyển, Verify và đo ping lúc rảnh
+[3/4] r1-B-f1: OK
+[4/4] r1-B-f8: OK
+XONG: 4/4 ô có lượt hợp lệ, 2/2 cặp Compare đạt, 5 lượt đã chạy. Kết quả ở /var/tmp/nhom18-pilot-acdaaa4
+exit 0
+[('r1-A-f1', 1, True, None), ('r1-A-f8', 1, False, 'send_lag_ms reached 125, limit 100; cause not determined'), ('r1-A-f8', 2, True, None), ('r1-B-f1', 1, True, None), ('r1-B-f8', 1, True, None)]
+[('r1-f1', 'ready'), ('r1-f8', 'ready')] True
+r1-A-f1 nhom18-link-monitor-v3 []
+r1-A-f8-attempt2 nhom18-link-monitor-v3 [('leaf1-spine1', 'rx', 'suspected_bottleneck', [('transfer_time_p50', 'met'), ('goodput', 'not_met')]), ('leaf1-spine1', 'rx', 'suspected_bottleneck', [('transfer_time_p50', 'met'), ('goodput', 'not_met')]), ('spine1-leaf2', 'rx', 'suspected_bottleneck', [('transfer_time_p50', 'met'), ('goodput', 'not_met')]), ('spine1-leaf2', 'rx', 'suspected_bottleneck', [('transfer_time_p50', 'met'), ('goodput', 'not_met')])]
+r1-A-f8 nhom18-link-monitor-v3 [('leaf1-spine1', 'rx', 'suspected_bottleneck', [('transfer_time_p50', 'met'), ('goodput', 'not_met')]), ('leaf1-spine1', 'rx', 'suspected_bottleneck', [('transfer_time_p50', 'met'), ('goodput', 'not_met')]), ('leaf1-spine1', 'rx', 'suspected_bottleneck', [('transfer_time_p50', 'met'), ('goodput', 'not_met')]), ('spine1-leaf2', 'rx', 'suspected_bottleneck', [('transfer_time_p50', 'met'), ('goodput', 'not_met')]), ('spine1-leaf2', 'rx', 'suspected_bottleneck', [('transfer_time_p50', 'met'), ('goodput', 'not_met')]), ('spine1-leaf2', 'rx', 'suspected_bottleneck', [('transfer_time_p50', 'met'), ('goodput', 'not_met')])]
+r1-B-f1 nhom18-link-monitor-v3 []
+r1-B-f8 nhom18-link-monitor-v3 []
+--- 3. resume of a complete matrix
+XONG: 4/4 ô có lượt hợp lệ, 2/2 cặp Compare đạt, 5 lượt đã chạy. Kết quả ở /var/tmp/nhom18-pilot-acdaaa4
+exit 0
+--- 4. resume after the testbed was restarted
+stop succeeded start succeeded
+DỪNG: The VM, testbed session or release changed since this matrix started. A/B pairs must share one session: start a new matrix in another directory. The saved matrix was not changed
+exit 2
+manifest unchanged

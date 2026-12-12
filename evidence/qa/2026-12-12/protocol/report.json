@@ -1,0 +1,341 @@
+{
+  "release": "a3c01ebf7493b16c8c9fbb349b5e53881bfa5fdf",
+  "boot_id": "6c3c8880-c014-4f51-9f1d-ee052aa69e3c",
+  "started_utc": "2026-12-12T05:10:04Z",
+  "captures": [
+    {
+      "profile": "A",
+      "interface": "c1-eth0",
+      "namespace": "c1",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/opt/nhom18/current/control/networkctl.py",
+        "exec",
+        "--timeout",
+        "12",
+        "c1",
+        "--",
+        "/usr/bin/timeout",
+        "6",
+        "/usr/bin/tcpdump",
+        "-nn",
+        "-i",
+        "c1-eth0",
+        "-s",
+        "96",
+        "-c",
+        "2500",
+        "-w",
+        "/var/tmp/nhom18-qa-protocol.hjc3l4qg/tcp8000-A-c1-eth0.pcap",
+        "tcp",
+        "port",
+        "8000"
+      ],
+      "started_utc": "2026-12-12T05:10:24Z",
+      "ended_utc": "2026-12-12T05:10:27Z",
+      "exit_code": 0,
+      "packet_count_by_direction": {
+        "10.18.3.11 (port 8000) -> 10.18.1.10": 1256,
+        "10.18.1.10 -> 10.18.3.11 (port 8000)": 1244
+      },
+      "decoded_examples": [
+        "05:10:24.503369 02:18:00:00:00:03 > 02:18:00:00:00:01, ethertype IPv4 (0x0800), length 2962: 10.18.3.11.8000 > 10.18.1.10.51386: Flags [P.], seq 1036556125:1036559021, ack 710872546, win 86, options [nop,nop,TS val 187017258 ecr 2644916730], length 2896",
+        "05:10:24.503619 02:18:00:00:00:01 > 02:18:00:00:00:03, ethertype IPv4 (0x0800), length 66: 10.18.1.10.51386 > 10.18.3.11.8000: Flags [.], ack 2896, win 1279, options [nop,nop,TS val 2644916816 ecr 187017258], length 0"
+      ],
+      "sha256": "29f6cc38057af6b01e2e0ef1dd2198671dd287f8889603e4059d5f779a4b2c03",
+      "file": "tcp8000-A-c1-eth0.pcap",
+      "run_id": "204e9e4c2d404435a0272c9ffe4e0967"
+    },
+    {
+      "profile": "A",
+      "interface": "c2-eth0",
+      "namespace": "c2",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/opt/nhom18/current/control/networkctl.py",
+        "exec",
+        "--timeout",
+        "12",
+        "c2",
+        "--",
+        "/usr/bin/timeout",
+        "6",
+        "/usr/bin/tcpdump",
+        "-nn",
+        "-i",
+        "c2-eth0",
+        "-s",
+        "96",
+        "-c",
+        "2500",
+        "-w",
+        "/var/tmp/nhom18-qa-protocol.hjc3l4qg/tcp8000-A-c2-eth0.pcap",
+        "tcp",
+        "port",
+        "8000"
+      ],
+      "started_utc": "2026-12-12T05:10:24Z",
+      "ended_utc": "2026-12-12T05:10:27Z",
+      "exit_code": 0,
+      "packet_count_by_direction": {
+        "10.18.3.12 (port 8000) -> 10.18.2.10": 1249,
+        "10.18.2.10 -> 10.18.3.12 (port 8000)": 1251
+      },
+      "decoded_examples": [
+        "05:10:24.502405 52:75:a2:51:97:0b > 02:18:00:00:00:02, ethertype IPv4 (0x0800), length 2962: 10.18.3.12.8000 > 10.18.2.10.35766: Flags [P.], seq 3265199778:3265202674, ack 2342737033, win 86, options [nop,nop,TS val 2920391040 ecr 51645275], length 2896",
+        "05:10:24.502417 02:18:00:00:00:02 > 52:75:a2:51:97:0b, ethertype IPv4 (0x0800), length 66: 10.18.2.10.35766 > 10.18.3.12.8000: Flags [.], ack 2896, win 303, options [nop,nop,TS val 51645360 ecr 2920391040], length 0"
+      ],
+      "sha256": "a648fe9662f9d5770dba8ed7e31c1ed7a37e3f5f7c609ad3c5eb3154d0474c57",
+      "file": "tcp8000-A-c2-eth0.pcap",
+      "run_id": "204e9e4c2d404435a0272c9ffe4e0967"
+    },
+    {
+      "profile": "A",
+      "interface": "spine1-eth1",
+      "namespace": "root",
+      "command": [
+        "/usr/bin/timeout",
+        "6",
+        "/usr/bin/tcpdump",
+        "-nn",
+        "-i",
+        "spine1-eth1",
+        "-s",
+        "96",
+        "-c",
+        "2500",
+        "-w",
+        "/var/tmp/nhom18-qa-protocol.hjc3l4qg/tcp8000-A-spine1-eth1.pcap",
+        "tcp",
+        "port",
+        "8000"
+      ],
+      "started_utc": "2026-12-12T05:10:24Z",
+      "ended_utc": "2026-12-12T05:10:26Z",
+      "exit_code": 0,
+      "packet_count_by_direction": {
+        "10.18.3.11 (port 8000) -> 10.18.1.10": 628,
+        "10.18.2.10 -> 10.18.3.12 (port 8000)": 626,
+        "10.18.3.12 (port 8000) -> 10.18.2.10": 630,
+        "10.18.1.10 -> 10.18.3.11 (port 8000)": 616
+      },
+      "decoded_examples": [
+        "05:10:24.487857 02:18:00:00:00:05 > c2:f7:bc:2d:18:51, ethertype IPv4 (0x0800), length 2962: 10.18.3.11.8000 > 10.18.1.10.51372: Flags [P.], seq 1908028997:1908031893, ack 194391160, win 86, options [nop,nop,TS val 3730713912 ecr 1520291169], length 2896",
+        "05:10:24.487931 c2:f7:bc:2d:18:51 > 02:18:00:00:00:06, ethertype IPv4 (0x0800), length 66: 10.18.2.10.35766 > 10.18.3.12.8000: Flags [.], ack 3265196882, win 303, options [nop,nop,TS val 51645344 ecr 2920391038], length 0"
+      ],
+      "sha256": "d49d15a1faeaa7b9e3a5eca4dbc41187ecbf1721f4ca9b78cb6ed76f11e66d13",
+      "file": "tcp8000-A-spine1-eth1.pcap",
+      "run_id": "204e9e4c2d404435a0272c9ffe4e0967"
+    },
+    {
+      "profile": "A",
+      "interface": "spine2-eth1",
+      "namespace": "root",
+      "command": [
+        "/usr/bin/timeout",
+        "6",
+        "/usr/bin/tcpdump",
+        "-nn",
+        "-i",
+        "spine2-eth1",
+        "-s",
+        "96",
+        "-c",
+        "2500",
+        "-w",
+        "/var/tmp/nhom18-qa-protocol.hjc3l4qg/tcp8000-A-spine2-eth1.pcap",
+        "tcp",
+        "port",
+        "8000"
+      ],
+      "started_utc": "2026-12-12T05:10:24Z",
+      "ended_utc": "2026-12-12T05:10:30Z",
+      "exit_code": 124,
+      "packet_count_by_direction": {},
+      "decoded_examples": [],
+      "sha256": "e6e921a5f8b60a91e54000028fff8b2e467771814f752355a25dc336a56b0f95",
+      "file": "tcp8000-A-spine2-eth1.pcap",
+      "run_id": "204e9e4c2d404435a0272c9ffe4e0967"
+    },
+    {
+      "profile": "B",
+      "interface": "c1-eth0",
+      "namespace": "c1",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/opt/nhom18/current/control/networkctl.py",
+        "exec",
+        "--timeout",
+        "12",
+        "c1",
+        "--",
+        "/usr/bin/timeout",
+        "6",
+        "/usr/bin/tcpdump",
+        "-nn",
+        "-i",
+        "c1-eth0",
+        "-s",
+        "96",
+        "-c",
+        "2500",
+        "-w",
+        "/var/tmp/nhom18-qa-protocol.hjc3l4qg/tcp8000-B-c1-eth0.pcap",
+        "tcp",
+        "port",
+        "8000"
+      ],
+      "started_utc": "2026-12-12T05:11:01Z",
+      "ended_utc": "2026-12-12T05:11:04Z",
+      "exit_code": 0,
+      "packet_count_by_direction": {
+        "10.18.1.10 -> 10.18.3.11 (port 8000)": 1280,
+        "10.18.3.11 (port 8000) -> 10.18.1.10": 1220
+      },
+      "decoded_examples": [
+        "05:11:01.767716 02:18:00:00:00:01 > 02:18:00:00:00:03, ethertype IPv4 (0x0800), length 1090: 10.18.1.10.45764 > 10.18.3.11.8000: Flags [P.], seq 3675987626:3675988650, ack 2934398163, win 360, options [nop,nop,TS val 415354999 ecr 122095148], length 1024",
+        "05:11:01.767781 02:18:00:00:00:01 > 02:18:00:00:00:03, ethertype IPv4 (0x0800), length 1090: 10.18.1.10.45784 > 10.18.3.11.8000: Flags [P.], seq 195867408:195868432, ack 2335625258, win 297, options [nop,nop,TS val 135874147 ecr 2709745722], length 1024"
+      ],
+      "sha256": "aa7186bdbb13c1af32a4e699c9dc312a317a9cfaedab3857f8fdb184b2b9c7e3",
+      "file": "tcp8000-B-c1-eth0.pcap",
+      "run_id": "51af5445e1664aca91e4de372539a901"
+    },
+    {
+      "profile": "B",
+      "interface": "c2-eth0",
+      "namespace": "c2",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "/opt/nhom18/current/control/networkctl.py",
+        "exec",
+        "--timeout",
+        "12",
+        "c2",
+        "--",
+        "/usr/bin/timeout",
+        "6",
+        "/usr/bin/tcpdump",
+        "-nn",
+        "-i",
+        "c2-eth0",
+        "-s",
+        "96",
+        "-c",
+        "2500",
+        "-w",
+        "/var/tmp/nhom18-qa-protocol.hjc3l4qg/tcp8000-B-c2-eth0.pcap",
+        "tcp",
+        "port",
+        "8000"
+      ],
+      "started_utc": "2026-12-12T05:11:01Z",
+      "ended_utc": "2026-12-12T05:11:04Z",
+      "exit_code": 0,
+      "packet_count_by_direction": {
+        "10.18.2.10 -> 10.18.3.12 (port 8000)": 1278,
+        "10.18.3.12 (port 8000) -> 10.18.2.10": 1222
+      },
+      "decoded_examples": [
+        "05:11:01.767695 02:18:00:00:00:02 > 52:75:a2:51:97:0b, ethertype IPv4 (0x0800), length 1090: 10.18.2.10.49370 > 10.18.3.12.8000: Flags [P.], seq 1138526978:1138528002, ack 2300014168, win 297, options [nop,nop,TS val 1302486857 ecr 1232180339], length 1024",
+        "05:11:01.767760 02:18:00:00:00:02 > 52:75:a2:51:97:0b, ethertype IPv4 (0x0800), length 1090: 10.18.2.10.49394 > 10.18.3.12.8000: Flags [P.], seq 1800125784:1800126808, ack 2842619723, win 325, options [nop,nop,TS val 4269138237 ecr 2344912325], length 1024"
+      ],
+      "sha256": "1818ceb6850a6374313266849b47eb2cf9611e672212c76a59ada08af646b560",
+      "file": "tcp8000-B-c2-eth0.pcap",
+      "run_id": "51af5445e1664aca91e4de372539a901"
+    },
+    {
+      "profile": "B",
+      "interface": "spine1-eth1",
+      "namespace": "root",
+      "command": [
+        "/usr/bin/timeout",
+        "6",
+        "/usr/bin/tcpdump",
+        "-nn",
+        "-i",
+        "spine1-eth1",
+        "-s",
+        "96",
+        "-c",
+        "2500",
+        "-w",
+        "/var/tmp/nhom18-qa-protocol.hjc3l4qg/tcp8000-B-spine1-eth1.pcap",
+        "tcp",
+        "port",
+        "8000"
+      ],
+      "started_utc": "2026-12-12T05:11:01Z",
+      "ended_utc": "2026-12-12T05:11:04Z",
+      "exit_code": 0,
+      "packet_count_by_direction": {
+        "10.18.1.10 -> 10.18.3.11 (port 8000)": 1279,
+        "10.18.3.11 (port 8000) -> 10.18.1.10": 1221
+      },
+      "decoded_examples": [
+        "05:11:01.768766 c2:f7:bc:2d:18:51 > 02:18:00:00:00:05, ethertype IPv4 (0x0800), length 1090: 10.18.1.10.45764 > 10.18.3.11.8000: Flags [P.], seq 3675987626:3675988650, ack 2934398163, win 360, options [nop,nop,TS val 415354999 ecr 122095148], length 1024",
+        "05:11:01.768879 c2:f7:bc:2d:18:51 > 02:18:00:00:00:05, ethertype IPv4 (0x0800), length 1090: 10.18.1.10.45784 > 10.18.3.11.8000: Flags [P.], seq 195867408:195868432, ack 2335625258, win 297, options [nop,nop,TS val 135874147 ecr 2709745722], length 1024"
+      ],
+      "sha256": "940ce7650b6798fd986533c43c51287d46e41d96b2723868a75e15416e0e43cf",
+      "file": "tcp8000-B-spine1-eth1.pcap",
+      "run_id": "51af5445e1664aca91e4de372539a901"
+    },
+    {
+      "profile": "B",
+      "interface": "spine2-eth1",
+      "namespace": "root",
+      "command": [
+        "/usr/bin/timeout",
+        "6",
+        "/usr/bin/tcpdump",
+        "-nn",
+        "-i",
+        "spine2-eth1",
+        "-s",
+        "96",
+        "-c",
+        "2500",
+        "-w",
+        "/var/tmp/nhom18-qa-protocol.hjc3l4qg/tcp8000-B-spine2-eth1.pcap",
+        "tcp",
+        "port",
+        "8000"
+      ],
+      "started_utc": "2026-12-12T05:11:01Z",
+      "ended_utc": "2026-12-12T05:11:04Z",
+      "exit_code": 0,
+      "packet_count_by_direction": {
+        "10.18.2.10 -> 10.18.3.12 (port 8000)": 1277,
+        "10.18.3.12 (port 8000) -> 10.18.2.10": 1223
+      },
+      "decoded_examples": [
+        "05:11:01.768784 c2:f7:bc:2d:18:51 > 02:18:00:00:00:06, ethertype IPv4 (0x0800), length 1090: 10.18.2.10.49370 > 10.18.3.12.8000: Flags [P.], seq 1138526978:1138528002, ack 2300014168, win 297, options [nop,nop,TS val 1302486857 ecr 1232180339], length 1024",
+        "05:11:01.768789 c2:f7:bc:2d:18:51 > 02:18:00:00:00:06, ethertype IPv4 (0x0800), length 1090: 10.18.2.10.49394 > 10.18.3.12.8000: Flags [P.], seq 1800125784:1800126808, ack 2842619723, win 325, options [nop,nop,TS val 4269138237 ecr 2344912325], length 1024"
+      ],
+      "sha256": "223233f3312860a2f6be0e8b06010ed86b97ccf32ffbe68ca10ce03a32d5124e",
+      "file": "tcp8000-B-spine2-eth1.pcap",
+      "run_id": "51af5445e1664aca91e4de372539a901"
+    }
+  ],
+  "runs": {
+    "A": {
+      "run_id": "204e9e4c2d404435a0272c9ffe4e0967",
+      "state": "succeeded"
+    },
+    "B": {
+      "run_id": "51af5445e1664aca91e4de372539a901",
+      "state": "succeeded"
+    }
+  },
+  "session_id": "86053c9bed72a055",
+  "config_record_id": "f6d95c87b64240e28047d7fae10a05dc",
+  "compare": "ready",
+  "cleanup": {
+    "state": "succeeded",
+    "job_id": "a860c5e72177433baf4bd8cb42157d16"
+  },
+  "ended_utc": "2026-12-12T05:11:21Z"
+}

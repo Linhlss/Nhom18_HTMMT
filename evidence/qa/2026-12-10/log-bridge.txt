@@ -1,0 +1,18 @@
+unittest exit 0
+Ran 171 tests in 17.105s
+OK
+concurrency exit 0
+OK
+--- 1. an empty bridge of another lab: same name, DPID and fail mode, no mark
+start failed {"code": "network_start_failed", "details": {"error": "Start failed; see /opt/nhom18/releases/20261210T131613Z-0d2990a2c1b5-vEkO/.local/runtime/network.log", "success": false}, "message": "Network start failed"}
+net {'available': False, 'session_id': None, 'profile': None, 'active_commands': None, 'datapath_ok': None, 'datapath_problems': None}
+bridges after: spine2
+--- 2. normal start marks every bridge
+start succeeded null
+net {'available': True, 'session_id': '2c697dfd0d281141', 'profile': 'A', 'active_commands': 0, 'datapath_ok': True, 'datapath_problems': []}
+leaf1 {nhom18-session="2c697dfd0d281141"}
+leaf2 {nhom18-session="2c697dfd0d281141"}
+spine1 {nhom18-session="2c697dfd0d281141"}
+spine2 {nhom18-session="2c697dfd0d281141"}
+verify succeeded {'success': True, 'rules_ok': True, 'shaping_ok': True, 'inventory_ok': True} pings 8
+net {'available': True, 'session_id': '2c697dfd0d281141', 'profile': 'A', 'active_commands': 0, 'datapath_ok': True, 'datapath_problems': []}

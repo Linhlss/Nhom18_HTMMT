@@ -102,6 +102,13 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 runner.validate_network_status_before_run(status, 'A')
 
+    def test_testbed_with_lost_rules_or_limits_is_refused(self):
+        status = {'success': True, 'profile': 'A', 'session_id': 's', 'datapath_ok': False,
+                  'datapath_problems': ['leaf1: OpenFlow rules differ']}
+        with self.assertRaisesRegex(RuntimeError, 'leaf1'):
+            runner.validate_network_status_before_run(status, 'A')
+        runner.validate_network_status_before_run(dict(status, datapath_ok=True), 'A')
+
     def test_worker_payload_must_be_an_object_and_have_a_list(self):
         for payload in ('[]', '{"flow_results": 1}'):
             with self.assertRaises(runner.NetworkctlError):
@@ -114,6 +121,91 @@ class RunnerTests(unittest.TestCase):
         result = runner.save_outputs([failure], [], 1, {}, {'profile': 'A', 'session_id': 's'}, args)
         self.assertEqual(result['status'], 'FAILED')
         self.assertEqual(result['data_source'], 'local_loopback')
+
+    def test_worker_with_failed_requests_is_a_measurement_not_a_crash(self):
+        def envelope(flows, returncode=1, stdout=None, **extra):
+            text = 'WORKER_RESULT_JSON:' + json.dumps({'flow_results': flows}) if stdout is None else stdout
+            return json.dumps(dict({'success': returncode == 0, 'returncode': returncode, 'stdout': text, 'stderr': ''}, **extra))
+        failed = [{'flow_id': 0, 'status': 'FAILED'}]
+        self.assertEqual(runner.parse_networkctl_worker_output(envelope(failed), 1)['flow_results'], failed)
+        for output in (envelope([{'flow_id': 0, 'status': 'OK'}]),      # exit 1 although every flow passed
+                       envelope(failed, returncode=-9),                 # killed
+                       envelope([], stdout='Traceback ...'),            # crashed before reporting
+                       json.dumps({'success': False, 'error': 'Command timed out on c1'})):
+            with self.subTest(output=output), self.assertRaises(runner.NetworkctlError):
+                runner.parse_networkctl_worker_output(output, 1)
+
+    def test_only_a_server_that_finished_by_itself_is_tolerated(self):
+        summary = {'run_id': 'r', 'exit_code': 1, 'served': 3}
+        def envelope(value, returncode=1):
+            return json.dumps({'success': False, 'returncode': returncode, 'stdout': 'x\n' + json.dumps(value)})
+        self.assertTrue(runner.server_finished_with_errors(envelope(summary), 'r'))
+        for bad in (envelope(summary, -9), envelope(dict(summary, run_id='other')), envelope('text'), 'not json', '{}'):
+            self.assertFalse(runner.server_finished_with_errors(bad, 'r'))
+
+    def orchestrate(self, flow_status, server_stdout):
+        """Run the real coordinator with canned namespace processes. Returns summary, exit code and files."""
+        status = {'success': True, 'session_id': 's', 'profile': 'A', 'config_hash': 'h', 'active_commands': 0}
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        out = Path(directory.name)
+
+        def option(command, name):
+            return command[command.index(name) + 1]
+
+        def execute(networkctl, host, timeout, command):
+            if '--server-worker' in command:
+                cancel = Path(option(command, '--sync-dir')) / 'cancel'
+                while not cancel.exists():
+                    time.sleep(.01)
+                return (1 if server_stdout else 0), json.dumps({
+                    'success': not server_stdout, 'returncode': 1 if server_stdout else 0,
+                    'stdout': server_stdout or '', 'stderr': ''}), ''
+            if '--worker' not in command:
+                return 0, json.dumps({'success': True, 'returncode': 0, 'stdout': '', 'stderr': ''}), ''
+            sync = Path(option(command, '--sync-dir'))
+            (sync / f'ready-{host}').touch()
+            while not (sync / 'start.json').exists():
+                time.sleep(.01)
+            start = json.loads((sync / 'start.json').read_text())['t0_mono_ns']
+            csv_path = Path(option(command, '--worker-csv-out'))
+            row = dict.fromkeys(runner.CSV_COLUMNS, '')
+            row.update(run_id=args_run_id, flow_id=0, is_warmup=0, send_mono_ns=start, status='TIMEOUT')
+            runner.write_rows_to_csv(csv_path, [row])
+            flow = dict(flow_id=0, client_host=host, server_host='a1', requests=1, ok_requests=0, error_requests=1,
+                        t0_mono_ns=start, status=flow_status, load_sustained=False, actual_rate_rps=5.0)
+            payload = {'csv_path': str(csv_path), 'row_count': 1, 'flow_results': [flow]}
+            rc = 0 if flow_status == 'OK' else 1
+            return rc, json.dumps({'success': rc == 0, 'returncode': rc, 'stderr': '',
+                                   'stdout': 'WORKER_RESULT_JSON:' + json.dumps(payload)}), ''
+
+        args_run_id = 'r'
+        with mock.patch.object(runner, 'run_networkctl_exec', side_effect=execute), \
+             mock.patch.object(runner, 'query_networkctl_status', return_value=status), \
+             mock.patch('sys.stdout'), mock.patch('sys.stderr'):
+            code = runner.main(['--concurrency', '1', '--run-id', args_run_id, '--manage-servers', '--profile', 'A',
+                                '--duration-sec', '0.2', '--rate-rps', '5', '--csv-out', str(out / 'requests.csv'),
+                                '--summary-out', str(out / 'summary.json'), '--lock-file', str(out / 'lock')])
+        return json.loads((out / 'summary.json').read_text()), code, out
+
+    def test_overloaded_run_fails_but_keeps_its_measurements(self):
+        server = json.dumps({'run_id': 'r', 'exit_code': 1, 'served': 1})
+        for stdout in ('', server):
+            with self.subTest(server=stdout):
+                summary, code, out = self.orchestrate('FAILED', stdout)
+                self.assertEqual((code, summary['status'], summary['load_sustained']), (1, 'FAILED', False), summary)
+                self.assertIn('measurement_start_mono_ns', summary['windows'])
+                self.assertEqual(summary['error_requests'], 1)
+                self.assertIn('TIMEOUT', (out / 'requests.csv').read_text())
+
+    def test_server_failure_still_aborts_when_clients_saw_no_error(self):
+        server = json.dumps({'run_id': 'r', 'exit_code': 1, 'served': 1})
+        for status, stdout in (('OK', server), ('FAILED', 'Traceback ...')):
+            with self.subTest(status=status):
+                summary, code, out = self.orchestrate(status, stdout)
+                self.assertEqual((code, summary['status']), (1, 'FAILED'))
+                self.assertIn('Run processes failed', summary['error'])
+                self.assertFalse((out / 'requests.csv').exists())
 
     def test_file_barrier_gives_both_workers_the_same_start(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -69,10 +69,15 @@ def tv3_data(provider_root, job, kind):
         return {'schema_version': 1, 'run_id': job['job_id'], 'data_status': 'dependency_unavailable', 'data': None}
     try:
         path = confined_file(provider_root, f'{job["job_id"]}/{kind}.json')
-    except FileNotFoundError:
-        return {'schema_version': 1, 'run_id': job['job_id'], 'data_status': 'pending', 'data': None}
-    except ServiceError as error:
-        return {'schema_version': 1, 'run_id': job['job_id'], 'data_status': 'pending' if error.code == 'artifact_missing' else 'invalid', 'data': None, 'reason': str(error)}
+    except (FileNotFoundError, ServiceError) as error:
+        missing = {'schema_version': 1, 'run_id': job['job_id'], 'data': None}
+        if isinstance(error, ServiceError) and error.code != 'artifact_missing':
+            return dict(missing, data_status='invalid', reason=str(error))
+        # Once a run ended without publishing, its data never arrives: do not tell the operator to wait.
+        if job.get('tv3_error') or job['state'] in ('failed', 'cancelled', 'recovery_required'):
+            return dict(missing, data_status='unavailable',
+                        reason=job.get('tv3_error') or 'Lượt chạy không hoàn tất nên không có số đo liên kết.')
+        return dict(missing, data_status='pending')
     try:
         raw = path.read_bytes()
         data = json.loads(raw)
@@ -121,9 +126,9 @@ def comparison(provider_root, a, b):
     except (ServiceError, FileNotFoundError) as error:
         if isinstance(error, ServiceError) and error.code != 'artifact_missing':
             raise
-        from measurement.tv3_provider import METHOD, compare_measured
+        from measurement.tv3_provider import METHODS, compare_measured
         left, right = (tv3_data(provider_root, job, 'metrics') for job in (a, b))
-        if not all(item.get('data_status') == 'ready' and item.get('method') == METHOD for item in (left, right)):
+        if not all(item.get('data_status') == 'ready' and item.get('method') in METHODS for item in (left, right)):
             raise ServiceError('dependency_unavailable', 'TV3 comparison has not been produced for this pair', 503) from error
         try:
             return dict(compare_measured(a, b, left, right), data_status='ready')

@@ -31,7 +31,9 @@ sudo bash scripts/install-web-backend.sh
 sudo systemctl status nhom18-api nhom18-worker --no-pager
 ```
 
-Installer yêu cầu tracked code đã commit, dùng `git archive HEAD` tạo release mới, cài venv API riêng và systemd services. Mininet/runner dùng `/usr/bin/python3` hệ thống. Không commit token, SQLite, journal, socket, venv hoặc image VM. Cấu hình API tùy chọn trong `/etc/nhom18/api.env`, ví dụ `NHOM18_ORIGINS=http://127.0.0.1:8081,http://localhost:8081`. Origin phải khớp chính xác; `file://`/Origin null bị từ chối. Service bind localhost; bật lại services sau reboot không tự dựng topology.
+Installer yêu cầu tracked code đã commit, dùng `git archive HEAD` tạo release mới, cài venv API riêng và systemd services. Mininet/runner dùng `/usr/bin/python3` hệ thống. Không commit token, SQLite, journal, socket, venv hoặc image VM. Cấu hình API tùy chọn trong `/etc/nhom18/api.env`, ví dụ `NHOM18_ORIGINS=http://127.0.0.1:8081,http://localhost:8081`. Origin phải khớp chính xác; `file://`/Origin null bị từ chối. Service bind localhost; bật lại services sau reboot không tự dựng topology. Sau khi VM tắt đột ngột, bấm Khởi động: bridge cũ của dự án được dọn tự động. Nếu NetLab báo **Testbed cần khởi động lại**, Open vSwitch đã mất luật hoặc giới hạn băng thông (thường do Ubuntu tự cập nhật); hãy Dừng rồi Khởi động. Installer đã cấu hình để cập nhật không tự khởi động lại Open vSwitch.
+
+Worker yêu cầu mọi thư mục cha của release, gồm `/opt`, thuộc root và chặn ghi từ group/other. Installer báo rõ thư mục cần kiểm tra trước khi cài. Trong VM thử một lần của GitHub, workflow kiểm tra và chuẩn hóa quyền `/opt` trước khi cài. [Minh chứng Ubuntu độc lập](../evidence/qa/2026-12-12/hosted-ubuntu/)
 
 Khi nâng release, kiểm tra danh sách run/operation và trạng thái mạng, chờ job kết thúc rồi chủ động dừng API/worker trước khi chạy installer. Dừng worker lúc đang chạy sẽ kích hoạt recovery ở lần khởi động kế tiếp. Không sửa DB/journal để xóa trạng thái busy.
 
@@ -63,13 +65,18 @@ PY
 
 NetLab là giao diện chính. Xem [hướng dẫn NetLab](netlab-handoff.md) để mở dashboard với cổng đang dùng và phân biệt dữ liệu đo với mô phỏng tuyến.
 
-Dashboard `he_thong/index.html` gọi API thật qua `ui/api-client.js`. Không mở bằng `file://` vì backend từ chối Origin null. Phục vụ tĩnh từ gốc repo trên máy chạy trình duyệt:
+Dashboard `he_thong/index.html` gọi API thật qua `ui/api-client.js`. Không mở bằng `file://` vì backend từ chối Origin null.
+
+1. Mở tunnel API ra cổng **18080**: như lệnh `ssh` ở trên, thay `-L 8080:127.0.0.1:8080` bằng `-L 18080:127.0.0.1:8080`.
+2. Ở gốc repo, chạy giao diện ở cổng **8080**:
 
 ```bash
-python3 -m http.server 8081 --bind 127.0.0.1
+python3 scripts/serve-ui.py --port 8080
 ```
 
-Trong VM, đặt `NHOM18_ORIGINS=http://127.0.0.1:8081,http://localhost:8081` trong `/etc/nhom18/api.env` rồi `sudo systemctl restart nhom18-api`. Giữ tunnel 8080 ở trên, mở `http://127.0.0.1:8081/he_thong/index.html`, bấm **Kết nối backend**, giữ base URL `http://127.0.0.1:8080/api/v1` và tự dán token.
+3. Mở `http://127.0.0.1:8080/he_thong/index.html`, bấm **Kết nối**, nhập base URL `http://127.0.0.1:18080/api/v1` và tự dán token.
+
+Giữ đúng hai cổng này thì không cần sửa gì trong VM. Không chạy `python3 -m http.server` ở gốc repo. Lệnh đó đưa cả `.local/` (khóa SSH của VM) và `.git/` ra cổng localhost, chương trình khác trên máy có thể tải về.
 
 - Token chỉ nằm trong bộ nhớ tab. Tải lại trang thì nhập lại. localStorage chỉ giữ base URL, actor và run_id đang theo dõi.
 - Huy hiệu kết nối phân biệt `SẴN SÀNG`, `TOKEN SAI (401)`, `ORIGIN BỊ CHẶN (403)`, `BACKEND: 503` (chỉ đọc lịch sử, khoá thao tác mới, tự kiểm tra lại mỗi 15 s) và `MẤT KẾT NỐI`.
@@ -117,7 +124,7 @@ Lỗi có `error.code`, `message`, `request_id`, `details`. 401 token, 403 host/
 
 Worker mặc định thu dữ liệu vào `NHOM18_TV3_PROVIDER=/var/lib/nhom18-tv3`, thư mục root sở hữu và API chỉ đọc. Hai service đọc cấu hình tùy chọn từ `/etc/nhom18/tv3.env` do root quản lý. Xem [cách chạy pilot và kiểm tra dữ liệu](tv3-pilot.md). File `<run_id>/{metrics,alerts,recommendations}.json` phải có schema_version=1, data_source=real, run_id/workload_config_hash/profile/network_session_id/windows khớp runner summary, units object, sample_count integer >0, validity object, raw_source và data. `raw_source` là danh sách `{relative_path,sha256}` trong provider root; API kiểm tra file thật/checksum và chặn symlink/traversal. File provider sai/stale không thành dữ liệu ready.
 
-Thiếu provider → dependency_unavailable; provider chưa tạo file → pending; provenance/format/checksum sai → invalid; data luôn null ở các trạng thái này. Chỉ trả alerts=[] khi provider hợp lệ xác nhận không có cảnh báo. GET dùng HTTP 200 cho trạng thái dữ liệu. POST Compare thiếu provider/file trả 503.
+Thiếu provider → dependency_unavailable; provider chưa tạo file → pending; lượt đã kết thúc mà không xuất được số đo → unavailable kèm reason; provenance/format/checksum sai → invalid; data luôn null ở các trạng thái này. Lượt `failed` đã đo hết cửa sổ, ví dụ do quá tải, vẫn có metrics, telemetry, alerts và recommendations; validity ghi `all_requests_ok=false`. Các lượt này không dùng được cho Compare. Chỉ trả alerts=[] khi provider hợp lệ xác nhận không có cảnh báo. GET dùng HTTP 200 cho trạng thái dữ liệu. POST Compare thiếu provider/file trả 503.
 
 Compare đọc `<run_a_id>--<run_b_id>/compare.json` nếu TV3 đã tạo file, cần schema_version=1, data_source=real, input_provenance ánh xạ từng run tới workload_config_hash/network_config_hash/network_session_id/profile/windows, validity.network_condition_equivalent=true, raw_source kiểm chứng và data phân tích. API kiểm tra hai run thành công, A/B đúng thứ tự, cùng workload hash, load_sustained=true và window hoàn chỉnh. Nếu thiếu file cặp, API có thể đối chiếu trực tiếp hai đầu ra đã xác minh của collector tích hợp. Kết quả khi đó có `pair_count=1`. Thống kê nhiều lần lặp thuộc bộ thực nghiệm chính thức. Fixture unit test có nhãn không thay measurement TV3.
 

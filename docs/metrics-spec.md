@@ -35,7 +35,7 @@
 | `tx_mbps`, `rx_mbps` | Throughput tại interface, từng chiều | `Δbytes × 8 / Δt / 10^6` | Mbps | counter kernel `ip -s -j link` (`/sys/class/net/<if>/statistics`) | mỗi cửa sổ lấy mẫu; Δt đo thực tế |
 | `tx_util_pct`, `rx_util_pct` | Mức sử dụng link từng chiều | `tx_mbps / capacity_mbps × 100` (tương tự rx) | % | counter + capacity từ cấu hình `tc` của TV1 | mỗi cửa sổ |
 | `utilization_pct` | Chỉ số tổng hợp của link | `max(tx_util_pct, rx_util_pct)` | % | tính từ hai cột trên | mỗi cửa sổ |
-| `tx_dropped_pkts`, `rx_dropped_pkts` | Gói bị hủy tại interface trong cửa sổ | `Δ dropped` | **gói** | counter kernel | mỗi cửa sổ |
+| `tx_dropped_pkts`, `rx_dropped_pkts` | Gói bị hủy theo chiều gửi hoặc nhận trong cửa sổ | `Δ dropped` của interface + `Δ drops` của hàng đợi HTB/netem ở đầu phát. Chiều rx lấy hàng đợi của đầu bên kia | **gói** | `ip -s -j link` và `tc -s -j qdisc`. Gói rơi do nghẽn chỉ hiện ở hàng đợi. Số liệu trước ngày 10/12 chưa gồm phần này | mỗi cửa sổ |
 | `tcp_retransmits` | Số segment TCP truyền lại | delta bộ đếm | segment | `iperf3` (`retransmits`), sau này `ss -ti` | theo lượt/cửa sổ |
 
 **Phân biệt bắt buộc:**

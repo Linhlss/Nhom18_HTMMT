@@ -1,0 +1,339 @@
+{
+ "release": "a3c01ebf7493b16c8c9fbb349b5e53881bfa5fdf",
+ "success": true,
+ "steps": [
+  {
+   "step": "testbed at A",
+   "ok": true,
+   "utc": "2026-12-12T04:58:33Z",
+   "job": "4d11c93ed74e43debeb6ea3f331944b5"
+  },
+  {
+   "step": "run A, 8 flows",
+   "ok": true,
+   "utc": "2026-12-12T04:59:00Z",
+   "job": "ef168fcb469a4bf5a21d1665babbcad8"
+  },
+  {
+   "step": "detect",
+   "ok": true,
+   "utc": "2026-12-12T04:59:01Z",
+   "alerts": [
+    [
+     "leaf1-spine1",
+     "rx",
+     "suspected_bottleneck",
+     85.9
+    ],
+    [
+     "spine1-leaf2",
+     "rx",
+     "suspected_bottleneck",
+     85.9
+    ]
+   ]
+  },
+  {
+   "step": "recommend",
+   "ok": true,
+   "utc": "2026-12-12T04:59:01Z",
+   "reason": "Spine 1 chạy trung bình 86% dung lượng trong các cửa sổ cảnh báo, Spine 2 cao nhất 0%; cả hai client đều phát tải. Thời gian truyền theo chiều đó gấp 7,0 lần mức tham chiếu."
+  },
+  {
+   "step": "Ignore keeps A",
+   "ok": true,
+   "utc": "2026-12-12T04:59:01Z",
+   "job": "000739d35f6d4a23949abfbffc4c01d8",
+   "profile": "A"
+  },
+  {
+   "step": "Apply without confirmation is refused",
+   "ok": true,
+   "utc": "2026-12-12T04:59:01Z",
+   "http": 422,
+   "error": {
+    "code": "confirmation_required",
+    "message": "Apply requires explicit confirmed=true",
+    "request_id": "7cfe7d4cf9e246fcb94e91530348bea5",
+    "details": null
+   }
+  },
+  {
+   "step": "Apply during a run is refused",
+   "ok": true,
+   "utc": "2026-12-12T04:59:08Z",
+   "http": 409,
+   "error": {
+    "code": "busy",
+    "message": "An operation is active or needs recovery",
+    "request_id": "098d45a9fbc6450dbf9f6e826713f87c",
+    "details": {
+     "job_id": "480c1e27dc3243718ef70e4f924dd5ff"
+    }
+   }
+  },
+  {
+   "step": "cancel cleans up",
+   "ok": true,
+   "utc": "2026-12-12T04:59:08Z",
+   "job": "480c1e27dc3243718ef70e4f924dd5ff",
+   "cleanup": {
+    "active_commands": 0,
+    "network_session_matches": true,
+    "network_status": {
+     "active_commands": 0,
+     "addresses": {
+      "a1": [
+       [
+        "a1-eth0",
+        "10.18.3.11/24"
+       ]
+      ],
+      "a2": [
+       [
+        "a2-eth0",
+        "10.18.3.12/24"
+       ]
+      ],
+      "c1": [
+       [
+        "c1-eth0",
+        "10.18.1.10/24"
+       ]
+      ],
+      "c2": [
+       [
+        "c2-eth0",
+        "10.18.2.10/24"
+       ]
+      ],
+      "fw": [
+       [
+        "fw-eth0",
+        "10.18.254.2/30"
+       ],
+       [
+        "fw-eth1",
+        "10.18.3.1/24"
+       ]
+      ],
+      "gw": [
+       [
+        "gw-eth0",
+        "10.18.1.1/24"
+       ],
+       [
+        "gw-eth1",
+        "10.18.2.1/24"
+       ],
+       [
+        "gw-eth2",
+        "10.18.254.1/30"
+       ]
+      ]
+     },
+     "available": true,
+     "config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+     "created_utc": "2026-12-12T04:58:31.253764+00:00",
+     "datapath_ok": true,
+     "datapath_problems": [],
+     "endpoints": {
+      "a1": "10.18.3.11",
+      "a2": "10.18.3.12",
+      "c1": "10.18.1.10",
+      "c2": "10.18.2.10"
+     },
+     "hosts": [
+      "c1",
+      "c2",
+      "gw",
+      "fw",
+      "a1",
+      "a2"
+     ],
+     "links": [
+      [
+       "c1",
+       "gw",
+       0,
+       0,
+       100,
+       "0ms",
+       100
+      ],
+      [
+       "c2",
+       "gw",
+       0,
+       1,
+       100,
+       "0ms",
+       100
+      ],
+      [
+       "gw",
+       "fw",
+       2,
+       0,
+       100,
+       "0ms",
+       100
+      ],
+      [
+       "fw",
+       "leaf1",
+       1,
+       1,
+       100,
+       "0ms",
+       100
+      ],
+      [
+       "leaf1",
+       "spine1",
+       2,
+       1,
+       25,
+       "1ms",
+       100
+      ],
+      [
+       "leaf1",
+       "spine2",
+       3,
+       1,
+       25,
+       "1ms",
+       100
+      ],
+      [
+       "spine1",
+       "leaf2",
+       2,
+       1,
+       25,
+       "1ms",
+       100
+      ],
+      [
+       "spine2",
+       "leaf2",
+       2,
+       2,
+       25,
+       "1ms",
+       100
+      ],
+      [
+       "leaf2",
+       "a1",
+       3,
+       0,
+       100,
+       "0ms",
+       100
+      ],
+      [
+       "leaf2",
+       "a2",
+       4,
+       0,
+       100,
+       "0ms",
+       100
+      ]
+     ],
+     "ports": {
+      "leaf1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000001\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf1-eth1): addr:9a:93:13:ae:46:85\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf1-eth2): addr:de:db:c7:26:40:3c\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf1-eth3): addr:d2:3f:1a:40:5c:06\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf1): addr:ae:f1:4f:ff:cd:44\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+      "leaf2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000002\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(leaf2-eth1): addr:ea:61:7f:25:a4:8f\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(leaf2-eth2): addr:fa:07:a8:92:33:f5\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 3(leaf2-eth3): addr:02:75:3f:77:45:8a\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 4(leaf2-eth4): addr:9e:17:45:b5:d2:e6\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(leaf2): addr:f2:d5:29:4f:fc:4a\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+      "spine1": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000003\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine1-eth1): addr:36:7a:7f:e7:71:d1\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine1-eth2): addr:de:8d:eb:43:46:9b\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine1): addr:ce:68:f3:8e:f0:43\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n",
+      "spine2": "OFPT_FEATURES_REPLY (OF1.3) (xid=0x2): dpid:0000000000000004\nn_tables:254, n_buffers:0\ncapabilities: FLOW_STATS TABLE_STATS PORT_STATS GROUP_STATS QUEUE_STATS\nOFPST_PORT_DESC reply (OF1.3) (xid=0x3):\n 1(spine2-eth1): addr:ba:13:fd:08:97:5f\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n 2(spine2-eth2): addr:92:aa:ac:25:97:0b\n     config:     0\n     state:      LIVE\n     current:    10GB-FD COPPER\n     speed: 10000 Mbps now, 0 Mbps max\n LOCAL(spine2): addr:92:91:8f:cf:1b:47\n     config:     PORT_DOWN\n     state:      LINK_DOWN\n     speed: 0 Mbps now, 0 Mbps max\nOFPT_GET_CONFIG_REPLY (OF1.3) (xid=0x5): frags=normal miss_send_len=0\n"
+     },
+     "profile": "A",
+     "routes": {
+      "a1": [
+       "default via 10.18.3.1"
+      ],
+      "a2": [
+       "default via 10.18.3.1"
+      ],
+      "c1": [
+       "default via 10.18.1.1"
+      ],
+      "c2": [
+       "default via 10.18.2.1"
+      ],
+      "fw": [
+       "10.18.1.0/24 via 10.18.254.1",
+       "10.18.2.0/24 via 10.18.254.1"
+      ],
+      "gw": [
+       "10.18.3.0/24 via 10.18.254.2"
+      ]
+     },
+     "session_id": "c18a7d248f620cd5",
+     "success": true,
+     "switches": [
+      "leaf1",
+      "leaf2",
+      "spine1",
+      "spine2"
+     ]
+    },
+    "owned_processes_alive": 0,
+    "verified": true
+   }
+  },
+  {
+   "step": "Apply B with confirmation",
+   "ok": true,
+   "utc": "2026-12-12T04:59:11Z",
+   "job": "9ced1d788ca54ac09f1929aecf488277"
+  },
+  {
+   "step": "Verify B",
+   "ok": true,
+   "utc": "2026-12-12T04:59:13Z",
+   "pings": 8,
+   "job": "72198609501443e9afdd018db4d4fb39"
+  },
+  {
+   "step": "run B, same configuration",
+   "ok": true,
+   "utc": "2026-12-12T04:59:40Z",
+   "job": "bc140fdb28594164bd438b1c72206fca"
+  },
+  {
+   "step": "no alert on B",
+   "ok": true,
+   "utc": "2026-12-12T04:59:40Z"
+  },
+  {
+   "step": "Compare",
+   "ok": true,
+   "utc": "2026-12-12T04:59:40Z",
+   "application": {
+    "p95_ms": {
+     "A": 184.28,
+     "B": 96.54,
+     "delta_pct": -47.61
+    },
+    "mean_ms": {
+     "A": 170.08,
+     "B": 90.5,
+     "delta_pct": -46.79
+    },
+    "goodput_s2c_mbps": {
+     "A": 20.97,
+     "B": 20.97,
+     "delta_pct": 0.0
+    },
+    "goodput_c2s_mbps": {
+     "A": 0.33,
+     "B": 0.33,
+     "delta_pct": 0.0
+    }
+   }
+  }
+ ]
+}

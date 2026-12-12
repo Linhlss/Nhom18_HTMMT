@@ -1,0 +1,5414 @@
+{
+ "data": {
+  "application": {
+   "failed_samples": 0,
+   "goodput_c2s_mbps": 0.32768,
+   "goodput_s2c_mbps": 20.8,
+   "mean_ms": 181.5026,
+   "p95_ms": 293.195121,
+   "samples": 800
+  },
+  "boot_id": "21e213db-7894-49d9-8aaf-bd8e0b9a2b3c",
+  "link_metrics": [
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 51560,
+      "dropped": 0,
+      "packets": 466
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.648507883617292,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4126571722936384,
+    "value_status": "ok",
+    "window_end_mono_ns": 1205317843188,
+    "window_end_utc": "2026-12-10T15:58:12.539337+00:00",
+    "window_index": 1,
+    "window_s": 0.999570655,
+    "window_start_mono_ns": 1204318272533,
+    "window_start_utc": "2026-12-10T15:58:11.541098+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330360,
+      "dropped": 0,
+      "packets": 460
+     },
+     "tx": {
+      "bytes": 51242,
+      "dropped": 0,
+      "packets": 463
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.639734224260053,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4098148329170553,
+    "value_status": "ok",
+    "window_end_mono_ns": 1205318993756,
+    "window_end_utc": "2026-12-10T15:58:12.541267+00:00",
+    "window_index": 1,
+    "window_s": 1.000295663,
+    "window_start_mono_ns": 1204318698093,
+    "window_start_utc": "2026-12-10T15:58:11.541377+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 102802,
+      "dropped": 0,
+      "packets": 929
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.283618327898797,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8222924579588238,
+    "value_status": "ok",
+    "window_end_mono_ns": 1205319132637,
+    "window_end_utc": "2026-12-10T15:58:12.541166+00:00",
+    "window_index": 1,
+    "window_s": 1.000150241,
+    "window_start_mono_ns": 1204318982396,
+    "window_start_utc": "2026-12-10T15:58:11.541573+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 102802,
+      "dropped": 0,
+      "packets": 929
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.296322422773656,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.822783280583053,
+    "value_status": "ok",
+    "window_end_mono_ns": 1205319282643,
+    "window_end_utc": "2026-12-10T15:58:12.541384+00:00",
+    "window_index": 1,
+    "window_s": 0.999553612,
+    "window_start_mono_ns": 1204319729031,
+    "window_start_utc": "2026-12-10T15:58:11.542692+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 106072,
+      "dropped": 0,
+      "packets": 932
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.257618660769438,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8474120795087947,
+    "value_status": "ok",
+    "window_end_mono_ns": 1205317997340,
+    "window_end_utc": "2026-12-10T15:58:12.540233+00:00",
+    "window_index": 1,
+    "window_s": 1.0013735,
+    "window_start_mono_ns": 1204316623840,
+    "window_start_utc": "2026-12-10T15:58:11.538558+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1205317997340,
+    "window_end_utc": "2026-12-10T15:58:12.540233+00:00",
+    "window_index": 1,
+    "window_s": 1.0013735,
+    "window_start_mono_ns": 1204316623840,
+    "window_start_utc": "2026-12-10T15:58:11.538558+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 106072,
+      "dropped": 0,
+      "packets": 932
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 7,
+    "rx_mbps": 21.257618660769438,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8474120795087947,
+    "value_status": "ok",
+    "window_end_mono_ns": 1205317997340,
+    "window_end_utc": "2026-12-10T15:58:12.540233+00:00",
+    "window_index": 1,
+    "window_s": 1.0013735,
+    "window_start_mono_ns": 1204316623840,
+    "window_start_utc": "2026-12-10T15:58:11.538558+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1205317997340,
+    "window_end_utc": "2026-12-10T15:58:12.540233+00:00",
+    "window_index": 1,
+    "window_s": 1.0013735,
+    "window_start_mono_ns": 1204316623840,
+    "window_start_utc": "2026-12-10T15:58:11.538558+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1340892,
+      "dropped": 0,
+      "packets": 466
+     },
+     "tx": {
+      "bytes": 52650,
+      "dropped": 0,
+      "packets": 467
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.712422487713127,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.42062227530486884,
+    "value_status": "ok",
+    "window_end_mono_ns": 1205317997340,
+    "window_end_utc": "2026-12-10T15:58:12.540233+00:00",
+    "window_index": 1,
+    "window_s": 1.0013735,
+    "window_start_mono_ns": 1204316623840,
+    "window_start_utc": "2026-12-10T15:58:11.538558+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1336350,
+      "dropped": 0,
+      "packets": 463
+     },
+     "tx": {
+      "bytes": 53422,
+      "dropped": 0,
+      "packets": 465
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.676136326755204,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4267898042039259,
+    "value_status": "ok",
+    "window_end_mono_ns": 1205317997340,
+    "window_end_utc": "2026-12-10T15:58:12.540233+00:00",
+    "window_index": 1,
+    "window_s": 1.0013735,
+    "window_start_mono_ns": 1204316623840,
+    "window_start_utc": "2026-12-10T15:58:11.538558+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 51284,
+      "dropped": 0,
+      "packets": 464
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.638367325346813,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4100573546575898,
+    "value_status": "ok",
+    "window_end_mono_ns": 1206318366640,
+    "window_end_utc": "2026-12-10T15:58:13.540990+00:00",
+    "window_index": 2,
+    "window_s": 1.000523452,
+    "window_start_mono_ns": 1205317843188,
+    "window_start_utc": "2026-12-10T15:58:12.539337+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330624,
+      "dropped": 0,
+      "packets": 464
+     },
+     "tx": {
+      "bytes": 51038,
+      "dropped": 0,
+      "packets": 461
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.65583638074967,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40871995184267057,
+    "value_status": "ok",
+    "window_end_mono_ns": 1206317976062,
+    "window_end_utc": "2026-12-10T15:58:13.539256+00:00",
+    "window_index": 2,
+    "window_s": 0.998982306,
+    "window_start_mono_ns": 1205318993756,
+    "window_start_utc": "2026-12-10T15:58:12.541267+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661116,
+      "dropped": 0,
+      "packets": 926
+     },
+     "tx": {
+      "bytes": 102322,
+      "dropped": 0,
+      "packets": 925
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.28788278624308,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8185358107102301,
+    "value_status": "ok",
+    "window_end_mono_ns": 1206319181736,
+    "window_end_utc": "2026-12-10T15:58:13.541450+00:00",
+    "window_index": 2,
+    "window_s": 1.000049099,
+    "window_start_mono_ns": 1205319132637,
+    "window_start_utc": "2026-12-10T15:58:12.541166+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661116,
+      "dropped": 0,
+      "packets": 926
+     },
+     "tx": {
+      "bytes": 102322,
+      "dropped": 0,
+      "packets": 925
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.299859854872476,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8189963384047375,
+    "value_status": "ok",
+    "window_end_mono_ns": 1206318769407,
+    "window_end_utc": "2026-12-10T15:58:13.540594+00:00",
+    "window_index": 2,
+    "window_s": 0.999486764,
+    "window_start_mono_ns": 1205319282643,
+    "window_start_utc": "2026-12-10T15:58:12.541384+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661116,
+      "dropped": 0,
+      "packets": 926
+     },
+     "tx": {
+      "bytes": 101232,
+      "dropped": 0,
+      "packets": 924
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.291879395154236,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8099682745623468,
+    "value_status": "ok",
+    "window_end_mono_ns": 1206317858724,
+    "window_end_utc": "2026-12-10T15:58:13.540267+00:00",
+    "window_index": 2,
+    "window_s": 0.999861384,
+    "window_start_mono_ns": 1205317997340,
+    "window_start_utc": "2026-12-10T15:58:12.540233+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1206317858724,
+    "window_end_utc": "2026-12-10T15:58:13.540267+00:00",
+    "window_index": 2,
+    "window_s": 0.999861384,
+    "window_start_mono_ns": 1205317997340,
+    "window_start_utc": "2026-12-10T15:58:12.540233+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661116,
+      "dropped": 0,
+      "packets": 926
+     },
+     "tx": {
+      "bytes": 101232,
+      "dropped": 0,
+      "packets": 924
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 5,
+    "rx_mbps": 21.291879395154236,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8099682745623468,
+    "value_status": "ok",
+    "window_end_mono_ns": 1206317858724,
+    "window_end_utc": "2026-12-10T15:58:13.540267+00:00",
+    "window_index": 2,
+    "window_s": 0.999861384,
+    "window_start_mono_ns": 1205317997340,
+    "window_start_utc": "2026-12-10T15:58:12.540233+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1206317858724,
+    "window_end_utc": "2026-12-10T15:58:13.540267+00:00",
+    "window_index": 2,
+    "window_s": 0.999861384,
+    "window_start_mono_ns": 1205317997340,
+    "window_start_utc": "2026-12-10T15:58:12.540233+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1337930,
+      "dropped": 0,
+      "packets": 465
+     },
+     "tx": {
+      "bytes": 51284,
+      "dropped": 0,
+      "packets": 464
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.704923873727681,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4103288781477733,
+    "value_status": "ok",
+    "window_end_mono_ns": 1206317858724,
+    "window_end_utc": "2026-12-10T15:58:13.540267+00:00",
+    "window_index": 2,
+    "window_s": 0.999861384,
+    "window_start_mono_ns": 1205317997340,
+    "window_start_utc": "2026-12-10T15:58:12.540233+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1333652,
+      "dropped": 0,
+      "packets": 466
+     },
+     "tx": {
+      "bytes": 49948,
+      "dropped": 0,
+      "packets": 460
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.670695129076012,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.3996393964145734,
+    "value_status": "ok",
+    "window_end_mono_ns": 1206317858724,
+    "window_end_utc": "2026-12-10T15:58:13.540267+00:00",
+    "window_index": 2,
+    "window_s": 0.999861384,
+    "window_start_mono_ns": 1205317997340,
+    "window_start_utc": "2026-12-10T15:58:12.540233+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 50960,
+      "dropped": 0,
+      "packets": 460
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.661856181323163,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4083663719888796,
+    "value_status": "ok",
+    "window_end_mono_ns": 1207316685865,
+    "window_end_utc": "2026-12-10T15:58:14.538688+00:00",
+    "window_index": 3,
+    "window_s": 0.998319225,
+    "window_start_mono_ns": 1206318366640,
+    "window_start_utc": "2026-12-10T15:58:13.540990+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330558,
+      "dropped": 0,
+      "packets": 463
+     },
+     "tx": {
+      "bytes": 50774,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.655105306945574,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4065980715270244,
+    "value_status": "ok",
+    "window_end_mono_ns": 1207316977357,
+    "window_end_utc": "2026-12-10T15:58:14.539225+00:00",
+    "window_index": 3,
+    "window_s": 0.999001295,
+    "window_start_mono_ns": 1206317976062,
+    "window_start_utc": "2026-12-10T15:58:13.539256+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101734,
+      "dropped": 0,
+      "packets": 919
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.335485303852558,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8156721075899123,
+    "value_status": "ok",
+    "window_end_mono_ns": 1207316974835,
+    "window_end_utc": "2026-12-10T15:58:14.539165+00:00",
+    "window_index": 3,
+    "window_s": 0.997793099,
+    "window_start_mono_ns": 1206319181736,
+    "window_start_utc": "2026-12-10T15:58:13.541450+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101734,
+      "dropped": 0,
+      "packets": 919
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.311488781700138,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8147547019851118,
+    "value_status": "ok",
+    "window_end_mono_ns": 1207317686011,
+    "window_end_utc": "2026-12-10T15:58:14.539763+00:00",
+    "window_index": 3,
+    "window_s": 0.998916604,
+    "window_start_mono_ns": 1206318769407,
+    "window_start_utc": "2026-12-10T15:58:13.540594+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 100644,
+      "dropped": 0,
+      "packets": 918
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.312990822245755,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8060820534428521,
+    "value_status": "ok",
+    "window_end_mono_ns": 1207316704929,
+    "window_end_utc": "2026-12-10T15:58:14.539051+00:00",
+    "window_index": 3,
+    "window_s": 0.998846205,
+    "window_start_mono_ns": 1206317858724,
+    "window_start_utc": "2026-12-10T15:58:13.540267+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1207316704929,
+    "window_end_utc": "2026-12-10T15:58:14.539051+00:00",
+    "window_index": 3,
+    "window_s": 0.998846205,
+    "window_start_mono_ns": 1206317858724,
+    "window_start_utc": "2026-12-10T15:58:13.540267+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 99554,
+      "dropped": 0,
+      "packets": 917
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 2,
+    "rx_mbps": 21.312990822245755,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7973519807286047,
+    "value_status": "ok",
+    "window_end_mono_ns": 1207316704929,
+    "window_end_utc": "2026-12-10T15:58:14.539051+00:00",
+    "window_index": 3,
+    "window_s": 0.998846205,
+    "window_start_mono_ns": 1206317858724,
+    "window_start_utc": "2026-12-10T15:58:13.540267+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1207316704929,
+    "window_end_utc": "2026-12-10T15:58:14.539051+00:00",
+    "window_index": 3,
+    "window_s": 0.998846205,
+    "window_start_mono_ns": 1206317858724,
+    "window_start_utc": "2026-12-10T15:58:13.540267+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1333520,
+      "dropped": 0,
+      "packets": 464
+     },
+     "tx": {
+      "bytes": 49870,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.6804830879845,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.39942084977937115,
+    "value_status": "ok",
+    "window_end_mono_ns": 1207316704929,
+    "window_end_utc": "2026-12-10T15:58:14.539051+00:00",
+    "window_index": 3,
+    "window_s": 0.998846205,
+    "window_start_mono_ns": 1206317858724,
+    "window_start_utc": "2026-12-10T15:58:13.540267+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330558,
+      "dropped": 0,
+      "packets": 463
+     },
+     "tx": {
+      "bytes": 49684,
+      "dropped": 0,
+      "packets": 458
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.65675971607661,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.3979311309492336,
+    "value_status": "ok",
+    "window_end_mono_ns": 1207316704929,
+    "window_end_utc": "2026-12-10T15:58:14.539051+00:00",
+    "window_index": 3,
+    "window_s": 0.998846205,
+    "window_start_mono_ns": 1206317858724,
+    "window_start_utc": "2026-12-10T15:58:13.540267+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330558,
+      "dropped": 0,
+      "packets": 463
+     },
+     "tx": {
+      "bytes": 50870,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.627348039596043,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40630562123128094,
+    "value_status": "ok",
+    "window_end_mono_ns": 1208318296423,
+    "window_end_utc": "2026-12-10T15:58:15.540506+00:00",
+    "window_index": 4,
+    "window_s": 1.001610558,
+    "window_start_mono_ns": 1207316685865,
+    "window_start_utc": "2026-12-10T15:58:14.538688+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 51424,
+      "dropped": 0,
+      "packets": 464
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.63337738589051,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.410983905722119,
+    "value_status": "ok",
+    "window_end_mono_ns": 1208317970326,
+    "window_end_utc": "2026-12-10T15:58:15.539817+00:00",
+    "window_index": 4,
+    "window_s": 1.000992969,
+    "window_start_mono_ns": 1207316977357,
+    "window_start_utc": "2026-12-10T15:58:14.539225+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 102294,
+      "dropped": 0,
+      "packets": 923
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.252766676268834,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8169822116766856,
+    "value_status": "ok",
+    "window_end_mono_ns": 1208318651479,
+    "window_end_utc": "2026-12-10T15:58:15.540974+00:00",
+    "window_index": 4,
+    "window_s": 1.001676644,
+    "window_start_mono_ns": 1207316974835,
+    "window_start_utc": "2026-12-10T15:58:14.539165+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 102294,
+      "dropped": 0,
+      "packets": 923
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.263335014581497,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8173884714611149,
+    "value_status": "ok",
+    "window_end_mono_ns": 1208318864800,
+    "window_end_utc": "2026-12-10T15:58:15.541379+00:00",
+    "window_index": 4,
+    "window_s": 1.001178789,
+    "window_start_mono_ns": 1207317686011,
+    "window_start_utc": "2026-12-10T15:58:14.539763+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101204,
+      "dropped": 0,
+      "packets": 922
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.2667364900073,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8088081019652764,
+    "value_status": "ok",
+    "window_end_mono_ns": 1208317723586,
+    "window_end_utc": "2026-12-10T15:58:15.539720+00:00",
+    "window_index": 4,
+    "window_s": 1.001018657,
+    "window_start_mono_ns": 1207316704929,
+    "window_start_utc": "2026-12-10T15:58:14.539051+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1208317723586,
+    "window_end_utc": "2026-12-10T15:58:15.539720+00:00",
+    "window_index": 4,
+    "window_s": 1.001018657,
+    "window_start_mono_ns": 1207316704929,
+    "window_start_utc": "2026-12-10T15:58:14.539051+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 102294,
+      "dropped": 0,
+      "packets": 923
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 8,
+    "rx_mbps": 21.2667364900073,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.817519228315442,
+    "value_status": "ok",
+    "window_end_mono_ns": 1208317723586,
+    "window_end_utc": "2026-12-10T15:58:15.539720+00:00",
+    "window_index": 4,
+    "window_s": 1.001018657,
+    "window_start_mono_ns": 1207316704929,
+    "window_start_utc": "2026-12-10T15:58:14.539051+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1208317723586,
+    "window_end_utc": "2026-12-10T15:58:15.539720+00:00",
+    "window_index": 4,
+    "window_s": 1.001018657,
+    "window_start_mono_ns": 1207316704929,
+    "window_start_utc": "2026-12-10T15:58:14.539051+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1332072,
+      "dropped": 0,
+      "packets": 464
+     },
+     "tx": {
+      "bytes": 50870,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.645731650933655,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4065458692045138,
+    "value_status": "ok",
+    "window_end_mono_ns": 1208317723586,
+    "window_end_utc": "2026-12-10T15:58:15.539720+00:00",
+    "window_index": 4,
+    "window_s": 1.001018657,
+    "window_start_mono_ns": 1207316704929,
+    "window_start_utc": "2026-12-10T15:58:14.539051+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1346882,
+      "dropped": 0,
+      "packets": 469
+     },
+     "tx": {
+      "bytes": 51424,
+      "dropped": 0,
+      "packets": 464
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.764091083269392,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4109733591109282,
+    "value_status": "ok",
+    "window_end_mono_ns": 1208317723586,
+    "window_end_utc": "2026-12-10T15:58:15.539720+00:00",
+    "window_index": 4,
+    "window_s": 1.001018657,
+    "window_start_mono_ns": 1207316704929,
+    "window_start_utc": "2026-12-10T15:58:14.539051+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330360,
+      "dropped": 0,
+      "packets": 460
+     },
+     "tx": {
+      "bytes": 51146,
+      "dropped": 0,
+      "packets": 463
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.660015794168858,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40982678959722213,
+    "value_status": "ok",
+    "window_end_mono_ns": 1209316688940,
+    "window_end_utc": "2026-12-10T15:58:16.538552+00:00",
+    "window_index": 5,
+    "window_s": 0.998392517,
+    "window_start_mono_ns": 1208318296423,
+    "window_start_utc": "2026-12-10T15:58:15.540506+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 50774,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.655852845159151,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4066467685338286,
+    "value_status": "ok",
+    "window_end_mono_ns": 1209316851988,
+    "window_end_utc": "2026-12-10T15:58:16.538761+00:00",
+    "window_index": 5,
+    "window_s": 0.998881662,
+    "window_start_mono_ns": 1208317970326,
+    "window_start_utc": "2026-12-10T15:58:15.539817+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 101920,
+      "dropped": 0,
+      "packets": 922
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.295629196142826,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8156975764420106,
+    "value_status": "ok",
+    "window_end_mono_ns": 1209318237629,
+    "window_end_utc": "2026-12-10T15:58:16.541441+00:00",
+    "window_index": 5,
+    "window_s": 0.99958615,
+    "window_start_mono_ns": 1208318651479,
+    "window_start_utc": "2026-12-10T15:58:15.540974+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 101920,
+      "dropped": 0,
+      "packets": 922
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.311539282294454,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8163069887582816,
+    "value_status": "ok",
+    "window_end_mono_ns": 1209317704711,
+    "window_end_utc": "2026-12-10T15:58:16.540164+00:00",
+    "window_index": 5,
+    "window_s": 0.998839911,
+    "window_start_mono_ns": 1208318864800,
+    "window_start_utc": "2026-12-10T15:58:15.541379+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 101920,
+      "dropped": 0,
+      "packets": 922
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.3198133146615,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8166239133293773,
+    "value_status": "ok",
+    "window_end_mono_ns": 1209316175856,
+    "window_end_utc": "2026-12-10T15:58:16.538005+00:00",
+    "window_index": 5,
+    "window_s": 0.99845227,
+    "window_start_mono_ns": 1208317723586,
+    "window_start_utc": "2026-12-10T15:58:15.539720+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1209316175856,
+    "window_end_utc": "2026-12-10T15:58:16.538005+00:00",
+    "window_index": 5,
+    "window_s": 0.99845227,
+    "window_start_mono_ns": 1208317723586,
+    "window_start_utc": "2026-12-10T15:58:15.539720+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 101920,
+      "dropped": 0,
+      "packets": 922
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 2,
+    "rx_mbps": 21.3198133146615,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8166239133293773,
+    "value_status": "ok",
+    "window_end_mono_ns": 1209316175856,
+    "window_end_utc": "2026-12-10T15:58:16.538005+00:00",
+    "window_index": 5,
+    "window_s": 0.99845227,
+    "window_start_mono_ns": 1208317723586,
+    "window_start_utc": "2026-12-10T15:58:15.539720+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1209316175856,
+    "window_end_utc": "2026-12-10T15:58:16.538005+00:00",
+    "window_index": 5,
+    "window_s": 0.99845227,
+    "window_start_mono_ns": 1208317723586,
+    "window_start_utc": "2026-12-10T15:58:15.539720+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1336284,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 51146,
+      "dropped": 0,
+      "packets": 463
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.70684330258471,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4098022632569106,
+    "value_status": "ok",
+    "window_end_mono_ns": 1209316175856,
+    "window_end_utc": "2026-12-10T15:58:16.538005+00:00",
+    "window_index": 5,
+    "window_s": 0.99845227,
+    "window_start_mono_ns": 1208317723586,
+    "window_start_utc": "2026-12-10T15:58:15.539720+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 50774,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.660435475798959,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4068216500724666,
+    "value_status": "ok",
+    "window_end_mono_ns": 1209316175856,
+    "window_end_utc": "2026-12-10T15:58:16.538005+00:00",
+    "window_index": 5,
+    "window_s": 0.99845227,
+    "window_start_mono_ns": 1208317723586,
+    "window_start_utc": "2026-12-10T15:58:15.539720+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 50780,
+      "dropped": 0,
+      "packets": 458
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.631014469676746,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40574683257786226,
+    "value_status": "ok",
+    "window_end_mono_ns": 1210317904396,
+    "window_end_utc": "2026-12-10T15:58:17.540518+00:00",
+    "window_index": 6,
+    "window_s": 1.001215456,
+    "window_start_mono_ns": 1209316688940,
+    "window_start_utc": "2026-12-10T15:58:16.538552+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330558,
+      "dropped": 0,
+      "packets": 463
+     },
+     "tx": {
+      "bytes": 51050,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.634480360472068,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4080169540915158,
+    "value_status": "ok",
+    "window_end_mono_ns": 1210317790787,
+    "window_end_utc": "2026-12-10T15:58:17.540275+00:00",
+    "window_index": 6,
+    "window_s": 1.000938799,
+    "window_start_mono_ns": 1209316851988,
+    "window_start_utc": "2026-12-10T15:58:16.538761+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101830,
+      "dropped": 0,
+      "packets": 917
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.293024568126874,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8148169676527536,
+    "value_status": "ok",
+    "window_end_mono_ns": 1210318020442,
+    "window_end_utc": "2026-12-10T15:58:17.540659+00:00",
+    "window_index": 6,
+    "window_s": 0.999782813,
+    "window_start_mono_ns": 1209318237629,
+    "window_start_utc": "2026-12-10T15:58:16.541441+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101830,
+      "dropped": 0,
+      "packets": 917
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.275824370834183,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8141587702906916,
+    "value_status": "ok",
+    "window_end_mono_ns": 1210318295787,
+    "window_end_utc": "2026-12-10T15:58:17.541142+00:00",
+    "window_index": 6,
+    "window_s": 1.000591076,
+    "window_start_mono_ns": 1209317704711,
+    "window_start_utc": "2026-12-10T15:58:16.540164+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101830,
+      "dropped": 0,
+      "packets": 917
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.291410413809817,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8147551990523492,
+    "value_status": "ok",
+    "window_end_mono_ns": 1210316034465,
+    "window_end_utc": "2026-12-10T15:58:17.537266+00:00",
+    "window_index": 6,
+    "window_s": 0.999858609,
+    "window_start_mono_ns": 1209316175856,
+    "window_start_utc": "2026-12-10T15:58:16.538005+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1210316034465,
+    "window_end_utc": "2026-12-10T15:58:17.537266+00:00",
+    "window_index": 6,
+    "window_s": 0.999858609,
+    "window_start_mono_ns": 1209316175856,
+    "window_start_utc": "2026-12-10T15:58:16.538005+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101830,
+      "dropped": 0,
+      "packets": 917
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 7,
+    "rx_mbps": 21.291410413809817,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8147551990523492,
+    "value_status": "ok",
+    "window_end_mono_ns": 1210316034465,
+    "window_end_utc": "2026-12-10T15:58:17.537266+00:00",
+    "window_index": 6,
+    "window_s": 0.999858609,
+    "window_start_mono_ns": 1209316175856,
+    "window_start_utc": "2026-12-10T15:58:16.538005+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1210316034465,
+    "window_end_utc": "2026-12-10T15:58:17.537266+00:00",
+    "window_index": 6,
+    "window_s": 0.999858609,
+    "window_start_mono_ns": 1209316175856,
+    "window_start_utc": "2026-12-10T15:58:16.538005+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1336416,
+      "dropped": 0,
+      "packets": 464
+     },
+     "tx": {
+      "bytes": 50780,
+      "dropped": 0,
+      "packets": 458
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.692839871322246,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4062974468023008,
+    "value_status": "ok",
+    "window_end_mono_ns": 1210316034465,
+    "window_end_utc": "2026-12-10T15:58:17.537266+00:00",
+    "window_index": 6,
+    "window_s": 0.999858609,
+    "window_start_mono_ns": 1209316175856,
+    "window_start_utc": "2026-12-10T15:58:16.538005+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1341024,
+      "dropped": 0,
+      "packets": 468
+     },
+     "tx": {
+      "bytes": 51050,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.729709084297138,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4084577522500484,
+    "value_status": "ok",
+    "window_end_mono_ns": 1210316034465,
+    "window_end_utc": "2026-12-10T15:58:17.537266+00:00",
+    "window_index": 6,
+    "window_s": 0.999858609,
+    "window_start_mono_ns": 1209316175856,
+    "window_start_utc": "2026-12-10T15:58:16.538005+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330558,
+      "dropped": 0,
+      "packets": 463
+     },
+     "tx": {
+      "bytes": 51032,
+      "dropped": 0,
+      "packets": 460
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.64714565398729,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.408358851710545,
+    "value_status": "ok",
+    "window_end_mono_ns": 1211317652530,
+    "window_end_utc": "2026-12-10T15:58:18.539072+00:00",
+    "window_index": 7,
+    "window_s": 0.999748134,
+    "window_start_mono_ns": 1210317904396,
+    "window_start_utc": "2026-12-10T15:58:17.540518+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330360,
+      "dropped": 0,
+      "packets": 460
+     },
+     "tx": {
+      "bytes": 50978,
+      "dropped": 0,
+      "packets": 461
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.636746787981568,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4075889817475904,
+    "value_status": "ok",
+    "window_end_mono_ns": 1211318367393,
+    "window_end_utc": "2026-12-10T15:58:18.540503+00:00",
+    "window_index": 7,
+    "window_s": 1.000576606,
+    "window_start_mono_ns": 1210317790787,
+    "window_start_utc": "2026-12-10T15:58:17.540275+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 102010,
+      "dropped": 0,
+      "packets": 921
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.291119809769302,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8162247509297794,
+    "value_status": "ok",
+    "window_end_mono_ns": 1211317843100,
+    "window_end_utc": "2026-12-10T15:58:18.539402+00:00",
+    "window_index": 7,
+    "window_s": 0.999822658,
+    "window_start_mono_ns": 1210318020442,
+    "window_start_utc": "2026-12-10T15:58:17.540659+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 102010,
+      "dropped": 0,
+      "packets": 921
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.26568271179272,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8152495843276552,
+    "value_status": "ok",
+    "window_end_mono_ns": 1211319314390,
+    "window_end_utc": "2026-12-10T15:58:18.542292+00:00",
+    "window_index": 7,
+    "window_s": 1.001018603,
+    "window_start_mono_ns": 1210318295787,
+    "window_start_utc": "2026-12-10T15:58:17.541142+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 102010,
+      "dropped": 0,
+      "packets": 921
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.25925629184647,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8150032185626382,
+    "value_status": "ok",
+    "window_end_mono_ns": 1211317355664,
+    "window_end_utc": "2026-12-10T15:58:18.538847+00:00",
+    "window_index": 7,
+    "window_s": 1.001321199,
+    "window_start_mono_ns": 1210316034465,
+    "window_start_utc": "2026-12-10T15:58:17.537266+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1211317355664,
+    "window_end_utc": "2026-12-10T15:58:18.538847+00:00",
+    "window_index": 7,
+    "window_s": 1.001321199,
+    "window_start_mono_ns": 1210316034465,
+    "window_start_utc": "2026-12-10T15:58:17.537266+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 102010,
+      "dropped": 0,
+      "packets": 921
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 3,
+    "rx_mbps": 21.25925629184647,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8150032185626382,
+    "value_status": "ok",
+    "window_end_mono_ns": 1211317355664,
+    "window_end_utc": "2026-12-10T15:58:18.538847+00:00",
+    "window_index": 7,
+    "window_s": 1.001321199,
+    "window_start_mono_ns": 1210316034465,
+    "window_start_utc": "2026-12-10T15:58:17.537266+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1211317355664,
+    "window_end_utc": "2026-12-10T15:58:18.538847+00:00",
+    "window_index": 7,
+    "window_s": 1.001321199,
+    "window_start_mono_ns": 1210316034465,
+    "window_start_utc": "2026-12-10T15:58:17.537266+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1335034,
+      "dropped": 0,
+      "packets": 465
+     },
+     "tx": {
+      "bytes": 51032,
+      "dropped": 0,
+      "packets": 460
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.666179853843284,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4077173242788801,
+    "value_status": "ok",
+    "window_end_mono_ns": 1211317355664,
+    "window_end_utc": "2026-12-10T15:58:18.538847+00:00",
+    "window_index": 7,
+    "window_s": 1.001321199,
+    "window_start_mono_ns": 1210316034465,
+    "window_start_utc": "2026-12-10T15:58:17.537266+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1333322,
+      "dropped": 0,
+      "packets": 461
+     },
+     "tx": {
+      "bytes": 50978,
+      "dropped": 0,
+      "packets": 461
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.65250192510905,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4072858942837582,
+    "value_status": "ok",
+    "window_end_mono_ns": 1211317355664,
+    "window_end_utc": "2026-12-10T15:58:18.538847+00:00",
+    "window_index": 7,
+    "window_s": 1.001321199,
+    "window_start_mono_ns": 1210316034465,
+    "window_start_utc": "2026-12-10T15:58:17.537266+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330558,
+      "dropped": 0,
+      "packets": 463
+     },
+     "tx": {
+      "bytes": 51266,
+      "dropped": 0,
+      "packets": 461
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.612275334619698,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40888778039334883,
+    "value_status": "ok",
+    "window_end_mono_ns": 1212320685684,
+    "window_end_utc": "2026-12-10T15:58:19.543297+00:00",
+    "window_index": 8,
+    "window_s": 1.003033154,
+    "window_start_mono_ns": 1211317652530,
+    "window_start_utc": "2026-12-10T15:58:18.539072+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330426,
+      "dropped": 0,
+      "packets": 461
+     },
+     "tx": {
+      "bytes": 51398,
+      "dropped": 0,
+      "packets": 465
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.611182856338853,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40993905444579737,
+    "value_status": "ok",
+    "window_end_mono_ns": 1212321404297,
+    "window_end_utc": "2026-12-10T15:58:19.544304+00:00",
+    "window_index": 8,
+    "window_s": 1.003036904,
+    "window_start_mono_ns": 1211318367393,
+    "window_start_utc": "2026-12-10T15:58:18.540503+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660984,
+      "dropped": 0,
+      "packets": 924
+     },
+     "tx": {
+      "bytes": 102664,
+      "dropped": 0,
+      "packets": 926
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.19111801717952,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8175791136345495,
+    "value_status": "ok",
+    "window_end_mono_ns": 1212322408880,
+    "window_end_utc": "2026-12-10T15:58:19.546295+00:00",
+    "window_index": 8,
+    "window_s": 1.00456578,
+    "window_start_mono_ns": 1211317843100,
+    "window_start_utc": "2026-12-10T15:58:18.539402+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660984,
+      "dropped": 0,
+      "packets": 924
+     },
+     "tx": {
+      "bytes": 102664,
+      "dropped": 0,
+      "packets": 926
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.222706152723223,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8187978223330832,
+    "value_status": "ok",
+    "window_end_mono_ns": 1212322384962,
+    "window_end_utc": "2026-12-10T15:58:19.546133+00:00",
+    "window_index": 8,
+    "window_s": 1.003070572,
+    "window_start_mono_ns": 1211319314390,
+    "window_start_utc": "2026-12-10T15:58:18.542292+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660984,
+      "dropped": 0,
+      "packets": 924
+     },
+     "tx": {
+      "bytes": 105934,
+      "dropped": 0,
+      "packets": 929
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.234846231891037,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8453610396489212,
+    "value_status": "ok",
+    "window_end_mono_ns": 1212319852775,
+    "window_end_utc": "2026-12-10T15:58:19.542396+00:00",
+    "window_index": 8,
+    "window_s": 1.002497111,
+    "window_start_mono_ns": 1211317355664,
+    "window_start_utc": "2026-12-10T15:58:18.538847+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1212319852775,
+    "window_end_utc": "2026-12-10T15:58:19.542396+00:00",
+    "window_index": 8,
+    "window_s": 1.002497111,
+    "window_start_mono_ns": 1211317355664,
+    "window_start_utc": "2026-12-10T15:58:18.538847+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660984,
+      "dropped": 0,
+      "packets": 924
+     },
+     "tx": {
+      "bytes": 105934,
+      "dropped": 0,
+      "packets": 929
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 10,
+    "rx_mbps": 21.234846231891037,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8453610396489212,
+    "value_status": "ok",
+    "window_end_mono_ns": 1212319852775,
+    "window_end_utc": "2026-12-10T15:58:19.542396+00:00",
+    "window_index": 8,
+    "window_s": 1.002497111,
+    "window_start_mono_ns": 1211317355664,
+    "window_start_utc": "2026-12-10T15:58:18.538847+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1212319852775,
+    "window_end_utc": "2026-12-10T15:58:19.542396+00:00",
+    "window_index": 8,
+    "window_s": 1.002497111,
+    "window_start_mono_ns": 1211317355664,
+    "window_start_utc": "2026-12-10T15:58:18.538847+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1342472,
+      "dropped": 0,
+      "packets": 468
+     },
+     "tx": {
+      "bytes": 53446,
+      "dropped": 0,
+      "packets": 463
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.713024388955072,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.42650297473026827,
+    "value_status": "ok",
+    "window_end_mono_ns": 1212319852775,
+    "window_end_utc": "2026-12-10T15:58:19.542396+00:00",
+    "window_index": 8,
+    "window_s": 1.002497111,
+    "window_start_mono_ns": 1211317355664,
+    "window_start_utc": "2026-12-10T15:58:18.538847+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1342180,
+      "dropped": 0,
+      "packets": 466
+     },
+     "tx": {
+      "bytes": 52488,
+      "dropped": 0,
+      "packets": 466
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.710694207676376,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.41885806491865285,
+    "value_status": "ok",
+    "window_end_mono_ns": 1212319852775,
+    "window_end_utc": "2026-12-10T15:58:19.542396+00:00",
+    "window_index": 8,
+    "window_s": 1.002497111,
+    "window_start_mono_ns": 1211317355664,
+    "window_start_utc": "2026-12-10T15:58:18.538847+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330426,
+      "dropped": 0,
+      "packets": 461
+     },
+     "tx": {
+      "bytes": 50576,
+      "dropped": 0,
+      "packets": 456
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.653859222820403,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4050053021012553,
+    "value_status": "ok",
+    "window_end_mono_ns": 1213319704704,
+    "window_end_utc": "2026-12-10T15:58:20.541309+00:00",
+    "window_index": 9,
+    "window_s": 0.99901902,
+    "window_start_mono_ns": 1212320685684,
+    "window_start_utc": "2026-12-10T15:58:19.543297+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330624,
+      "dropped": 0,
+      "packets": 464
+     },
+     "tx": {
+      "bytes": 51134,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.647361389272039,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40916305228151334,
+    "value_status": "ok",
+    "window_end_mono_ns": 1213321181764,
+    "window_end_utc": "2026-12-10T15:58:20.544109+00:00",
+    "window_index": 9,
+    "window_s": 0.999777467,
+    "window_start_mono_ns": 1212321404297,
+    "window_start_utc": "2026-12-10T15:58:19.544304+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101710,
+      "dropped": 0,
+      "packets": 915
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.315631892101912,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8147208506964114,
+    "value_status": "ok",
+    "window_end_mono_ns": 1213321131325,
+    "window_end_utc": "2026-12-10T15:58:20.543964+00:00",
+    "window_index": 9,
+    "window_s": 0.998722445,
+    "window_start_mono_ns": 1212322408880,
+    "window_start_utc": "2026-12-10T15:58:19.546295+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101710,
+      "dropped": 0,
+      "packets": 915
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.319848119126142,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8148820022909453,
+    "value_status": "ok",
+    "window_end_mono_ns": 1213320909899,
+    "window_end_utc": "2026-12-10T15:58:20.543085+00:00",
+    "window_index": 9,
+    "window_s": 0.998524937,
+    "window_start_mono_ns": 1212322384962,
+    "window_start_utc": "2026-12-10T15:58:19.546133+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 98440,
+      "dropped": 0,
+      "packets": 912
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.271172796219933,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7868827154919638,
+    "value_status": "ok",
+    "window_end_mono_ns": 1213320662660,
+    "window_end_utc": "2026-12-10T15:58:20.543489+00:00",
+    "window_index": 9,
+    "window_s": 1.000809885,
+    "window_start_mono_ns": 1212319852775,
+    "window_start_utc": "2026-12-10T15:58:19.542396+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1213320662660,
+    "window_end_utc": "2026-12-10T15:58:20.543489+00:00",
+    "window_index": 9,
+    "window_s": 1.000809885,
+    "window_start_mono_ns": 1212319852775,
+    "window_start_utc": "2026-12-10T15:58:19.542396+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 98440,
+      "dropped": 0,
+      "packets": 912
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 4,
+    "rx_mbps": 21.271172796219933,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7868827154919638,
+    "value_status": "ok",
+    "window_end_mono_ns": 1213320662660,
+    "window_end_utc": "2026-12-10T15:58:20.543489+00:00",
+    "window_index": 9,
+    "window_s": 1.000809885,
+    "window_start_mono_ns": 1212319852775,
+    "window_start_utc": "2026-12-10T15:58:19.542396+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1213320662660,
+    "window_end_utc": "2026-12-10T15:58:20.543489+00:00",
+    "window_index": 9,
+    "window_s": 1.000809885,
+    "window_start_mono_ns": 1212319852775,
+    "window_start_utc": "2026-12-10T15:58:19.542396+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330426,
+      "dropped": 0,
+      "packets": 461
+     },
+     "tx": {
+      "bytes": 48396,
+      "dropped": 0,
+      "packets": 454
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.634795039019822,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.38685469218761764,
+    "value_status": "ok",
+    "window_end_mono_ns": 1213320662660,
+    "window_end_utc": "2026-12-10T15:58:20.543489+00:00",
+    "window_index": 9,
+    "window_s": 1.000809885,
+    "window_start_mono_ns": 1212319852775,
+    "window_start_utc": "2026-12-10T15:58:19.542396+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1340864,
+      "dropped": 0,
+      "packets": 468
+     },
+     "tx": {
+      "bytes": 50044,
+      "dropped": 0,
+      "packets": 458
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.718231465109879,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4000280233043461,
+    "value_status": "ok",
+    "window_end_mono_ns": 1213320662660,
+    "window_end_utc": "2026-12-10T15:58:20.543489+00:00",
+    "window_index": 9,
+    "window_s": 1.000809885,
+    "window_start_mono_ns": 1212319852775,
+    "window_start_utc": "2026-12-10T15:58:19.542396+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330426,
+      "dropped": 0,
+      "packets": 461
+     },
+     "tx": {
+      "bytes": 50972,
+      "dropped": 0,
+      "packets": 462
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.652444010198758,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4081221925066491,
+    "value_status": "ok",
+    "window_end_mono_ns": 1214318856447,
+    "window_end_utc": "2026-12-10T15:58:21.542683+00:00",
+    "window_index": 10,
+    "window_s": 0.999151743,
+    "window_start_mono_ns": 1213319704704,
+    "window_start_utc": "2026-12-10T15:58:20.541309+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 50978,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.682473192963185,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4093005583129228,
+    "value_status": "ok",
+    "window_end_mono_ns": 1214317574248,
+    "window_end_utc": "2026-12-10T15:58:21.540095+00:00",
+    "window_index": 10,
+    "window_s": 0.996392484,
+    "window_start_mono_ns": 1213321181764,
+    "window_start_utc": "2026-12-10T15:58:20.544109+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 101950,
+      "dropped": 0,
+      "packets": 921
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.359122355914923,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8183501048080124,
+    "value_status": "ok",
+    "window_end_mono_ns": 1214317770777,
+    "window_end_utc": "2026-12-10T15:58:21.540435+00:00",
+    "window_index": 10,
+    "window_s": 0.996639452,
+    "window_start_mono_ns": 1213321131325,
+    "window_start_utc": "2026-12-10T15:58:20.543964+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 101950,
+      "dropped": 0,
+      "packets": 921
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.337507733869558,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8175219655276867,
+    "value_status": "ok",
+    "window_end_mono_ns": 1214318558934,
+    "window_end_utc": "2026-12-10T15:58:21.541418+00:00",
+    "window_index": 10,
+    "window_s": 0.997649035,
+    "window_start_mono_ns": 1213320909899,
+    "window_start_utc": "2026-12-10T15:58:20.543085+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 104200,
+      "dropped": 0,
+      "packets": 924
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.35931390918661,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8364182997511553,
+    "value_status": "ok",
+    "window_end_mono_ns": 1214317293174,
+    "window_end_utc": "2026-12-10T15:58:21.539927+00:00",
+    "window_index": 10,
+    "window_s": 0.996630514,
+    "window_start_mono_ns": 1213320662660,
+    "window_start_utc": "2026-12-10T15:58:20.543489+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1214317293174,
+    "window_end_utc": "2026-12-10T15:58:21.539927+00:00",
+    "window_index": 10,
+    "window_s": 0.996630514,
+    "window_start_mono_ns": 1213320662660,
+    "window_start_utc": "2026-12-10T15:58:20.543489+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 103040,
+      "dropped": 0,
+      "packets": 922
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 2,
+    "rx_mbps": 21.35931390918661,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8271069252049812,
+    "value_status": "ok",
+    "window_end_mono_ns": 1214317293174,
+    "window_end_utc": "2026-12-10T15:58:21.539927+00:00",
+    "window_index": 10,
+    "window_s": 0.996630514,
+    "window_start_mono_ns": 1213320662660,
+    "window_start_utc": "2026-12-10T15:58:20.543489+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1214317293174,
+    "window_end_utc": "2026-12-10T15:58:21.539927+00:00",
+    "window_index": 10,
+    "window_s": 0.996630514,
+    "window_start_mono_ns": 1213320662660,
+    "window_start_utc": "2026-12-10T15:58:20.543489+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330426,
+      "dropped": 0,
+      "packets": 461
+     },
+     "tx": {
+      "bytes": 50972,
+      "dropped": 0,
+      "packets": 462
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.67939206204156,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4091546408341256,
+    "value_status": "ok",
+    "window_end_mono_ns": 1214317293174,
+    "window_end_utc": "2026-12-10T15:58:21.539927+00:00",
+    "window_index": 10,
+    "window_s": 0.996630514,
+    "window_start_mono_ns": 1213320662660,
+    "window_start_utc": "2026-12-10T15:58:20.543489+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1334968,
+      "dropped": 0,
+      "packets": 464
+     },
+     "tx": {
+      "bytes": 52068,
+      "dropped": 0,
+      "packets": 460
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.715850909618045,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4179522843708556,
+    "value_status": "ok",
+    "window_end_mono_ns": 1214317293174,
+    "window_end_utc": "2026-12-10T15:58:21.539927+00:00",
+    "window_index": 10,
+    "window_s": 0.996630514,
+    "window_start_mono_ns": 1213320662660,
+    "window_start_utc": "2026-12-10T15:58:20.543489+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1329204,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 51338,
+      "dropped": 0,
+      "packets": 465
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.642493610657331,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4110462630145004,
+    "value_status": "ok",
+    "window_end_mono_ns": 1215318023784,
+    "window_end_utc": "2026-12-10T15:58:22.540142+00:00",
+    "window_index": 11,
+    "window_s": 0.999167337,
+    "window_start_mono_ns": 1214318856447,
+    "window_start_utc": "2026-12-10T15:58:21.542683+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330888,
+      "dropped": 0,
+      "packets": 468
+     },
+     "tx": {
+      "bytes": 50990,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.635173759861052,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40746291950586,
+    "value_status": "ok",
+    "window_end_mono_ns": 1215318696020,
+    "window_end_utc": "2026-12-10T15:58:22.541417+00:00",
+    "window_index": 11,
+    "window_s": 1.001121772,
+    "window_start_mono_ns": 1214317574248,
+    "window_start_utc": "2026-12-10T15:58:21.540095+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660092,
+      "dropped": 0,
+      "packets": 930
+     },
+     "tx": {
+      "bytes": 102328,
+      "dropped": 0,
+      "packets": 924
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.26248768257131,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.817922026599891,
+    "value_status": "ok",
+    "window_end_mono_ns": 1215318629017,
+    "window_end_utc": "2026-12-10T15:58:22.541282+00:00",
+    "window_index": 11,
+    "window_s": 1.00085824,
+    "window_start_mono_ns": 1214317770777,
+    "window_start_utc": "2026-12-10T15:58:21.540435+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660092,
+      "dropped": 0,
+      "packets": 930
+     },
+     "tx": {
+      "bytes": 102328,
+      "dropped": 0,
+      "packets": 924
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.280672221825355,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.818621546591225,
+    "value_status": "ok",
+    "window_end_mono_ns": 1215318561931,
+    "window_end_utc": "2026-12-10T15:58:22.541115+00:00",
+    "window_index": 11,
+    "window_s": 1.000002997,
+    "window_start_mono_ns": 1214318558934,
+    "window_start_utc": "2026-12-10T15:58:21.541418+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660092,
+      "dropped": 0,
+      "packets": 930
+     },
+     "tx": {
+      "bytes": 103418,
+      "dropped": 0,
+      "packets": 925
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.253149242258356,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8262714929919245,
+    "value_status": "ok",
+    "window_end_mono_ns": 1215318591182,
+    "window_end_utc": "2026-12-10T15:58:22.541666+00:00",
+    "window_index": 11,
+    "window_s": 1.001298008,
+    "window_start_mono_ns": 1214317293174,
+    "window_start_utc": "2026-12-10T15:58:21.539927+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1215318591182,
+    "window_end_utc": "2026-12-10T15:58:22.541666+00:00",
+    "window_index": 11,
+    "window_s": 1.001298008,
+    "window_start_mono_ns": 1214317293174,
+    "window_start_utc": "2026-12-10T15:58:21.539927+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660092,
+      "dropped": 0,
+      "packets": 930
+     },
+     "tx": {
+      "bytes": 104508,
+      "dropped": 0,
+      "packets": 926
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 7,
+    "rx_mbps": 21.253149242258356,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8349801890347913,
+    "value_status": "ok",
+    "window_end_mono_ns": 1215318591182,
+    "window_end_utc": "2026-12-10T15:58:22.541666+00:00",
+    "window_index": 11,
+    "window_s": 1.001298008,
+    "window_start_mono_ns": 1214317293174,
+    "window_start_utc": "2026-12-10T15:58:21.539927+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1215318591182,
+    "window_end_utc": "2026-12-10T15:58:22.541666+00:00",
+    "window_index": 11,
+    "window_s": 1.001298008,
+    "window_start_mono_ns": 1214317293174,
+    "window_start_utc": "2026-12-10T15:58:21.539927+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1336548,
+      "dropped": 0,
+      "packets": 466
+     },
+     "tx": {
+      "bytes": 52428,
+      "dropped": 0,
+      "packets": 466
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.678523191469287,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4188802900324955,
+    "value_status": "ok",
+    "window_end_mono_ns": 1215318591182,
+    "window_end_utc": "2026-12-10T15:58:22.541666+00:00",
+    "window_index": 11,
+    "window_s": 1.001298008,
+    "window_start_mono_ns": 1214317293174,
+    "window_start_utc": "2026-12-10T15:58:21.539927+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1335430,
+      "dropped": 0,
+      "packets": 471
+     },
+     "tx": {
+      "bytes": 52080,
+      "dropped": 0,
+      "packets": 460
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.669590785803301,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4160998990022958,
+    "value_status": "ok",
+    "window_end_mono_ns": 1215318591182,
+    "window_end_utc": "2026-12-10T15:58:22.541666+00:00",
+    "window_index": 11,
+    "window_s": 1.001298008,
+    "window_start_mono_ns": 1214317293174,
+    "window_start_utc": "2026-12-10T15:58:21.539927+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1332110,
+      "dropped": 0,
+      "packets": 467
+     },
+     "tx": {
+      "bytes": 51452,
+      "dropped": 0,
+      "packets": 464
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.657262041529664,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.41163075613934613,
+    "value_status": "ok",
+    "window_end_mono_ns": 1216317987936,
+    "window_end_utc": "2026-12-10T15:58:23.540056+00:00",
+    "window_index": 12,
+    "window_s": 0.999964152,
+    "window_start_mono_ns": 1215318023784,
+    "window_start_utc": "2026-12-10T15:58:22.540142+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330624,
+      "dropped": 0,
+      "packets": 464
+     },
+     "tx": {
+      "bytes": 50966,
+      "dropped": 0,
+      "packets": 461
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.651984569834761,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4079958317197032,
+    "value_status": "ok",
+    "window_end_mono_ns": 1216318039563,
+    "window_end_utc": "2026-12-10T15:58:23.540114+00:00",
+    "window_index": 12,
+    "window_s": 0.999343543,
+    "window_start_mono_ns": 1215318696020,
+    "window_start_utc": "2026-12-10T15:58:22.541417+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2662734,
+      "dropped": 0,
+      "packets": 931
+     },
+     "tx": {
+      "bytes": 102418,
+      "dropped": 0,
+      "packets": 925
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.31729598028546,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8199372598648144,
+    "value_status": "ok",
+    "window_end_mono_ns": 1216317905474,
+    "window_end_utc": "2026-12-10T15:58:23.539943+00:00",
+    "window_index": 12,
+    "window_s": 0.999276457,
+    "window_start_mono_ns": 1215318629017,
+    "window_start_utc": "2026-12-10T15:58:22.541282+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2662734,
+      "dropped": 0,
+      "packets": 931
+     },
+     "tx": {
+      "bytes": 102418,
+      "dropped": 0,
+      "packets": 925
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.300183300167777,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8192790467378954,
+    "value_status": "ok",
+    "window_end_mono_ns": 1216318641212,
+    "window_end_utc": "2026-12-10T15:58:23.540822+00:00",
+    "window_index": 12,
+    "window_s": 1.000079281,
+    "window_start_mono_ns": 1215318561931,
+    "window_start_utc": "2026-12-10T15:58:22.541115+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2662734,
+      "dropped": 0,
+      "packets": 931
+     },
+     "tx": {
+      "bytes": 101328,
+      "dropped": 0,
+      "packets": 924
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.313262020356298,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8110574372050168,
+    "value_status": "ok",
+    "window_end_mono_ns": 1216318056772,
+    "window_end_utc": "2026-12-10T15:58:23.540411+00:00",
+    "window_index": 12,
+    "window_s": 0.99946559,
+    "window_start_mono_ns": 1215318591182,
+    "window_start_utc": "2026-12-10T15:58:22.541666+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1216318056772,
+    "window_end_utc": "2026-12-10T15:58:23.540411+00:00",
+    "window_index": 12,
+    "window_s": 0.99946559,
+    "window_start_mono_ns": 1215318591182,
+    "window_start_utc": "2026-12-10T15:58:22.541666+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2662734,
+      "dropped": 0,
+      "packets": 931
+     },
+     "tx": {
+      "bytes": 100238,
+      "dropped": 0,
+      "packets": 923
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 4,
+    "rx_mbps": 21.313262020356298,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.802332774658105,
+    "value_status": "ok",
+    "window_end_mono_ns": 1216318056772,
+    "window_end_utc": "2026-12-10T15:58:23.540411+00:00",
+    "window_index": 12,
+    "window_s": 0.99946559,
+    "window_start_mono_ns": 1215318591182,
+    "window_start_utc": "2026-12-10T15:58:22.541666+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1216318056772,
+    "window_end_utc": "2026-12-10T15:58:23.540411+00:00",
+    "window_index": 12,
+    "window_s": 0.99946559,
+    "window_start_mono_ns": 1215318591182,
+    "window_start_utc": "2026-12-10T15:58:22.541666+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1338034,
+      "dropped": 0,
+      "packets": 469
+     },
+     "tx": {
+      "bytes": 50362,
+      "dropped": 0,
+      "packets": 463
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.709995528710497,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4031114267775842,
+    "value_status": "ok",
+    "window_end_mono_ns": 1216318056772,
+    "window_end_utc": "2026-12-10T15:58:23.540411+00:00",
+    "window_index": 12,
+    "window_s": 0.99946559,
+    "window_start_mono_ns": 1215318591182,
+    "window_start_utc": "2026-12-10T15:58:22.541666+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1335100,
+      "dropped": 0,
+      "packets": 466
+     },
+     "tx": {
+      "bytes": 49876,
+      "dropped": 0,
+      "packets": 460
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.686510978331931,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.3992213478805208,
+    "value_status": "ok",
+    "window_end_mono_ns": 1216318056772,
+    "window_end_utc": "2026-12-10T15:58:23.540411+00:00",
+    "window_index": 12,
+    "window_s": 0.99946559,
+    "window_start_mono_ns": 1215318591182,
+    "window_start_utc": "2026-12-10T15:58:22.541666+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330426,
+      "dropped": 0,
+      "packets": 461
+     },
+     "tx": {
+      "bytes": 51218,
+      "dropped": 0,
+      "packets": 465
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.651591681798676,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4100590508291063,
+    "value_status": "ok",
+    "window_end_mono_ns": 1217317219630,
+    "window_end_utc": "2026-12-10T15:58:24.538841+00:00",
+    "window_index": 13,
+    "window_s": 0.999231694,
+    "window_start_mono_ns": 1216317987936,
+    "window_start_utc": "2026-12-10T15:58:23.540056+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 51206,
+      "dropped": 0,
+      "packets": 463
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.636323668241229,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4093550278813855,
+    "value_status": "ok",
+    "window_end_mono_ns": 1217318755255,
+    "window_end_utc": "2026-12-10T15:58:24.541716+00:00",
+    "window_index": 13,
+    "window_s": 1.000715692,
+    "window_start_mono_ns": 1216318039563,
+    "window_start_utc": "2026-12-10T15:58:23.540114+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 102424,
+      "dropped": 0,
+      "packets": 928
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.280181239955898,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8191162911901994,
+    "value_status": "ok",
+    "window_end_mono_ns": 1217318242067,
+    "window_end_utc": "2026-12-10T15:58:24.540686+00:00",
+    "window_index": 13,
+    "window_s": 1.000336593,
+    "window_start_mono_ns": 1216317905474,
+    "window_start_utc": "2026-12-10T15:58:23.539943+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 102424,
+      "dropped": 0,
+      "packets": 928
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.29682065925696,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8197567753699041,
+    "value_status": "ok",
+    "window_end_mono_ns": 1217318196232,
+    "window_end_utc": "2026-12-10T15:58:24.540429+00:00",
+    "window_index": 13,
+    "window_s": 0.99955502,
+    "window_start_mono_ns": 1216318641212,
+    "window_start_utc": "2026-12-10T15:58:23.540822+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 99154,
+      "dropped": 0,
+      "packets": 925
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.31096825254539,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7941123124098095,
+    "value_status": "ok",
+    "window_end_mono_ns": 1217316948223,
+    "window_end_utc": "2026-12-10T15:58:24.538503+00:00",
+    "window_index": 13,
+    "window_s": 0.998891451,
+    "window_start_mono_ns": 1216318056772,
+    "window_start_utc": "2026-12-10T15:58:23.540411+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1217316948223,
+    "window_end_utc": "2026-12-10T15:58:24.538503+00:00",
+    "window_index": 13,
+    "window_s": 0.998891451,
+    "window_start_mono_ns": 1216318056772,
+    "window_start_utc": "2026-12-10T15:58:23.540411+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660918,
+      "dropped": 0,
+      "packets": 923
+     },
+     "tx": {
+      "bytes": 101334,
+      "dropped": 0,
+      "packets": 927
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 4,
+    "rx_mbps": 21.31096825254539,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8115716669598366,
+    "value_status": "ok",
+    "window_end_mono_ns": 1217316948223,
+    "window_end_utc": "2026-12-10T15:58:24.538503+00:00",
+    "window_index": 13,
+    "window_s": 0.998891451,
+    "window_start_mono_ns": 1216318056772,
+    "window_start_utc": "2026-12-10T15:58:23.540411+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1217316948223,
+    "window_end_utc": "2026-12-10T15:58:24.538503+00:00",
+    "window_index": 13,
+    "window_s": 0.998891451,
+    "window_start_mono_ns": 1216318056772,
+    "window_start_utc": "2026-12-10T15:58:23.540411+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1334902,
+      "dropped": 0,
+      "packets": 463
+     },
+     "tx": {
+      "bytes": 51218,
+      "dropped": 0,
+      "packets": 465
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.691067572266169,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.41019872538682883,
+    "value_status": "ok",
+    "window_end_mono_ns": 1217316948223,
+    "window_end_utc": "2026-12-10T15:58:24.538503+00:00",
+    "window_index": 13,
+    "window_s": 0.998891451,
+    "window_start_mono_ns": 1216318056772,
+    "window_start_utc": "2026-12-10T15:58:23.540411+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1334968,
+      "dropped": 0,
+      "packets": 464
+     },
+     "tx": {
+      "bytes": 50116,
+      "dropped": 0,
+      "packets": 462
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.69159615822961,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40137294157300785,
+    "value_status": "ok",
+    "window_end_mono_ns": 1217316948223,
+    "window_end_utc": "2026-12-10T15:58:24.538503+00:00",
+    "window_index": 13,
+    "window_s": 0.998891451,
+    "window_start_mono_ns": 1216318056772,
+    "window_start_utc": "2026-12-10T15:58:23.540411+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330426,
+      "dropped": 0,
+      "packets": 461
+     },
+     "tx": {
+      "bytes": 51140,
+      "dropped": 0,
+      "packets": 462
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.626050898412092,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40845281356858204,
+    "value_status": "ok",
+    "window_end_mono_ns": 1218318853078,
+    "window_end_utc": "2026-12-10T15:58:25.541403+00:00",
+    "window_index": 14,
+    "window_s": 1.001633448,
+    "window_start_mono_ns": 1217317219630,
+    "window_start_utc": "2026-12-10T15:58:24.538841+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330426,
+      "dropped": 0,
+      "packets": 461
+     },
+     "tx": {
+      "bytes": 51232,
+      "dropped": 0,
+      "packets": 464
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.639047065247,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4096880692700942,
+    "value_status": "ok",
+    "window_end_mono_ns": 1218319165154,
+    "window_end_utc": "2026-12-10T15:58:25.541931+00:00",
+    "window_index": 14,
+    "window_s": 1.000409899,
+    "window_start_mono_ns": 1217318755255,
+    "window_start_utc": "2026-12-10T15:58:24.541716+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 102372,
+      "dropped": 0,
+      "packets": 926
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.26710309679752,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8182175777628202,
+    "value_status": "ok",
+    "window_end_mono_ns": 1218319168987,
+    "window_end_utc": "2026-12-10T15:58:25.541785+00:00",
+    "window_index": 14,
+    "window_s": 1.00092692,
+    "window_start_mono_ns": 1217318242067,
+    "window_start_utc": "2026-12-10T15:58:24.540686+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 102372,
+      "dropped": 0,
+      "packets": 926
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.262918011085638,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8180565633228977,
+    "value_status": "ok",
+    "window_end_mono_ns": 1218319320160,
+    "window_end_utc": "2026-12-10T15:58:25.542038+00:00",
+    "window_index": 14,
+    "window_s": 1.001123928,
+    "window_start_mono_ns": 1217318196232,
+    "window_start_utc": "2026-12-10T15:58:24.540429+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 108912,
+      "dropped": 0,
+      "packets": 932
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.240972861490445,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8694195830097454,
+    "value_status": "ok",
+    "window_end_mono_ns": 1218319106464,
+    "window_end_utc": "2026-12-10T15:58:25.542276+00:00",
+    "window_index": 14,
+    "window_s": 1.002158241,
+    "window_start_mono_ns": 1217316948223,
+    "window_start_utc": "2026-12-10T15:58:24.538503+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1218319106464,
+    "window_end_utc": "2026-12-10T15:58:25.542276+00:00",
+    "window_index": 14,
+    "window_s": 1.002158241,
+    "window_start_mono_ns": 1217316948223,
+    "window_start_utc": "2026-12-10T15:58:24.538503+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2660852,
+      "dropped": 0,
+      "packets": 922
+     },
+     "tx": {
+      "bytes": 111092,
+      "dropped": 0,
+      "packets": 934
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 7,
+    "rx_mbps": 21.240972861490445,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8868220243473505,
+    "value_status": "ok",
+    "window_end_mono_ns": 1218319106464,
+    "window_end_utc": "2026-12-10T15:58:25.542276+00:00",
+    "window_index": 14,
+    "window_s": 1.002158241,
+    "window_start_mono_ns": 1217316948223,
+    "window_start_utc": "2026-12-10T15:58:24.538503+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1218319106464,
+    "window_end_utc": "2026-12-10T15:58:25.542276+00:00",
+    "window_index": 14,
+    "window_s": 1.002158241,
+    "window_start_mono_ns": 1217316948223,
+    "window_start_utc": "2026-12-10T15:58:24.538503+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1337864,
+      "dropped": 0,
+      "packets": 464
+     },
+     "tx": {
+      "bytes": 55500,
+      "dropped": 0,
+      "packets": 466
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.679862283345729,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.44304380469590926,
+    "value_status": "ok",
+    "window_end_mono_ns": 1218319106464,
+    "window_end_utc": "2026-12-10T15:58:25.542276+00:00",
+    "window_index": 14,
+    "window_s": 1.002158241,
+    "window_start_mono_ns": 1217316948223,
+    "window_start_utc": "2026-12-10T15:58:24.538503+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1340826,
+      "dropped": 0,
+      "packets": 465
+     },
+     "tx": {
+      "bytes": 55592,
+      "dropped": 0,
+      "packets": 468
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.703507251805355,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4437782196514412,
+    "value_status": "ok",
+    "window_end_mono_ns": 1218319106464,
+    "window_end_utc": "2026-12-10T15:58:25.542276+00:00",
+    "window_index": 14,
+    "window_s": 1.002158241,
+    "window_start_mono_ns": 1217316948223,
+    "window_start_utc": "2026-12-10T15:58:24.538503+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1230964,
+      "dropped": 0,
+      "packets": 446
+     },
+     "tx": {
+      "bytes": 48194,
+      "dropped": 0,
+      "packets": 413
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 9.868776963641555,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.38637672343443114,
+    "value_status": "ok",
+    "window_end_mono_ns": 1219316718572,
+    "window_end_utc": "2026-12-10T15:58:26.538211+00:00",
+    "window_index": 15,
+    "window_s": 0.997865494,
+    "window_start_mono_ns": 1218318853078,
+    "window_start_utc": "2026-12-10T15:58:25.541403+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1205584,
+      "dropped": 0,
+      "packets": 432
+     },
+     "tx": {
+      "bytes": 48264,
+      "dropped": 0,
+      "packets": 412
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 9.669372848062151,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.38710086658322584,
+    "value_status": "ok",
+    "window_end_mono_ns": 1219316610609,
+    "window_end_utc": "2026-12-10T15:58:26.537931+00:00",
+    "window_index": 15,
+    "window_s": 0.997445455,
+    "window_start_mono_ns": 1218319165154,
+    "window_start_utc": "2026-12-10T15:58:25.541931+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2439510,
+      "dropped": 0,
+      "packets": 879
+     },
+     "tx": {
+      "bytes": 96458,
+      "dropped": 0,
+      "packets": 825
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 19.55768133955418,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7733089131221913,
+    "value_status": "ok",
+    "window_end_mono_ns": 1219317041877,
+    "window_end_utc": "2026-12-10T15:58:26.538789+00:00",
+    "window_index": 15,
+    "window_s": 0.99787289,
+    "window_start_mono_ns": 1218319168987,
+    "window_start_utc": "2026-12-10T15:58:25.541785+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2439510,
+      "dropped": 0,
+      "packets": 879
+     },
+     "tx": {
+      "bytes": 96524,
+      "dropped": 0,
+      "packets": 826
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 19.550626191087165,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7735588878375156,
+    "value_status": "ok",
+    "window_end_mono_ns": 1219317553148,
+    "window_end_utc": "2026-12-10T15:58:26.539539+00:00",
+    "window_index": 15,
+    "window_s": 0.998232988,
+    "window_start_mono_ns": 1218319320160,
+    "window_start_utc": "2026-12-10T15:58:25.542038+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2430624,
+      "dropped": 0,
+      "packets": 876
+     },
+     "tx": {
+      "bytes": 91900,
+      "dropped": 0,
+      "packets": 818
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 19.50324413355214,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7374024677915801,
+    "value_status": "ok",
+    "window_end_mono_ns": 1219316119672,
+    "window_end_utc": "2026-12-10T15:58:26.537460+00:00",
+    "window_index": 15,
+    "window_s": 0.997013208,
+    "window_start_mono_ns": 1218319106464,
+    "window_start_utc": "2026-12-10T15:58:25.542276+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1219316119672,
+    "window_end_utc": "2026-12-10T15:58:26.537460+00:00",
+    "window_index": 15,
+    "window_s": 0.997013208,
+    "window_start_mono_ns": 1218319106464,
+    "window_start_utc": "2026-12-10T15:58:25.542276+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2439510,
+      "dropped": 0,
+      "packets": 879
+     },
+     "tx": {
+      "bytes": 87540,
+      "dropped": 0,
+      "packets": 814
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 8,
+    "rx_mbps": 19.574545094692464,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7024179763925454,
+    "value_status": "ok",
+    "window_end_mono_ns": 1219316119672,
+    "window_end_utc": "2026-12-10T15:58:26.537460+00:00",
+    "window_index": 15,
+    "window_s": 0.997013208,
+    "window_start_mono_ns": 1218319106464,
+    "window_start_utc": "2026-12-10T15:58:25.542276+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1219316119672,
+    "window_end_utc": "2026-12-10T15:58:26.537460+00:00",
+    "window_index": 15,
+    "window_s": 0.997013208,
+    "window_start_mono_ns": 1218319106464,
+    "window_start_utc": "2026-12-10T15:58:25.542276+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1317680,
+      "dropped": 0,
+      "packets": 480
+     },
+     "tx": {
+      "bytes": 43834,
+      "dropped": 0,
+      "packets": 409
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.573019409789001,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.35172252201497417,
+    "value_status": "ok",
+    "window_end_mono_ns": 1219316119672,
+    "window_end_utc": "2026-12-10T15:58:26.537460+00:00",
+    "window_index": 15,
+    "window_s": 0.997013208,
+    "window_start_mono_ns": 1218319106464,
+    "window_start_utc": "2026-12-10T15:58:25.542276+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1276164,
+      "dropped": 0,
+      "packets": 458
+     },
+     "tx": {
+      "bytes": 43706,
+      "dropped": 0,
+      "packets": 405
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.239896440770119,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.35069545437757127,
+    "value_status": "ok",
+    "window_end_mono_ns": 1219316119672,
+    "window_end_utc": "2026-12-10T15:58:26.537460+00:00",
+    "window_index": 15,
+    "window_s": 0.997013208,
+    "window_start_mono_ns": 1218319106464,
+    "window_start_utc": "2026-12-10T15:58:25.542276+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1431736,
+      "dropped": 0,
+      "packets": 504
+     },
+     "tx": {
+      "bytes": 52982,
+      "dropped": 0,
+      "packets": 491
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 11.417059022261874,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.42249312800507816,
+    "value_status": "ok",
+    "window_end_mono_ns": 1220319944357,
+    "window_end_utc": "2026-12-10T15:58:27.542677+00:00",
+    "window_index": 16,
+    "window_s": 1.003225785,
+    "window_start_mono_ns": 1219316718572,
+    "window_start_utc": "2026-12-10T15:58:26.538211+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1456918,
+      "dropped": 0,
+      "packets": 515
+     },
+     "tx": {
+      "bytes": 53588,
+      "dropped": 0,
+      "packets": 500
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 11.620412250586703,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.427419148973683,
+    "value_status": "ok",
+    "window_end_mono_ns": 1220319616677,
+    "window_end_utc": "2026-12-10T15:58:27.541902+00:00",
+    "window_index": 16,
+    "window_s": 1.003006068,
+    "window_start_mono_ns": 1219316610609,
+    "window_start_utc": "2026-12-10T15:58:26.537931+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2885692,
+      "dropped": 0,
+      "packets": 1018
+     },
+     "tx": {
+      "bytes": 106570,
+      "dropped": 0,
+      "packets": 991
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 23.021352079040646,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8501896567836629,
+    "value_status": "ok",
+    "window_end_mono_ns": 1220319829894,
+    "window_end_utc": "2026-12-10T15:58:27.542281+00:00",
+    "window_index": 16,
+    "window_s": 1.002788017,
+    "window_start_mono_ns": 1219317041877,
+    "window_start_utc": "2026-12-10T15:58:26.538789+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2885692,
+      "dropped": 0,
+      "packets": 1018
+     },
+     "tx": {
+      "bytes": 106504,
+      "dropped": 0,
+      "packets": 990
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 23.0285359520398,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8499282643594837,
+    "value_status": "ok",
+    "window_end_mono_ns": 1220320028340,
+    "window_end_utc": "2026-12-10T15:58:27.542572+00:00",
+    "window_index": 16,
+    "window_s": 1.002475192,
+    "window_start_mono_ns": 1219317553148,
+    "window_start_utc": "2026-12-10T15:58:26.539539+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2894578,
+      "dropped": 0,
+      "packets": 1021
+     },
+     "tx": {
+      "bytes": 106768,
+      "dropped": 0,
+      "packets": 994
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 23.085163668098925,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8515081488616255,
+    "value_status": "ok",
+    "window_end_mono_ns": 1220319215181,
+    "window_end_utc": "2026-12-10T15:58:27.541754+00:00",
+    "window_index": 16,
+    "window_s": 1.003095509,
+    "window_start_mono_ns": 1219316119672,
+    "window_start_utc": "2026-12-10T15:58:26.537460+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1220319215181,
+    "window_end_utc": "2026-12-10T15:58:27.541754+00:00",
+    "window_index": 16,
+    "window_s": 1.003095509,
+    "window_start_mono_ns": 1219316119672,
+    "window_start_utc": "2026-12-10T15:58:26.537460+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2885692,
+      "dropped": 0,
+      "packets": 1018
+     },
+     "tx": {
+      "bytes": 106768,
+      "dropped": 0,
+      "packets": 994
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 3,
+    "rx_mbps": 23.014295042567078,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8515081488616255,
+    "value_status": "ok",
+    "window_end_mono_ns": 1220319215181,
+    "window_end_utc": "2026-12-10T15:58:27.541754+00:00",
+    "window_index": 16,
+    "window_s": 1.003095509,
+    "window_start_mono_ns": 1219316119672,
+    "window_start_utc": "2026-12-10T15:58:26.537460+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1220319215181,
+    "window_end_utc": "2026-12-10T15:58:27.541754+00:00",
+    "window_index": 16,
+    "window_s": 1.003095509,
+    "window_start_mono_ns": 1219316119672,
+    "window_start_utc": "2026-12-10T15:58:26.537460+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1352524,
+      "dropped": 0,
+      "packets": 474
+     },
+     "tx": {
+      "bytes": 52982,
+      "dropped": 0,
+      "packets": 491
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.78680135931104,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4225479988665765,
+    "value_status": "ok",
+    "window_end_mono_ns": 1220319215181,
+    "window_end_utc": "2026-12-10T15:58:27.541754+00:00",
+    "window_index": 16,
+    "window_s": 1.003095509,
+    "window_start_mono_ns": 1219316119672,
+    "window_start_utc": "2026-12-10T15:58:26.537460+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1405624,
+      "dropped": 0,
+      "packets": 496
+     },
+     "tx": {
+      "bytes": 53786,
+      "dropped": 0,
+      "packets": 503
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 11.210290445034781,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.428960149995049,
+    "value_status": "ok",
+    "window_end_mono_ns": 1220319215181,
+    "window_end_utc": "2026-12-10T15:58:27.541754+00:00",
+    "window_index": 16,
+    "window_s": 1.003095509,
+    "window_start_mono_ns": 1219316119672,
+    "window_start_utc": "2026-12-10T15:58:26.537460+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 51002,
+      "dropped": 0,
+      "packets": 461
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.672477620349653,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4091100912993637,
+    "value_status": "ok",
+    "window_end_mono_ns": 1221317270037,
+    "window_end_utc": "2026-12-10T15:58:28.539092+00:00",
+    "window_index": 17,
+    "window_s": 0.99732568,
+    "window_start_mono_ns": 1220319944357,
+    "window_start_utc": "2026-12-10T15:58:27.542677+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330558,
+      "dropped": 0,
+      "packets": 463
+     },
+     "tx": {
+      "bytes": 50984,
+      "dropped": 0,
+      "packets": 460
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.660203566701961,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40847510491442895,
+    "value_status": "ok",
+    "window_end_mono_ns": 1221318140198,
+    "window_end_utc": "2026-12-10T15:58:28.540497+00:00",
+    "window_index": 17,
+    "window_s": 0.998523521,
+    "window_start_mono_ns": 1220319616677,
+    "window_start_utc": "2026-12-10T15:58:27.541902+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101986,
+      "dropped": 0,
+      "packets": 921
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.34437173018676,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8180331430355787,
+    "value_status": "ok",
+    "window_end_mono_ns": 1221317207576,
+    "window_end_utc": "2026-12-10T15:58:28.538624+00:00",
+    "window_index": 17,
+    "window_s": 0.997377682,
+    "window_start_mono_ns": 1220319829894,
+    "window_start_utc": "2026-12-10T15:58:27.542281+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 101986,
+      "dropped": 0,
+      "packets": 921
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.322654973150293,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8172008380495316,
+    "value_status": "ok",
+    "window_end_mono_ns": 1221318421834,
+    "window_end_utc": "2026-12-10T15:58:28.540744+00:00",
+    "window_index": 17,
+    "window_s": 0.998393494,
+    "window_start_mono_ns": 1220320028340,
+    "window_start_utc": "2026-12-10T15:58:27.542572+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 104166,
+      "dropped": 0,
+      "packets": 923
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.349118087391155,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8357047912257143,
+    "value_status": "ok",
+    "window_end_mono_ns": 1221316371125,
+    "window_end_utc": "2026-12-10T15:58:28.537995+00:00",
+    "window_index": 17,
+    "window_s": 0.997155944,
+    "window_start_mono_ns": 1220319215181,
+    "window_start_utc": "2026-12-10T15:58:27.541754+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1221316371125,
+    "window_end_utc": "2026-12-10T15:58:28.537995+00:00",
+    "window_index": 17,
+    "window_s": 0.997155944,
+    "window_start_mono_ns": 1220319215181,
+    "window_start_utc": "2026-12-10T15:58:27.541754+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661050,
+      "dropped": 0,
+      "packets": 925
+     },
+     "tx": {
+      "bytes": 105256,
+      "dropped": 0,
+      "packets": 924
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 3,
+    "rx_mbps": 21.349118087391155,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.844449662128274,
+    "value_status": "ok",
+    "window_end_mono_ns": 1221316371125,
+    "window_end_utc": "2026-12-10T15:58:28.537995+00:00",
+    "window_index": 17,
+    "window_s": 0.997155944,
+    "window_start_mono_ns": 1220319215181,
+    "window_start_utc": "2026-12-10T15:58:27.541754+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1221316371125,
+    "window_end_utc": "2026-12-10T15:58:28.537995+00:00",
+    "window_index": 17,
+    "window_s": 0.997155944,
+    "window_start_mono_ns": 1220319215181,
+    "window_start_utc": "2026-12-10T15:58:27.541754+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1332006,
+      "dropped": 0,
+      "packets": 463
+     },
+     "tx": {
+      "bytes": 53182,
+      "dropped": 0,
+      "packets": 463
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.686440836178779,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.42666947187149296,
+    "value_status": "ok",
+    "window_end_mono_ns": 1221316371125,
+    "window_end_utc": "2026-12-10T15:58:28.537995+00:00",
+    "window_index": 17,
+    "window_s": 0.997155944,
+    "window_start_mono_ns": 1220319215181,
+    "window_start_utc": "2026-12-10T15:58:27.541754+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1333586,
+      "dropped": 0,
+      "packets": 465
+     },
+     "tx": {
+      "bytes": 52074,
+      "dropped": 0,
+      "packets": 461
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.699116887578821,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4177801902567809,
+    "value_status": "ok",
+    "window_end_mono_ns": 1221316371125,
+    "window_end_utc": "2026-12-10T15:58:28.537995+00:00",
+    "window_index": 17,
+    "window_s": 0.997155944,
+    "window_start_mono_ns": 1220319215181,
+    "window_start_utc": "2026-12-10T15:58:27.541754+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330756,
+      "dropped": 0,
+      "packets": 466
+     },
+     "tx": {
+      "bytes": 51114,
+      "dropped": 0,
+      "packets": 461
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.644235882706385,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.40884239703495917,
+    "value_status": "ok",
+    "window_end_mono_ns": 1222317440281,
+    "window_end_utc": "2026-12-10T15:58:29.539195+00:00",
+    "window_index": 18,
+    "window_s": 1.000170244,
+    "window_start_mono_ns": 1221317270037,
+    "window_start_utc": "2026-12-10T15:58:28.539092+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1330492,
+      "dropped": 0,
+      "packets": 462
+     },
+     "tx": {
+      "bytes": 51030,
+      "dropped": 0,
+      "packets": 461
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.655111357824984,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.4086686222764277,
+    "value_status": "ok",
+    "window_end_mono_ns": 1222317091372,
+    "window_end_utc": "2026-12-10T15:58:29.538460+00:00",
+    "window_index": 18,
+    "window_s": 0.998951174,
+    "window_start_mono_ns": 1221318140198,
+    "window_start_utc": "2026-12-10T15:58:28.540497+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661248,
+      "dropped": 0,
+      "packets": 928
+     },
+     "tx": {
+      "bytes": 102144,
+      "dropped": 0,
+      "packets": 922
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.25682889495621,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.8158794410165483,
+    "value_status": "ok",
+    "window_end_mono_ns": 1222318767315,
+    "window_end_utc": "2026-12-10T15:58:29.541272+00:00",
+    "window_index": 18,
+    "window_s": 1.001559739,
+    "window_start_mono_ns": 1221317207576,
+    "window_start_utc": "2026-12-10T15:58:28.538624+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661248,
+      "dropped": 0,
+      "packets": 928
+     },
+     "tx": {
+      "bytes": 102144,
+      "dropped": 0,
+      "packets": 922
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.302803750360518,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.817644047558448,
+    "value_status": "ok",
+    "window_end_mono_ns": 1222317820047,
+    "window_end_utc": "2026-12-10T15:58:29.539315+00:00",
+    "window_index": 18,
+    "window_s": 0.999398213,
+    "window_start_mono_ns": 1221318421834,
+    "window_start_utc": "2026-12-10T15:58:28.540744+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661248,
+      "dropped": 0,
+      "packets": 928
+     },
+     "tx": {
+      "bytes": 98874,
+      "dropped": 0,
+      "packets": 919
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 21.265578792420246,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7900852673338822,
+    "value_status": "ok",
+    "window_end_mono_ns": 1222317518764,
+    "window_end_utc": "2026-12-10T15:58:29.539617+00:00",
+    "window_index": 18,
+    "window_s": 1.001147639,
+    "window_start_mono_ns": 1221316371125,
+    "window_start_utc": "2026-12-10T15:58:28.537995+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1222317518764,
+    "window_end_utc": "2026-12-10T15:58:29.539617+00:00",
+    "window_index": 18,
+    "window_s": 1.001147639,
+    "window_start_mono_ns": 1221316371125,
+    "window_start_utc": "2026-12-10T15:58:28.537995+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2661248,
+      "dropped": 0,
+      "packets": 928
+     },
+     "tx": {
+      "bytes": 98874,
+      "dropped": 0,
+      "packets": 919
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 6,
+    "rx_mbps": 21.265578792420246,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7900852673338822,
+    "value_status": "ok",
+    "window_end_mono_ns": 1222317518764,
+    "window_end_utc": "2026-12-10T15:58:29.539617+00:00",
+    "window_index": 18,
+    "window_s": 1.001147639,
+    "window_start_mono_ns": 1221316371125,
+    "window_start_utc": "2026-12-10T15:58:28.537995+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1222317518764,
+    "window_end_utc": "2026-12-10T15:58:29.539617+00:00",
+    "window_index": 18,
+    "window_s": 1.001147639,
+    "window_start_mono_ns": 1221316371125,
+    "window_start_utc": "2026-12-10T15:58:28.537995+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1338260,
+      "dropped": 0,
+      "packets": 470
+     },
+     "tx": {
+      "bytes": 48934,
+      "dropped": 0,
+      "packets": 459
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.693807369604155,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.3910232464724416,
+    "value_status": "ok",
+    "window_end_mono_ns": 1222317518764,
+    "window_end_utc": "2026-12-10T15:58:29.539617+00:00",
+    "window_index": 18,
+    "window_s": 1.001147639,
+    "window_start_mono_ns": 1221316371125,
+    "window_start_utc": "2026-12-10T15:58:28.537995+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1333520,
+      "dropped": 0,
+      "packets": 464
+     },
+     "tx": {
+      "bytes": 49940,
+      "dropped": 0,
+      "packets": 460
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.655930838188791,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.39906202086144055,
+    "value_status": "ok",
+    "window_end_mono_ns": 1222317518764,
+    "window_end_utc": "2026-12-10T15:58:29.539617+00:00",
+    "window_index": 18,
+    "window_s": 1.001147639,
+    "window_start_mono_ns": 1221316371125,
+    "window_start_utc": "2026-12-10T15:58:28.537995+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1260110,
+      "dropped": 0,
+      "packets": 439
+     },
+     "tx": {
+      "bytes": 48936,
+      "dropped": 0,
+      "packets": 426
+     }
+    },
+    "interface": "c1-eth0",
+    "link_name": "c1-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.095967575480278,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.3920739215415344,
+    "value_status": "ok",
+    "window_end_mono_ns": 1223315945865,
+    "window_end_utc": "2026-12-10T15:58:30.537087+00:00",
+    "window_index": 19,
+    "window_s": 0.998505584,
+    "window_start_mono_ns": 1222317440281,
+    "window_start_utc": "2026-12-10T15:58:29.539195+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1179366,
+      "dropped": 0,
+      "packets": 415
+     },
+     "tx": {
+      "bytes": 47588,
+      "dropped": 0,
+      "packets": 404
+     }
+    },
+    "interface": "c2-eth0",
+    "link_name": "c2-gw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 9.440528640818808,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.38092998862039895,
+    "value_status": "ok",
+    "window_end_mono_ns": 1223316498117,
+    "window_end_utc": "2026-12-10T15:58:30.538144+00:00",
+    "window_index": 19,
+    "window_s": 0.999406745,
+    "window_start_mono_ns": 1222317091372,
+    "window_start_utc": "2026-12-10T15:58:29.538460+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2442438,
+      "dropped": 0,
+      "packets": 855
+     },
+     "tx": {
+      "bytes": 96590,
+      "dropped": 0,
+      "packets": 831
+     }
+    },
+    "interface": "gw-eth2",
+    "link_name": "gw-fw",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 19.560148171583254,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7735364057934024,
+    "value_status": "ok",
+    "window_end_mono_ns": 1223317711895,
+    "window_end_utc": "2026-12-10T15:58:30.540456+00:00",
+    "window_index": 19,
+    "window_s": 0.99894458,
+    "window_start_mono_ns": 1222318767315,
+    "window_start_utc": "2026-12-10T15:58:29.541272+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2448362,
+      "dropped": 0,
+      "packets": 857
+     },
+     "tx": {
+      "bytes": 96668,
+      "dropped": 0,
+      "packets": 832
+     }
+    },
+    "interface": "fw-eth1",
+    "link_name": "fw-leaf1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 19.59167536961474,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7735327025292493,
+    "value_status": "ok",
+    "window_end_mono_ns": 1223317576098,
+    "window_end_utc": "2026-12-10T15:58:30.540087+00:00",
+    "window_index": 19,
+    "window_s": 0.999756051,
+    "window_start_mono_ns": 1222317820047,
+    "window_start_utc": "2026-12-10T15:58:29.539315+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2436514,
+      "dropped": 0,
+      "packets": 853
+     },
+     "tx": {
+      "bytes": 96262,
+      "dropped": 0,
+      "packets": 827
+     }
+    },
+    "interface": "leaf1-eth2",
+    "link_name": "leaf1-spine1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 19.518951671128047,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7711563839838916,
+    "value_status": "ok",
+    "window_end_mono_ns": 1223316143707,
+    "window_end_utc": "2026-12-10T15:58:30.537920+00:00",
+    "window_index": 19,
+    "window_s": 0.998624943,
+    "window_start_mono_ns": 1222317518764,
+    "window_start_utc": "2026-12-10T15:58:29.539617+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "leaf1-eth3",
+    "link_name": "leaf1-spine2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1223316143707,
+    "window_end_utc": "2026-12-10T15:58:30.537920+00:00",
+    "window_index": 19,
+    "window_s": 0.998624943,
+    "window_start_mono_ns": 1222317518764,
+    "window_start_utc": "2026-12-10T15:58:29.539617+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 2445400,
+      "dropped": 0,
+      "packets": 856
+     },
+     "tx": {
+      "bytes": 96242,
+      "dropped": 0,
+      "packets": 827
+     }
+    },
+    "interface": "spine1-eth2",
+    "link_name": "spine1-leaf2",
+    "rx_dropped_pkts": 10,
+    "rx_mbps": 19.590137555777034,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.7709961636718301,
+    "value_status": "ok",
+    "window_end_mono_ns": 1223316143707,
+    "window_end_utc": "2026-12-10T15:58:30.537920+00:00",
+    "window_index": 19,
+    "window_s": 0.998624943,
+    "window_start_mono_ns": 1222317518764,
+    "window_start_utc": "2026-12-10T15:58:29.539617+00:00"
+   },
+   {
+    "capacity_mbps": 25.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     },
+     "tx": {
+      "bytes": 0,
+      "dropped": 0,
+      "packets": 0
+     }
+    },
+    "interface": "spine2-eth2",
+    "link_name": "spine2-leaf2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 0.0,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.0,
+    "value_status": "ok",
+    "window_end_mono_ns": 1223316143707,
+    "window_end_utc": "2026-12-10T15:58:30.537920+00:00",
+    "window_index": 19,
+    "window_s": 0.998624943,
+    "window_start_mono_ns": 1222317518764,
+    "window_start_utc": "2026-12-10T15:58:29.539617+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1337236,
+      "dropped": 0,
+      "packets": 474
+     },
+     "tx": {
+      "bytes": 48818,
+      "dropped": 0,
+      "packets": 425
+     }
+    },
+    "interface": "leaf2-eth3",
+    "link_name": "leaf2-a1",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.71261846100313,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.3910817597112633,
+    "value_status": "ok",
+    "window_end_mono_ns": 1223316143707,
+    "window_end_utc": "2026-12-10T15:58:30.537920+00:00",
+    "window_index": 19,
+    "window_s": 0.998624943,
+    "window_start_mono_ns": 1222317518764,
+    "window_start_utc": "2026-12-10T15:58:29.539617+00:00"
+   },
+   {
+    "capacity_mbps": 100.0,
+    "counter_delta": {
+     "rx": {
+      "bytes": 1284918,
+      "dropped": 0,
+      "packets": 459
+     },
+     "tx": {
+      "bytes": 47424,
+      "dropped": 0,
+      "packets": 402
+     }
+    },
+    "interface": "leaf2-eth4",
+    "link_name": "leaf2-a2",
+    "rx_dropped_pkts": 0,
+    "rx_mbps": 10.29349814668108,
+    "tx_dropped_pkts": 0,
+    "tx_mbps": 0.3799144039605668,
+    "value_status": "ok",
+    "window_end_mono_ns": 1223316143707,
+    "window_end_utc": "2026-12-10T15:58:30.537920+00:00",
+    "window_index": 19,
+    "window_s": 0.998624943,
+    "window_start_mono_ns": 1222317518764,
+    "window_start_utc": "2026-12-10T15:58:29.539617+00:00"
+   }
+  ],
+  "link_peak_util_pct": {
+   "c1-gw": 11.417059022261874,
+   "c2-gw": 11.620412250586703,
+   "fw-leaf1": 23.028535952039803,
+   "gw-fw": 23.02135207904065,
+   "leaf1-spine1": 92.3406546723957,
+   "leaf1-spine2": 0.0,
+   "leaf2-a1": 10.786801359311038,
+   "leaf2-a2": 11.210290445034781,
+   "spine1-leaf2": 92.05718017026831,
+   "spine2-leaf2": 0.0
+  },
+  "paths": {
+   "c1": {
+    "packets_delta": 13684,
+    "spine": "spine1"
+   },
+   "c2": {
+    "packets_delta": 13664,
+    "spine": "spine1"
+   }
+  },
+  "shaping_hash": "4c24963b336643c1e40efee04b8dbf3acd2bf59c21deb2a4ad3d06cb780c37bd"
+ },
+ "data_source": "real",
+ "method": "nhom18-link-monitor-v3",
+ "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+ "network_session_id": "45ba44ea5aa1a631",
+ "profile": "A",
+ "raw_source": [
+  {
+   "relative_path": "f7e95fc281a74cf890d9c8a31d54dffb/kernel-counters.json",
+   "sha256": "d7e1e451ef454cf967f717299e42d730b521aabfb4dde754d9df188665b26d54"
+  },
+  {
+   "relative_path": "f7e95fc281a74cf890d9c8a31d54dffb/requests.csv",
+   "sha256": "3b340941f17d9d75c39e753e3b40802a43f99467f21c324217f3df38c8056c07"
+  },
+  {
+   "relative_path": "f7e95fc281a74cf890d9c8a31d54dffb/runner-summary.json",
+   "sha256": "4f2888fc4203ef9645a02998b0426c25a4ee9d8dcb524bb6c251f431b3b376b1"
+  },
+  {
+   "relative_path": "f7e95fc281a74cf890d9c8a31d54dffb/server-events-a1.jsonl",
+   "sha256": "409643a183c3621da194a3c949f606377b44434b139433530ec475adf7448979"
+  },
+  {
+   "relative_path": "f7e95fc281a74cf890d9c8a31d54dffb/server-events-a2.jsonl",
+   "sha256": "09873f6efbf57957f33dff51b7e774428ca21b0fbddc32baea1d3e3421f0991f"
+  }
+ ],
+ "run_id": "f7e95fc281a74cf890d9c8a31d54dffb",
+ "sample_count": 190,
+ "schema_version": 1,
+ "units": {
+  "drops": "packets",
+  "latency": "ms",
+  "throughput": "Mbps",
+  "utilization": "%",
+  "window": "s"
+ },
+ "validity": {
+  "all_requests_ok": true,
+  "complete_link_coverage": true,
+  "load_sustained": true,
+  "paths_verified": true,
+  "shaping_verified": true
+ },
+ "windows": {
+  "end_utc": "2026-12-10T15:58:31.697317Z",
+  "expected_window_s": 20,
+  "measurement_end_mono_ns": 1224314159308,
+  "measurement_start_mono_ns": 1204314159308,
+  "measurement_window_complete": true,
+  "start_utc": "2026-12-10T15:58:00.745219Z",
+  "t0_mono_ns": 1194314159308
+ },
+ "workload_config_hash": "fed211a5d0ff3386dcf2522ebb66a7ce30647f8ed9942aadfb7d010c538fc6e0",
+ "data_status": "ready",
+ "provider_sha256": "78da022b7574387794aaa60743d3cfda3898f21d398309b91ab28feda823b8cb"
+}

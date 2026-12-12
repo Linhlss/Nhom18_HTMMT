@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "data_source": "real",
+  "method": "nhom18-link-monitor-v3",
+  "input_provenance": {
+    "204e9e4c2d404435a0272c9ffe4e0967": {
+      "workload_config_hash": "43a0ebd6413659162aa2dabea707aca8e6b17859f069fa7517918ffcbca82daa",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "86053c9bed72a055",
+      "profile": "A",
+      "windows": {
+        "end_utc": "2026-12-12T05:10:40.956286Z",
+        "expected_window_s": 20,
+        "measurement_end_mono_ns": 1903796837217,
+        "measurement_start_mono_ns": 1883796837217,
+        "measurement_window_complete": true,
+        "start_utc": "2026-12-12T05:10:10.141869Z",
+        "t0_mono_ns": 1873796837217
+      }
+    },
+    "51af5445e1664aca91e4de372539a901": {
+      "workload_config_hash": "43a0ebd6413659162aa2dabea707aca8e6b17859f069fa7517918ffcbca82daa",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "86053c9bed72a055",
+      "profile": "B",
+      "windows": {
+        "end_utc": "2026-12-12T05:11:17.988892Z",
+        "expected_window_s": 20,
+        "measurement_end_mono_ns": 1940747307759,
+        "measurement_start_mono_ns": 1920747307759,
+        "measurement_window_complete": true,
+        "start_utc": "2026-12-12T05:10:47.072049Z",
+        "t0_mono_ns": 1910747307759
+      }
+    }
+  },
+  "validity": {
+    "network_condition_equivalent": true,
+    "pair_count": 1
+  },
+  "raw_source": [
+    {
+      "relative_path": "204e9e4c2d404435a0272c9ffe4e0967/kernel-counters.json",
+      "sha256": "ae15737afc817577f48efbf4442a2992a936b12b2de42f2ec974b822afe56f1a"
+    },
+    {
+      "relative_path": "204e9e4c2d404435a0272c9ffe4e0967/requests.csv",
+      "sha256": "fab4f7bbc6a301554a7b428b07754eeb53c965e7e9bf5230354a4432c86eb282"
+    },
+    {
+      "relative_path": "204e9e4c2d404435a0272c9ffe4e0967/runner-summary.json",
+      "sha256": "a15eec37dc8ea926b4171c43dd6cf9973d903e0c33679ecf9918cbd99617bcf2"
+    },
+    {
+      "relative_path": "204e9e4c2d404435a0272c9ffe4e0967/server-events-a1.jsonl",
+      "sha256": "c29bd152ca99953adf30ea9fe29ab7d3be515f61fe1ceaa0ac629f0b23169fb5"
+    },
+    {
+      "relative_path": "204e9e4c2d404435a0272c9ffe4e0967/server-events-a2.jsonl",
+      "sha256": "26beab7501227e1553a35f0a9cebafb12b15886387ce6ea0ea8ab4e9a66a09cc"
+    },
+    {
+      "relative_path": "51af5445e1664aca91e4de372539a901/kernel-counters.json",
+      "sha256": "838670645936ec7d9307b6588780de78f98f365037af647aa6b8c5eb26eb4fb1"
+    },
+    {
+      "relative_path": "51af5445e1664aca91e4de372539a901/requests.csv",
+      "sha256": "cd401779eebf0ff47beb79a8414b7a93a8df046497218e0355247682b77bd129"
+    },
+    {
+      "relative_path": "51af5445e1664aca91e4de372539a901/runner-summary.json",
+      "sha256": "8668560f49a06707f03cf258e824807a7b50df40e97e420b1438896ea595f201"
+    },
+    {
+      "relative_path": "51af5445e1664aca91e4de372539a901/server-events-a1.jsonl",
+      "sha256": "d41172b9876bbefb27dd826424c934714f2d72f909a19fe68e78b7b4232f7bb7"
+    },
+    {
+      "relative_path": "51af5445e1664aca91e4de372539a901/server-events-a2.jsonl",
+      "sha256": "b0cac5be390c39c475342d0d7de007ef30b1bc2a1edaa7c1b02c4a5b05f8bd6b"
+    }
+  ],
+  "data": {
+    "application": {
+      "p95_ms": {
+        "A": 184.446826,
+        "B": 97.313408,
+        "delta": -87.13341799999999,
+        "delta_pct": -47.24039978871742
+      },
+      "mean_ms": {
+        "A": 171.5864,
+        "B": 89.3164,
+        "delta": -82.27,
+        "delta_pct": -47.94669041369246
+      },
+      "goodput_s2c_mbps": {
+        "A": 20.97152,
+        "B": 20.97152,
+        "delta": 0.0,
+        "delta_pct": 0.0
+      },
+      "goodput_c2s_mbps": {
+        "A": 0.32768,
+        "B": 0.32768,
+        "delta": 0.0,
+        "delta_pct": 0.0
+      }
+    },
+    "paths": {
+      "A": {
+        "c1": {
+          "packets_delta": 13996,
+          "spine": "spine1"
+        },
+        "c2": {
+          "packets_delta": 13974,
+          "spine": "spine1"
+        }
+      },
+      "B": {
+        "c1": {
+          "packets_delta": 12786,
+          "spine": "spine1"
+        },
+        "c2": {
+          "packets_delta": 13466,
+          "spine": "spine2"
+        }
+      }
+    },
+    "peak_util_pct": {
+      "A": {
+        "c1-gw": 11.091172358607023,
+        "c2-gw": 11.011889012776036,
+        "fw-leaf1": 22.062345722491635,
+        "gw-fw": 22.077172963980296,
+        "leaf1-spine1": 88.43532034742194,
+        "leaf1-spine2": 0.002240231478638225,
+        "leaf2-a1": 10.891740988031989,
+        "leaf2-a2": 10.855196043443124,
+        "spine1-leaf2": 88.34088347112575,
+        "spine2-leaf2": 0.00223852075414637
+      },
+      "B": {
+        "c1-gw": 10.77092368584032,
+        "c2-gw": 10.775548693181944,
+        "fw-leaf1": 21.55715156064225,
+        "gw-fw": 21.533159577819717,
+        "leaf1-spine1": 43.015641889246666,
+        "leaf1-spine2": 43.08780725959367,
+        "leaf2-a1": 10.753910472311667,
+        "leaf2-a2": 10.771951814898417,
+        "spine1-leaf2": 43.015641889246666,
+        "spine2-leaf2": 43.08780725959367
+      }
+    }
+  },
+  "data_status": "ready"
+}

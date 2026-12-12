@@ -1,0 +1,1794 @@
+{
+ "release": "acdaaa480c8d15b12afa072375feb86e49c5ac6b",
+ "boot_id": "21e213db-7894-49d9-8aaf-bd8e0b9a2b3c",
+ "session_id": "45ba44ea5aa1a631",
+ "started_utc": "2026-12-10T15:57:27Z",
+ "checks": {
+  "24: A carries both clients over Spine 1 only": {
+   "ok": true,
+   "run_id": "89dd804e43ef4ddca0dc5d48372d3467"
+  },
+  "13: control, a normal busy A recommends B": {
+   "ok": true,
+   "run_id": "89dd804e43ef4ddca0dc5d48372d3467"
+  },
+  "13: high load without evidence is insufficient_data and recommends nothing": {
+   "ok": true,
+   "run_id": "f7e95fc281a74cf890d9c8a31d54dffb",
+   "alerts": [
+    [
+     "leaf1-spine1",
+     "insufficient_data",
+     [
+      "no reference measured for this payload",
+      null
+     ]
+    ],
+    [
+     "leaf1-spine1",
+     "insufficient_data",
+     [
+      "no reference measured for this payload",
+      null
+     ]
+    ],
+    [
+     "spine1-leaf2",
+     "insufficient_data",
+     [
+      "no reference measured for this payload",
+      null
+     ]
+    ],
+    [
+     "spine1-leaf2",
+     "insufficient_data",
+     [
+      "no reference measured for this payload",
+      null
+     ]
+    ]
+   ]
+  },
+  "13: Spine 1 suspected, but a busy Spine 2 blocks the advice": {
+   "ok": true,
+   "run_id": "000b80a1e7424bc09ab2f5261628141b",
+   "leaf1_spine2_peak": 63.677873757438995,
+   "leaf1_spine1_peak": 97.79750269231617
+  },
+  "13: the testbed is healthy after the background traffic stopped": {
+   "ok": true,
+   "job": "7eec586fadf34887a3807b0c03500f50"
+  },
+  "24: B applied": {
+   "ok": true,
+   "job": "51ae73a4d54345acb154a71f8f39170a"
+  },
+  "24: B carries c1 over Spine 1 and c2 over Spine 2": {
+   "ok": true,
+   "run_id": "de0dd8ca660a4799988804ea6d683a0b"
+  },
+  "24: Compare accepts the two captured runs": {
+   "ok": true,
+   "p95": {
+    "A": 186.02769,
+    "B": 125.044636,
+    "delta": -60.98305400000001,
+    "delta_pct": -32.78170792745962
+   }
+  },
+  "restored to A": {
+   "ok": true,
+   "job": "0e5464f5bcc14e5baa2c6281bfc13b70"
+  }
+ },
+ "tcp_captures": [
+  {
+   "profile": "A",
+   "interface": "spine1-eth1",
+   "namespace": "root (Open vSwitch port, not a Mininet host)",
+   "faces": "leaf1",
+   "filter": "tcp port 8000",
+   "command": "timeout 6 tcpdump -n -i spine1-eth1 -s 96 -c 2500 -w /var/tmp/nhom18-qa13/tcp8000-A-spine1-eth1.pcap tcp port 8000",
+   "started_utc": "2026-12-10T15:57:42Z",
+   "ended_utc": "2026-12-10T15:57:43Z",
+   "exit_code": 0,
+   "packet_count_by_direction": {
+    "10.18.2.10 -> 10.18.3.12 (port 8000)": 625,
+    "10.18.3.11 (port 8000) -> 10.18.1.10": 624,
+    "10.18.1.10 -> 10.18.3.11 (port 8000)": 627,
+    "10.18.3.12 (port 8000) -> 10.18.2.10": 624
+   },
+   "file": "tcp8000-A-spine1-eth1.pcap",
+   "sha256": "60b1220e58f22c363ab09bfd29772d6cc7d76dc4f487ac975ef0f93ebfb29635",
+   "tcpdump_log": [
+    "2500 packets captured",
+    "3103 packets received by filter",
+    "0 packets dropped by kernel"
+   ],
+   "run_id": "89dd804e43ef4ddca0dc5d48372d3467"
+  },
+  {
+   "profile": "A",
+   "interface": "spine2-eth1",
+   "namespace": "root (Open vSwitch port, not a Mininet host)",
+   "faces": "leaf1",
+   "filter": "tcp port 8000",
+   "command": "timeout 6 tcpdump -n -i spine2-eth1 -s 96 -c 2500 -w /var/tmp/nhom18-qa13/tcp8000-A-spine2-eth1.pcap tcp port 8000",
+   "started_utc": "2026-12-10T15:57:42Z",
+   "ended_utc": "2026-12-10T15:57:48Z",
+   "exit_code": 124,
+   "packet_count_by_direction": {},
+   "file": "tcp8000-A-spine2-eth1.pcap",
+   "sha256": "e6e921a5f8b60a91e54000028fff8b2e467771814f752355a25dc336a56b0f95",
+   "tcpdump_log": [
+    "0 packets captured",
+    "0 packets received by filter",
+    "0 packets dropped by kernel"
+   ],
+   "run_id": "89dd804e43ef4ddca0dc5d48372d3467"
+  },
+  {
+   "profile": "B",
+   "interface": "spine1-eth1",
+   "namespace": "root (Open vSwitch port, not a Mininet host)",
+   "faces": "leaf1",
+   "filter": "tcp port 8000",
+   "command": "timeout 6 tcpdump -n -i spine1-eth1 -s 96 -c 2500 -w /var/tmp/nhom18-qa13/tcp8000-B-spine1-eth1.pcap tcp port 8000",
+   "started_utc": "2026-12-10T15:59:26Z",
+   "ended_utc": "2026-12-10T15:59:29Z",
+   "exit_code": 0,
+   "packet_count_by_direction": {
+    "10.18.1.10 -> 10.18.3.11 (port 8000)": 1277,
+    "10.18.3.11 (port 8000) -> 10.18.1.10": 1223
+   },
+   "file": "tcp8000-B-spine1-eth1.pcap",
+   "sha256": "902eb50ee89d4d9446d2682c07000ff733de8f3df77bb6f50cdbc3835ec2b28c",
+   "tcpdump_log": [
+    "2500 packets captured",
+    "2929 packets received by filter",
+    "0 packets dropped by kernel"
+   ],
+   "run_id": "de0dd8ca660a4799988804ea6d683a0b"
+  },
+  {
+   "profile": "B",
+   "interface": "spine2-eth1",
+   "namespace": "root (Open vSwitch port, not a Mininet host)",
+   "faces": "leaf1",
+   "filter": "tcp port 8000",
+   "command": "timeout 6 tcpdump -n -i spine2-eth1 -s 96 -c 2500 -w /var/tmp/nhom18-qa13/tcp8000-B-spine2-eth1.pcap tcp port 8000",
+   "started_utc": "2026-12-10T15:59:26Z",
+   "ended_utc": "2026-12-10T15:59:29Z",
+   "exit_code": 0,
+   "packet_count_by_direction": {
+    "10.18.2.10 -> 10.18.3.12 (port 8000)": 1276,
+    "10.18.3.12 (port 8000) -> 10.18.2.10": 1224
+   },
+   "file": "tcp8000-B-spine2-eth1.pcap",
+   "sha256": "e6649036dcd02b7190e896b6a2f3a5ed87200a09ede3af841d287f53ac632458",
+   "tcpdump_log": [
+    "2500 packets captured",
+    "2919 packets received by filter",
+    "0 packets dropped by kernel"
+   ],
+   "run_id": "de0dd8ca660a4799988804ea6d683a0b"
+  }
+ ],
+ "control_A": {
+  "run_id": "89dd804e43ef4ddca0dc5d48372d3467",
+  "state": "succeeded",
+  "profile": "A",
+  "method": "nhom18-link-monitor-v3",
+  "alerts": [
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 19,
+    "utilization_pct": 85.87503285454409,
+    "start_utc": "2026-12-10T15:57:38.693936+00:00",
+    "end_utc": "2026-12-10T15:57:57.695653+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 166.580852,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.969229404153165,
+      "reference": 20.969229404153165,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 19,
+    "utilization_pct": 85.87505470821226,
+    "start_utc": "2026-12-10T15:57:38.693936+00:00",
+    "end_utc": "2026-12-10T15:57:57.695653+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 166.580852,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.969229404153165,
+      "reference": 20.969229404153165,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "recommendations": [
+   {
+    "code": "review_profile_b",
+    "links": [
+     "leaf1-spine1",
+     "spine1-leaf2"
+    ],
+    "operator_confirmation_required": true,
+    "reason": "Spine 1 chạy trung bình 86% dung lượng trong các cửa sổ cảnh báo, Spine 2 cao nhất 0%; cả hai client đều phát tải. Thời gian truyền theo chiều đó gấp 7,0 lần mức tham chiếu.",
+    "suggested_profile": "B",
+    "title": "Cân nhắc thử Profile B"
+   }
+  ],
+  "link_peak_util_pct": {
+   "c1-gw": 11.462840573639538,
+   "c2-gw": 10.909410930129518,
+   "fw-leaf1": 22.275639176467035,
+   "gw-fw": 22.3460537165342,
+   "leaf1-spine1": 89.55418761221559,
+   "leaf1-spine2": 0.0,
+   "leaf2-a1": 11.136683299519598,
+   "leaf2-a2": 10.86320076815832,
+   "spine1-leaf2": 89.27035727902793,
+   "spine2-leaf2": 0.0
+  },
+  "windows_util_pct": {
+   "leaf1-spine1": [
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.4,
+     "rx": 85.9
+    },
+    {
+     "tx": 3.2,
+     "rx": 86.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.5
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 82.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 89.6
+    },
+    {
+     "tx": 3.4,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.9
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.4,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.5,
+     "rx": 85.9
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.7
+    }
+   ],
+   "leaf1-spine2": [
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    }
+   ],
+   "spine1-leaf2": [
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.2,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.4,
+     "rx": 85.9
+    },
+    {
+     "tx": 3.2,
+     "rx": 86.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.5
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.2
+    },
+    {
+     "tx": 3.2,
+     "rx": 82.4
+    },
+    {
+     "tx": 3.4,
+     "rx": 89.3
+    },
+    {
+     "tx": 3.4,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.9
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.5,
+     "rx": 85.9
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.7
+    }
+   ],
+   "spine2-leaf2": [
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    }
+   ]
+  }
+ },
+ "insufficient_data": {
+  "run_id": "f7e95fc281a74cf890d9c8a31d54dffb",
+  "state": "succeeded",
+  "profile": "A",
+  "method": "nhom18-link-monitor-v3",
+  "alerts": [
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "insufficient_data",
+    "windows": 14,
+    "utilization_pct": 85.13811162926932,
+    "start_utc": "2026-12-10T15:58:11.538558+00:00",
+    "end_utc": "2026-12-10T15:58:25.542276+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "unknown",
+      "value": null,
+      "reference": null,
+      "reason": "no reference measured for this payload"
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.796312184018603,
+      "reference": 20.796312184018603,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "insufficient_data",
+    "windows": 3,
+    "utilization_pct": 87.59981406388043,
+    "start_utc": "2026-12-10T15:58:26.537460+00:00",
+    "end_utc": "2026-12-10T15:58:29.539617+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "unknown",
+      "value": null,
+      "reference": null,
+      "reason": "no reference measured for this payload"
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 22.176324427301452,
+      "reference": 20.79030415059511,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "insufficient_data",
+    "windows": 14,
+    "utilization_pct": 85.13811162926932,
+    "start_utc": "2026-12-10T15:58:11.538558+00:00",
+    "end_utc": "2026-12-10T15:58:25.542276+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "unknown",
+      "value": null,
+      "reference": null,
+      "reason": "no reference measured for this payload"
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 20.796312184018603,
+      "reference": 20.796312184018603,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "insufficient_data",
+    "windows": 3,
+    "utilization_pct": 87.5053225631713,
+    "start_utc": "2026-12-10T15:58:26.537460+00:00",
+    "end_utc": "2026-12-10T15:58:29.539617+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "unknown",
+      "value": null,
+      "reference": null,
+      "reason": "no reference measured for this payload"
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 22.176324427301452,
+      "reference": 20.79030415059511,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "recommendations": [],
+  "link_peak_util_pct": {
+   "c1-gw": 11.417059022261874,
+   "c2-gw": 11.620412250586703,
+   "fw-leaf1": 23.028535952039803,
+   "gw-fw": 23.02135207904065,
+   "leaf1-spine1": 92.3406546723957,
+   "leaf1-spine2": 0.0,
+   "leaf2-a1": 10.786801359311038,
+   "leaf2-a2": 11.210290445034781,
+   "spine1-leaf2": 92.05718017026831,
+   "spine2-leaf2": 0.0
+  },
+  "windows_util_pct": {
+   "leaf1-spine1": [
+    {
+     "tx": 3.4,
+     "rx": 85.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.2
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.3
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.3
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.0
+    },
+    {
+     "tx": 3.4,
+     "rx": 84.9
+    },
+    {
+     "tx": 3.1,
+     "rx": 85.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.4
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.3
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.2
+    },
+    {
+     "tx": 3.5,
+     "rx": 85.0
+    },
+    {
+     "tx": 2.9,
+     "rx": 78.0
+    },
+    {
+     "tx": 3.4,
+     "rx": 92.3
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.4
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.1
+    },
+    {
+     "tx": 3.1,
+     "rx": 78.1
+    }
+   ],
+   "leaf1-spine2": [
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    }
+   ],
+   "spine1-leaf2": [
+    {
+     "tx": 3.4,
+     "rx": 85.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.2
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.3
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.3
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.0
+    },
+    {
+     "tx": 3.4,
+     "rx": 84.9
+    },
+    {
+     "tx": 3.1,
+     "rx": 85.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.4
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.0
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.3
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.2
+    },
+    {
+     "tx": 3.5,
+     "rx": 85.0
+    },
+    {
+     "tx": 2.8,
+     "rx": 78.3
+    },
+    {
+     "tx": 3.4,
+     "rx": 92.1
+    },
+    {
+     "tx": 3.4,
+     "rx": 85.4
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.1
+    },
+    {
+     "tx": 3.1,
+     "rx": 78.4
+    }
+   ],
+   "spine2-leaf2": [
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    }
+   ]
+  }
+ },
+ "background_traffic": {
+  "interface": "leaf1-eth3 (leaf1 towards spine2)",
+  "frames": 40726,
+  "frame_bytes": 1500,
+  "target_mbps": 15,
+  "ethertype": "0x88b5",
+  "stopped_utc": "2026-12-10T15:59:05Z"
+ },
+ "spine2_busy": {
+  "run_id": "000b80a1e7424bc09ab2f5261628141b",
+  "state": "succeeded",
+  "profile": "A",
+  "method": "nhom18-link-monitor-v3",
+  "alerts": [
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 3,
+    "utilization_pct": 92.76678135127771,
+    "start_utc": "2026-12-10T15:58:46.101015+00:00",
+    "end_utc": "2026-12-10T15:58:49.032285+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 544.958323,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 22.809168643976204,
+      "reference": 21.21783129672205,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "leaf1-spine1",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 13,
+    "utilization_pct": 88.45194997175412,
+    "start_utc": "2026-12-10T15:58:50.069306+00:00",
+    "end_utc": "2026-12-10T15:59:03.033242+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 169.462644,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 21.687764895978077,
+      "reference": 21.001187608768344,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 3,
+    "utilization_pct": 92.88060531326971,
+    "start_utc": "2026-12-10T15:58:46.101015+00:00",
+    "end_utc": "2026-12-10T15:58:49.032285+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 544.958323,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 22.809168643976204,
+      "reference": 21.21783129672205,
+      "reason": null
+     }
+    ]
+   },
+   {
+    "link_name": "spine1-leaf2",
+    "direction": "rx",
+    "assessment": "suspected_bottleneck",
+    "windows": 13,
+    "utilization_pct": 88.43013843996005,
+    "start_utc": "2026-12-10T15:58:50.069306+00:00",
+    "end_utc": "2026-12-10T15:59:03.033242+00:00",
+    "signals": [
+     {
+      "name": "transfer_time_p50",
+      "state": "met",
+      "value": 169.462644,
+      "reference": 23.859,
+      "reason": null
+     },
+     {
+      "name": "goodput",
+      "state": "not_met",
+      "value": 21.687764895978077,
+      "reference": 21.001187608768344,
+      "reason": null
+     }
+    ]
+   }
+  ],
+  "recommendations": [],
+  "link_peak_util_pct": {
+   "c1-gw": 12.983224274934788,
+   "c2-gw": 13.319849153222084,
+   "fw-leaf1": 24.474624739723257,
+   "gw-fw": 24.460093125368964,
+   "leaf1-spine1": 97.79750269231617,
+   "leaf1-spine2": 63.677873757438995,
+   "leaf2-a1": 12.806022836071076,
+   "leaf2-a2": 13.143306509777663,
+   "spine1-leaf2": 97.89456682865737,
+   "spine2-leaf2": 0.0
+  },
+  "windows_util_pct": {
+   "leaf1-spine1": [
+    {
+     "tx": 3.3,
+     "rx": 85.9
+    },
+    {
+     "tx": 2.5,
+     "rx": 45.1
+    },
+    {
+     "tx": 3.4,
+     "rx": 82.9
+    },
+    {
+     "tx": 3.5,
+     "rx": 97.6
+    },
+    {
+     "tx": 3.4,
+     "rx": 97.8
+    },
+    {
+     "tx": 3.0,
+     "rx": 75.2
+    },
+    {
+     "tx": 3.6,
+     "rx": 96.6
+    },
+    {
+     "tx": 3.5,
+     "rx": 97.3
+    },
+    {
+     "tx": 3.5,
+     "rx": 97.1
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.4,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.1
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.9
+    },
+    {
+     "tx": 3.5,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.2,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.9
+    }
+   ],
+   "leaf1-spine2": [
+    {
+     "tx": 60.1,
+     "rx": 0.0
+    },
+    {
+     "tx": 34.8,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.4,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.1,
+     "rx": 0.0
+    },
+    {
+     "tx": 50.4,
+     "rx": 0.0
+    },
+    {
+     "tx": 63.7,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.8,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.1,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.9,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.1,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.9,
+     "rx": 0.0
+    },
+    {
+     "tx": 59.9,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.1,
+     "rx": 0.0
+    },
+    {
+     "tx": 60.0,
+     "rx": 0.0
+    }
+   ],
+   "spine1-leaf2": [
+    {
+     "tx": 3.3,
+     "rx": 85.9
+    },
+    {
+     "tx": 2.7,
+     "rx": 45.2
+    },
+    {
+     "tx": 3.3,
+     "rx": 83.1
+    },
+    {
+     "tx": 3.5,
+     "rx": 97.6
+    },
+    {
+     "tx": 3.3,
+     "rx": 97.9
+    },
+    {
+     "tx": 3.1,
+     "rx": 75.1
+    },
+    {
+     "tx": 3.7,
+     "rx": 96.7
+    },
+    {
+     "tx": 3.4,
+     "rx": 97.3
+    },
+    {
+     "tx": 3.5,
+     "rx": 96.8
+    },
+    {
+     "tx": 3.2,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.4,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.3,
+     "rx": 86.1
+    },
+    {
+     "tx": 3.2,
+     "rx": 85.9
+    },
+    {
+     "tx": 3.6,
+     "rx": 85.7
+    },
+    {
+     "tx": 3.2,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.8
+    },
+    {
+     "tx": 3.2,
+     "rx": 86.0
+    },
+    {
+     "tx": 3.3,
+     "rx": 85.9
+    }
+   ],
+   "spine2-leaf2": [
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    },
+    {
+     "tx": 0.0,
+     "rx": 0.0
+    }
+   ]
+  },
+  "htb": {
+   "leaf1-eth2": "class htb 5:1 root leaf 10: prio 0 rate 25Mbit ceil 25Mbit burst 15Kb cburst 1600b",
+   "leaf1-eth3": "class htb 5:1 root leaf 10: prio 0 rate 25Mbit ceil 25Mbit burst 15Kb cburst 1600b"
+  },
+  "frames_spine2_forwarded_towards_leaf2": 0,
+  "spine2_flows": "OFPST_FLOW reply (OF1.3) (xid=0x2):\n cookie=0x1818, duration=472.669s, table=0, n_packets=53604, n_bytes=5999960, priority=100,ip,in_port=1 actions=output:2\n cookie=0x1818, duration=472.669s, table=0, n_packets=51434, n_bytes=160692132, priority=100,ip,in_port=2 actions=output:1\n cookie=0x1818, duration=472.669s, table=0, n_packets=39609, n_bytes=59382192, priority=0 actions=drop"
+ },
+ "run_B": {
+  "run_id": "de0dd8ca660a4799988804ea6d683a0b",
+  "state": "succeeded",
+  "profile": "B",
+  "method": "nhom18-link-monitor-v3",
+  "alerts": [],
+  "recommendations": [],
+  "link_peak_util_pct": {
+   "c1-gw": 12.003126427788079,
+   "c2-gw": 11.56248082912176,
+   "fw-leaf1": 23.271623925227505,
+   "gw-fw": 23.423453970539637,
+   "leaf1-spine1": 48.30611902669218,
+   "leaf1-spine2": 46.76873770812218,
+   "leaf2-a1": 11.082457851904245,
+   "leaf2-a2": 10.886998879439398,
+   "spine1-leaf2": 48.11572209289595,
+   "spine2-leaf2": 46.48314230742784
+  },
+  "windows_util_pct": {
+   "leaf1-spine1": [
+    {
+     "tx": 1.7,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.5,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.7
+    },
+    {
+     "tx": 1.5,
+     "rx": 37.8
+    },
+    {
+     "tx": 1.8,
+     "rx": 48.3
+    }
+   ],
+   "leaf1-spine2": [
+    {
+     "tx": 1.7,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.7
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 39.2
+    },
+    {
+     "tx": 1.8,
+     "rx": 46.8
+    }
+   ],
+   "spine1-leaf2": [
+    {
+     "tx": 1.6,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.5,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.6
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.8,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.7
+    },
+    {
+     "tx": 1.5,
+     "rx": 38.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 48.1
+    }
+   ],
+   "spine2-leaf2": [
+    {
+     "tx": 1.6,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.5,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.7,
+     "rx": 43.0
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.7
+    },
+    {
+     "tx": 1.6,
+     "rx": 43.1
+    },
+    {
+     "tx": 1.7,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.8,
+     "rx": 42.9
+    },
+    {
+     "tx": 1.6,
+     "rx": 42.8
+    },
+    {
+     "tx": 1.6,
+     "rx": 39.5
+    },
+    {
+     "tx": 1.7,
+     "rx": 46.5
+    }
+   ]
+  }
+ },
+ "ended_utc": "2026-12-10T15:59:47Z"
+}

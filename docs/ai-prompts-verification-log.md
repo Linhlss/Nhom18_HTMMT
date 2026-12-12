@@ -422,3 +422,103 @@ Môi trường biên tập: macOS, TeX Live 2026/MacTeX (`/Library/TeX/texbin/la
 - Lượt đầu đã thu 140 cửa sổ thật. Provider báo lỗi vì file summary ở thư mục chính không có khóa `evidence_dir`. Giữ raw lượt lỗi. Sửa cách tìm thư mục của runner và kiểm tra lại trên raw cũ. Đồng hồ guest lệch khoảng 9 giờ 26 phút sau khi mở VM, đã đối chiếu và chỉnh theo máy chủ lúc không có job trước khi chạy lại. Δt vẫn dùng monotonic.
 - `sudo /usr/bin/python3 /opt/nhom18/current/scripts/verify-tv3-pilot.py --out <thư-mục-mới> --confirm-apply` trên Ubuntu 24.04 ARM64 trả mã 0. Mỗi profile 680/680 request OK và 140 cửa sổ của 10 link. A cảnh báo hai link của Spine 1 và gợi ý thử B. B dùng cả hai spine và không phát cảnh báo tại cùng tải. Compare HTTP 200. Release VM có SHA-256 của gói mã nguồn trong `.local/runtime-checks/2026-12-10-tv3-pilot/release.sha256`.
 - `python -m unittest discover -s tests` chạy 114 test đạt trên macOS và Ubuntu. `node --test tests/test_ui*.js` chạy 19 test đạt trên macOS. Chrome dùng API thật và xác minh sơ đồ/cửa sổ chi tiết, cảnh báo và khuyến nghị A, trạng thái B, cùng Compare. Đã đối chiếu checksum raw trong gói bằng chứng. VM giữ profile B. Xem [kết quả pilot và lệnh tái lập](tv3-pilot.md). Phạm vi là một cặp, chờ TV4 nghiệm thu và bộ 24 lượt.
+
+## 10/12/2026 — Sửa lỗi quá tải, khởi động lại testbed và bảo mật cục bộ
+
+- TV1 yêu cầu kiểm tra hệ thống khi tải nặng, gặp lỗi, bị gián đoạn và bị tấn công, rồi sửa các lỗi tìm thấy. Công cụ là Claude Code, nhánh `claude/fix-overload-restart-security` từ `caea7af`. Chờ Codex review; TV3 xem lại phần khuyến nghị, TV2 xem lại runner.
+- **Quá tải.** Client có yêu cầu hết hạn thoát mã 1, runner xem như tiến trình sập nên không gộp `requests.csv` và TV3 không xuất cảnh báo. Runner nay nhận kết quả của client nếu có `WORKER_RESULT_JSON` và luồng lỗi. Lượt vẫn là `FAILED`. Worker xuất số đo TV3 cho lượt `failed` đã đo hết cửa sổ. Compare vẫn chỉ nhận lượt thành công. Giao diện ghi rõ số liệu chỉ tính trên yêu cầu thành công, và thay "Đang chờ dữ liệu" bằng lý do.
+- **Khởi động lại.** `networkctl start` tự xóa bốn bridge còn sót sau khi VM tắt đột ngột, chỉ khi DPID, fail_mode và cổng đúng mô hình và mọi interface đã mất. Sai một điều kiện thì không xóa gì. Điều kiện được đối chiếu với bản ghi bridge tồn dư ngày 09/12.
+- **Bảo mật.** `python3 -m http.server` ở gốc repo trả HTTP 200 cho khóa SSH trong `.local/`. Thêm `scripts/serve-ui.py` chỉ phục vụ file giao diện và từ chối Host lạ; cập nhật bốn tài liệu. Năm kiểu dữ liệu sai từng gây HTTP 500 nay trả 401, 403 hoặc 422.
+- Đã chạy trên macOS, mã thoát 0: `python -m unittest discover -s tests` 130 test, `workload/test_concurrency.py` 5 test, `node --test tests/test_ui*.js` 20 test.
+- Mô phỏng 8 luồng × 10 yêu cầu/s qua proxy 25 Mbit/s với runner, client và server thật, phần `networkctl exec` được thay bằng lệnh chạy tại chỗ. Trước khi sửa: không có `requests.csv`, không có số liệu. Sau khi sửa: 514/1360 yêu cầu thành công, có `requests.csv` và đủ cửa sổ đo. Đây là mô phỏng, không dùng làm số liệu báo cáo.
+
+### Thử trên Ubuntu VM và chuẩn bị đo chính thức
+
+TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã sẵn sàng đo chưa. Claude Code cài bản chưa commit lên VM, có sao lưu dữ liệu cũ. Log và dữ liệu nằm ở `.local/runtime-checks/2026-12-10-vm-fix/`, không đưa lên Git. Mọi số dưới đây là **số thử**, không dùng làm số liệu báo cáo.
+
+- **Mạng báo chạy nhưng đã mất luật.** Ubuntu tự cập nhật đã khởi động lại Open vSwitch, xóa luật và giới hạn băng thông. `status` nay trả `datapath_ok`; chạy tải và Apply bị từ chối khi mạng hỏng. Cấu hình needrestart ngăn cập nhật khởi động lại Open vSwitch, cập nhật bảo mật vẫn bật.
+- **Gói rơi bị báo là 0.** Một lượt quá tải có 459 gói rơi ở hàng đợi nhưng số đo ghi 0. Collector nay đọc cả hàng đợi. Cảnh báo kèm tín hiệu hỗ trợ.
+- **Quá tải 8 luồng × 10 yêu cầu/s:** lượt `failed`, 512/1360 yêu cầu thành công, vẫn có đủ số đo, cảnh báo và khuyến nghị. Lượt thường ngay sau đó đạt 680/680.
+- **Tắt VM đột ngột giữa lượt:** sau khi bật lại, lượt chuyển `recovery_required`, xác nhận xong thì khởi động mạng thành công và tự dọn bốn bridge cũ.
+- **Công cụ đo:** `scripts/run-matrix.py` và `analysis/summarize_matrix.py`. Đã chạy thử 1/2/4/8 luồng × A/B (8/8 đạt) và 8 luồng × A/B × 3 lần hai đợt. Đã thử ngắt giữa chừng rồi chạy tiếp.
+- **Nhiễu khi đo:** hai đợt thử cho thấy VM thỉnh thoảng bị khựng, làm P95 của A lên 395 ms so với mức thường 185–219 ms. Thời gian khởi động tăng từ 5 lên 10 giây và lượt có yêu cầu gửi trễ quá 100 ms bị loại.
+- **Sai sót của AI đã sửa:** một lần báo VM "đang chạy 6 lượt" trong khi công cụ đã dừng vì API chưa khởi động xong; kiểm tra log mới phát hiện. Bản công cụ đầu nhận cả lượt bị VM khựng là hợp lệ.
+- **Chưa làm tại thời điểm đó:** 24 lượt chính thức; chạy trên máy của thành viên khác; Codex review.
+
+## 10/12/2026 — Sửa theo review của Codex và đo chính thức
+
+- Codex review PR #21 tại `d90dded` và nêu hai BLOCKER, hai MAJOR trong [tài liệu bàn giao](claude-final-technical-handoff.md). TV1 yêu cầu Claude Code sửa. Cả bốn lỗi đều đúng.
+
+| Lỗi | Cách sửa | Commit |
+|---|---|---|
+| BLOCKER: bridge rỗng của lab khác trùng tên và DPID vẫn bị xóa | Ghi dấu sở hữu khi tạo bridge, thiếu dấu thì không xóa | `aeb22f8` |
+| BLOCKER: Compare từ chối cặp nhưng công cụ vẫn báo thành công | Ghi từng cặp vào manifest, kiểm tra lại khi tổng hợp, không xuất bảng khi chưa đạt | `0d2990a` |
+| MAJOR: quy lượt gửi trễ cho VM khi chưa có căn cứ | Chỉ ghi điều quan sát được, thêm đồng hồ độc lập | `0d2990a` |
+| MAJOR: luật một tín hiệu, cộng gói rơi ngoài cửa sổ cảnh báo | Luật v2: xác nhận bằng phản hồi hoặc goodput trong đúng cửa sổ, liên kết và chiều | `48fed06` |
+
+- Phát hiện thêm khi chạy: thông báo từ chối khởi động không nêu lý do (`43d78dc`); tiến trình mạng từ chối kết nối khi dồn dập, làm một lượt mất số đo (`41f9919`).
+- **Đã xác minh VM:** cài từ clone sạch, 173 test, verify-network, edge, rollback, tắt VM đột ngột và vòng vận hành. Đo 24/24 lượt, 12/12 cặp. Chi tiết và commit của từng phép thử: [qa-handoff.md](qa-handoff.md).
+- **Sai sót của AI đã sửa:** bản đầu của đoạn lấy lý do lỗi dùng sai định dạng log nên không hiện gì, chỉ lộ ra khi chạy thật trên VM.
+- **Chưa làm:** Codex re-review, TV4 nghiệm thu, chạy trên máy thành viên khác, thao tác NetLab với VM thật.
+
+## 10/12/2026 — Kiểm chứng lại trước khi giao sáu mục QA
+
+- Yêu cầu của TV1 là giao Claude Code các mục 7, 13, 20, 23, 24 và 25, kèm xác nhận phần kỹ thuật đã có minh chứng.
+- Codex đối chiếu PR #21 tại `81eac4f`. Trên macOS, chạy 173 bài Python, 5 bài concurrency và 20 bài frontend, exit 0. Kiểm tra checksum của 916 tệp raw, tái tạo tám tệp bảng/tóm tắt khớp bản đã công bố và xác nhận 24 lượt hợp lệ, 12 cặp Compare đạt.
+- Đọc VM qua SSH và đối chiếu manifest với gói GitHub. SHA-256 trùng khớp. Bản đo chính thức là `43d78dc`. VM đang cài `41f9919`, API ready HTTP 200.
+- Phạm vi chạy thử, tiêu chí nhận minh chứng và run ID chính thức cho demo được ghi ở [bản giao sáu mục](claude-qa-closeout.md), commit `a484b54`. Claude còn thực hiện sáu mục đã giao. TV4 kiểm chứng độc lập trước khi TV1 duyệt merge.
+
+## 10/12/2026 — Sửa theo lần review thứ hai và làm sáu mục QA
+
+- TV1 yêu cầu Claude Code đọc kết quả Codex review lại bản `81eac4f` và làm tiếp. Claude Code gọi Codex CLI trên một bản clone riêng; Codex kết luận **REQUEST CHANGES** với hai BLOCKER, bốn MAJOR, một MINOR ([toàn văn](../evidence/qa/2026-12-10/codex-re-review-81eac4f.md)). Cả bảy đều đúng.
+
+| Phát hiện | Cách sửa | Commit |
+|---|---|---|
+| BLOCKER: kiểm tra bridge rồi xóa theo tên, có kẽ hở | Xóa theo UUID trong một giao dịch OVSDB, bị từ chối nếu bản ghi đã đổi | `e48cda7` |
+| BLOCKER: bảng kết quả tự ghép cặp lại theo nhãn | Đối chiếu nhãn với kế hoạch, bảng chỉ dùng cặp đã kiểm tra | `acdaaa4` |
+| MAJOR: `--resume` mất khóa và mất cặp đã đạt | Giữ khóa khi chưa rõ kết quả, kiểm tra phiên trước khi ghi | `acdaaa4` |
+| MAJOR: HTTP 503 làm đo lại lượt tốt | Chỉ đo lại khi Compare xác nhận cặp không tương thích | `acdaaa4` |
+| MAJOR: tín hiệu nghẽn sai chiều, sai cửa sổ | Luật v3: mỗi chiều dùng mốc gửi và nhận của chính nó | `caa86a6` |
+| MAJOR: gói rơi ở đầu bên kia không kiểm tra thời gian | Đối chiếu đồng hồ và `ifindex`, không rõ thì để trống | `caa86a6` |
+| MINOR: tài liệu QA kết luận quá dữ liệu | Sửa phần giới hạn | commit tài liệu này |
+
+- Sáu mục QA trong [claude-qa-closeout.md](claude-qa-closeout.md) đã làm trên VM; kết quả ở [qa-handoff.md](qa-handoff.md).
+- **Đã xác minh:** tái hiện hai kịch bản ghép sai của Codex trên dữ liệu thật: mã cũ exit 0, mã mới exit 2. Cố ý làm hỏng chín chỗ trong mã mới, test bắt được tám; chỗ còn lại là một điều kiện thừa. Trên VM: 185 test, tranh chấp bridge trên Open vSwitch thật, tắt đột ngột, ngắt và tiếp tục.
+- **Sai sót của AI đã sửa:** kịch bản demo ghi sai vị trí nút Bỏ qua và Apply, chỉ lộ ra khi chạy trên giao diện thật. Một lần gom minh chứng báo 5 test lỗi do gọi `sudo` lồng nhau; chạy lại bằng tài khoản thường thì đạt.
+- **Demo NetLab do Claude Code thao tác** theo yêu cầu của TV1, bằng một token thử tạo riêng rồi hủy. Đây không thay cho phần TV4 tự kiểm tra.
+- **Chưa làm:** Codex review bản sửa lần hai, TV4 nghiệm thu, chạy trên máy thành viên khác.
+
+## 11/12/2026 — Sửa hai điểm ở lần review thứ ba
+
+- Codex kiểm tra `b2bc368`, xác nhận lại số liệu (916 tệp, 24 lượt, 12 cặp) và nêu hai điểm P2. TV1 yêu cầu Claude Code kiểm tra và sửa. Cả hai đều đúng.
+
+| Điểm | Cách sửa |
+|---|---|
+| `--resume` báo hoàn tất khi tệp Compare đã mất hoặc sai checksum | Trước khi giữ cặp `ready`, kiểm tra checksum và luật ghép cặp như bước tổng hợp. Không đạt thì hỏi lại Compare; chưa hỏi được thì exit 1 |
+| Script QA cần `vmapi` nằm ngoài repo | Đưa helper và bốn script QA vào `scripts/qa` |
+
+- **Đã xác minh trên macOS:** tái hiện cả hai ca trước khi sửa (exit 0 dù tệp hỏng), sau khi sửa tệp được khôi phục đúng. 190 test Python, 5 bài concurrency, 20 bài frontend đạt. Bảng số liệu dựng lại không đổi.
+- **Đã xác minh trên Ubuntu VM**, bản `e80c6fa`: 190 test, bốn script QA và ca xóa, sửa tệp Compare rồi `--resume` đều đạt. Minh chứng: [2026-12-11](../evidence/qa/2026-12-11/). Trong mục 7, hai lượt bị loại vì gửi trễ quá 100 ms rồi được đo lại; lúc đó Mac đang cài Windows trong một máy ảo khác.
+- **Can thiệp trên máy:** VM không khởi động được vì thư mục dự án đã bị dời và UTM mất quyền đọc `seed.iso`. Theo yêu cầu của TV1, Claude Code chọn lại tệp đó trong UTM, không đổi quyền riêng tư của macOS.
+- **Chưa làm:** Codex review lại, TV4 nghiệm thu, chạy trên máy thành viên khác.
+
+### Tự kiểm tra lại hai sửa đổi trên
+
+- TV1 yêu cầu Claude Code xem lại hai chỗ vừa sửa. Claude làm hỏng bản sao dữ liệu chính thức theo nhiều cách và thấy sửa lần đầu **chưa đủ**: khi mất hoặc sửa `requests.csv`, bộ đếm hay `metrics.json`, `--resume` vẫn báo hoàn tất dù bước tổng hợp từ chối. Không có số liệu nào sai.
+- **Cách sửa (`85480c2`):** `run-matrix.py` gọi chính bộ kiểm tra của `summarize_matrix.py` trước khi báo hoàn tất. `--resume` bị ngắt giữa chừng không còn giữ `complete=true` cũ.
+- **Đã xác minh:** 192 test trên macOS và Ubuntu VM; bảy cách phá mã đều bị test bắt; [bảy ca trên Ubuntu VM](../evidence/qa/2026-12-11/resume-85480c2/damaged-files.log) đều đúng; bảng số liệu dựng lại không đổi.
+- **Lần chạy không dùng được:** lần thử đầu trên VM có một ô bị loại cả ba lần vì Mac quá tải, nên kết quả bị bỏ và chạy lại sau khi ma trận đủ ô.
+- **Chưa làm:** Codex review lại.
+
+
+## 12/12/2026 — Chốt QA và bàn giao kỹ thuật
+
+- TV1 yêu cầu Codex hoàn tất các mục còn lại, gồm kiểm thử tích hợp, tái lập trên máy độc lập và gói trình bày. Phần biên soạn báo cáo thuộc nhóm.
+- Codex chạy lại resume `9ef444e` sau khi khởi động lại Ubuntu. Kết quả 7/7, 4 ô, 2 cặp, exit 0. Kiểm tra hash của dữ liệu chính thức và tái tạo tám tệp bảng. [Chỉ mục QA](qa-handoff.md)
+- Codex chạy NetLab bằng Chrome/Playwright và đối chiếu bằng hai run ID cùng bản ghi cấu hình. Verify đạt 8/8. [Minh chứng](../evidence/qa/2026-12-12/netlab/)
+- Trên Ubuntu do GitHub cấp, cài sạch phát hiện worker từ chối release khi thư mục cha có quyền ghi nhóm/khác hoặc cache Python không đạt kiểm tra quyền. Sửa tại `a3c01eb`. Cài lại trên Ubuntu VM của nhóm, thử edge-case và rollback, chạy 195 bài Python và 5 bài concurrency. [Kết quả Ubuntu](../evidence/qa/2026-12-12/ubuntu-checks.json)
+- Lượt đầu trên macOS bị sandbox chặn mở cổng loopback. Sau khi cấp quyền loopback, 5 bài concurrency và 20 bài frontend đều đạt. Bộ 195 bài Python chạy với 9 bài bỏ qua theo điều kiện môi trường.
+
+- Tái lập `a3c01eb` trên Ubuntu x86_64 được GitHub cấp. Setup, Verify, smoke, probe, operator, PCAP và resume đều thành công. Log xác thực ghi tác nhân là GitHub Actions do Codex khởi chạy. [Minh chứng](../evidence/qa/2026-12-12/hosted-ubuntu/)
+
+- Codex bắt tám PCAP TCP/8000 tại hai client và hai spine trên bản `a3c01eb`, đối chiếu SHA-256, Ethernet/IPv4/TCP và hai run ID, rồi dọn đúng phiên QA. [Đối chiếu giao thức](../qa/protocol-capture.md)

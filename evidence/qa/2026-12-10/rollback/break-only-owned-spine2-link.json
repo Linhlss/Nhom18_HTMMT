@@ -1,0 +1,12 @@
+{
+  "argv": [
+    "ip",
+    "link",
+    "set",
+    "spine2-eth1",
+    "down"
+  ],
+  "returncode": 0,
+  "stdout": "",
+  "stderr": ""
+}

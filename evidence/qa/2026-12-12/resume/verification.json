@@ -1,0 +1,43 @@
+{
+  "release": "9ef444e4fe7efdd582d8e833d6d6831f40bdcb5c",
+  "boot_id": "6c3c8880-c014-4f51-9f1d-ee052aa69e3c",
+  "session_id": "5180ec610903931b",
+  "guest_time_validated_utc": "2026-12-12T04:43:29Z",
+  "new_ubuntu_boot": true,
+  "threshold_ms": 100.0,
+  "cells": [
+    {
+      "cell": "r1-A-f1",
+      "job_id": "6ae7fb11027e4b2187fa6a40c518bf7d",
+      "max_send_lag_ms": 5.019708,
+      "timer_peak_ms": 33.148777999993506
+    },
+    {
+      "cell": "r1-A-f8",
+      "job_id": "24f27082a58e42a895902f410e0b4a32",
+      "max_send_lag_ms": 4.533096,
+      "timer_peak_ms": null
+    },
+    {
+      "cell": "r1-B-f1",
+      "job_id": "84418f4570024ef49c2c8e63914a035f",
+      "max_send_lag_ms": 11.367696,
+      "timer_peak_ms": 33.41833699998232
+    },
+    {
+      "cell": "r1-B-f8",
+      "job_id": "20f7237862bf48918e1e873d3125399a",
+      "max_send_lag_ms": 5.303397,
+      "timer_peak_ms": 47.32203699999672
+    }
+  ],
+  "compare_pairs": [
+    "r1-f1",
+    "r1-f8"
+  ],
+  "checks_passed": 7,
+  "interrupt_exit": 130,
+  "resume_exit": 0,
+  "resumed_job": "24f27082a58e42a895902f410e0b4a32",
+  "rejected_attempts": 0
+}

@@ -17,6 +17,7 @@ class ApplyTests(unittest.TestCase):
         self.net.install = Mock()
         self.net.verify = Mock(return_value={'success': True})
         self.net.save_state = Mock()
+        self.net.shaping_problems = Mock(return_value=[])
 
     def tearDown(self):
         self.temp.cleanup()
@@ -40,6 +41,14 @@ class ApplyTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.net.apply('B', 'apply', True, 'test')
         self.net.install.assert_not_called()
+
+    def test_lost_link_limits_block_apply_but_not_ignore(self):
+        self.net.shaping_problems.return_value = ['leaf1-eth2: 25 Mbit/s limit is missing']
+        with self.assertRaisesRegex(RuntimeError, 'stop and start'):
+            self.net.apply('B', 'apply', True, 'test')
+        self.net.install.assert_not_called()
+        self.assertEqual(self.net.profile, 'A')
+        self.assertTrue(self.net.apply('B', 'ignore', False, 'test')['success'])
 
     def test_failed_verification_rolls_back_and_still_fails(self):
         self.net.verify.side_effect = [{'success': False}, {'success': True}]

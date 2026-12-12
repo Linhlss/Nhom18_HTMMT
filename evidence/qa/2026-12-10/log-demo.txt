@@ -1,0 +1,13 @@
+PASS run A, 8 flows {"job": "95b4d2b5896948da85a58302c5782c77"}
+PASS detect {"alerts": [["leaf1-spine1", "rx", "suspected_bottleneck", 85.9], ["spine1-leaf2", "rx", "suspected_bottleneck", 85.9]]}
+PASS recommend {"reason": "Spine 1 chạy trung bình 86% dung lượng trong các cửa sổ cảnh báo, Spine 2 cao nhất 0%; cả hai client đều phát tải. Thời gian truyền theo chiều đó gấp 6,9 lần mức tham chiếu."}
+PASS Ignore keeps A {"job": "19c14cbd166f47d6862be3b6f7f58ac5", "profile": "A"}
+PASS Apply without confirmation is refused {"http": 422, "error": {"code": "confirmation_required", "message": "Apply requires explicit confirmed=true", "request_id": "1736c4b3575445f8814155634f83967c", "details": null}}
+PASS Apply during a run is refused {"http": 409, "error": {"code": "busy", "message": "An operation is active or needs recovery", "request_id": "9b9d4247e50942c2b42943561ce996ba", "details": {"job_id": "bf10b92614504b6eb91d070d0755ec54"}}}
+PASS cancel cleans up {"job": "bf10b92614504b6eb91d070d0755ec54", "cleanup": {"active_commands": 0, "network_session_matches": true, "network_status": {"active_commands": 0, "addresses": {"a1": [["a1-eth0", "10.18.3.11/24"]], "a2": [["a2-eth0", "10.18.
+PASS Apply B with confirmation {"job": "e6ad2e2f237a4d748ad70d96d3bfe756"}
+PASS Verify B {"pings": 8, "job": "9718267e53424e9785346eb70b660396"}
+PASS run B, same configuration {"job": "47725a35a3624ee6b4447634cb66d6a1"}
+PASS no alert on B {}
+PASS Compare {"application": {"p95_ms": {"A": 232.63, "B": 102.24, "delta_pct": -56.05}, "mean_ms": {"A": 176.66, "B": 93.28, "delta_pct": -47.2}, "goodput_s2c_mbps": {"A": 20.97, "B": 20.97, "delta_pct": 0.0}, "goodput_c2s_mbps": {"A": 0.33, 
+demo exit 0

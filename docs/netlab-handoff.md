@@ -4,12 +4,10 @@ NetLab dùng trang `he_thong/index.html` cùng các mô-đun trong `ui/`. Bản 
 
 ## Mở giao diện
 
-Với cách bố trí đã kiểm tra trên máy TV1, frontend dùng localhost:8080 và backend Ubuntu được chuyển tiếp bằng SSH tới localhost:18080. Nếu cổng frontend 8080 đang rảnh, phục vụ các file cần dùng từ một thư mục riêng trong Git Bash, macOS hoặc Ubuntu:
+Với cách bố trí đã kiểm tra trên máy TV1, frontend dùng localhost:8080 và backend Ubuntu được chuyển tiếp bằng SSH tới localhost:18080. Nếu cổng frontend 8080 đang rảnh, đứng ở gốc repo rồi chạy lệnh dưới đây. Lệnh chỉ phục vụ các file giao diện. Trên Windows dùng `python` thay cho `python3`.
 
 ```bash
-preview=$(mktemp -d)
-git archive HEAD he_thong ui workload/configs | tar -xf - -C "$preview"
-python3 -m http.server 8080 --bind 127.0.0.1 --directory "$preview"
+python3 scripts/serve-ui.py --port 8080
 ```
 
 Mở `http://127.0.0.1:8080/he_thong/index.html`, chọn **Kết nối**, nhập API base URL `http://127.0.0.1:18080/api/v1` và token cục bộ. Origin frontend phải có trong cấu hình backend. Xem [cách mở tunnel và kiểm tra API](web-backend-guide.md#3-truy-cập-từ-windows-hoặc-mac) nếu dùng cổng hoặc VM khác.

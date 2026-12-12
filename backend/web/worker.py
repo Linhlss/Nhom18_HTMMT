@@ -76,7 +76,7 @@ class Worker:
         except (OSError, ValueError):
             return {'success': False, 'available': False, 'session_id': None, 'profile': None, 'config_hash': None}
 
-    def guard(self, payload, idle=True):
+    def guard(self, payload, idle=True, healthy=False):
         status = self.status()
         if not status.get('success'):
             raise ServiceError('network_unavailable', 'Start the testbed first', 503)
@@ -85,6 +85,9 @@ class Worker:
                 raise ServiceError('network_changed', 'Network session/configuration changed', 409, {'actual': status})
         if idle and status.get('active_commands', 0):
             raise ServiceError('busy', 'The testbed has active namespace commands')
+        if healthy and status.get('datapath_ok') is False:
+            raise ServiceError('testbed_degraded', 'Open vSwitch đã mất luật chuyển tiếp hoặc giới hạn băng thông. '
+                               'Hãy dừng rồi khởi động lại testbed.', 409, {'problems': status.get('datapath_problems')})
         return status
 
     def submit(self, job_id, kind, payload, fingerprint):
@@ -253,7 +256,7 @@ class Worker:
 
     def execute_run(self, job):
         payload = job['payload']
-        status = self.guard(payload)
+        status = self.guard(payload, healthy=True)
         if status['profile'] != payload['profile']:
             raise ServiceError('profile_mismatch', 'Requested profile differs from the testbed')
         directory = self.runs / job['job_id']
@@ -312,7 +315,7 @@ class Worker:
             self.data['owned_session_id'] = result['session_id']
             self.save()
             return result
-        before = self.guard(p)
+        before = self.guard(p, healthy=kind == 'decision' and p['decision'] == 'apply')
         if kind == 'stop':
             if before['session_id'] != self.data.get('owned_session_id'):
                 raise ServiceError('not_owner', 'Worker may only stop the session it started')
@@ -329,6 +332,21 @@ class Worker:
                 'success': result.get('success') is True, 'actor': p['actor'],
                 'actor_identity': 'declared_label_authenticated_by_service_token'}
 
+    def publish_tv3(self, job, result):
+        """Return why link data is missing for this finished run, or None when it was published."""
+        if not self.provider:
+            return None
+        if not isinstance(result, dict) or (result.get('windows') or {}).get('measurement_window_complete') is not True:
+            return 'Lượt chạy dừng trước khi đo xong.'
+        from measurement.tv3_provider import publish
+        directory = self.runs / job['job_id']
+        try:
+            return None if publish(self.provider, directory, result, self.api_gid) else \
+                'Thiếu số đo ở một số liên kết nên chưa thể đánh giá cảnh báo.'
+        except (ValueError, OSError, RuntimeError, KeyError, TypeError) as error:
+            atomic_json(directory / 'tv3-provider-error.json', {'message': str(error)})
+            return str(error)
+
     def execute(self, job):
         try:
             self.event(job, 'preparing')
@@ -339,16 +357,10 @@ class Worker:
                 state = 'cancelled' if job.get('cancel_requested') else 'succeeded' if code == 0 and result and result.get('status') == 'OK' else 'failed'
                 if not cleanup['verified']:
                     state = 'recovery_required'
-                if self.provider and state == 'succeeded':
-                    from measurement.tv3_provider import publish
-                    directory = self.runs / job['job_id']
-                    try:
-                        publish(self.provider, directory, result, self.api_gid)
-                    except (ValueError, OSError, RuntimeError, KeyError, TypeError) as error:
-                        atomic_json(directory / 'tv3-provider-error.json', {'message': str(error)})
+                tv3_error = self.publish_tv3(job, result) if state in ('succeeded', 'failed') else None
                 self.permissions(job)
                 artifacts = self.finalize_artifacts(job)
-                self.event(job, state, cleanup=cleanup, artifacts=artifacts,
+                self.event(job, state, cleanup=cleanup, artifacts=artifacts, tv3_error=tv3_error,
                            error=None if state == 'succeeded' else {'code': 'cancelled' if state == 'cancelled' else 'execution_failed', 'message': 'Inspect runner evidence and cleanup details'})
             else:
                 result = self.execute_operation(job)

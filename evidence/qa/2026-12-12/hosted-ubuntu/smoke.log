@@ -1,0 +1,5 @@
+PASS main: client rc=0 (expect 0), server rc=0 (expect 0)
+PASS neg-wrong-id: client rc=4 (expect 4), server rc=0 (expect 0)
+PASS neg-short-response: client rc=4 (expect 4), server rc=0 (expect 0)
+PASS neg-no-server: client rc=3 (expect 3), server rc=None (expect None)
+EVIDENCE evidence/tv2-week1/20261212T045753316868Z-hosted-qa

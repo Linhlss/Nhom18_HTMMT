@@ -21,6 +21,17 @@ RUNTIME = Path('/run/nhom18')
 SOCKET = RUNTIME / 'network.sock'
 
 
+def failure_reason(log):
+    """The error which the network process wrote last, so the operator sees why without opening the file."""
+    for line in reversed(log.splitlines()):
+        try:
+            reason = json.loads(line)['error']
+        except (ValueError, KeyError, TypeError):
+            continue
+        return str(reason)
+    return None
+
+
 def request(payload, timeout=30):
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as s:
         s.settimeout(timeout)
@@ -57,6 +68,13 @@ def check_expected_state(network, data):
                              ('expected_network_config_hash', config_hash(network.profile) if network.profile else None)):
         if expected in data and data[expected] != actual:
             raise RuntimeError('Network session/configuration changed before operation')
+
+
+class ControlServer(socketserver.ThreadingUnixStreamServer):
+    daemon_threads = True
+    # The collector asks for twenty interfaces at once. With the default queue of five, a busy VM
+    # refused some connections (EAGAIN) and the whole run lost its link telemetry.
+    request_queue_size = 64
 
 
 def serve(profile):
@@ -112,16 +130,13 @@ def serve(profile):
                     result = {'success': False, 'error': str(error)}
                 self.wfile.write(json.dumps(result).encode() + b'\n')
 
-        class Server(socketserver.ThreadingUnixStreamServer):
-            daemon_threads = True
-
         def shutdown(signum, frame):
             if server is not None:
                 threading.Thread(target=server.shutdown, daemon=True).start()
 
         try:
             network.start(profile)
-            server = Server(str(SOCKET), Handler)
+            server = ControlServer(str(SOCKET), Handler)
             os.chmod(SOCKET, 0o600)
             for sig in (signal.SIGTERM, signal.SIGINT):
                 signal.signal(sig, shutdown)
@@ -167,6 +182,7 @@ def main():
             logs = ROOT / '.local/runtime'
             logs.mkdir(parents=True, exist_ok=True)
             with (logs / 'network.log').open('a') as log:
+                log_start = log.tell()
                 daemon = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), '_serve',
                                            '--profile', args.profile], stdout=log, stderr=log,
                                           cwd=ROOT, start_new_session=True)
@@ -177,7 +193,8 @@ def main():
                     print(json.dumps(result))
                     return 0 if result['success'] else 1
                 if daemon.poll() is not None:
-                    raise RuntimeError(f'Start failed; see {logs / "network.log"}')
+                    reason = failure_reason((logs / 'network.log').read_bytes()[log_start:].decode(errors='replace'))
+                    raise RuntimeError(f'Start failed{": " + reason if reason else ""}; see {logs / "network.log"}')
                 time.sleep(0.2)
             daemon.terminate()
             daemon.wait(timeout=15)

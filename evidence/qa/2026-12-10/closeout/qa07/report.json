@@ -1,0 +1,111 @@
+{
+ "command": [
+  "/usr/bin/python3",
+  "-u",
+  "/opt/nhom18/current/scripts/run-matrix.py",
+  "--out",
+  "/var/tmp/nhom18-qa07/matrix",
+  "--confirm-apply",
+  "--flows",
+  "1,8",
+  "--repeats",
+  "1",
+  "--label",
+  "qa07"
+ ],
+ "before": {
+  "release": "acdaaa480c8d15b12afa072375feb86e49c5ac6b",
+  "session_id": "45ba44ea5aa1a631",
+  "boot_id": "21e213db-7894-49d9-8aaf-bd8e0b9a2b3c",
+  "utc": "2026-12-10T15:51:15Z"
+ },
+ "interrupted": {
+  "utc": "2026-12-10T15:52:25Z",
+  "runner_pid": 27624,
+  "pending_job": "a703c3be603c4ed0ab0f01c42b555390",
+  "pending_state": "running",
+  "exit_code": 130
+ },
+ "at_resume": {
+  "release": "acdaaa480c8d15b12afa072375feb86e49c5ac6b",
+  "session_id": "45ba44ea5aa1a631",
+  "boot_id": "21e213db-7894-49d9-8aaf-bd8e0b9a2b3c",
+  "utc": "2026-12-10T15:52:25Z"
+ },
+ "resume_exit_code": 0,
+ "after": {
+  "release": "acdaaa480c8d15b12afa072375feb86e49c5ac6b",
+  "session_id": "45ba44ea5aa1a631",
+  "boot_id": "21e213db-7894-49d9-8aaf-bd8e0b9a2b3c",
+  "utc": "2026-12-10T15:57:18Z"
+ },
+ "attempts_before": [
+  {
+   "cell": "r1-A-f1",
+   "attempt": 1,
+   "job_id": "9fbe7b3fa05e47f2b8eb1479bb5720c7",
+   "valid": true,
+   "reason": null
+  }
+ ],
+ "attempts_after": [
+  {
+   "cell": "r1-A-f1",
+   "attempt": 1,
+   "job_id": "9fbe7b3fa05e47f2b8eb1479bb5720c7",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-A-f8",
+   "attempt": 1,
+   "job_id": "a703c3be603c4ed0ab0f01c42b555390",
+   "valid": false,
+   "reason": "send_lag_ms reached 148, limit 100; cause not determined"
+  },
+  {
+   "cell": "r1-A-f8",
+   "attempt": 2,
+   "job_id": "f2201521400d4f7686ea732b9b1d2bbc",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-B-f1",
+   "attempt": 1,
+   "job_id": "a96a64f33618475daf08c1e06dac0b77",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-B-f8",
+   "attempt": 1,
+   "job_id": "7acc2ffb68454f19bbbfc95c281018a3",
+   "valid": false,
+   "reason": "send_lag_ms reached 107, limit 100; cause not determined; an independent 20 ms timer was late by up to 53 ms"
+  },
+  {
+   "cell": "r1-B-f8",
+   "attempt": 2,
+   "job_id": "bd62be6e677a430b84006be9460a5aa5",
+   "valid": false,
+   "reason": "send_lag_ms reached 279, limit 100; cause not determined; an independent 20 ms timer was late by up to 242 ms"
+  },
+  {
+   "cell": "r1-B-f8",
+   "attempt": 3,
+   "job_id": "73b70f5eaf9f41baaffdda6d28271a84",
+   "valid": true,
+   "reason": null
+  }
+ ],
+ "checks": {
+  "same boot, release and session": true,
+  "finished runs kept their ids": true,
+  "the pending job was collected, once": true,
+  "no finished cell was measured again": true,
+  "every run is used once": true,
+  "4 cells and 2 pairs": true,
+  "interrupted with 130, resumed with 0": true
+ }
+}

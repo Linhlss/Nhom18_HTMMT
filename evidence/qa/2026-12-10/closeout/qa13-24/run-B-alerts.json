@@ -1,0 +1,59 @@
+{
+ "data": [],
+ "data_source": "real",
+ "method": "nhom18-link-monitor-v3",
+ "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+ "network_session_id": "45ba44ea5aa1a631",
+ "profile": "B",
+ "raw_source": [
+  {
+   "relative_path": "de0dd8ca660a4799988804ea6d683a0b/kernel-counters.json",
+   "sha256": "daef0c0ff5ebb655fa4a0a72100dc3e32b79881ab22e2d0289c214c814951fed"
+  },
+  {
+   "relative_path": "de0dd8ca660a4799988804ea6d683a0b/requests.csv",
+   "sha256": "071eddc9714d58a3d15bede9b323077575e0facfc5b412de85fbbf1d823a7bf9"
+  },
+  {
+   "relative_path": "de0dd8ca660a4799988804ea6d683a0b/runner-summary.json",
+   "sha256": "a002067617e446d5685b49500bdde9802f6982473fb2a2125e544edbdb4b0a17"
+  },
+  {
+   "relative_path": "de0dd8ca660a4799988804ea6d683a0b/server-events-a1.jsonl",
+   "sha256": "815144d93a4dcc8d05eb1fa3fa551b55b461e96695014dd344c246d51b8f1736"
+  },
+  {
+   "relative_path": "de0dd8ca660a4799988804ea6d683a0b/server-events-a2.jsonl",
+   "sha256": "62524a280ae4ccff356eb47eb5cba1addbfb5aada67de47e90692311c25245ab"
+  }
+ ],
+ "run_id": "de0dd8ca660a4799988804ea6d683a0b",
+ "sample_count": 190,
+ "schema_version": 1,
+ "units": {
+  "drops": "packets",
+  "latency": "ms",
+  "throughput": "Mbps",
+  "utilization": "%",
+  "window": "s"
+ },
+ "validity": {
+  "all_requests_ok": true,
+  "complete_link_coverage": true,
+  "load_sustained": true,
+  "paths_verified": true,
+  "shaping_verified": true
+ },
+ "windows": {
+  "end_utc": "2026-12-10T15:59:43.164281Z",
+  "expected_window_s": 20,
+  "measurement_end_mono_ns": 1295593989338,
+  "measurement_start_mono_ns": 1275593989338,
+  "measurement_window_complete": true,
+  "start_utc": "2026-12-10T15:59:11.752698Z",
+  "t0_mono_ns": 1265593989338
+ },
+ "workload_config_hash": "43a0ebd6413659162aa2dabea707aca8e6b17859f069fa7517918ffcbca82daa",
+ "data_status": "ready",
+ "provider_sha256": "dd7f5e4552a9ebadbb2777f0ff0224ee87dde6f4687930e0f4b7e302ebfaf110"
+}

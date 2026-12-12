@@ -1,0 +1,6 @@
+PASS unchanged | deleted ['leaf1', 'leaf2', 'spine1', 'spine2'] | left []
+PASS replace | refused: Bridges ['leaf1', 'leaf2', 'spine1', 'spine2'] changed while they were being checked, so none was deleted; start again (Open vSwitch refused  | left ['leaf1', 'leaf2', 'spine1', 'spine2']
+PASS relabel | refused: Bridges ['leaf1', 'leaf2', 'spine1', 'spine2'] changed while they were being checked, so none was deleted; start again (Open vSwitch refused  | left ['leaf1', 'leaf2', 'spine1', 'spine2']
+PASS port | refused: Bridges ['leaf1', 'leaf2', 'spine1', 'spine2'] changed while they were being checked, so none was deleted; start again (Open vSwitch refused  | left ['leaf1', 'leaf2', 'spine1', 'spine2']
+PASS gone | refused: Bridges ['leaf1', 'leaf2', 'spine1', 'spine2'] changed while they were being checked, so none was deleted; start again (Open vSwitch refused  | left ['leaf1', 'leaf2', 'spine1']
+left over: none

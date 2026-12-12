@@ -196,6 +196,27 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(forbidden.status_code, 403)
         self.assertNotIn('Access-Control-Allow-Origin', forbidden.headers)
 
+    def test_hostile_input_is_rejected_without_server_error(self):
+        # The default TestClient re-raises server exceptions, so any 500 fails this test loudly.
+        for headers, expected in (({'Authorization': 'Bearer \u00e9'.encode('latin-1')}, 401),
+                                  ({'Host': '[::1'}, 403)):
+            with self.subTest(headers=headers):
+                self.assertEqual(self.client.get('/api/v1/runs', headers=headers).status_code, expected)
+        good = config()
+        rate = dict(good, workload=dict(good['workload'], rate_rps_per_flow=10**400))
+        timeout = dict(good, execution=dict(good['execution'], timeout_ms=10**400))
+        for bad in (dict(good, description=float('nan')), dict(good, description='\ud800'),
+                    dict(good, config_id='\ud800'), rate, timeout):
+            for path in ('/api/v1/configs', '/api/v1/configs/validate'):
+                response = self.client.post(path, content=json.dumps(bad), headers={'Content-Type': 'application/json'})
+                self.assertEqual(response.status_code, 422, response.text)
+                self.assertEqual(response.json()['error']['code'], 'invalid_config')
+        response = self.client.post('/api/v1/runs', headers={'Idempotency-Key': 'surrogate', 'Content-Type': 'application/json'},
+                                    content=json.dumps(dict(config_record_id='\ud800', profile='A', expected_session_id=SESSION,
+                                                            expected_network_config_hash=config_hash('A'))))
+        self.assertEqual(response.status_code, 422, response.text)
+        self.assertEqual(self.client.get('/api/v1/runs').status_code, 200)
+
     def start(self, key='start'):
         return self.client.post('/api/v1/runs', json=dict(config_record_id=self.record['config_record_id'],
                    profile='A', expected_session_id=SESSION, expected_network_config_hash=config_hash('A')),
@@ -380,6 +401,52 @@ class BoundaryTests(unittest.TestCase):
                 worker.dispatch({'action': 'ping'})
             self.assertEqual(error.exception.code, 'worker_storage_unavailable')
 
+    def test_degraded_testbed_blocks_runs_and_apply_but_allows_stop(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            worker = Worker(ROOT, root / 'state', root / 'runs')
+            self.addCleanup(worker.lock_file.close)
+            status = {'success': True, 'available': True, 'session_id': SESSION, 'config_hash': config_hash('A'), 'profile': 'A',
+                      'active_commands': 0, 'datapath_ok': False, 'datapath_problems': ['leaf1-eth2: limit is missing']}
+            payload = run_payload()
+            decision = dict(expected_session_id=SESSION, expected_network_config_hash=config_hash('A'), actor='t',
+                            profile='B', decision='apply', confirmed=True)
+            with mock.patch.object(worker, 'status', return_value=status):
+                for job, call in (({'job_id': 'a' * 32, 'kind': 'run', 'payload': payload}, worker.execute_run),
+                                  ({'job_id': 'b' * 32, 'kind': 'decision', 'payload': decision}, worker.execute_operation)):
+                    with self.assertRaises(ServiceError) as error:
+                        call(job)
+                    self.assertEqual(error.exception.code, 'testbed_degraded')
+                self.assertEqual(worker.guard(payload), status)
+            with mock.patch.object(worker, 'status', return_value=dict(status, datapath_ok=True)):
+                self.assertTrue(worker.guard(payload, healthy=True)['datapath_ok'])
+
+    def test_overloaded_run_is_published_and_failure_reason_is_kept(self):
+        complete = {'status': 'FAILED', 'windows': {'measurement_window_complete': True}}
+        for result, outcome, expected in ((complete, True, None), (complete, False, 'Thiếu số đo'),
+                                          (complete, ValueError('HTB differs'), 'HTB differs'),
+                                          ({'status': 'FAILED', 'error': 'crash'}, None, 'trước khi đo xong'),
+                                          (None, None, 'trước khi đo xong')):
+            with self.subTest(outcome=outcome), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                worker = Worker(ROOT, root / 'state', root / 'runs', provider=root / 'provider')
+                self.addCleanup(worker.lock_file.close)
+                payload = run_payload()
+                with mock.patch.object(worker, 'execute'):
+                    worker.submit('f' * 32, 'run', payload, digest({'kind': 'run', 'payload': payload}))
+                job = worker.data['jobs']['f' * 32]
+                behaviour = {'side_effect': outcome} if isinstance(outcome, Exception) else {'return_value': outcome}
+                with mock.patch.object(worker, 'execute_run', return_value=(result, 1)), \
+                     mock.patch.object(worker, 'cleanup', return_value={'verified': True}), \
+                     mock.patch('measurement.tv3_provider.publish', **behaviour) as publish:
+                    worker.execute(job)
+                self.assertEqual(job['state'], 'failed')
+                self.assertEqual(publish.called, result is complete)
+                if expected is None:
+                    self.assertIsNone(job['tv3_error'])
+                else:
+                    self.assertIn(expected, job['tv3_error'])
+
     def test_user_writable_release_refused(self):
         with self.assertRaises(RuntimeError):
             assert_release(ROOT)
@@ -416,6 +483,13 @@ class ProviderContractTests(unittest.TestCase):
         self.assertEqual(result['data_status'], 'ready')
         self.assertEqual(result['data'], [])
         self.assertIn('provider_sha256', result)
+
+    def test_finished_run_without_link_data_is_not_pending_forever(self):
+        for state, tv3_error in (('failed', None), ('cancelled', None), ('succeeded', 'HTB differs')):
+            result = tv3_data(self.root, dict(self.job, state=state, tv3_error=tv3_error), 'alerts')
+            self.assertEqual(result['data_status'], 'unavailable')
+            self.assertEqual(result['reason'], tv3_error or 'Lượt chạy không hoàn tất nên không có số đo liên kết.')
+        self.assertEqual(tv3_data(self.root, dict(self.job, state='running'), 'alerts')['data_status'], 'pending')
 
     def test_stale_nonfinite_and_tampered_raw_are_rejected(self):
         for key, value in [('run_id', 'wrong'), ('workload_config_hash', 'bad'), ('sample_count', True),

@@ -1,0 +1,90 @@
+{
+ "command": [
+  "/usr/bin/python3",
+  "-u",
+  "/opt/nhom18/current/scripts/run-matrix.py",
+  "--out",
+  "/home/runner/work/_temp/resume/matrix",
+  "--confirm-apply",
+  "--flows",
+  "1,8",
+  "--repeats",
+  "1",
+  "--label",
+  "qa07"
+ ],
+ "before": {
+  "release": "a3c01ebf7493b16c8c9fbb349b5e53881bfa5fdf",
+  "session_id": "c18a7d248f620cd5",
+  "boot_id": "4fc50755-f987-4964-a1cc-8b12aef335b1",
+  "utc": "2026-12-12T05:01:58Z"
+ },
+ "interrupted": {
+  "utc": "2026-12-12T05:03:06Z",
+  "runner_pid": 23192,
+  "pending_job": "df3d3d9c69194b8c835e93fe150e8439",
+  "pending_state": "running",
+  "exit_code": 130
+ },
+ "at_resume": {
+  "release": "a3c01ebf7493b16c8c9fbb349b5e53881bfa5fdf",
+  "session_id": "c18a7d248f620cd5",
+  "boot_id": "4fc50755-f987-4964-a1cc-8b12aef335b1",
+  "utc": "2026-12-12T05:03:06Z"
+ },
+ "resume_exit_code": 0,
+ "after": {
+  "release": "a3c01ebf7493b16c8c9fbb349b5e53881bfa5fdf",
+  "session_id": "c18a7d248f620cd5",
+  "boot_id": "4fc50755-f987-4964-a1cc-8b12aef335b1",
+  "utc": "2026-12-12T05:05:25Z"
+ },
+ "attempts_before": [
+  {
+   "cell": "r1-A-f1",
+   "attempt": 1,
+   "job_id": "b7c5be75db7a4da695414ecc0a24d1a9",
+   "valid": true,
+   "reason": null
+  }
+ ],
+ "attempts_after": [
+  {
+   "cell": "r1-A-f1",
+   "attempt": 1,
+   "job_id": "b7c5be75db7a4da695414ecc0a24d1a9",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-A-f8",
+   "attempt": 1,
+   "job_id": "df3d3d9c69194b8c835e93fe150e8439",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-B-f1",
+   "attempt": 1,
+   "job_id": "baa7546a94ab483d96c852e1a6c24011",
+   "valid": true,
+   "reason": null
+  },
+  {
+   "cell": "r1-B-f8",
+   "attempt": 1,
+   "job_id": "d4e25304a76f4ea4bd6d618442240dcd",
+   "valid": true,
+   "reason": null
+  }
+ ],
+ "checks": {
+  "same boot, release and session": true,
+  "finished runs kept their ids": true,
+  "the pending job was collected, once": true,
+  "no finished cell was measured again": true,
+  "every run is used once": true,
+  "4 cells and 2 pairs": true,
+  "interrupted with 130, resumed with 0": true
+ }
+}

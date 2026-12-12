@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "label": "qa07",
+  "started_utc": "2026-12-11T03:56:28Z",
+  "kernel": "6.8.0-155-generic",
+  "base_config": {
+    "schema_version": 1,
+    "config_id": "matrix_base",
+    "description": "Cấu hình gốc của ma trận A/B chính thức. scripts/run-matrix.py thay concurrency bằng 1/2/4/8. Lý do chọn tham số: docs/experiment-plan.md.",
+    "run_kind": "benchmark",
+    "protocol": "tcp-binary-v1",
+    "network": {
+      "clients": [
+        {
+          "name": "c1",
+          "ip": "10.18.1.10"
+        },
+        {
+          "name": "c2",
+          "ip": "10.18.2.10"
+        }
+      ],
+      "servers": [
+        {
+          "name": "a1",
+          "ip": "10.18.3.11",
+          "port": 8000
+        },
+        {
+          "name": "a2",
+          "ip": "10.18.3.12",
+          "port": 8000
+        }
+      ],
+      "client_assignment": "round_robin"
+    },
+    "workload": {
+      "req_size_bytes": 1024,
+      "resp_size_bytes": 65536,
+      "rate_rps_per_flow": 5.0,
+      "concurrency": 4,
+      "service_delay_ms": 5.0
+    },
+    "execution": {
+      "warmup_sec": 10,
+      "duration_sec": 30,
+      "max_requests_per_flow": null,
+      "timeout_ms": 5000,
+      "seed": 42
+    }
+  },
+  "identity": {
+    "boot_id": "0787c46e-232a-4fb2-82d4-81eed6649b97",
+    "release": "85480c2dbe0298e7175aa3083d54aeeefe1dcf95",
+    "network_session_id": "548c7a56fa8f9297"
+  },
+  "configs": {
+    "1": "86fb888d47724b21acef7980c44e379f",
+    "8": "6ab094c76e944281823d21b79622681b"
+  },
+  "plan": [
+    {
+      "cell": "r1-A-f1",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 1
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8
+    },
+    {
+      "cell": "r1-B-f1",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 1
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8
+    }
+  ],
+  "attempts": [
+    {
+      "cell": "r1-A-f1",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 1,
+      "attempt": 1,
+      "job_id": "0b5d6cc36bfd4f4a9db1e2d84748e7d8",
+      "directory": "runs/r1-A-f1",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 65.872983,
+      "heartbeat_worst_ms": 89.41796599990994,
+      "config_record_id": "86fb888d47724b21acef7980c44e379f",
+      "workload_config_hash": "e990af47bf3a16e4c93f8aef634692502c6719fd734e68e5e5e0ac63ae85a8d5",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "548c7a56fa8f9297",
+      "finished_utc": "2026-12-11T03:57:31.285493Z"
+    },
+    {
+      "cell": "r1-A-f8",
+      "repeat": 1,
+      "profile": "A",
+      "flows": 8,
+      "attempt": 1,
+      "job_id": "c91e7c3a9887404d8b1702cf2afefe01",
+      "directory": "runs/r1-A-f8",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 74.057555,
+      "heartbeat_worst_ms": null,
+      "config_record_id": "6ab094c76e944281823d21b79622681b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+      "network_session_id": "548c7a56fa8f9297",
+      "finished_utc": "2026-12-11T03:58:14.568716Z"
+    },
+    {
+      "cell": "r1-B-f1",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 1,
+      "attempt": 1,
+      "job_id": "4b1502b9806248cf9c08e5291c0a8b1a",
+      "directory": "runs/r1-B-f1",
+      "state": "succeeded",
+      "valid": true,
+      "reason": null,
+      "worst_send_lag_ms": 98.150427,
+      "heartbeat_worst_ms": 248.33127100007914,
+      "config_record_id": "86fb888d47724b21acef7980c44e379f",
+      "workload_config_hash": "e990af47bf3a16e4c93f8aef634692502c6719fd734e68e5e5e0ac63ae85a8d5",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "548c7a56fa8f9297",
+      "finished_utc": "2026-12-11T03:59:22.304047Z"
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8,
+      "attempt": 1,
+      "job_id": "f4f513a0d1e0448cb9008bebaef5b013",
+      "directory": "runs/r1-B-f8",
+      "state": "succeeded",
+      "valid": false,
+      "reason": "send_lag_ms reached 168, limit 100; cause not determined; an independent 20 ms timer was late by up to 135 ms",
+      "worst_send_lag_ms": 167.805817,
+      "heartbeat_worst_ms": 134.7460259998843,
+      "config_record_id": "6ab094c76e944281823d21b79622681b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "548c7a56fa8f9297",
+      "finished_utc": "2026-12-11T04:00:05.516704Z"
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8,
+      "attempt": 2,
+      "job_id": "da93c711a8e1460a8376c0c102c2b36f",
+      "directory": "runs/r1-B-f8-attempt2",
+      "state": "succeeded",
+      "valid": false,
+      "reason": "send_lag_ms reached 179, limit 100; cause not determined; an independent 20 ms timer was late by up to 212 ms",
+      "worst_send_lag_ms": 178.89632,
+      "heartbeat_worst_ms": 211.91686700010905,
+      "config_record_id": "6ab094c76e944281823d21b79622681b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "548c7a56fa8f9297",
+      "finished_utc": "2026-12-11T04:00:48.725601Z"
+    },
+    {
+      "cell": "r1-B-f8",
+      "repeat": 1,
+      "profile": "B",
+      "flows": 8,
+      "attempt": 3,
+      "job_id": "bf836e0a542842c7962a69934e436562",
+      "directory": "runs/r1-B-f8-attempt3",
+      "state": "succeeded",
+      "valid": false,
+      "reason": "alerts is unavailable: Thiếu số đo ở một số liên kết nên chưa thể đánh giá cảnh báo.",
+      "worst_send_lag_ms": 174.226197,
+      "heartbeat_worst_ms": 171.26763000031133,
+      "config_record_id": "6ab094c76e944281823d21b79622681b",
+      "workload_config_hash": "09c1a5f63a2d88a802c30a5fc0f47bbeeae288d9ef046f61707ff6d3d2f163cc",
+      "network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+      "network_session_id": "548c7a56fa8f9297",
+      "finished_utc": "2026-12-11T04:01:34.500385Z"
+    }
+  ],
+  "pending": null,
+  "complete": false,
+  "pairs": [
+    {
+      "pair": "r1-f1",
+      "repeat": 1,
+      "flows": 1,
+      "run_a_id": "0b5d6cc36bfd4f4a9db1e2d84748e7d8",
+      "run_b_id": "4b1502b9806248cf9c08e5291c0a8b1a",
+      "state": "ready",
+      "reason": null,
+      "http_status": 200,
+      "file": "compare/r1-f1-0b5d6cc3-4b1502b9.json",
+      "sha256": "4be2d43840504a435df7f3dea590c2070bc669028118db0d0accc8049a02ae63"
+    },
+    {
+      "pair": "r1-f8",
+      "repeat": 1,
+      "flows": 8,
+      "run_a_id": "c91e7c3a9887404d8b1702cf2afefe01",
+      "run_b_id": null,
+      "state": "missing",
+      "reason": "a run of this pair is missing"
+    }
+  ],
+  "finished_utc": "2026-12-11T04:01:36Z",
+  "missing": [
+    "r1-B-f8"
+  ],
+  "unusable_data": [],
+  "rejected_runs": {
+    "B-f8": 3
+  }
+}

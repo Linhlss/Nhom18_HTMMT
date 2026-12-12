@@ -1,6 +1,6 @@
 # Bàn giao hạ tầng TV1 cho TV2
 
-Đây là mạng emulation chạy thực tế trong Ubuntu VM bằng Mininet/Open vSwitch. Workload AI inference và dashboard sẽ do TV2 triển khai trên các endpoint có sẵn; chương trình trong `tests/network_probe.py` chỉ là fixture kiểm tra TCP.
+Đây là mạng emulation chạy thực tế trong Ubuntu VM bằng Mininet/Open vSwitch. Workload và NetLab của TV2 chạy trên các endpoint này; chương trình trong `tests/network_probe.py` chỉ là fixture kiểm tra TCP.
 
 ## 1. Cài đặt và chạy
 
@@ -58,6 +58,36 @@ Tên interface thực tế có tiền tố node, ví dụ `gw-eth2`. Switch khô
 
 Các link leaf–spine dùng 25 Mbps, delay 1 ms mỗi interface phát. Các link còn lại dùng 100 Mbps, delay 0 ms. Hàng đợi cấu hình 100 packet/interface, HTB + netem của Mininet. Giá trị `speed: 10000 Mbps` mà OVS báo cho veth là tốc độ thiết bị ảo, **không phải** capacity sau traffic shaping; kiểm tra bằng `tc` và các phép đo đã lưu.
 
+### Hợp đồng 10 liên kết
+
+Đầu trái luôn ở phía client. Với interface đầu trái, `tx` là client → máy chủ và `rx` là máy chủ → client. Dung lượng áp cho **cả hai chiều**, mỗi chiều do HTB ở đầu phát giới hạn. Nguồn: `LINKS` trong [model.py](../topology/model.py).
+
+| Liên kết | Interface trái (namespace) | Interface phải (namespace) | Mbit/s mỗi chiều | Trễ mỗi đầu |
+|---|---|---|---:|---:|
+| `c1-gw` | `c1-eth0` (c1) | `gw-eth0` (gw) | 100 | 0 ms |
+| `c2-gw` | `c2-eth0` (c2) | `gw-eth1` (gw) | 100 | 0 ms |
+| `gw-fw` | `gw-eth2` (gw) | `fw-eth0` (fw) | 100 | 0 ms |
+| `fw-leaf1` | `fw-eth1` (fw) | `leaf1-eth1` (root) | 100 | 0 ms |
+| `leaf1-spine1` | `leaf1-eth2` (root) | `spine1-eth1` (root) | 25 | 1 ms |
+| `leaf1-spine2` | `leaf1-eth3` (root) | `spine2-eth1` (root) | 25 | 1 ms |
+| `spine1-leaf2` | `spine1-eth2` (root) | `leaf2-eth1` (root) | 25 | 1 ms |
+| `spine2-leaf2` | `spine2-eth2` (root) | `leaf2-eth2` (root) | 25 | 1 ms |
+| `leaf2-a1` | `leaf2-eth3` (root) | `a1-eth0` (a1) | 100 | 0 ms |
+| `leaf2-a2` | `leaf2-eth4` (root) | `a2-eth0` (a2) | 100 | 0 ms |
+
+Bộ đếm của host phải đọc **trong namespace** của host đó, ví dụ `networkctl.py exec c1 -- ip -s -j link`. Interface của switch đọc ở root.
+
+### Hợp đồng lệnh
+
+| Lệnh | Trả về | Từ chối khi |
+|---|---|---|
+| `status` | `session_id`, `profile`, `config_hash`, `links`, `endpoints`, `active_commands`, `datapath_ok`, `datapath_problems` | — |
+| `exec <host> -- <argv>` | `returncode`, `stdout`, `stderr` | Host lạ, quá 600 giây |
+| `verify` | `success`, `rules_ok`, `shaping_ok`, `inventory_ok`, 8 phép ping | Đang có lệnh `exec` |
+| `apply` | Sự kiện kèm `old_profile`, `new_profile`, kết quả Verify | Thiếu `--confirm`, đang có `exec`, mất giới hạn băng thông |
+
+Trường mới chỉ được **thêm**, không đổi tên hoặc bỏ trường cũ, để công cụ của TV2 và TV3 không hỏng.
+
 ## 3. Profile và firewall
 
 - **A:** mọi client–server flow qua Spine 1, cả hai chiều.
@@ -79,7 +109,7 @@ sudo /usr/bin/python3 control/networkctl.py exec --timeout 120 a1 -- /usr/bin/py
 sudo /usr/bin/python3 control/networkctl.py exec --timeout 60 c1 -- /usr/bin/python3 workload/client.py
 ```
 
-Hai đường dẫn workload trên là **điểm tích hợp cho TV2**, chưa phải chương trình đã có. CWD của chương trình được chạy là thư mục clone chứa networkctl. `exec` nhận argv, không tự diễn giải qua shell. JSON trả về có `success`, `returncode`, `stdout`, `stderr`; khi chương trình thất bại, networkctl cũng trả mã khác 0. Timeout tối đa 600 giây, hết hạn sẽ dừng cả nhóm tiến trình do lệnh đó tạo.
+Đây là ví dụ cách gọi. Để chạy tải thật, dùng NetLab hoặc `workload/runner.py`. CWD của chương trình được chạy là thư mục clone chứa networkctl. `exec` nhận argv, không tự diễn giải qua shell. JSON trả về có `success`, `returncode`, `stdout`, `stderr`; khi chương trình thất bại, networkctl cũng trả mã khác 0. Timeout tối đa 600 giây, hết hạn sẽ dừng cả nhóm tiến trình do lệnh đó tạo.
 
 TV2 có thể dùng `subprocess.Popen` chạy nhiều lệnh `exec` đồng thời. Trong Python dùng danh sách argv và `json.loads(stdout)`; không ghép chuỗi lệnh từ input giao diện.
 
@@ -114,6 +144,14 @@ sudo /usr/bin/python3 scripts/verify-network.py --label tv2-local
 Bộ test yêu cầu chưa có topology đang chạy, tự tạo và dọn mạng, kiểm tra A/B ba lượt, capture/counter, firewall, Ignore, Apply thiếu xác nhận, profile sai, Apply khi busy và lỗi đường đi có chủ đích. Mã thoát 0 chỉ khi các điều kiện bắt buộc đạt. Test có thể mất vài phút; negative case mất thêm thời gian chờ ping timeout.
 
 `--quick` chỉ kiểm tra kết nối và vòng đời, phù hợp kiểm tra clone sạch; không thay thế bộ test đầy đủ. Evidence xuất vào `evidence/network/<UTC>-<label>/`. Đọc `result.json`, `exit-code.txt`, raw JSON/PCAP và source manifest; không chỉnh log để đổi kết quả.
+
+`status` trả thêm `datapath_ok` và `datapath_problems`. Giá trị `false` nghĩa là Open vSwitch đã mất luật OpenFlow hoặc giới hạn băng thông, dù tiến trình quản lý vẫn chạy. Khi đó `verify`, Apply và chạy tải bị từ chối; hãy `stop` rồi `start`. Sau khi VM tắt đột ngột, `start` tự xóa các bridge còn sót khi đủ ba điều kiện:
+
+1. Bridge mang dấu `external_ids:nhom18-session` của một phiên trước. Dấu này được ghi cùng lúc tạo bridge.
+2. DPID, fail_mode và cổng đúng mô hình.
+3. Mọi interface đã mất.
+
+Thiếu một điều kiện, `start` dừng và không xóa gì. Lệnh xóa nhắm đúng bản ghi đã kiểm tra theo UUID; nếu bridge vừa bị đổi hoặc thay thế, cơ sở dữ liệu OVS từ chối cả giao dịch. Bridge do bản cũ tạo ra chưa có dấu, nên cần kiểm tra bằng `sudo ovs-vsctl list bridge <tên>` rồi tự xóa nếu đúng là của nhóm.
 
 Log tiến trình quản lý: `.local/runtime/network.log`. Nếu tên bridge/interface trùng, startup sẽ báo lỗi thay vì chạy `mn -c`. Không xóa tài nguyên của testbed khác. Khi không cần dùng, chạy `stop`; lệnh dọn đúng các tài nguyên của phiên hiện tại.
 

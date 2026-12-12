@@ -1,0 +1,26 @@
+{
+  "environment": "GitHub-hosted Ubuntu 24.04 x86_64",
+  "tested_release": "a3c01ebf7493b16c8c9fbb349b5e53881bfa5fdf",
+  "run": "https://github.com/Linhlss/Nhom18_HTMMT/actions/runs/48933504204",
+  "run_actor": "Linhlss",
+  "executed_by": "GitHub Actions triggered by Codex QA",
+  "boot_id": "4fc50755-f987-4964-a1cc-8b12aef335b1",
+  "packages": [
+    "iperf3\t3.16-1build2\tamd64",
+    "iptables\t1.8.10-3ubuntu2\tamd64",
+    "mininet\t2.3.0-1.1\tamd64",
+    "openvswitch-switch\t3.3.9-0ubuntu0.24.04.1\tamd64",
+    "python3\t3.12.3-0ubuntu2.1\tamd64",
+    "tcpdump\t4.99.4-3ubuntu4.24.04.1\tamd64"
+  ],
+  "network_checks": 8,
+  "verify_pings": 8,
+  "smoke_checks": 4,
+  "probe_checks": 8,
+  "operator_checks": 13,
+  "pcap_checks": 9,
+  "resume_checks": 7,
+  "resume_cells": 4,
+  "resume_pairs": 2,
+  "worker_release_parent": "The disposable runner started with /opt mode 0777 and the workflow protected that directory before install."
+}

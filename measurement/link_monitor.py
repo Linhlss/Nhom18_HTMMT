@@ -22,6 +22,8 @@ NAMESPACES = (ROOT_NS, *HOSTS)
 FIELDS = ('bytes', 'packets', 'dropped')
 INTERVAL_NS = 10**9
 MAX_WINDOW_NS = 1_600_000_000
+MAX_READ_NS = 300_000_000
+MAX_PEER_SKEW_NS = 100_000_000  # both ends of a link are read at most this far apart
 
 
 def read_command(namespace, *command):
@@ -35,9 +37,16 @@ def read_command(namespace, *command):
 
 def counter_snapshot(namespace):
     started = time.monotonic_ns()
-    raw = json.loads(read_command(namespace, 'ip', '-s', '-j', 'link', 'show'))
+    output = read_command(namespace, 'sh', '-c', 'ip -s -j link show && tc -s -j qdisc show')
     finished = time.monotonic_ns()
-    ports = {item['ifname']: item for item in raw if INTERFACES.get(item['ifname']) == namespace}
+    decoder = json.JSONDecoder()
+    links, end = decoder.raw_decode(output)
+    qdiscs, _ = decoder.raw_decode(output[end:].lstrip())
+    ports = {item['ifname']: item for item in links if INTERFACES.get(item['ifname']) == namespace}
+    for qdisc in qdiscs:
+        # Congestion drops packets in the HTB/netem queue. Interface counters do not include them.
+        if qdisc.get('root') and qdisc.get('dev') in ports:
+            ports[qdisc['dev']]['qdisc_drops'] = qdisc['drops']
     return {'monotonic_ns': (started + finished) // 2, 'read_ns': finished - started,
             'utc': datetime.now(timezone.utc).isoformat(), 'ports': ports}
 
@@ -152,13 +161,14 @@ def link_windows(samples, measured, rates):
     end_ns = measured['measurement_end_mono_ns']
     rows = []
     for index, (previous, current) in enumerate(zip(samples, samples[1:]), 1):
-        for left, right, lp, _rp, *_ in LINKS:
-            interface = f'{left}-eth{lp}'
+        for left, right, lp, rp, *_ in LINKS:
+            interface, peer = f'{left}-eth{lp}', f'{right}-eth{rp}'
             namespace = INTERFACES[interface]
             first, last = previous[namespace], current[namespace]
             row = {'link_name': f'{left}-{right}', 'interface': interface, 'window_index': index,
                    'capacity_mbps': rates[interface], 'window_start_utc': first.get('utc'),
-                   'window_end_utc': last.get('utc'), 'window_s': None, 'value_status': 'missing',
+                   'window_end_utc': last.get('utc'), 'window_start_mono_ns': first.get('monotonic_ns'),
+                   'window_end_mono_ns': last.get('monotonic_ns'), 'window_s': None, 'value_status': 'missing',
                    'tx_mbps': None, 'rx_mbps': None, 'tx_dropped_pkts': None, 'rx_dropped_pkts': None}
             one, two = first.get('monotonic_ns'), last.get('monotonic_ns')
             if one is not None and two is not None:
@@ -167,12 +177,36 @@ def link_windows(samples, measured, rates):
                 row['window_s'] = (two - one) / INTERVAL_NS
                 before = first['ports'].get(interface)
                 after = last['ports'].get(interface)
-                if not 0 < two - one <= MAX_WINDOW_NS or max(first['read_ns'], last['read_ns']) > 300_000_000:
+                if not 0 < two - one <= MAX_WINDOW_NS or max(first['read_ns'], last['read_ns']) > MAX_READ_NS:
                     row['value_status'] = 'invalid'
                 elif before and after:
                     update_from_counters(row, before, after)
+                    if row['value_status'] == 'ok':
+                        # Traffic received here was queued, and possibly dropped, by the other end.
+                        add_queue_drops(row, 'tx', before, after)
+                        far = INTERFACES[peer]
+                        add_queue_drops(row, 'rx', *peer_counters(peer, (previous[far], first), (current[far], last)))
             rows.append(row)
     return rows
+
+
+def peer_counters(peer, *pairs):
+    """The far end's counters, or nothing unless it was read at the same times and was not recreated in between."""
+    ports = []
+    for theirs, ours in pairs:
+        if (theirs.get('monotonic_ns') is None or abs(theirs['monotonic_ns'] - ours['monotonic_ns']) > MAX_PEER_SKEW_NS
+                or theirs['read_ns'] > MAX_READ_NS or peer not in theirs['ports']):
+            return {}, {}
+        ports.append(theirs['ports'][peer])
+    return ports if ports[0]['ifindex'] == ports[1]['ifindex'] else ({}, {})
+
+
+def add_queue_drops(row, direction, before, after):
+    one, two = before.get('qdisc_drops'), after.get('qdisc_drops')
+    if one is None or two is None or two < one:
+        row[f'{direction}_dropped_pkts'] = None  # unknown is not zero
+    else:
+        row[f'{direction}_dropped_pkts'] += two - one
 
 
 def update_from_counters(row, before, after):

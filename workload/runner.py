@@ -230,9 +230,35 @@ def parse_networkctl_worker_output(
     cli_returncode: int = 0,
     cli_stderr: str = "",
 ) -> Dict[str, Any]:
-    """Đường xử lý thống nhất dùng trong Mininet và trong bộ test hồi quy fixture JSON."""
-    parsed = parse_networkctl_exec_response(raw_stdout, cli_returncode, cli_stderr)
+    """Đường xử lý thống nhất dùng trong Mininet và trong bộ test hồi quy fixture JSON.
+
+    Worker trả mã 1 kèm WORKER_RESULT_JSON khi đã đo xong nhưng có yêu cầu lỗi (ví dụ quá tải).
+    Đó là kết quả đo hợp lệ của một lượt FAILED, khác với worker bị sập và không có kết quả.
+    """
+    try:
+        parsed = parse_networkctl_exec_response(raw_stdout, cli_returncode, cli_stderr)
+    except NetworkctlError as error:
+        if error.kind != "process_failed" or error.returncode != 1:
+            raise
+        try:
+            payload = extract_worker_payload(json.loads(raw_stdout)["stdout"])
+        except (NetworkctlError, KeyError):
+            raise error from None
+        if not any(isinstance(flow, dict) and flow.get("status") == "FAILED" for flow in payload["flow_results"]):
+            raise error from None
+        return payload
     return extract_worker_payload(parsed["stdout"])
+
+
+def server_finished_with_errors(raw_stdout: str, run_id: str) -> bool:
+    """True khi server tự kết thúc và báo lỗi request, không phải bị sập giữa chừng."""
+    try:
+        envelope = json.loads(raw_stdout)
+        summary = json.loads(envelope["stdout"].strip().splitlines()[-1])
+        return (envelope["returncode"] == 1 and summary["run_id"] == run_id and summary["exit_code"] == 1
+                and isinstance(summary["served"], int))
+    except (ValueError, KeyError, TypeError, AttributeError, IndexError):
+        return False
 
 
 # ---------------------------------------------------------------------------
@@ -293,6 +319,9 @@ def validate_network_status_before_run(
 
     if status_payload.get("success", True) is not True:
         raise RuntimeError("networkctl status failed")
+    if status_payload.get("datapath_ok") is False:
+        raise RuntimeError("Open vSwitch đã mất luật hoặc giới hạn băng thông; hãy dừng rồi khởi động lại testbed: "
+                           + "; ".join(map(str, status_payload.get("datapath_problems") or [])))
     actual_profile = str(status_payload.get("profile") or "").upper()
     session_id = str(status_payload.get("session_id") or "")
     if not session_id:
@@ -637,9 +666,20 @@ def orchestrate_mininet(
         finally:
             # Only these workers/servers observe this unique run's cancellation file.
             (sync / "cancel").touch()
-            for host, future in {**servers, **clients}.items():
+            requests_failed = False
+            for host, future in clients.items():
                 try:
                     rc, out, err = future.result()
+                    payload = parse_networkctl_worker_output(out, rc, err)
+                    requests_failed |= any(flow.get("status") != "OK" for flow in payload["flow_results"])
+                except Exception as error:
+                    errors.append(f"{host}: {error}")
+            for host, future in servers.items():
+                try:
+                    rc, out, err = future.result()
+                    # A timed-out client closes its connection, so its server reports send errors too.
+                    if requests_failed and server_finished_with_errors(out, args.run_id):
+                        continue
                     parse_networkctl_exec_response(out, rc, err)
                 except Exception as error:
                     errors.append(f"{host}: {error}")

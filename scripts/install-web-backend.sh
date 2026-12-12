@@ -5,6 +5,14 @@ set -euo pipefail
 source /etc/os-release
 [[ $ID == ubuntu && $VERSION_ID == 24.04 ]] || { echo 'Ubuntu 24.04 required' >&2; exit 2; }
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# The worker rejects writable release ancestry. Give the operator the reason before installation.
+for parent in / /opt; do
+  read -r owner mode < <(stat -Lc '%u %a' "$parent")
+  if [[ $owner != 0 ]] || (( 8#$mode & 8#022 )); then
+    printf 'Release ancestor must be root-owned and protected from group/other writes: %s\n' "$parent" >&2
+    exit 2
+  fi
+done
 # Deploying while the backend has a job would interrupt it. Recovery must be deliberate.
 if systemctl is-active --quiet nhom18-api; then
   echo 'Stop API and worker deliberately after checking active jobs before installing a new release.' >&2
@@ -33,7 +41,7 @@ fi
 source_sha=$(git -C "$project_dir" rev-parse HEAD)
 [[ -z $(git -C "$project_dir" status --porcelain --untracked-files=no) ]] || { echo 'Commit tracked code changes before installation' >&2; exit 2; }
 release_dir=$(mktemp -d "/opt/nhom18/releases/$(date -u +%Y%m%dT%H%M%SZ)-${source_sha:0:12}-XXXX")
-git -C "$project_dir" archive HEAD backend workload control topology tools measurement scripts tests docs deploy | tar -x -C "$release_dir"
+git -C "$project_dir" archive HEAD backend workload control topology tools measurement analysis scripts tests docs deploy | tar -x -C "$release_dir"
 printf '%s\n' "$source_sha" > "$release_dir/RELEASE_SHA"
 chown -R root:root "$release_dir"
 chmod -R go-w "$release_dir"
@@ -43,6 +51,10 @@ chmod 0755 "$release_dir"
 ln -sfn "$release_dir" /opt/nhom18/current
 install -o root -g root -m 0644 "$release_dir/deploy/systemd/nhom18-worker.service" /etc/systemd/system/
 install -o root -g root -m 0644 "$release_dir/deploy/systemd/nhom18-api.service" /etc/systemd/system/
+if [[ -d /etc/needrestart/conf.d ]]; then
+  # Automatic updates otherwise restart Open vSwitch every day and wipe the running testbed.
+  install -o root -g root -m 0644 "$release_dir/deploy/needrestart/nhom18.conf" /etc/needrestart/conf.d/
+fi
 systemctl daemon-reload
 systemctl enable nhom18-worker nhom18-api
 systemctl start nhom18-worker nhom18-api

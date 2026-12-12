@@ -1,0 +1,113 @@
+{
+ "release": "acdaaa480c8d15b12afa072375feb86e49c5ac6b",
+ "session_id": "45ba44ea5aa1a631",
+ "runs": [
+  {
+   "run_id": "a194f7af862a4e11bd13d9276dfe76e8",
+   "profile": "A",
+   "state": "succeeded",
+   "config_record_id": "03ae7e6e09ad40d9bc09a55a4a3d1675",
+   "workload_config_hash": "02e333f079401c9e6e90ec35e346c60cf365a0c224fc7dc1a4cb9b9a118edeb9",
+   "load_sustained": true,
+   "p95_ms": 202.58255,
+   "mean_ms": 179.6592,
+   "alerts": [
+    [
+     "leaf1-spine1",
+     "rx",
+     "suspected_bottleneck"
+    ],
+    [
+     "spine1-leaf2",
+     "rx",
+     "suspected_bottleneck"
+    ]
+   ],
+   "recommendations": [
+    "B"
+   ]
+  },
+  {
+   "run_id": "67629970a3874a0594182882ecd8a0c8",
+   "profile": "B",
+   "state": "succeeded",
+   "config_record_id": "03ae7e6e09ad40d9bc09a55a4a3d1675",
+   "workload_config_hash": "02e333f079401c9e6e90ec35e346c60cf365a0c224fc7dc1a4cb9b9a118edeb9",
+   "load_sustained": true,
+   "p95_ms": 100.241743,
+   "mean_ms": 90.4296,
+   "alerts": [],
+   "recommendations": []
+  }
+ ],
+ "operations": [
+  {
+   "job_id": "228b0b38c16847e5aca0da37ed701715",
+   "kind": "verify",
+   "state": "succeeded",
+   "payload": {
+    "actor": "TV1",
+    "expected_network_config_hash": "37e5c03a2449a758be7a7dc9a02912820d2337c778a0f55912b5bd5d1087a3e9",
+    "expected_session_id": "45ba44ea5aa1a631"
+   },
+   "updated_utc": "2026-12-10T16:13:02.195451Z",
+   "pings_ok": 8
+  },
+  {
+   "job_id": "80a74f7a2fe340e5a346e2ace124d777",
+   "kind": "decision",
+   "state": "succeeded",
+   "payload": {
+    "actor": "TV1",
+    "confirmed": true,
+    "decision": "apply",
+    "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+    "expected_session_id": "45ba44ea5aa1a631",
+    "profile": "B"
+   },
+   "updated_utc": "2026-12-10T16:12:54.498222Z",
+   "pings_ok": null
+  },
+  {
+   "job_id": "c8bbc6edf1b34ab191abcd92ce7924d1",
+   "kind": "decision",
+   "state": "succeeded",
+   "payload": {
+    "actor": "TV1",
+    "confirmed": false,
+    "decision": "ignore",
+    "expected_network_config_hash": "62ac600b80b26ea18bf8c1fd30841e722bd81c7e950d5dc41b6acca841253f8e",
+    "expected_session_id": "45ba44ea5aa1a631",
+    "profile": "B"
+   },
+   "updated_utc": "2026-12-10T16:12:40.375701Z",
+   "pings_ok": null
+  }
+ ],
+ "compare_demo": {
+  "p95_ms": {
+   "A": 202.58255,
+   "B": 100.241743,
+   "delta": -102.340807,
+   "delta_pct": -50.51807621140123
+  },
+  "mean_ms": {
+   "A": 179.6592,
+   "B": 90.4296,
+   "delta": -89.2296,
+   "delta_pct": -49.66603435838522
+  },
+  "goodput_s2c_mbps": {
+   "A": 20.97152,
+   "B": 20.97152,
+   "delta": 0.0,
+   "delta_pct": 0.0
+  },
+  "goodput_c2s_mbps": {
+   "A": 0.32768,
+   "B": 0.32768,
+   "delta": 0.0,
+   "delta_pct": 0.0
+  }
+ }
+}

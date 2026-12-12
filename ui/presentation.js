@@ -105,7 +105,14 @@
     }
     return output;
   }
-  const reason=status=>({dependency_unavailable:'Nguồn đo chưa sẵn sàng',network_mismatch:'Lượt đo thuộc phiên hoặc cấu hình mạng khác',pending:'Đang chờ dữ liệu',invalid:'Dữ liệu chưa hợp lệ',unsupported:'Chưa đọc được định dạng',missing:'Chưa có dữ liệu',error:'Không tải được dữ liệu'}[status]||'Chưa có dữ liệu');
+  const reason=status=>({dependency_unavailable:'Nguồn đo chưa sẵn sàng',network_mismatch:'Lượt đo thuộc phiên hoặc cấu hình mạng khác',pending:'Đang chờ dữ liệu',unavailable:'Không có số đo cho lượt này',invalid:'Dữ liệu chưa hợp lệ',unsupported:'Chưa đọc được định dạng',missing:'Chưa có dữ liệu',error:'Không tải được dữ liệu'}[status]||'Chưa có dữ liệu');
+  // Averages of a failed run cover only the requests that came back, so they look better than reality.
+  function partialNote(run){
+    if(!run||run.state==='succeeded'||ACTIVE.includes(run.state))return '';
+    const ok=numeric(run.result?.ok_requests),total=numeric(run.result?.total_requests);
+    return 'Lượt này không đạt'+(ok!==null&&total!==null?': '+ok+'/'+total+' yêu cầu thành công':'')+
+      '. Số liệu chỉ tính trên yêu cầu thành công, không dùng để so sánh A/B.';
+  }
   function pairReasons(a,b,ma,mb){
     const out=[];
     if(!a||!b)return ['Chọn đủ hai lượt chạy.'];
@@ -119,5 +126,5 @@
     if(a.result?.load_sustained!==true||b.result?.load_sustained!==true)out.push('Tải đầu vào chưa được duy trì ở cả hai lượt.');
     return out;
   }
-  return Object.freeze({LINKS,ACTIVE,canonical,link,focusContext,numeric,format,stateLabel,busy,followRun,resolveRun,runMatchesNetwork,mapTelemetry,animationAllowed,routes,configuredCapacity,telemetry,reason,pairReasons});
+  return Object.freeze({LINKS,ACTIVE,canonical,link,focusContext,numeric,format,stateLabel,busy,followRun,resolveRun,runMatchesNetwork,mapTelemetry,animationAllowed,routes,configuredCapacity,telemetry,reason,partialNote,pairReasons});
 });

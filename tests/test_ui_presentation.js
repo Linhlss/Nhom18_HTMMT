@@ -105,3 +105,12 @@ test('overview never overlays another profile or session with saved link metrics
   const replay={...liveState(),viewMode:'REPLAY',network:null};
   assert.equal(V.mapTelemetry(replay,payload,saved).links['leaf1-spine1'].utilization,78);
 });
+
+test('failed runs say their averages cover only successful requests',()=>{
+  const failed={...run(),state:'failed',result:{ok_requests:494,total_requests:1360}};
+  assert.match(V.partialNote(failed),/494\/1360/);
+  assert.match(V.partialNote({...run(),state:'failed'}),/không đạt/);
+  for(const state of ['succeeded','running','queued'])assert.equal(V.partialNote({...run(),state}),'');
+  assert.equal(V.partialNote(null),'');
+  assert.equal(V.reason('unavailable'),'Không có số đo cho lượt này');
+});
