@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      TESTED_SHA: 9ef444e4fe7efdd582d8e833d6d6831f40bdcb5c
+      TESTED_SHA: a3c01ebf7493b16c8c9fbb349b5e53881bfa5fdf
     steps:
       - name: Clone the release and record the clean runner
         run: |
@@ -65,6 +65,7 @@ jobs:
           sudo -n chmod go-w /opt
           if ! sudo -n bash scripts/install-web-backend.sh | tee "$evidence/web-install.log"; then
             sudo -n journalctl -u nhom18-worker -u nhom18-api --no-pager -n 65 | tee "$evidence/service-error.log"
+            sudo -n find /opt/nhom18/releases -name '__pycache__' -printf '%u:%g %m %p\n' | tee "$evidence/cache-directories.log"
             exit 1
           fi
           test "$(sudo -n cat /opt/nhom18/current/RELEASE_SHA)" = "$TESTED_SHA"
