@@ -1,0 +1,88 @@
+name: Nhom18 independent Ubuntu reproduction
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      TESTED_SHA: a3c01ebf7493b16c8c9fbb349b5e53881bfa5fdf
+    steps:
+      - name: Clone the release and record the clean runner
+        run: |
+          set -euo pipefail
+          git clone --quiet https://github.com/Linhlss/Nhom18_HTMMT.git "$GITHUB_WORKSPACE/source"
+          git -C "$GITHUB_WORKSPACE/source" checkout --detach "$TESTED_SHA"
+          test "$(git -C "$GITHUB_WORKSPACE/source" rev-parse HEAD)" = "$TESTED_SHA"
+          test -z "$(git -C "$GITHUB_WORKSPACE/source" status --porcelain)"
+          mkdir -p "$GITHUB_WORKSPACE/evidence"
+          {
+            printf 'release=%s\nactor=%s\nrunner=%s\n' "$TESTED_SHA" "$GITHUB_ACTOR" "$RUNNER_ARCH"
+            date -u +%FT%TZ
+            uname -a
+            cat /etc/os-release
+          } | tee "$GITHUB_WORKSPACE/evidence/environment.txt"
+
+      - name: Install Ubuntu networking and verify the clean topology
+        working-directory: source
+        run: |
+          set -euo pipefail
+          sudo modprobe openvswitch
+          sudo -n bash scripts/setup-ubuntu.sh | tee "$GITHUB_WORKSPACE/evidence/setup.log"
+          sudo -n /usr/bin/python3 -B scripts/verify-network.py --quick --label hosted-qa | tee "$GITHUB_WORKSPACE/evidence/network.log"
+          cp -a evidence/network/*-hosted-qa "$GITHUB_WORKSPACE/evidence/network"
+
+      - name: Validate workload and raw probe in the namespaced testbed
+        working-directory: source
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/evidence"
+          sudo -n /usr/bin/python3 -B control/networkctl.py start --profile A | tee "$evidence/start.json"
+          trap 'sudo -n /usr/bin/python3 -B control/networkctl.py stop | tee "$evidence/stop.json"' EXIT
+          sudo -n /usr/bin/python3 -B control/networkctl.py status >"$evidence/status.json"
+          sudo -n /usr/bin/python3 -B control/networkctl.py verify >"$evidence/verify.json"
+          sudo -n /usr/bin/python3 -B workload/smoke_test.py --label hosted-qa --negative | tee "$evidence/smoke.log"
+          sudo -n /usr/bin/python3 -B measurement/week1_probe.py --label hosted-qa | tee "$evidence/probe.log"
+          for iface in leaf1-eth2 leaf1-eth3; do
+            sudo -n tc -s class show dev "$iface" >"$evidence/${iface}-tc.txt"
+            ip -s -j link show dev "$iface" >"$evidence/${iface}-counter.json"
+          done
+
+      - name: Install the web release and test the API and lab safeguards
+        working-directory: source
+        run: |
+          set -euo pipefail
+          evidence="$GITHUB_WORKSPACE/evidence"
+          stat -c 'release parent %U:%G %a %n' / /opt | tee "$evidence/release-root-before.txt"
+          # This job owns its disposable VM. Keep the release ancestor protected for the worker.
+          sudo -n chown root:root /opt
+          sudo -n chmod go-w /opt
+          if ! sudo -n bash scripts/install-web-backend.sh | tee "$evidence/web-install.log"; then
+            sudo -n journalctl -u nhom18-worker -u nhom18-api --no-pager -n 65 | tee "$evidence/service-error.log"
+            sudo -n find /opt/nhom18/releases -name '__pycache__' -printf '%u:%g %m %p\n' | tee "$evidence/cache-directories.log"
+            exit 1
+          fi
+          test "$(sudo -n cat /opt/nhom18/current/RELEASE_SHA)" = "$TESTED_SHA"
+          sudo -n /usr/bin/python3 -B scripts/qa/bridge_race.py | tee "$evidence/bridge.log"
+          sudo -n /usr/bin/python3 -B scripts/qa/operator_cycle.py --out "$evidence/operator" --confirm-apply | tee "$evidence/operator.log"
+          sudo -n /usr/bin/python3 -B scripts/qa/qa13_24.py --out "$evidence/pcap" --confirm-apply | tee "$evidence/pcap.log"
+          sudo -n /usr/bin/python3 -B scripts/qa/qa07.py --out "$RUNNER_TEMP/resume" --confirm-apply | tee "$evidence/resume.log"
+          sudo -n cp "$RUNNER_TEMP/resume/report.json" "$evidence/resume-report.json"
+          sudo -n chown -R "$(id -u):$(id -g)" "$evidence"
+
+      - name: Collect public lab evidence
+        if: always()
+        run: |
+          sudo -n chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/evidence"
+      - name: Upload reproduction evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nhom18-independent-evidence
+          path: evidence/
+          retention-days: 14

@@ -522,3 +522,8 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 - Tái lập `a3c01eb` trên Ubuntu x86_64 được GitHub cấp. Setup, Verify, smoke, probe, operator, PCAP và resume đều thành công. Log xác thực ghi tác nhân là GitHub Actions do Codex khởi chạy. [Minh chứng](../evidence/qa/2026-12-12/hosted-ubuntu/)
 
 - Codex bắt tám PCAP TCP/8000 tại hai client và hai spine trên bản `a3c01eb`, đối chiếu SHA-256, Ethernet/IPv4/TCP và hai run ID, rồi dọn đúng phiên QA. [Đối chiếu giao thức](../qa/protocol-capture.md)
+
+### Dọn nhánh sau khi gộp QA
+
+- TV1 yêu cầu gộp toàn bộ các nhánh vào `main` rồi dọn các nhánh đã gộp. Codex giữ lịch sử của nhánh QA, chuyển workflow tái lập Ubuntu sang chạy thủ công và giữ nguyên bản phát hành dùng để tái lập (`a3c01eb`).
+- Kiểm tra cấu hình YAML, cú pháp Bash của từng bước và `git diff --cached --check` trên macOS. [Lượt tái lập Ubuntu trước khi đổi cách kích hoạt](https://github.com/Linhlss/Nhom18_HTMMT/actions/runs/48933504204)
