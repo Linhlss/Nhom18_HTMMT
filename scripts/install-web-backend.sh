@@ -5,6 +5,14 @@ set -euo pipefail
 source /etc/os-release
 [[ $ID == ubuntu && $VERSION_ID == 24.04 ]] || { echo 'Ubuntu 24.04 required' >&2; exit 2; }
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# The worker rejects writable release ancestry. Give the operator the reason before installation.
+for parent in / /opt; do
+  read -r owner mode < <(stat -Lc '%u %a' "$parent")
+  if [[ $owner != 0 ]] || (( 8#$mode & 8#022 )); then
+    printf 'Release ancestor must be root-owned and protected from group/other writes: %s\n' "$parent" >&2
+    exit 2
+  fi
+done
 # Deploying while the backend has a job would interrupt it. Recovery must be deliberate.
 if systemctl is-active --quiet nhom18-api; then
   echo 'Stop API and worker deliberately after checking active jobs before installing a new release.' >&2

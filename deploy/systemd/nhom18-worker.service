@@ -8,6 +8,7 @@ Type=simple
 User=root
 Group=root
 UMask=0027
+Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=NHOM18_TV3_PROVIDER=/var/lib/nhom18-tv3
 EnvironmentFile=-/etc/nhom18/tv3.env
 ExecStart=/usr/bin/python3 -m backend.web.worker --state /var/lib/nhom18-worker/state --runs /var/lib/nhom18-worker/runs --socket /run/nhom18-web/worker.sock --api-user nhom18-api

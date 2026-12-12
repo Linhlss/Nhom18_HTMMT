@@ -12,6 +12,7 @@ Environment=NHOM18_TOKEN_FILE=/etc/nhom18/api.token
 Environment=NHOM18_DATABASE=/var/lib/nhom18-api/catalog.sqlite3
 Environment=NHOM18_WORKER_SOCKET=/run/nhom18-web/worker.sock
 Environment=NHOM18_RUNS=/var/lib/nhom18-worker/runs
+Environment=PYTHONDONTWRITEBYTECODE=1
 Environment=NHOM18_TV3_PROVIDER=/var/lib/nhom18-tv3
 EnvironmentFile=-/etc/nhom18/api.env
 EnvironmentFile=-/etc/nhom18/tv3.env
