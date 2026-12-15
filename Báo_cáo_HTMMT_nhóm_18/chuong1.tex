@@ -6,13 +6,15 @@
 
 \subsubsection{Nhu cầu kết nối và vai trò của mạng chuyển mạch trung tâm dữ liệu}
 
-Mạng trung tâm dữ liệu kết nối máy chủ, hệ thống lưu trữ và thiết bị biên. Một yêu cầu từ người dùng có thể dẫn đến nhiều trao đổi nội bộ giữa các dịch vụ tiếp nhận, xử lý và lưu trữ trước khi máy chủ trả kết quả.
+Trung tâm dữ liệu (Data Center) gồm nhiều máy chủ và hệ thống lưu trữ nối với nhau qua mạng chuyển mạch. Mạng này vừa đưa dữ liệu từ nguồn tới đích, vừa chia băng thông cho rất nhiều kết nối chạy cùng lúc. Một dịch vụ hiện đại thường tách thành nhiều thành phần như máy chủ tiếp nhận yêu cầu, máy chủ xử lý và dịch vụ lưu trữ, nên một thao tác của người dùng có thể kéo theo nhiều lần truyền giữa các máy chủ bên trong.
 
-Lưu lượng bắc--nam đi qua biên trung tâm dữ liệu. Lưu lượng đông--tây đi giữa các máy chủ hoặc dịch vụ nội bộ \cite{rfc7938}. Để đánh giá một đường đi cụ thể, nhóm xác định hai đầu kết nối và các cổng cần theo dõi. Phép thử ICMP kiểm tra kết nối tại thời điểm đo. Việc đánh giá khả năng chịu tải còn cần đo thông lượng và thời gian phản hồi dưới một mức tải xác định.
+Theo hướng đi, lưu lượng được chia thành hai loại. Lưu lượng bắc--nam (\textit{north--south traffic}) đi vào hoặc ra khỏi trung tâm dữ liệu, còn lưu lượng đông--tây (\textit{east--west traffic}) chạy giữa các máy chủ và dịch vụ bên trong \cite{rfc7938}. Tỷ lệ giữa hai loại thay đổi theo từng ứng dụng, vì vậy khi thiết kế một bài thử, nhóm xác định rõ máy khách đặt ở đâu, máy chủ ở đâu và điểm đo nằm trên đoạn nào của đường đi.
+
+Một mạng trung tâm dữ liệu cần kết nối được các đầu cuối, đáp ứng đủ tốc độ truyền và cho phép người vận hành quan sát đường đi. Mỗi yêu cầu cần một phép kiểm tra riêng. Chẳng hạn, lệnh \texttt{ping} dùng gói thăm dò của giao thức thông điệp điều khiển Internet (Internet Control Message Protocol, ICMP) để kiểm tra khả năng liên lạc. Muốn biết mạng chịu được tải đến đâu, nhóm cần tạo tải rồi đo thông lượng và độ trễ trong lúc tải chạy.
 
 \subsubsection{Cấu trúc hai tầng Leaf, Spine và đặc tính số chặng}
 
-Kiến trúc Spine--Leaf tổ chức mạng chuyển mạch thành hai tầng: leaf nối với máy chủ hoặc thiết bị biên, còn spine kết nối các leaf. Khi đấu nối đầy đủ, mỗi leaf nối trực tiếp với từng spine và các thiết bị cùng tầng không nối với nhau. Cấu trúc Clos gấp này tạo các tuyến có cùng số chặng giữa hai leaf \cite{rfc7938}.
+Kiến trúc Spine--Leaf có hai tầng thiết bị chuyển mạch (switch). Switch tầng leaf nối trực tiếp với máy chủ hoặc thiết bị biên, còn switch tầng spine kết nối các leaf. Khi đấu nối đầy đủ, mỗi leaf có một liên kết trực tiếp tới từng spine và các switch cùng tầng không nối với nhau. Toàn bộ switch và liên kết thực hiện việc chuyển tiếp tạo thành mạng chuyển mạch (\textit{network fabric}). RFC 7938 mô tả cách tổ chức này như một dạng mạng Clos gấp (\textit{folded Clos}), với nhiều tuyến song song giữa mỗi cặp leaf \cite{rfc7938}.
 
 \begin{figure}[H]
 \centering
@@ -40,13 +42,15 @@ Kiến trúc Spine--Leaf tổ chức mạng chuyển mạch thành hai tầng: l
 \label{fig:spineleaf}
 \end{figure}
 
-Trong Hình \ref{fig:spineleaf}, lưu lượng giữa hai máy chủ nối vào hai leaf khác nhau đi qua ba switch và hai liên kết trục. Hai máy chủ cùng leaf có thể trao đổi tại chỗ nếu chính sách chuyển tiếp cho phép. Cùng số chặng vẫn có thể cho độ trễ khác nhau do tốc độ cổng, hàng đợi và kích thước khung.
+Hình \ref{fig:spineleaf} có hai đường giữa Leaf 1 và Leaf 2, mỗi đường đi qua một spine. Dữ liệu từ máy chủ A tới máy chủ B đi theo thứ tự máy chủ A $\rightarrow$ Leaf 1 $\rightarrow$ Spine $\rightarrow$ Leaf 2 $\rightarrow$ máy chủ B, tức qua ba switch và hai liên kết trong phần mạng chuyển mạch. Nếu hai máy chủ cùng kết nối với một leaf và chính sách mạng cho phép, leaf chuyển tiếp trực tiếp mà không đưa gói lên spine. Do đó, mỗi khi so sánh số chặng (hop), nhóm nêu kèm cách đếm và vị trí của hai đầu.
 
-Nhóm thiết kế có thể mở rộng số cổng truy cập và băng thông trục theo hai cách. Thêm một leaf để nối thêm máy chủ cần cổng trống trên mỗi spine. Thêm một spine để tăng băng thông giữa các leaf cần cổng đường lên (uplink) trên mỗi leaf và cập nhật cơ chế chuyển tiếp để sử dụng tuyến mới.
+Cùng số chặng vẫn có thể cho thời gian khứ hồi (Round-Trip Time, RTT) khác nhau, vì RTT còn phụ thuộc vào hàng đợi, tốc độ cổng, kích thước gói và tải xử lý trên từng thiết bị. Các thiết bị khác trên đường đi, như cổng liên mạng (gateway) và tường lửa (firewall), cũng có thể giới hạn tốc độ truyền. Chương 2 nêu cấu hình các liên kết này trong môi trường thử của nhóm.
+
+Muốn mở rộng mạng, người thiết kế thêm leaf hoặc spine. Thêm leaf đòi hỏi mỗi spine còn cổng trống; thêm spine đòi hỏi mỗi leaf còn cổng đi lên (\textit{uplink}) và cơ chế chuyển tiếp biết dùng đường mới.
 
 \subsubsection{Đối chiếu với kiến trúc ba tầng truyền thống}
 
-Kiến trúc ba tầng phân chia thiết bị thành tầng truy cập, tập hợp và lõi. Khi mạng lớp 2 dùng giao thức cây bao trùm, một số liên kết dự phòng có thể bị chặn để tránh vòng lặp. Spine--Leaf có thể sử dụng nhiều đường liên leaf đồng thời nếu cơ chế chuyển tiếp hỗ trợ. Bảng \ref{tab:architecture} đối chiếu hai cách tổ chức.
+Kiến trúc ba tầng truyền thống gồm tầng truy cập (\textit{access}), tầng tập hợp (\textit{aggregation}) và tầng lõi (\textit{core}). Khi mạng lớp 2 dùng giao thức cây bao trùm (Spanning Tree Protocol, STP), một số liên kết dự phòng có thể bị chặn để tránh vòng lặp. Spine--Leaf nối các leaf qua tầng spine, tạo nhiều đường thay thế khi cách đấu nối và luật chuyển tiếp hỗ trợ. Bảng \ref{tab:architecture} đối chiếu hai cách tổ chức. Lựa chọn thực tế còn tùy quy mô, thiết bị sẵn có và loại lưu lượng.
 
 \begin{table}[H]
 \centering
@@ -73,14 +77,18 @@ Vị trí dễ nghẽn & Các cổng hội tụ từ tầng tập hợp lên t�
 
 \subsubsection{Tỷ lệ oversubscription, điều kiện không chặn và chuyển tiếp đa đường}
 
-Tỷ lệ oversubscription tại một leaf là tỷ lệ giữa tổng dung lượng cổng hướng xuống \(C_{\mathrm{down}}\) và tổng dung lượng cổng hướng lên \(C_{\mathrm{up}}\). Công thức dùng hai đại lượng theo cùng chiều truyền và cùng đơn vị \cite{alfares2008}.
+Tỷ lệ vượt đăng ký băng thông (\textit{oversubscription ratio}) tại một leaf là tỷ lệ giữa tổng dung lượng cổng hướng xuống \(C_{\mathrm{down}}\) và tổng dung lượng cổng hướng lên \(C_{\mathrm{up}}\) \cite{alfares2008}.
 \begin{equation}
 O=\frac{C_{\mathrm{down}}}{C_{\mathrm{up}}}.
 \label{eq:oversubscription}
 \end{equation}
-Khi \(O>1\), tổng tốc độ tối đa của các cổng phía dưới vượt tổng dung lượng đường lên. Ví dụ, bốn cổng xuống 25 Gbit/s và hai cổng lên 25 Gbit/s cho tỷ lệ \(100/50=2:1\). Tỷ lệ này mô tả thiết kế. Mức sử dụng thực tế còn phụ thuộc vào tải và cách chọn đường. Ngay cả tỷ lệ \(1:1\) vẫn có thể đi kèm nghẽn cục bộ nếu nhiều luồng dồn đồng thời vào một cổng lên \cite{alfares2008}.
+Hai tổng phải tính theo cùng chiều truyền và cùng đơn vị. Khi \(O>1\), nếu mọi máy chủ dưới leaf cùng gửi hết tốc độ lên trên thì tổng dung lượng các cổng lên không đáp ứng được tải. Đây là tỷ lệ do người thiết kế chọn, khác với mức sử dụng liên kết mà công cụ giám sát đo được tại từng thời điểm.
 
-Định tuyến đa đường cùng chi phí (ECMP) có thể dùng hàm băm trên các trường nhận diện luồng, chẳng hạn bộ năm trường địa chỉ IP nguồn, địa chỉ IP đích, hai cổng và giao thức \cite{rfc2992}. Cách chọn đường ổn định theo luồng giúp hạn chế đảo thứ tự gói. Hàm băm có thể đưa nhiều luồng lớn lên cùng một nhánh dù nhánh còn lại vẫn rảnh, như Hình \ref{fig:ecmp} \cite{alfares2008}.
+Lấy ví dụ một leaf có bốn cổng xuống 25 Gbit/s và hai cổng lên 25 Gbit/s. Tỷ lệ là \(100/50=2:1\), nhưng phần lớn lưu lượng có thể chỉ đi giữa các máy chủ cùng leaf, nên các cổng lên vẫn còn dung lượng. Ngay cả khi thiết kế ở tỷ lệ \(1:1\), việc dồn nhiều luồng vào cùng một đường hoặc một cổng đích vẫn có thể gây nghẽn cục bộ.
+
+Một mạng được gọi là không chặn (non-blocking) khi nó phục vụ được mọi tập lưu lượng hợp lệ mà không vướng điểm nghẽn bên trong. Tính chất này luôn gắn với giả thiết về tải, năng lực của switch và cách chọn đường, nên cổng lên đủ lớn mới chỉ là một điều kiện \cite{alfares2008}.
+
+Định tuyến đa đường cùng chi phí (Equal-Cost Multi-Path, ECMP) cho phép dùng nhiều đường có chi phí bằng nhau. Một cách triển khai là băm theo luồng: thiết bị lấy địa chỉ IP nguồn, địa chỉ IP đích, cổng nguồn, cổng đích và giao thức, gọi chung là bộ năm trường (\textit{5-tuple}), rồi dùng kết quả để chọn đường ra \cite{rfc2992}. Khi đường khả dụng ổn định, cách này có thể giữ các gói của cùng một luồng trên một đường và hạn chế đảo thứ tự. Tuy nhiên, vài luồng lớn có thể cùng được gán tới một spine dù spine còn lại vẫn rảnh, như Hình \ref{fig:ecmp} \cite{alfares2008}.
 
 \begin{figure}[H]
 \centering
@@ -104,16 +112,16 @@ Khi \(O>1\), tổng tốc độ tối đa của các cổng phía dưới vượ
 \label{fig:ecmp}
 \end{figure}
 
-ECMP minh họa cách nhiều luồng có thể dồn vào cùng một nhánh. Trong nguyên mẫu, Profile B dùng luật OpenFlow để gán từng mạng con máy khách vào một nhánh spine. Với cấu trúc có vòng ở lớp 2, nhóm kiểm soát riêng đường đi của khung quảng bá để tránh lặp. Các luật IPv4 chọn cổng ra theo trường khớp của gói, còn luật mặc định xử lý gói không khớp.
+Sơ đồ kết nối chỉ cho biết các đường khả dụng. Muốn xác nhận lưu lượng đi qua đường nào, nhóm đối chiếu luật chuyển tiếp, bộ đếm và gói bắt được ở các điểm quan sát. Profile B của nguyên mẫu gán từng mạng con máy khách vào một nhánh bằng luật OpenFlow, một giao thức dùng để cài luật chuyển tiếp vào switch. Các luật IPv4 chọn cổng ra theo trường khớp của gói, còn các luật lớp 2 kiểm soát đường đi của khung quảng bá để tránh vòng lặp.
 
 \subsection{Đặc điểm lưu lượng suy luận AI trong trung tâm dữ liệu}
 \label{subsec:inference}
 
 \subsubsection{Phân biệt lưu lượng huấn luyện và lưu lượng phục vụ suy luận}
 
-Lưu lượng huấn luyện và lưu lượng suy luận khác nhau về cách trao đổi dữ liệu. Khi huấn luyện phân tán, các nút tính toán đồng bộ nhiều dữ liệu qua từng vòng cập nhật trọng số, chẳng hạn dùng All-Reduce để trao đổi gradient. Khi phục vụ suy luận, máy chủ dùng mô hình đã huấn luyện để xử lý các yêu cầu độc lập. Vì máy khách chờ kết quả trực tuyến, thời gian phản hồi và số yêu cầu hệ thống phục vụ được là hai chỉ số cần theo dõi \cite{clipper2017}.
+Huấn luyện (\textit{training}) là quá trình điều chỉnh tham số của mô hình trí tuệ nhân tạo (Artificial Intelligence, AI) từ dữ liệu theo một mục tiêu học. Suy luận (\textit{inference}) dùng mô hình đã huấn luyện để trả lời cho đầu vào mới. Khi mô hình được đưa ra như một dịch vụ, ứng dụng gửi yêu cầu tới hệ thống phục vụ qua một giao diện xác định rồi nhận kết quả về. Các nghiên cứu về hệ thống phục vụ dự đoán như Clipper xem độ trễ và thông lượng phục vụ là hai yêu cầu phải cân bằng cùng lúc \cite{clipper2017}.
 
-Báo cáo chỉ xét tải suy luận theo mô hình yêu cầu--phản hồi. Nhóm đặc tả tải bằng kích thước bản tin, tần suất gửi, số kết nối đồng thời và thời gian xử lý tại máy chủ. Mô hình này cho phép thay đổi đường truyền trong khi giữ nguyên tải dự kiến.
+Đề tài xét việc phục vụ suy luận (\textit{inference serving}) theo dạng yêu cầu--phản hồi. Nhóm dùng tải giả lập, kiểm soát kích thước bản tin, tần suất gửi và số kết nối, đồng thời thay thời gian xử lý mô hình bằng một khoảng chờ cấu hình được ở máy chủ. Nhờ đó, hai lượt đo có thể giữ cùng tải dự kiến khi nhóm đổi đường chuyển tiếp. Dịch vụ thực tế còn có thể gom lô yêu cầu (\textit{batching}), dùng bộ nhớ đệm (\textit{caching}), trả kết quả theo từng phần (\textit{streaming}) hoặc lập lịch trên bộ xử lý đồ họa (Graphics Processing Unit, GPU). Vì vậy, kết quả trong báo cáo mô tả tải giả lập do nhóm xây dựng.
 
 \subsubsection{Trình tự yêu cầu--phản hồi qua các tầng giao thức}
 
@@ -143,9 +151,11 @@ Trên một kết nối đã thiết lập, máy khách gửi yêu cầu đến 
 \label{fig:requestresponse}
 \end{figure}
 
-Thông điệp suy luận thuộc tầng ứng dụng. HTTP là một lựa chọn \cite{rfc9110}. TCP cung cấp luồng byte tin cậy và giữ thứ tự nhưng không giữ ranh giới bản tin ứng dụng \cite{rfc9293}. Vì vậy, bên nhận cần giao thức đóng khung để nhận diện từng bản tin. TCP chia luồng byte thành các phân đoạn để đóng gói tiếp vào gói IP và khung Ethernet \cite{kurose}.
+Thông điệp suy luận thuộc tầng ứng dụng. Ứng dụng có thể dùng giao thức truyền siêu văn bản (Hypertext Transfer Protocol, HTTP) để trao đổi các thông điệp này \cite{rfc9110}. Giao thức điều khiển truyền vận (Transmission Control Protocol, TCP) cung cấp luồng byte tin cậy và giữ thứ tự \cite{rfc9293}. TCP có thể chia một bản tin thành nhiều phân đoạn (\textit{segments}), nên ứng dụng phải tự định nghĩa ranh giới bản tin thay vì coi mỗi lần đọc là một yêu cầu hoàn chỉnh. Nhóm dùng giao thức nhị phân \texttt{tcp-binary-v1} để kiểm soát số byte của từng yêu cầu và phản hồi (Mục \ref{subsec:design}).
 
-Bộ định tuyến dùng địa chỉ IP đích để chọn chặng kế tiếp. Trên Ethernet, ARP hỗ trợ phân giải địa chỉ IPv4 thành địa chỉ MAC của chặng đó. Tường lửa trạng thái có thể kiểm tra lưu lượng chuyển tiếp và cho phép gói thuộc một kết nối hợp lệ nhờ bộ theo dõi kết nối \cite{iptables}.
+Dưới TCP, giao thức liên mạng (Internet Protocol, IP) chuyển gói giữa các mạng, còn Ethernet truyền khung (\textit{frame}) qua từng liên kết lớp 2 \cite{kurose}. Bộ định tuyến nối các mạng con và dùng địa chỉ IP đích để chọn chặng kế tiếp. Giao thức phân giải địa chỉ (Address Resolution Protocol, ARP) tìm địa chỉ MAC (Media Access Control) của chặng kế tiếp trên Ethernet. Tường lửa có trạng thái (\textit{stateful firewall}) theo dõi kết nối để phân biệt gói thuộc một phiên hợp lệ với gói cần kiểm tra theo luật. Trên máy Linux chuyển tiếp gói, chuỗi \texttt{FORWARD} của \texttt{iptables} áp dụng cho lưu lượng đi xuyên qua máy \cite{iptables}.
+
+Một kết nối TCP có thể chở nhiều yêu cầu nối tiếp và một máy khách có thể mở nhiều kết nối đồng thời. Trong báo cáo, mức đồng thời (\textit{concurrency}) là số kết nối TCP mở đồng thời. Ví dụ, mức 8 luồng tương ứng với 8 kết nối TCP do các máy khách mở, không phải 8 máy khách.
 
 \subsubsection{Hệ tham số định lượng lưu lượng yêu cầu--phản hồi}
 
@@ -185,7 +195,7 @@ A_{\mathrm{c2s}} = 8 N \lambda_{\mathrm{flow}} S_{\mathrm{req}},
 A_{\mathrm{s2c}} = 8 N \lambda_{\mathrm{flow}} S_{\mathrm{res}}.
 \label{eq:offered}
 \end{equation}
-Nếu bản tin phản hồi lớn hơn yêu cầu, chiều máy chủ về máy khách cần dung lượng cao hơn tại cùng tốc độ yêu cầu.
+Các đại lượng trên tính bằng bit/s khi \(\lambda_{\mathrm{flow}}\) tính bằng yêu cầu/s trên mỗi kết nối và kích thước bản tin tính bằng byte. Đây là tải đưa vào theo cấu hình (\textit{offered load}) ở tầng ứng dụng. Với liên kết song công (\textit{full-duplex}), nhóm so tải của mỗi chiều với dung lượng dành cho chiều đó. Nếu bản tin phản hồi lớn hơn yêu cầu, chiều máy chủ về máy khách cần dung lượng cao hơn tại cùng tốc độ yêu cầu.
 
 \subsubsection{Phân tách độ trễ mạng và thời gian phản hồi ứng dụng}
 
@@ -200,14 +210,14 @@ T_{\mathrm{res,path}}.
 \end{equation}
 Hai khoảng trên đường đi gồm thời gian qua liên kết, hàng đợi mạng, ngăn xếp hệ điều hành và bộ đệm socket. Tại máy chủ, \(T_{\mathrm{queue,srv}}\) là thời gian yêu cầu chờ xử lý. \(T_{\mathrm{service}}\) là thời gian xử lý yêu cầu, được thay bằng một khoảng chờ có cấu hình trong nguyên mẫu.
 
-Nhóm dùng RTT ICMP lúc mạng rảnh làm mức tham chiếu cho kết nối (xem công thức \ref{eq:rtt}). Phép đo phản hồi ứng dụng trong Hình \ref{fig:requestresponse} còn tính thời gian chờ và xử lý tại máy chủ. Để khoanh vùng phần trễ phát sinh trên một liên kết, nhóm đối chiếu đường đi của lưu lượng với mức sử dụng và bộ đếm hàng đợi.
+Nhóm lấy RTT do \texttt{ping} đo lúc mạng rảnh làm mức tham chiếu cho kết nối (xem công thức \ref{eq:rtt}). Một yêu cầu ứng dụng còn chịu thời gian chờ và xử lý tại máy chủ, chi phí trao đổi dữ liệu và trạng thái TCP. Do đó, để khoanh vùng phần thời gian tăng thêm, nhóm đọc RTT cùng thời gian xử lý mà máy chủ ghi nhận, đường đi và bộ đếm cổng. Phần dư ngoài thời gian xử lý đã ghi vẫn có thể gồm chi phí socket và lập lịch tiến trình, như Mục \ref{subsec:design} trình bày.
 
 \subsection{Bài toán nghẽn mạng và hiện tượng điểm nghẽn (Bottleneck)}
 \label{subsec:bottleneck}
 
 \subsubsection{Cơ chế hình thành hàng đợi, tắc nghẽn và phản ứng của TCP}
 
-Mỗi cổng ra trên switch hoặc bộ định tuyến có dung lượng \(C\) (bit/s) và bộ đệm hữu hạn. Khi tổng tốc độ dữ liệu đến vượt \(C\), các gói chưa kịp truyền phải chờ trong bộ đệm, như Hình \ref{fig:queue}. Với hàng đợi dùng cơ chế \textit{tail drop}, cổng loại gói đến sau khi bộ đệm đã đầy.
+Dung lượng \(C\) của một liên kết là tốc độ truyền danh định hoặc tốc độ giới hạn theo cấu hình. Tải đưa vào là tốc độ mà các nguồn muốn phát, còn thông lượng (\textit{throughput}) là tốc độ quan sát được tại điểm đo. Chẳng hạn, nếu các nguồn phát 30 Mbit/s vào một cổng 25 Mbit/s, lượng dữ liệu chưa truyền kịp phải chờ trong bộ đệm, như Hình \ref{fig:queue} minh họa. Với cơ chế loại gói đến sau (\textit{tail drop}), cổng loại gói mới khi bộ đệm đã đầy.
 
 \begin{figure}[H]
 \begin{adjustwidth}{-0.85cm}{-0.85cm}
@@ -218,7 +228,9 @@ Mỗi cổng ra trên switch hoặc bộ định tuyến có dung lượng \(C\)
 \label{fig:queue}
 \end{figure}
 
-Các luồng có thể phát đồng thời theo từng đợt ngắn, khiến hàng đợi tích tụ dù tốc độ trung bình còn dưới \(C\). TCP điều tiết lượng dữ liệu chưa được xác nhận bằng cửa sổ tắc nghẽn. Khi mới mở kết nối, cửa sổ tăng nhanh trong pha khởi động chậm. Khi TCP phát hiện mất gói, nó có thể giảm cửa sổ và truyền lại phân đoạn \cite{rfc5681}. Để giảm ảnh hưởng của trạng thái ban đầu, nhóm loại các mẫu trong khoảng khởi động đã định trước khỏi thống kê.
+Gọi \(A\) là tốc độ dữ liệu đến và \(C\) là dung lượng tại cùng điểm quan sát. Tỷ số \(\rho=A/C\) cho biết mức tải tương đối. Ngay cả khi trung bình \(A<C\), một đợt tăng tải ngắn (\textit{burst}) vẫn có thể tạo hàng đợi và kéo dài thời gian phản hồi. Một phép thử vì thế có thể ghi nhận ít gói bị loại dù nhiều gói đã phải chờ lâu.
+
+Bên gửi TCP điều tiết lượng dữ liệu chưa được xác nhận bằng cửa sổ tắc nghẽn (\textit{congestion window}). Khi mới mở kết nối, cửa sổ tăng nhanh trong pha khởi động chậm (\textit{slow start}). Khi TCP phát hiện mất gói, nó có thể giảm cửa sổ tắc nghẽn và truyền lại phân đoạn \cite{rfc5681}. Nhóm loại cửa sổ khởi động đặt trước để giảm ảnh hưởng của trạng thái ban đầu lên số liệu. Số lần truyền lại hỗ trợ chẩn đoán khi đối chiếu với bộ đếm hàng đợi và đường đi.
 
 \subsubsection{Các thành phần độ trễ tại nút và cách đo RTT}
 
@@ -229,7 +241,7 @@ d_{\mathrm{proc}} + d_{\mathrm{queue}} +
 d_{\mathrm{trans}} + d_{\mathrm{prop}}.
 \label{eq:delay}
 \end{equation}
-Trong công thức (\ref{eq:delay}), \(d_{\mathrm{proc}}\) là thời gian nút kiểm tra tiêu đề và tra bảng chuyển tiếp, \(d_{\mathrm{queue}}\) là thời gian gói chờ trong bộ đệm, còn \(d_{\mathrm{prop}}\) là thời gian tín hiệu lan truyền qua môi trường dẫn. Độ trễ truyền \(d_{\mathrm{trans}}\) (transmission delay) là thời gian đẩy toàn bộ \(L\) bit lên liên kết có tốc độ \(R\) bit/s.
+Trong công thức (\ref{eq:delay}), \(d_{\mathrm{proc}}\) là thời gian nút kiểm tra tiêu đề và tra bảng chuyển tiếp, \(d_{\mathrm{queue}}\) là thời gian gói chờ trong bộ đệm, còn \(d_{\mathrm{prop}}\) là thời gian tín hiệu lan truyền qua môi trường truyền dẫn (propagation delay). Độ trễ truyền \(d_{\mathrm{trans}}\) (transmission delay) là thời gian đẩy toàn bộ \(L\) bit lên liên kết có tốc độ \(R\) bit/s.
 \begin{equation}
 d_{\mathrm{trans}} = \frac{L}{R}.
 \label{eq:transmission}
@@ -241,7 +253,7 @@ Giá trị \(d_{\mathrm{trans}}\) là thời gian truyền lý thuyết trên m�
 RTT = t_{\mathrm{recv}} - t_{\mathrm{send}}.
 \label{eq:rtt}
 \end{equation}
-Khi công bố RTT, nhóm ghi giao thức, kích thước gói và cách lấy mốc \cite{rfc2330}. Các tiến trình tạo tải dùng chung đồng hồ đơn điệu \texttt{CLOCK\_MONOTONIC} của máy ảo để tính khoảng thời gian. Đồng hồ này tránh bước nhảy khi giờ hệ thống đổi đột ngột, dù tần số có thể được hiệu chỉnh \cite{clockgettime}. Nhóm dùng nhãn UTC để đối chiếu sự kiện giữa các nhật ký.
+Hai mốc RTT dùng cùng đồng hồ tại một điểm đo, nên kết quả phản ánh thời gian khứ hồi và không tách riêng được từng chiều. RFC 2330 xem cách đo là một phần của định nghĩa chỉ số, vì vậy nhóm ghi giao thức, kích thước gói và phương pháp lấy mốc \cite{rfc2330}. Đồng hồ thực (\textit{wall clock}) cho biết ngày giờ và có thể nhảy khi hệ thống đồng bộ thời gian. Các tiến trình tạo tải trong nguyên mẫu dùng chung đồng hồ đơn điệu (\textit{monotonic clock}, \texttt{CLOCK\_MONOTONIC}) của máy ảo để đo khoảng thời gian. Đồng hồ này tránh bước nhảy do chỉnh giờ, dù tần số có thể được hiệu chỉnh \cite{clockgettime}. Nhóm dùng nhãn UTC để đối chiếu sự kiện giữa các nhật ký.
 
 \subsubsection{Thông lượng, mức sử dụng liên kết, tỷ lệ mất gói và phân vị độ trễ đuôi}
 
@@ -250,7 +262,7 @@ Trong cửa sổ quan sát dài \(\Delta t\) giây, nhóm tính tốc độ trun
 X = \frac{8 \Delta B}{\Delta t}.
 \label{eq:throughput}
 \end{equation}
-Với công thức (\ref{eq:throughput}), nhóm chỉ đếm byte của những bản tin hợp lệ đến đích trong cửa sổ đo sau khởi động để tính thông lượng hữu ích tầng ứng dụng (\textit{goodput}). Khi tính thông lượng giao diện (\textit{interface throughput}), nhóm lấy chênh lệch bộ đếm của giao diện, chẳng hạn \(\Delta B = B_{\mathrm{tx},l}(t) - B_{\mathrm{tx},l}(t - \Delta t)\) cho chiều gửi trên liên kết \(l\). Tùy phạm vi đếm của giao diện, con số này có thể gồm tiêu đề Ethernet, IP và TCP, các gói điều khiển, gói ACK và phân đoạn TCP truyền lại.
+Cách chọn \(\Delta B\) quyết định ý nghĩa của phép đo trong công thức (\ref{eq:throughput}). Để tính thông lượng hữu ích tầng ứng dụng (\textit{goodput}), nhóm chỉ đếm byte của các bản tin hợp lệ đến đích trong cửa sổ đo sau khởi động. Để tính thông lượng giao diện (\textit{interface throughput}), nhóm lấy chênh lệch bộ đếm, chẳng hạn \(\Delta B = B_{\mathrm{tx},l}(t) - B_{\mathrm{tx},l}(t - \Delta t)\) cho chiều gửi trên liên kết \(l\). Tùy phạm vi của bộ đếm, số byte ở giao diện có thể gồm tiêu đề Ethernet, IP và TCP, gói điều khiển, gói xác nhận (Acknowledgement, ACK) và các phân đoạn TCP truyền lại. Bởi vậy, đây là hai góc nhìn bổ sung về lượng dữ liệu ứng dụng nhận được và mức tải liên kết thực sự phải mang.
 
 Để tính tỷ lệ sử dụng của một chiều liên kết (\textit{link utilization}), nhóm chia thông lượng quan sát được cho dung lượng giới hạn \(C_l\) (bit/s) của chiều đó. Ví dụ dưới đây dùng bộ đếm của chiều gửi.
 \begin{equation}
@@ -268,12 +280,12 @@ P_{\mathrm{loss}} =
 \end{equation}
 Nhóm báo cáo riêng tỷ lệ mất gói ICMP \(P_{\mathrm{loss}}\), số gói bị loại tại hàng đợi (\textit{queue drops}) và số phân đoạn TCP truyền lại (\textit{retransmits}). Khi hàng đợi loại một gói TCP, bộ đếm tại cổng đó tăng lên. TCP có thể truyền lại để ứng dụng nhận đủ dữ liệu nếu yêu cầu vẫn còn trong thời hạn chờ.
 
-Giá trị trung bình có thể che khuất một nhóm nhỏ yêu cầu phản hồi chậm. Với \(n\) mẫu thời gian phản hồi hoặc RTT đã sắp xếp \(x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}\), công thức dưới đây cho phân vị thứ \(p\) theo phương pháp hạng gần nhất (nearest-rank), không nội suy.
+Khi chỉ một nhóm nhỏ yêu cầu phản hồi chậm, giá trị trung bình có thể thay đổi ít dù những người dùng đó phải chờ lâu hơn. Vì điều này có ý nghĩa đối với dịch vụ truy vấn trực tuyến, nhóm theo dõi thêm phân vị độ trễ. Với \(n\) mẫu thời gian phản hồi hoặc RTT đã sắp xếp \(x_{(1)} \le x_{(2)} \le \dots \le x_{(n)}\), công thức dưới đây cho phân vị thứ \(p\) theo phương pháp hạng gần nhất (nearest-rank), không nội suy.
 \begin{equation}
 P_p = x_{(\lceil p n / 100 \rceil)}.
 \label{eq:percentile}
 \end{equation}
-Trung vị \(P_{50}\) phản ánh mức trễ điển hình. Các phân vị \(P_{95}\) và \(P_{99}\) là ngưỡng mà ít nhất 95\% và 99\% số mẫu hợp lệ đưa vào phân tích không vượt quá. Khi các phân vị này tăng, một phần yêu cầu phản hồi chậm hơn dù thông lượng trung bình có thể vẫn ổn định \cite{tailatscale}. Bảng \ref{tab:metrics} tóm tắt cách đọc từng chỉ số.
+Phân vị \(P_{50}\) cho biết ngưỡng thời gian của khoảng một nửa số mẫu. \(P_{95}\) và \(P_{99}\) là hai ngưỡng dùng để đánh giá độ trễ đuôi (\textit{tail latency}): ít nhất 95\% và 99\% số mẫu hợp lệ đưa vào phân tích không vượt các ngưỡng tương ứng. Ví dụ, nếu 95 trong 100 yêu cầu mất 10 ms và 5 yêu cầu mất 200 ms, thời gian trung bình là 19,5 ms, \(P_{95}\) là 10 ms và \(P_{99}\) là 200 ms. Ví dụ này cho thấy một nhóm nhỏ yêu cầu có thể chờ lâu dù trung bình vẫn thấp \cite{tailatscale}. Bảng \ref{tab:metrics} tóm tắt cách đọc từng chỉ số.
 
 \begin{table}[H]
 \centering
@@ -302,18 +314,20 @@ Mất gói và loại gói tại hàng đợi & \%, gói & Tỷ lệ mất gói 
 
 \subsubsection{Đối chiếu tín hiệu để nhận diện liên kết nghi nghẽn}
 
-Điểm nghẽn (\textit{bottleneck}) là liên kết đang hạn chế tốc độ của luồng hoặc làm hàng đợi tích tụ trên tuyến đang xét. Khi tải tiến gần dung lượng khả dụng của liên kết, mức sử dụng có thể tăng trong nhiều cửa sổ. Cùng lúc, thời gian truyền bản tin có thể dài hơn, goodput có thể thấp hơn tải đưa vào hoặc bộ đếm ghi nhận thêm gói bị loại tại hàng đợi.
+Liên kết nghẽn (\textit{bottleneck link}) là liên kết giới hạn tốc độ truyền có thể đạt được trên một đường đi, trong điều kiện tải đang xét. Vị trí của nó thay đổi theo đường đi, thời điểm và các luồng cùng chia sẻ tài nguyên. Trên một tuyến nối tiếp, liên kết có dung lượng nhỏ nhất đặt ra giới hạn trên cho tốc độ truyền, còn thông lượng thật có thể thấp hơn nữa do bên gửi, bên nhận, chính sách phục vụ hoặc các luồng cạnh tranh.
 
-Một cửa sổ có mức sử dụng cao có thể chỉ phản ánh một đợt truyền ngắn hoặc lưu lượng nền. Vì vậy, nhóm dùng bảng chuyển tiếp hoặc bản bắt gói để kiểm tra lưu lượng khảo sát đi qua liên kết theo chiều nào. Trong nguyên mẫu, luật chỉ gắn nhãn nghi nghẽn khi mức sử dụng cao duy trì qua nhiều cửa sổ và có thêm tín hiệu hỗ trợ cùng thời điểm, chẳng hạn thời gian truyền bản tin tăng hoặc goodput hụt so với tải đưa vào.
+Khi tải tăng, các dấu hiệu có thể gồm mức sử dụng của một chiều tăng, thời gian truyền bản tin dài hơn, goodput thấp hơn tải đưa vào hoặc bộ đếm ghi thêm gói bị loại. Từng dấu hiệu chỉ giúp xác định chỗ cần kiểm tra. Chẳng hạn, việc thêm luồng TCP vào cùng một nhánh có thể làm các luồng chia lại băng thông mà tổng thông lượng trên nhánh ít thay đổi.
+
+Nhóm chẩn đoán theo ba câu hỏi. Tài nguyên nào đang chịu tải? Các luồng đang xét có thực sự đi qua tài nguyên đó? Hiệu năng có suy giảm cùng thời điểm mức sử dụng tăng hay không? Bảng chuyển tiếp và bản bắt gói trả lời câu hỏi đường đi. Đối với hai câu còn lại, luật của nguyên mẫu chỉ gắn nhãn nghi nghẽn khi mức sử dụng cao kéo dài qua nhiều cửa sổ và có thêm tín hiệu hỗ trợ như thời gian truyền bản tin tăng hoặc goodput hụt. Nhờ vậy, một cửa sổ có mức sử dụng cao đơn lẻ chỉ là lý do để kiểm tra thêm.
 
 \subsection{Công nghệ giám sát hiệu năng và hỗ trợ điều chỉnh cấu hình mạng}
 \label{subsec:monitoring}
 
 \subsubsection{Các nguồn thu thập dữ liệu quan sát mạng}
 
-Bộ đếm giao diện cho biết tải ở từng cổng. Nhóm lấy chênh lệch số byte hoặc số gói tại hai mốc liên tiếp để tính giá trị trong một cửa sổ. RFC 2863 mô tả các bộ đếm tích lũy của giao diện \cite{rfc2863}. Với Open vSwitch, nhóm có thể đọc thông tin cổng qua OVSDB hoặc lấy thống kê từ nhân Linux \cite{ovsdb}. Để gắn số đo với một liên kết, nhóm đối chiếu tên giao diện, hai đầu kết nối và chiều truyền.
+Bộ đếm giao diện cho biết tải ở từng cổng. Nhóm lấy chênh lệch số byte hoặc số gói tại hai mốc liên tiếp để tính giá trị trong một cửa sổ. RFC 2863 mô tả các bộ đếm tích lũy của giao diện \cite{rfc2863}. Với Open vSwitch, nhóm có thể đọc thông tin cổng qua cơ sở dữ liệu Open vSwitch (Open vSwitch Database, OVSDB) hoặc lấy thống kê từ nhân Linux \cite{ovsdb}. Để gắn số đo với một liên kết, nhóm đối chiếu tên giao diện, hai đầu kết nối và chiều truyền.
 
-Phép đo chủ động cung cấp mức tham chiếu để diễn giải số liệu từ bộ đếm. Bản bắt gói đối chiếu đường đi tại các điểm quan sát, còn nhật ký ứng dụng liên kết từng yêu cầu với thời gian xử lý và phản hồi. Bảng \ref{tab:datasources} ghi rõ mỗi nguồn trả lời được câu hỏi nào.
+Phép đo chủ động (\textit{active measurement}) bổ sung thông tin mà bộ đếm cổng không có. \texttt{ping} kiểm tra kết nối và RTT, còn \texttt{iperf3} tạo tải TCP hoặc dùng giao thức gói dữ liệu người dùng (User Datagram Protocol, UDP) để đo thông lượng theo cấu hình người thử \cite{iperf3}. Tệp PCAP (\textit{packet capture}) lưu các gói thu được tại từng điểm quan sát. Nhật ký ứng dụng gắn từng yêu cầu với thời gian xử lý và phản hồi. Như Bảng \ref{tab:datasources} cho thấy, nhóm dùng mã lượt chạy và mốc thời gian để ghép các nguồn trước khi diễn giải cùng một hiện tượng.
 
 \begin{table}[H]
 \centering
@@ -340,7 +354,7 @@ Nhật ký ứng dụng & Định danh yêu cầu, thời gian xử lý máy ch�
 
 \subsubsection{Mức tham chiếu, chu kỳ lấy mẫu và cảnh báo kèm bằng chứng}
 
-Mức tham chiếu (\textit{baseline}) cho biết các chỉ số khi mạng rảnh hoặc tải nhẹ. Khi đối chiếu với tải cao, nhóm giữ cùng cấu hình thiết bị, kích thước bản tin và phiên bản phần mềm để diễn giải chênh lệch. Chu kỳ \(\Delta t\) cần đủ ngắn để quan sát được thời gian kéo dài của một đợt sử dụng cao. Đọc bộ đếm quá thường xuyên cũng có thể chiếm CPU của máy thử.
+Mức tham chiếu (\textit{baseline}) là bộ số đo trong điều kiện được xác định trước, chẳng hạn khi mạng rảnh hoặc khi chỉ có một luồng tải nhẹ. Nhóm lấy mức này làm mốc khi tăng tải hoặc đổi cấu hình, đồng thời ghi kích thước bản tin, cấu hình và phiên bản công cụ để có thể đối chiếu. Cửa sổ lấy mẫu (\textit{sampling window}) là khoảng giữa hai mốc dùng để tính chênh lệch bộ đếm. Chu kỳ đọc cần đủ ngắn để quan sát một đợt sử dụng cao, đồng thời tránh truy vấn quá thường xuyên làm tăng tải CPU của máy thử.
 
 Nhật ký cảnh báo cần nêu liên kết, chiều truyền, thời gian, mức sử dụng và tín hiệu hỗ trợ. Nhóm đối chiếu các thông tin này với số gói bị loại tại hàng đợi và tệp gốc có mã băm SHA-256. Khi giao diện đổi \texttt{ifindex}, bộ đếm giảm hoặc thời gian đọc vượt ngưỡng, nhóm đánh dấu cửa sổ không hợp lệ. Nếu thiếu mức tham chiếu, nhóm ghi rõ tín hiệu đó chưa đủ dữ liệu.
 
@@ -369,16 +383,16 @@ Mức sử dụng đã đạt ngưỡng, các tín hiệu hỗ trợ chưa đạ
 \label{tab:recommendation}
 \end{table}
 
-Trong mô hình có người vận hành ra quyết định, hệ thống phân tích dữ liệu và đề xuất cấu hình. Quyền chấp thuận thay đổi thuộc về người vận hành. Mục \ref{subsec:design} trình bày cách nguyên mẫu thực hiện nguyên tắc này.
+Trong cơ chế có người vận hành tham gia quyết định (\textit{human-in-the-loop}), nguyên mẫu hiển thị đề xuất cùng bằng chứng để người vận hành xác nhận hoặc bỏ qua. Khi cấu hình đã được áp dụng, bước kiểm tra lại (\textit{Verify}) xác minh tình trạng chuyển tiếp. Sau đó, bước đối chiếu (\textit{Compare}) giúp nhóm đọc lại số đo ở cùng mức tải. Mục \ref{subsec:design} trình bày cách nhóm triển khai từng bước trên môi trường thử.
 
 \subsection{Môi trường giả lập và công cụ triển khai}
 \label{subsec:tools}
 
 \subsubsection{Giả lập mạng và mô phỏng sự kiện rời rạc}
 
-Có thể đánh giá mạng bằng mô hình toán học, mô phỏng sự kiện rời rạc hoặc giả lập. Trình mô phỏng tính các sự kiện theo đồng hồ ảo. Môi trường giả lập (\textit{network emulation}) dựng nút và liên kết ảo trên một hệ điều hành thực, để ứng dụng dùng socket và ngăn xếp TCP/IP của hệ điều hành đó.
+Mô hình lý thuyết mô tả mạng bằng các giả thiết và quan hệ toán học. Mô phỏng mạng (\textit{network simulation}) tái hiện các sự kiện theo mô hình và đồng hồ của trình mô phỏng. Giả lập mạng (\textit{network emulation}) dựng các nút và liên kết bằng phần mềm để ứng dụng thật trao đổi dữ liệu qua ngăn xếp giao thức của hệ điều hành. Nhóm chọn giả lập vì cần đối chiếu hành vi của chương trình sinh tải, switch và công cụ đo trong cùng môi trường.
 
-Mininet dựng nhiều nút ảo trên một máy Linux \cite{mininet}. Nhóm có thể chạy mã socket, luật tường lửa và OpenFlow, đồng thời đọc bộ đếm Linux ngay trên môi trường đó. Các nút chia sẻ CPU và bộ nhớ của máy ảo. Kết quả vì thế mô tả môi trường giả lập đã cấu hình.
+Mininet dựng nhiều nút ảo trên một máy Linux \cite{mininet}. Nhóm chọn môi trường này vì có thể chạy ứng dụng dùng socket, kiểm tra luật tường lửa và OpenFlow, đồng thời đọc các bộ đếm mà Linux thực sự ghi nhận. Các nút dùng chung CPU và bộ nhớ của máy ảo, nên khi diễn giải kết quả, nhóm giới hạn nhận định ở môi trường giả lập đã cấu hình.
 
 \subsubsection{Cơ chế Linux Network Namespaces, cặp giao diện veth, tc HTB và Open vSwitch}
 
@@ -386,7 +400,9 @@ Mininet đặt mỗi máy đầu cuối hoặc bộ định tuyến vào một k
 
 Giao diện \texttt{veth} có thể báo tốc độ danh định 10 Gbit/s. Trong nguyên mẫu, \texttt{tc} dùng HTB (Hierarchical Token Bucket) để cấu hình tốc độ, còn \texttt{netem} đặt độ trễ và giới hạn hàng đợi \cite{tchtb}. Vì vậy, nhóm lấy dung lượng \(C_l\) trong công thức (\ref{eq:utilization}) từ cấu hình HTB của giao diện.
 
-Open vSwitch (OVS) dùng OpenFlow 1.3 để chuyển tiếp gói theo bảng luồng \cite{ovs,openflow2008}. Nhóm dùng \texttt{ovs-vsctl} qua OVSDB để tạo bridge, gán DPID, đặt \texttt{fail\_mode=secure} và gắn cổng \texttt{veth}. Chế độ \texttt{secure} ngăn switch tự chuyển sang chế độ học địa chỉ MAC khi không có bộ điều khiển. Nhóm dùng \texttt{ovs-ofctl} để nạp hoặc thay luật (\texttt{replace-flows}) và đọc bộ đếm gói hay byte theo từng luật (\texttt{dump-flows}) \cite{ovsofctl}. Bảng \ref{tab:openflow} minh họa điều kiện khớp, độ ưu tiên và hành động của các luật.
+Open vSwitch (OVS) là switch phần mềm có thể hoạt động ở nhiều lớp. Nguyên mẫu dùng OpenFlow 1.3 để chuyển tiếp gói theo bảng luồng (\textit{flow table}) \cite{ovs,openflow2008}. Mỗi luật có điều kiện khớp (\textit{match}), độ ưu tiên, hành động (\textit{action}) và bộ đếm. Khi gói đến, switch chọn luật khớp có độ ưu tiên cao nhất, rồi thực hiện hành động của luật đó. Bảng \ref{tab:openflow} minh họa cách một luật chọn cổng ra cho gói tin.
+
+Nhóm tách mặt phẳng điều khiển (\textit{control plane}), nơi đặt hoặc sửa luật, khỏi mặt phẳng dữ liệu (\textit{data plane}), nơi chuyển tiếp theo luật đã cài. Nhóm dùng \texttt{ovs-vsctl} qua OVSDB để tạo cầu nối (\textit{bridge}), gán mã định danh mặt phẳng dữ liệu (Datapath Identifier, DPID), gắn cổng \texttt{veth} và đặt \texttt{fail\_mode=secure}. \texttt{ovs-ofctl} dùng để thay luật (\texttt{replace-flows}) và đọc bộ đếm theo từng luật (\texttt{dump-flows}) \cite{ovsofctl}. Bộ đếm theo luật giúp kiểm tra gói nào thực sự đi qua đường đã cấu hình.
 
 \begin{table}[H]
 \centering
@@ -396,9 +412,9 @@ Open vSwitch (OVS) dùng OpenFlow 1.3 để chuyển tiếp gói theo bảng lu�
 \hline
 \textbf{Độ ưu tiên} & \textbf{Điều kiện khớp gói (Match)} & \textbf{Hành động (Action)} \\
 \hline
-100 & Khung IPv4 vào cổng 1 có địa chỉ nguồn thuộc mạng con của máy khách \texttt{c1} & Xuất ra cổng nối lên Spine 1 \\
+100 & Khung mang gói IPv4 vào cổng 1 có địa chỉ nguồn thuộc mạng con của máy khách \texttt{c1} & Xuất ra cổng nối lên Spine 1 \\
 \hline
-100 & Khung IPv4 vào cổng 1 có địa chỉ nguồn thuộc mạng con của máy khách \texttt{c2} & Xuất ra cổng nối lên Spine 2 \\
+100 & Khung mang gói IPv4 vào cổng 1 có địa chỉ nguồn thuộc mạng con của máy khách \texttt{c2} & Xuất ra cổng nối lên Spine 2 \\
 \hline
 0 & Mọi khung tin không khớp các luật ưu tiên cao hơn (table-miss) & Loại bỏ gói (\texttt{drop}) \\
 \hline
@@ -418,7 +434,7 @@ Không gian tên mạng, điều khiển lưu lượng và Open vSwitch cần m�
 \label{fig:environment}
 \end{figure}
 
-Nhóm dùng Python để điều phối phép đo và lưu dữ liệu. API FastAPI tiếp nhận yêu cầu vận hành, còn SQLite lưu trạng thái tác vụ \cite{fastapi,pythonsqlite}. Bảng \ref{tab:tools} trình bày vai trò của các công cụ và những yếu tố có thể ảnh hưởng đến phép đo.
+Nhóm dùng Python để điều phối phép đo và lưu dữ liệu. Giao diện lập trình ứng dụng (Application Programming Interface, API) viết bằng FastAPI tiếp nhận yêu cầu vận hành, còn SQLite lưu trạng thái tác vụ \cite{fastapi,pythonsqlite}. Bảng \ref{tab:tools} trình bày vai trò của các công cụ và những yếu tố có thể ảnh hưởng đến phép đo.
 
 \begin{table}[H]
 \centering
@@ -447,4 +463,4 @@ Python, FastAPI, SQLite & Sinh tải mở, thu thập bộ đếm, kiểm tra lu
 
 Tranh chấp CPU và bộ nhớ có thể làm máy khách chậm lịch phát. Tiến trình chuyển mạch, tiến trình đọc bộ đếm và tác vụ nền cũng dùng chung tài nguyên máy ảo. Độ trễ phát so với lịch giúp nhận diện lượt thay đổi tải thực tế. Độ trễ của bộ định thời độc lập cung cấp dấu hiệu bổ sung về lập lịch của máy ảo.
 
-Nhóm lưu phiên bản mã nguồn, phiên mạng, lần khởi động, cấu hình tải và mã băm tệp gốc để người đọc có thể tái lập phép đo. Mục \ref{subsec:implementation} mô tả quy trình nhóm dùng để đo và kiểm tra đường đi.
+Vì những yếu tố trên có thể ảnh hưởng đến lịch phát, nhóm lưu phiên bản mã nguồn, phiên mạng, lần khởi động, cấu hình tải và mã băm tệp gốc. Nhờ vậy, người đọc có thể lần từ kết quả về đúng điều kiện đo. Chương 2 áp dụng nguyên tắc này khi thiết kế ma trận A/B và kiểm tra đường đi của từng lượt.

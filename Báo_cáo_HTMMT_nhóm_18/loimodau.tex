@@ -4,11 +4,16 @@
 \vspace{10pt}
 \fontsize{14pt}{21pt}\selectfont
 
-Thời gian phản hồi của dịch vụ suy luận AI phụ thuộc vào thời gian xử lý tại máy chủ và thời gian trao đổi dữ liệu với máy khách. Trong mạng trung tâm dữ liệu Spine--Leaf, cách chọn đường có thể dồn nhiều luồng vào cùng một liên kết và làm tăng thời gian xếp hàng. Vì vậy, nhóm giữ cùng tải, kiểm tra đường đi và đo thời gian phản hồi để đối chiếu hai cấu hình chuyển tiếp.
+Các dịch vụ suy luận trí tuệ nhân tạo tiếp nhận yêu cầu từ ứng dụng, thực hiện xử lý và trả kết quả cho người dùng. Trong trung tâm dữ liệu, một yêu cầu có thể đi qua nhiều liên kết trước khi đến máy chủ phục vụ. Khi nhiều kết nối cùng hoạt động, thời gian phản hồi phụ thuộc đồng thời vào thời gian xử lý tại máy chủ, dung lượng đường truyền, thời gian xếp hàng và cách phân bố lưu lượng trên các tuyến.
 
-Nhóm 18 thực hiện đề tài \textbf{Nghiên cứu và xây dựng nguyên mẫu (prototype) giám sát, đánh giá cấu hình mạng Data Center Spine-Leaf cho lưu lượng AI Inference}. Nhóm dùng tải yêu cầu--phản hồi giả lập để khảo sát ảnh hưởng của cấu hình mạng trong môi trường Mininet và Open vSwitch.
+\smallskip
+Kiến trúc Spine--Leaf cung cấp nhiều đường kết nối giữa các thiết bị leaf, tạo điều kiện mở rộng mạng và tổ chức lưu lượng giữa các máy chủ. Hiệu quả chia tải phụ thuộc vào cách chọn đường. Khi nhiều luồng tập trung vào cùng một nhánh, hàng đợi có thể tăng ngay cả khi nhánh khác còn dung lượng. Vì vậy, để đánh giá tác động của một cấu hình chuyển tiếp, cần đối chiếu cấu trúc mạng, đường đi, mức tải và số liệu phản hồi trong cùng điều kiện thử nghiệm.
 
-Chương 1 trình bày kiến trúc Spine--Leaf, đặc điểm tải suy luận và cơ sở đo hiệu năng. Chương 2 trình bày nguyên mẫu, phương pháp và kết quả thực nghiệm. Phần kết luận trả lời ba câu hỏi nghiên cứu.
+\smallskip
+Từ yêu cầu đó, Nhóm 18 thực hiện đề tài \textbf{Nghiên cứu và xây dựng nguyên mẫu (prototype) giám sát, đánh giá cấu hình mạng Data Center Spine-Leaf cho lưu lượng AI Inference}. Trên Mininet và Open vSwitch trong máy ảo Ubuntu, nhóm dùng tải yêu cầu--phản hồi giả lập để so sánh hai cấu hình ở cùng mức tải: chuyển tiếp qua Spine 1 và phân luồng theo mạng con máy khách qua hai nhánh. Nhóm ghi riêng thời gian xử lý tại máy chủ và thời gian phản hồi tại máy khách, rồi đối chiếu với đường đi và bộ đếm liên kết. Người vận hành xác nhận trước khi hệ thống áp dụng cấu hình trong môi trường thử.
+
+\smallskip
+Chương 1 trình bày cơ sở lý thuyết để phân biệt độ trễ mạng và thời gian phản hồi ứng dụng. Chương 2 mô tả thiết kế nguyên mẫu, phương pháp đo và kết quả đối chiếu A/B. Phần kết luận trả lời ba câu hỏi nghiên cứu trong phạm vi tải giả lập và điều kiện máy ảo đã ghi nhận.
 
 \clearpage
 \phantomsection

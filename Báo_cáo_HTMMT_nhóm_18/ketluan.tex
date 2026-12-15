@@ -2,14 +2,14 @@
 \section*{Kết luận}
 \addcontentsline{toc}{section}{Kết luận}
 
-Nhóm 18 xây dựng nguyên mẫu giám sát và đánh giá cấu hình chuyển tiếp trên mạng Spine--Leaf 10 nút. Cấu hình A chạy tải ứng dụng qua Spine 1. Cấu hình B chia tĩnh lưu lượng theo mạng con máy khách. Hệ thống thu bộ đếm và đề xuất thử cấu hình, còn người vận hành quyết định việc áp dụng.
+Trên nguyên mẫu Spine--Leaf 10 nút, nhóm đối chiếu hai cách chuyển tiếp ở cùng mức tải: Profile A đi qua Spine 1 và Profile B gán đường theo mạng con máy khách. Từ bộ đếm và nhật ký ứng dụng, hệ thống đưa ra khuyến nghị có điều kiện để người vận hành xem xét.
 
-Ma trận chính thức có 24 lượt hợp lệ và 12 cặp A/B cùng tải. Số liệu ở Mục \ref{subsec:evaluation} trả lời ba câu hỏi nghiên cứu.
+Kết quả từ 24 lượt hợp lệ và 12 cặp A/B ở Mục \ref{subsec:evaluation} trả lời ba câu hỏi nghiên cứu.
 
 \begin{itemize}[leftmargin=1.2cm]
-  \item \textbf{RQ1, hiệu năng theo tải.} Trên Profile A, \(P_{95}\) phản hồi tăng từ \(34{,}7\) lên \(208{,}0\) ms khi tăng từ 1 lên 8 luồng. Goodput phản hồi ở 8 luồng đạt \(20{,}97\) Mbit/s, trong khi mức sử dụng trung bình Spine 1 đạt \(85{,}89\%\).
-  \item \textbf{RQ2, nhận diện điểm nghẽn.} Khi nhóm áp dụng lại luật v3 lên dữ liệu gốc, cả ba lượt A ở 8 luồng đều có cảnh báo nghi nghẽn trên hai liên kết thuộc nhánh Spine 1 theo chiều máy chủ về máy khách. Chênh lệch thời gian truyền so với mức tham chiếu và 446 gói rơi tại \texttt{spine1-leaf2} củng cố nhận định. Trong 21 lượt còn lại, luật không phát cảnh báo.
-  \item \textbf{RQ3, tác động của cấu hình B.} Ở 8 luồng, \(P_{95}\) giảm từ \(208{,}0\) xuống \(100{,}4\) ms, tương đương \(51{,}7\%\). Goodput ở cả hai cấu hình là \(20{,}97\) Mbit/s. Xu hướng giảm \(P_{95}\) lặp lại ở cả ba cặp tại từng mức 2, 4 và 8 luồng. Ở 1 luồng, hai cấu hình dùng cùng đường qua Spine 1 và mức chênh dao động qua các cặp.
+  \item \textbf{RQ1, hiệu năng theo tải.} Trên Profile A, \(P_{95}\) phản hồi tăng từ \(34{,}7\) lên \(208{,}0\) ms khi tăng từ 1 lên 8 luồng. Ở mức 8 luồng, goodput phản hồi vẫn đạt \(20{,}97\) Mbit/s, trong khi mức sử dụng trung bình Spine 1 đạt \(85{,}89\%\). Qua đó, có thể thấy goodput và thời gian phản hồi phản ánh hai mặt của hiệu năng.
+  \item \textbf{RQ2, nhận diện điểm nghẽn.} Khi áp dụng lại luật v3 lên dữ liệu gốc, nhóm ghi nhận cảnh báo nghi nghẽn ở cả ba lượt A tại mức 8 luồng, trên hai liên kết của Spine 1 theo chiều máy chủ về máy khách. Chênh lệch thời gian truyền so với mức tham chiếu và 446 gói rơi tại \texttt{spine1-leaf2} củng cố nhận định này. Luật không phát cảnh báo trong 21 lượt còn lại.
+  \item \textbf{RQ3, tác động của cấu hình B.} Ở 8 luồng, \(P_{95}\) giảm từ \(208{,}0\) xuống \(100{,}4\) ms, tương đương \(51{,}7\%\), trong khi goodput ở cả hai cấu hình đạt \(20{,}97\) Mbit/s. Xu hướng giảm \(P_{95}\) lặp lại ở cả ba cặp tại từng mức 2, 4 và 8 luồng. Với 1 luồng, A và B cùng đi qua Spine 1 và chênh lệch không cùng chiều qua các cặp. Kết quả giảm \(P_{95}\) nhất quán ở các mức tải mà B thực sự tách lưu lượng.
 \end{itemize}
 
-Các kết luận áp dụng cho tải suy luận giả lập, mô hình Spine--Leaf 10 nút và điều kiện máy ảo đã đo.
+Trong phạm vi tải giả lập và điều kiện máy ảo đã đo, việc đọc thời gian phản hồi cùng bộ đếm và bằng chứng đường đi giúp nhóm giải thích tác động của cấu hình A/B.

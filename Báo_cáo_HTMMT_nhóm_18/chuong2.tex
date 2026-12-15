@@ -6,9 +6,9 @@
 
 \subsubsection{Bối cảnh sử dụng giả định và đối tượng người dùng}
 
-Nhóm đặt bài toán trong một tình huống giả định tại ngân hàng có khoảng 3.000 nhân viên. Ngân hàng triển khai trợ lý AI trong trung tâm dữ liệu riêng để nhân viên tra cứu quy trình nghiệp vụ. Khi chỉ có ít người truy vấn đồng thời, dịch vụ phản hồi trong thời hạn quy định. Sau khi ngân hàng mở quyền truy cập cho toàn bộ nhân viên, dịch vụ phản hồi chậm hơn trong khung giờ cao điểm từ 8 giờ 30 đến 9 giờ 30 và một số yêu cầu hết thời gian chờ.
+Để làm rõ bài toán, nhóm xét một tình huống giả định. Một ngân hàng khoảng 3.000 nhân viên đưa trợ lý AI nội bộ vào vận hành để hỗ trợ tra cứu nghiệp vụ, chẳng hạn hồ sơ vay thế chấp cần những giấy tờ gì hay phí chuyển tiền quốc tế được tính ra sao. Trong giai đoạn chạy thử với ít người dùng, trợ lý phản hồi nhanh và ổn định. Khi ngân hàng mở quyền truy cập cho toàn bộ nhân viên, từ 8 giờ 30 đến 9 giờ 30, trợ lý phản hồi chậm hơn và một số yêu cầu vượt quá thời gian chờ.
 
-Khi kiểm tra sự cố, hai nhóm kỹ thuật theo dõi các chỉ số khác nhau nên đưa ra nhận định trái chiều, như Bảng \ref{tab:departments} trình bày. Quy mô nhân sự, khung giờ và mức sử dụng GPU 40\% đều thuộc tình huống giả định. Nhóm xây dựng tình huống này để minh họa nhu cầu kiểm chứng, không dùng dữ liệu khảo sát doanh nghiệp.
+Hai bộ phận cùng kiểm tra sự cố. Bộ phận phụ trách nền tảng AI (AI Platform) xem mức sử dụng GPU, còn bộ phận vận hành mạng (Network Operations) kiểm tra kết nối và mức sử dụng các cổng. Bảng \ref{tab:departments} tóm tắt các nhận định ban đầu. Quy mô nhân sự, khung giờ và mức sử dụng GPU 40\% là các giả định của tình huống.
 
 \begin{table}[H]
 \centering
@@ -27,9 +27,9 @@ Network Operations & Phép thử \texttt{ping} không mất gói, mức sử d�
 \label{tab:departments}
 \end{table}
 
-Nguyên mẫu dành cho kỹ sư hạ tầng và vận hành mạng phối hợp với nhóm phụ trách dịch vụ AI. Họ cần tái hiện tải đồng thời, khoanh vùng liên kết nghi nghẽn và thử phương án chuyển tiếp trong môi trường có thể lặp lại.
+Mỗi bộ phận có căn cứ để đặt giả thuyết. Để kiểm tra, họ còn cần biết những yêu cầu phản hồi chậm đã đi qua đâu và liên kết trên đường đi chịu tải thế nào vào lúc đó. Nhóm hướng nguyên mẫu tới các kỹ sư hạ tầng và vận hành mạng cần đối chiếu các dữ liệu này với bộ phận phụ trách dịch vụ AI. Họ có thể tái hiện tải, khoanh vùng liên kết nghi nghẽn và thử phương án chuyển tiếp trong môi trường riêng trước khi cân nhắc thay đổi mạng đang phục vụ người dùng.
 
-Hình \ref{fig:business-context} đặt luồng tra cứu giả định cạnh quy trình kiểm chứng của nhóm. Trong môi trường thử, nhóm giữ nguyên mức tải khi đổi cấu hình chuyển tiếp để đối chiếu số đo trên hai đường đi.
+Hình \ref{fig:business-context} minh họa cách nhóm đưa tình huống nghiệp vụ vào phép thử. Giữa hai lượt, nhóm giữ cùng mức tải và thay đổi cấu hình chuyển tiếp, sau đó đối chiếu đường đi và số đo trên từng liên kết với thời gian phản hồi ứng dụng.
 
 \begin{figure}[H]
 \centering
@@ -40,11 +40,18 @@ Hình \ref{fig:business-context} đặt luồng tra cứu giả định cạnh q
 
 \subsubsection{Vấn đề kỹ thuật tồn đọng và khoảng trống cần giải quyết}
 
-Mức sử dụng GPU hay mức sử dụng trung bình của một cổng chỉ phản ánh một phần hệ thống. Vì vậy, nhóm đối chiếu thời gian xử lý ở máy chủ với lưu lượng và đường đi của các yêu cầu ở cùng mức tải.
+Một câu hỏi của nhân viên có thể đi qua nhiều dịch vụ nội bộ trước khi tới máy chủ suy luận. Phần trao đổi giữa các máy chủ thuộc luồng lưu lượng đông--tây đã trình bày ở Mục \ref{subsec:inference}. Khi câu trả lời lớn hơn yêu cầu, phần lớn số byte có thể đi theo chiều máy chủ về máy khách. Nếu nhiều phản hồi đến cùng một cổng trong khoảng ngắn, chúng phải chờ trong hàng đợi và có thể làm trợ lý phản hồi chậm. Một gói ICMP nhỏ trong phép thử \texttt{ping} vẫn có thể được trả lời bình thường, còn mức sử dụng trung bình theo một khoảng dài có thể che khuất đợt tăng tải ngắn đó.
 
-Nhóm dùng \texttt{iperf3} để kiểm tra dung lượng đường truyền. Để khảo sát thời gian phản hồi, nhóm chạy tải yêu cầu--phản hồi với nhịp phát, kích thước bản tin và thời gian xử lý giả lập cố định. Khi đổi cấu hình chuyển tiếp, nhóm thu nhật ký ứng dụng cùng bộ đếm trên các liên kết.
+\begin{samepage}
+Khả năng chia tải giữa các đường song song của Spine--Leaf phụ thuộc vào luật chuyển tiếp. Như Mục \ref{subsec:spineleaf} đã giải thích, cách băm theo luồng trong ECMP có thể đưa vài luồng lớn vào cùng một nhánh. Nhóm dùng cấu hình A để chủ động tái hiện trường hợp dồn tải qua Spine 1. Ở cấu hình B, luật OpenFlow gán mỗi mạng con máy khách vào một nhánh spine. Khi hai mạng con cùng phát tải, hai nhánh có thể cùng phục vụ. Thiết kế này giúp nhóm kiểm tra ảnh hưởng của cách phân bố tải ở cùng dung lượng cổng.
 
-Bảng \ref{tab:problem} liên kết từng vấn đề với chức năng của nguyên mẫu và bằng chứng cần thu.
+\end{samepage}
+
+Mỗi công cụ kiểm tra trả lời một phần của bài toán. Phép thử \texttt{iperf3} đo thông lượng theo cấu hình, còn bài thử suy luận cần tái hiện nhịp gửi và chênh lệch kích thước giữa yêu cầu với phản hồi. Bộ đếm cổng cho biết liên kết nào đang bận. Muốn biết liên kết đó có góp phần làm ứng dụng chậm hay không, nhóm cần xác nhận đường đi và đối chiếu với thời gian đo trên cùng lượt tải.
+
+Vì vậy, nhóm xây dựng môi trường thử nghiệm (\textit{testbed}) có thể dựng lại với cùng sơ đồ mạng và tham số tải. Máy chủ giả lập ghi thời gian chờ và xử lý yêu cầu, nhờ đó nhóm tách được phần thời gian tại máy chủ khỏi tổng thời gian phản hồi. Phần dư ước lượng còn chứa chi phí socket và lập lịch của hệ điều hành. Nhóm đọc phần dư này cùng nhật ký ứng dụng, bản bắt gói và bộ đếm liên kết khi so sánh A/B. Mục \ref{subsec:design} trình bày cách đặt mốc đo.
+
+Bảng \ref{tab:problem} tóm tắt cách kiểm chứng từng vấn đề.
 
 \begin{table}[H]
 \centering
@@ -84,14 +91,14 @@ Nhóm khảo sát ba khía cạnh của câu hỏi này.
     \item \textbf{RQ3 (Đối chiếu A/B).} Ở cùng mức tải và trong cùng phiên mạng, A và B chênh lệch thế nào về thời gian phản hồi, thông lượng hữu ích và mức sử dụng liên kết?
 \end{itemize}
 
-Giả thuyết là chia tải qua hai nhánh có thể giảm thời gian phản hồi khi một nhánh chịu tải cao. Điều kiện cần kiểm tra gồm tải từ cả hai mạng con máy khách và phần dung lượng còn lại của nhánh thứ hai.
+Nhóm đặt giả thuyết rằng chia tải qua hai nhánh có thể giảm thời gian phản hồi khi tải dồn lên một nhánh. Với cách gán đường của Profile B, giả thuyết này cần hai điều kiện để có thể kiểm chứng: cả hai mạng con máy khách cùng phát tải và nhánh thứ hai còn đủ dung lượng. Những điều kiện này cũng giúp giải thích vì sao cùng một thay đổi cấu hình có thể cho kết quả khác nhau ở tải thấp và tải cao.
 
 \subsection{Phân tích yêu cầu, đầu vào/đầu ra và phạm vi nguyên mẫu}
 \label{subsec:requirements}
 
 \subsubsection{Yêu cầu chức năng}
 
-Bảng \ref{tab:functional} nối từng yêu cầu F01--F08 với cách triển khai và minh chứng đã thu. Mục \ref{subsec:evaluation} trình bày cách đo và kết quả tương ứng.
+Từ các câu hỏi nghiên cứu, nhóm xác định những chức năng cần có để tạo tải, quan sát tuyến và đối chiếu kết quả. Bảng \ref{tab:functional} liên kết từng yêu cầu F01--F08 với phần triển khai và minh chứng tương ứng. Kết quả thực nghiệm ở Mục \ref{subsec:evaluation} là căn cứ để đọc cột minh chứng trong bảng này.
 
 \begin{table}[H]
 \centering
@@ -222,7 +229,7 @@ Nguyên mẫu dùng phần mềm mã nguồn mở trên Ubuntu 24.04. API lắng
 
 \subsubsection{Kiến trúc phân lớp và cơ chế tách quyền thực thi}
 
-Hình \ref{fig:modules} trình bày hai lớp của nguyên mẫu. Lớp thử nghiệm gồm Mininet, bốn switch Open vSwitch và sáu không gian tên mạng. Lớp điều khiển điều phối lượt đo, phân tích dữ liệu và hiển thị trạng thái trên NetLab. Hệ thống tách tiến trình phục vụ HTTP khỏi tiến trình có quyền thay đổi cấu hình mạng.
+Để vừa điều phối phép đo vừa giới hạn quyền thay đổi mạng, nhóm chia nguyên mẫu thành hai lớp như Hình \ref{fig:modules}. Lớp thử nghiệm gồm Mininet, bốn switch Open vSwitch và sáu không gian tên mạng. Lớp điều khiển tiếp nhận yêu cầu vận hành, điều phối lượt đo, phân tích dữ liệu và đưa kết quả lên NetLab. Việc tách tiến trình phục vụ HTTP khỏi tiến trình có quyền thay đổi cấu hình giúp xác định rõ thành phần nào có thể tác động lên mạng.
 
 \begin{figure}[H]
 \centering
@@ -340,7 +347,7 @@ Bảng \ref{tab:links} đối chiếu 10 liên kết và 20 giao diện với c�
 
 Áp dụng công thức (\ref{eq:oversubscription}) cho bảng trên, \texttt{leaf1} có một cổng xuống \texttt{fw} dung lượng 100 Mbit/s. \texttt{leaf2} có hai cổng xuống máy chủ, mỗi cổng 100 Mbit/s. Mỗi leaf có hai cổng lên spine, mỗi cổng 25 Mbit/s. Với dung lượng HTB cùng chiều, tỷ lệ oversubscription của \texttt{leaf1} là \(100/(25+25)=2:1\) và của \texttt{leaf2} là \((100+100)/(25+25)=4:1\).
 
-Cấu hình A sử dụng một đường trục 25 Mbit/s cho lưu lượng ứng dụng. Cấu hình B có thể dùng hai đường 25 Mbit/s khi cả hai mạng con máy khách phát tải. Khả năng chia tải vì thế phụ thuộc vào ánh xạ ở Bảng \ref{tab:profiles} và số luồng từ từng nguồn. Ở mức một luồng từ \texttt{c1}, hai cấu hình đều dùng Spine 1. Khi nhiều luồng phản hồi tranh chấp một cổng ra, nhóm đối chiếu bộ đếm hàng đợi và thời gian phản hồi để đánh giá hiện tượng nghẽn.
+Với phần dung lượng đã cấu hình, Profile A đưa lưu lượng ứng dụng qua một đường trục 25 Mbit/s. Profile B có thể khai thác hai đường 25 Mbit/s khi cả hai mạng con máy khách phát tải, theo ánh xạ ở Bảng \ref{tab:profiles}. Ở mức một luồng từ \texttt{c1}, cả A và B vẫn đi qua Spine 1. Vì thế, nhóm dùng mức này làm đối chứng cho độ dao động khi đường đi giống nhau. Ở tải cao hơn, nhóm đối chiếu bộ đếm hàng đợi với thời gian phản hồi để xem việc dồn tải lên một cổng có đi kèm dấu hiệu nghẽn hay không.
 
 Bộ định tuyến \texttt{gw} và tường lửa \texttt{fw} chuyển tiếp IPv4 và giữ nguyên địa chỉ nguồn. Tường lửa bật bộ theo dõi kết nối, cho phép ICMP, kết nối TCP mới từ máy khách đến máy chủ trên cổng 8000 và dải cổng 5201--5208, cùng các gói thuộc phiên hợp lệ. Các gói chuyển tiếp còn lại bị loại tại chuỗi \texttt{FORWARD}.
 
@@ -401,7 +408,7 @@ T_{\mathrm{srv}} = \frac{\bigl(t^{\mathrm{srv}}_{\mathrm{start}} - t^{\mathrm{sr
 \end{gathered}
 \label{eq:residual}
 \end{equation}
-Nhóm đo \(T_{\mathrm{app}}\) từ lúc máy khách chuẩn bị gửi yêu cầu đến khi đọc đủ phản hồi. \(T_{\mathrm{srv}}\) là khoảng từ khi máy chủ đọc đủ yêu cầu đến lúc bắt đầu tạo phản hồi, gồm chờ trong hàng đợi và xử lý giả lập. Phần dư \(\widehat{T}_{\mathrm{res}}\) ước lượng thời gian ngoài khoảng xử lý đã đo tại máy chủ, gồm cả chi phí socket và lập lịch. Khi phần dư âm, chương trình đặt \texttt{residual\_valid=0} và giữ giá trị gốc để truy vết. Chương trình chỉ loại giá trị này khỏi thống kê phần dư. Trạng thái yêu cầu vẫn có thể là \texttt{OK}.
+Phép đo được đọc từ hai phía của cùng một yêu cầu. Tại máy khách, \(T_{\mathrm{app}}\) tính từ lúc chuẩn bị gửi đến khi đọc đủ phản hồi. Tại máy chủ, \(T_{\mathrm{srv}}\) tính từ lúc đọc đủ yêu cầu đến lúc bắt đầu tạo phản hồi, gồm cả thời gian chờ và xử lý giả lập. Hiệu hai khoảng đo cho biết phần thời gian nằm ngoài khoảng xử lý đã ghi, trong đó có thể có chi phí socket và lập lịch. Khi phần dư âm, chương trình đặt \texttt{residual\_valid=0}, giữ giá trị gốc để truy vết và chỉ loại nó khỏi thống kê phần dư. Trạng thái yêu cầu vẫn có thể là \texttt{OK}.
 
 Bộ điều phối chia luân phiên các kết nối cho hai cặp: luồng chẵn từ \texttt{c1} tới \texttt{a1}, luồng lẻ từ \texttt{c2} tới \texttt{a2}. Sau giai đoạn khởi động, mỗi luồng phải đạt ít nhất 95\% tốc độ gửi mục tiêu. Với tốc độ mục tiêu \(\lambda_{\mathrm{flow}}\) tính bằng yêu cầu/s/luồng, phân vị \(P_{95}\) của \texttt{send\_lag\_ms} phải không vượt \(500/\lambda_{\mathrm{flow}}\) ms để lượt được đánh dấu \texttt{load\_sustained}. Mục \ref{subsec:implementation} nêu thêm tiêu chí loại lượt của ma trận chính thức.
 
@@ -434,7 +441,7 @@ Phân loại kết quả đánh giá & \texttt{suspected\_\allowbreak{}bottlenec
 \label{tab:detectrules}
 \end{table}
 
-Trong cấu hình A, hệ thống cân nhắc B nếu nhánh chính có cảnh báo nghi nghẽn, cả hai máy khách đều phát tải và nhánh phụ còn dung lượng. Luật yêu cầu cả hai liên kết của nhánh Spine 2 có mức sử dụng đỉnh dưới 50\%. Mỗi liên kết truy cập máy khách phải có mức sử dụng đỉnh dưới 20\% của 100 Mbit/s. Đây là điều kiện sàng lọc trước khi đề xuất một phép thử. Kết quả thực tế được kiểm tra bằng lượt đối chiếu.
+Đề xuất Profile B chỉ có ý nghĩa khi nhánh thứ hai còn khả năng nhận phần tải được chuyển sang. Do đó, với Profile A, nguyên mẫu xem xét cảnh báo nghi nghẽn trên nhánh chính, việc cả hai máy khách có phát tải và dung lượng còn lại của nhánh phụ. Mức sử dụng đỉnh trên cả hai liên kết của Spine 2 phải dưới 50\%, còn từng liên kết truy cập máy khách phải dưới 20\% của 100 Mbit/s. Đây là bước sàng lọc phương án. Người vận hành xem xét đề xuất và dùng lượt đối chiếu để đánh giá kết quả sau khi áp dụng.
 
 \subsubsection{Quy trình áp dụng cấu hình có xác nhận, khôi phục lỗi và kiểm định cặp Compare}
 
@@ -451,7 +458,7 @@ Khi người vận hành chọn bỏ qua, hệ thống ghi nhật ký và giữ 
 
 Nếu nạp luật hoặc kiểm tra thất bại, hệ thống thử nạp lại cấu hình trước đó và kiểm tra lại. Nếu lần khôi phục cũng thất bại, hệ thống ghi cấu hình là chưa xác định và chặn lượt chạy mới để người vận hành kiểm tra. Khi mất liên lạc giữa API và tiến trình thực thi trong lúc đổi cấu hình, hệ thống ghi trạng thái \texttt{recovery\_required} để người vận hành kiểm tra trước khi gửi tác vụ tiếp theo.
 
-Mỗi cặp Compare gồm một lượt A và một lượt B hợp lệ. Bộ kiểm định đối chiếu bản ghi cấu hình tải, phiên mạng, lần khởi động, giới hạn băng thông, số mẫu hoàn thành và bằng chứng đường đi. Tốc độ phát thực tế của các luồng tương ứng trong cặp phải nằm trong giới hạn sai khác 10\%.
+Một cặp Compare chỉ có giá trị nếu hai lượt đại diện cho cùng điều kiện thử. Vì vậy, sau khi chọn một lượt A và một lượt B hợp lệ, bộ kiểm định đối chiếu cấu hình tải, phiên mạng, lần khởi động, giới hạn băng thông, số mẫu hoàn thành và bằng chứng đường đi. Tốc độ phát thực tế của các luồng tương ứng phải nằm trong giới hạn sai khác 10\%. Nhờ bước này, chênh lệch ở bảng kết quả được diễn giải trên các cặp đã qua cùng một quy tắc kiểm tra.
 
 \subsection[Triển khai nguyên mẫu và xây dựng kịch bản thực nghiệm]{Triển khai nguyên mẫu và xây dựng kịch bản thực nghiệm}
 \label{subsec:implementation}
@@ -503,7 +510,7 @@ Nhóm dùng kiểm thử đơn vị cho các thành phần tách khỏi Mininet.
 
 \subsubsection{Thiết kế kịch bản thực nghiệm ma trận A/B và kiểm soát biến số}
 
-Bảng \ref{tab:testcases} ghép các ca T01--T05 với câu hỏi nghiên cứu. Kịch bản \path{scripts/run-matrix.py} chạy các lượt trong ma trận A/B từ cấu hình \path{workload/configs/matrix-base.json}. Ca vận hành trên NetLab được ghi riêng để đối chiếu thao tác.
+Nhóm thiết kế các ca T01--T05 để lần lượt kiểm tra xu hướng theo tải, điều kiện cảnh báo và chênh lệch giữa hai cách chuyển tiếp. Bảng \ref{tab:testcases} cho biết mỗi ca phục vụ câu hỏi nào. Kịch bản \path{scripts/run-matrix.py} chạy ma trận từ \path{workload/configs/matrix-base.json}. Ca thao tác trên NetLab được ghi riêng để người đọc phân biệt kiểm chứng quy trình vận hành với phép đo hiệu năng.
 
 \begin{table}[H]
 \centering
@@ -528,7 +535,7 @@ T05 & Profile A & Các mức tải đối chứng (1, 2, 4 luồng) & Kiểm th�
 \label{tab:testcases}
 \end{table}
 
-Ma trận có hai cấu hình, bốn mức tải và ba lần lặp, tương ứng 24 lượt theo thiết kế. Các lượt giữ nguyên kích thước yêu cầu 1024 byte, kích thước phản hồi 65536 byte, tốc độ mục tiêu 5 yêu cầu/s/luồng và thời gian xử lý giả lập 5 ms. Mỗi lượt có 10 giây khởi động và 30 giây đo. Tải lý thuyết theo từng chiều được tính bằng công thức (\ref{eq:offered}). Tải đưa vào, mức sử dụng HTB và goodput được lưu dưới các chỉ số riêng.
+Để so sánh ở cùng mức tải, nhóm thiết kế ma trận gồm hai cấu hình, bốn mức tải và ba lần lặp, tương ứng 24 lượt theo kế hoạch. Trong từng lượt, kích thước yêu cầu là 1024 byte, kích thước phản hồi là 65536 byte, tốc độ mục tiêu là 5 yêu cầu/s/luồng và thời gian xử lý giả lập là 5 ms. Nhóm dành 10 giây đầu cho khởi động và 30 giây tiếp theo để đo. Tải lý thuyết theo công thức (\ref{eq:offered}), mức sử dụng HTB và goodput được lưu riêng để có thể đối chiếu lượng tải dự kiến, tải ở liên kết và dữ liệu ứng dụng nhận được.
 
 Nhóm đảo thứ tự cấu hình và mức tải ở lần lặp thứ hai để giảm ảnh hưởng của thứ tự chạy. Kịch bản kiểm tra dịch vụ, dung lượng đĩa và trạng thái mạng trước các bước đo. Trước khi chạy tải của một nhóm cấu hình, kịch bản ghi RTT ICMP lúc rảnh. Nhóm lưu commit bản đo, mã phiên mạng, lần khởi động và mã băm dữ liệu kèm kết quả.
 
@@ -537,7 +544,7 @@ Ngoài cờ \texttt{load\_sustained} ở Mục \ref{subsec:design}, ma trận á
 \subsection{Đánh giá hiệu năng, kiểm chứng điều chỉnh cấu hình và thảo luận kết quả}
 \label{subsec:evaluation}
 
-Nhóm đối chiếu \href{https://github.com/Linhlss/Nhom18_HTMMT/tree/main/results/matrix-final}{các bảng kết quả ma trận} với dữ liệu gốc. Ma trận chạy ngày 10/12/2026 trên máy ảo Ubuntu với bản \texttt{43d78dc}. Nhóm thu được 24 lượt hợp lệ và ghép được 12 cặp A/B. Ảnh giao diện ghi lại các phiên kiểm thử riêng.
+Phần này trình bày kết quả theo trình tự nhóm kiểm chứng: kiểm tra hạ tầng và đường đi, quan sát Profile A khi tăng tải, rồi đối chiếu A với B trên từng cặp lượt hợp lệ. Nhóm đối chiếu \href{https://github.com/Linhlss/Nhom18_HTMMT/tree/main/results/matrix-final}{các bảng kết quả ma trận} với dữ liệu gốc của phiên đo ngày 10/12/2026 trên máy ảo Ubuntu, bản \texttt{43d78dc}. Kết quả gồm 24 lượt hợp lệ và 12 cặp A/B. Ảnh NetLab ghi lại các phiên kiểm thử riêng.
 
 \subsubsection{Phương pháp tính toán chỉ số, độ trễ truyền lý thuyết và tiêu chuẩn đối chiếu}
 
@@ -605,9 +612,9 @@ Bốn mã băm trong mỗi ô lần lượt tương ứng với \texttt{c1}, \te
 
 \subsubsection{Kết quả biến thiên hiệu năng theo mức tải trên Profile A (Trả lời RQ1)}
 
-Trên Profile A, thời gian phản hồi trung bình tăng từ \(31{,}4\) lên \(176{,}1\) ms khi số luồng tăng từ 1 lên 8. Trong cùng dải tải, goodput phản hồi tăng từ \(2{,}62\) lên \(20{,}97\) Mbit/s. Ở 8 luồng, mức sử dụng trung bình Spine 1 đạt \(85{,}89\%\) và xuất hiện gói rơi. \(P_{95}\) dao động từ \(185{,}0\) đến \(232{,}3\) ms qua ba lượt.
+Bảng \ref{tab:rq1_profile_a} cho thấy hai thay đổi đồng thời trên Profile A. Khi tăng từ 1 lên 8 luồng, goodput phản hồi tăng từ \(2{,}62\) lên \(20{,}97\) Mbit/s, còn thời gian phản hồi trung bình tăng từ \(31{,}4\) lên \(176{,}1\) ms. Ở 8 luồng, mức sử dụng trung bình Spine 1 đạt \(85{,}89\%\), bộ đếm bắt đầu ghi nhận gói rơi trong các mức tải khảo sát, và \(P_{95}\) dao động từ \(185{,}0\) đến \(232{,}3\) ms qua ba lượt. Nói cách khác, ứng dụng vẫn nhận được lượng dữ liệu tương ứng với tải đưa vào, nhưng một số phản hồi mất nhiều thời gian hơn để tới đích.
 
-Bảng \ref{tab:rq1_profile_a} lấy số liệu Profile A từ \path{aggregate.csv}. Số mẫu là số yêu cầu hợp lệ trong cửa sổ đo của từng lượt. Ở 8 luồng, thời gian nhóm đo tại máy chủ trung bình \(5{,}50\) ms. Phần dư trung bình \(170{,}61\) ms gồm thời gian ngoài phần xử lý đã đo, kể cả chi phí socket và lập lịch theo công thức (\ref{eq:residual}). Bảng \ref{tab:initial} ghi RTT ICMP lúc mạng rảnh từ phép đo cơ sở.
+Để xem phần thời gian tăng thêm tập trung ở đâu, nhóm đọc kết quả tại máy chủ cùng với thời gian phản hồi. Ở mức 8 luồng trên A, thời gian đo tại máy chủ trung bình là \(5{,}50\) ms, còn phần dư trung bình là \(170{,}61\) ms. Phần dư chỉ cho biết thời gian ngoài khoảng xử lý đã đo, trong đó có cả chi phí socket và lập lịch theo công thức (\ref{eq:residual}). Nhóm vì thế dùng thêm đường đi và bộ đếm hàng đợi khi diễn giải. Số liệu trong bảng lấy từ \path{aggregate.csv}. Cột số mẫu chỉ tính yêu cầu hợp lệ trong cửa sổ đo của từng lượt. Bảng \ref{tab:initial} ghi RTT ICMP khi mạng rảnh.
 
 Với mỗi cửa sổ, nhóm dùng mức sử dụng lớn hơn của hai chiều trên từng liên kết. Giá trị trung bình của từng Spine là giá trị lớn hơn trong hai mức trung bình theo liên kết của nhánh đó. Giá trị đỉnh của một lượt là mức cao nhất giữa các liên kết leaf--spine qua các cửa sổ hợp lệ. Sau đó, nhóm tính trung bình và độ lệch chuẩn giữa ba lượt.
 
@@ -635,7 +642,7 @@ Với mỗi cửa sổ, nhóm dùng mức sử dụng lớn hơn của hai chi�
 
 \subsubsection{Kết quả chẩn đoán điểm nghẽn và sinh khuyến nghị có điều kiện (Trả lời RQ2)}
 
-Bộ thu ghi 29 cửa sổ hợp lệ cho mỗi liên kết trong mỗi lượt. Khi phân tích lại theo luật \texttt{v3}, cả ba lượt A ở 8 luồng đều có cảnh báo nghi nghẽn. Hai liên kết được cảnh báo nằm nối tiếp trên nhánh Spine 1 ở chiều máy chủ về máy khách. \(P_{50}\) thời gian truyền bản tin theo chiều này cao khoảng 7 lần mức tham chiếu, đồng thời bộ đếm ghi 446 gói rơi tại \texttt{spine1-leaf2} qua ba lượt. Các dấu hiệu này củng cố nhận định nghi nghẽn trên nhánh Spine 1 trong điều kiện đo. Luật không phát cảnh báo trong 21 lượt còn lại.
+Để kiểm tra nhận định ở RQ1, nhóm xem xét đường đi và các chỉ số cùng chiều, cùng khoảng thời gian. Bộ thu ghi 29 cửa sổ hợp lệ cho mỗi liên kết trong mỗi lượt. Khi phân tích lại bằng luật \texttt{v3}, cả ba lượt A ở 8 luồng đều có cảnh báo nghi nghẽn trên hai liên kết nối tiếp thuộc Spine 1 ở chiều máy chủ về máy khách. \(P_{50}\) thời gian truyền bản tin theo chiều này cao khoảng 7 lần mức tham chiếu, đồng thời bộ đếm ghi 446 gói rơi tại \texttt{spine1-leaf2} qua ba lượt. Đường đi, độ trễ và bộ đếm cùng củng cố nhận định rằng nhánh Spine 1 có dấu hiệu nghẽn trong điều kiện đo. Luật không phát cảnh báo trong 21 lượt còn lại.
 
 Bảng \ref{tab:rq2_alerts} dùng \path{alerts.csv} tính lại theo luật \texttt{v3}. Ba khuyến nghị của ma trận lấy từ nhật ký gốc theo luật \texttt{v2}, mỗi lượt A 8 luồng có một đề xuất thử B và cần người vận hành xác nhận. Hai ca biên lấy từ phiên QA riêng ở \path{evidence/qa/2026-12-12/pcap/report.json}.
 
@@ -665,11 +672,11 @@ Spine 2 đang bận\newline \texttt{36bbfb0a}\ldots & \texttt{leaf1-spine1}\newl
 
 \subsubsection{Kết quả đối chiếu cấu hình A và B, chu trình vận hành và độ ổn định lặp (Trả lời RQ3)}
 
-Bộ đếm OpenFlow xác nhận \texttt{c1} đi qua Spine 1 ở cả 24 lượt. Sáu lượt 1 luồng chỉ phát tải từ \texttt{c1}. Khi có tải từ \texttt{c2} ở mức 2, 4 và 8 luồng, máy này đi qua Spine 1 ở A và Spine 2 ở B.
+Trước khi so sánh thời gian phản hồi, nhóm kiểm tra xem cấu hình mới có thực sự đổi đường đi hay không. Bộ đếm OpenFlow xác nhận \texttt{c1} qua Spine 1 ở cả 24 lượt. Sáu lượt 1 luồng chỉ phát tải từ \texttt{c1}. Ở các mức 2, 4 và 8 luồng có tải từ \texttt{c2}, bộ đếm ghi máy khách này đi qua Spine 1 trong A và Spine 2 trong B. Như vậy, các lượt ở mức một luồng cung cấp đối chứng cùng đường, còn ở tải cao hơn có thể kiểm tra tác động của việc tách tải sang hai nhánh.
 
 Bảng \ref{tab:rq3_profile_b} dùng \path{aggregate.csv}. Bảng \ref{tab:rq3_comparison} dùng \path{comparison.csv} và \path{pairs.csv}. Với mỗi chỉ số, cột đối chứng ghi giá trị tuyệt đối lớn nhất của chênh lệch tương đối qua ba cặp một luồng. Ở mức này, cả A và B đều đi qua Spine 1 và các cặp không cùng chiều thay đổi về \(P_{95}\).
 
-Ở 8 luồng, B chia tải gần đều qua hai nhánh spine. \(P_{95}\) giảm từ \(47{,}1\%\) đến \(54{,}4\%\) qua cả ba cặp A/B. Mức giảm này vượt chênh lệch tuyệt đối lớn nhất quan sát được ở đối chứng một luồng (\(10{,}83\%\)). Kết quả ủng hộ giả thuyết rằng chia tải qua hai nhánh spine giúp giảm thời gian phản hồi trong điều kiện thử nghiệm của nhóm. Bảng \ref{tab:operator_rejected} ghi các lượt bị loại theo \path{attempts.csv}.
+Ở 8 luồng, Profile B chia tải gần đều qua hai nhánh spine và \(P_{95}\) giảm từ \(47{,}1\%\) đến \(54{,}4\%\) qua cả ba cặp A/B. Mức giảm này vượt chênh lệch tuyệt đối lớn nhất quan sát được ở đối chứng một luồng (\(10{,}83\%\)). Trong khi đó, hai cấu hình đều đạt goodput phản hồi \(20{,}97\) Mbit/s. Hai kết quả trả lời hai câu hỏi khác nhau: trong cửa sổ đo, ứng dụng nhận được cùng lượng dữ liệu hữu ích, còn thời gian hoàn tất của các phản hồi chậm giảm khi tải được tách qua hai nhánh. Cùng với số đo mức sử dụng và gói rơi, kết quả ủng hộ giả thuyết chia tải giúp giảm thời gian phản hồi trong điều kiện thử nghiệm của nhóm. Bảng \ref{tab:operator_rejected} ghi các lượt bị loại theo \path{attempts.csv}.
 
 \begin{table}[H]
 \centering
@@ -798,10 +805,10 @@ Ngày 15/12/2026, TV2 chạy một lượt cho mỗi tổ hợp A/B ở 1, 2, 4 
 \subsubsection{Giới hạn và hướng phát triển}
 \label{subsec:limitations}
 
-Các luồng phát theo lịch cố định có thể tạo đợt tải ngắn đồng thời. Khi diễn giải độ trễ đuôi, cần xem độ dao động giữa các lần lặp cùng các bản ghi về trễ lịch phát và độ trễ bộ định thời. Đường đi ở mức một luồng được dùng làm đối chứng theo Mục \ref{subsec:evaluation}.
+Khi áp dụng các kết quả trên, cần xem lại cách nhóm tạo tải. Các luồng phát theo lịch cố định có thể tạo ra những đợt gửi ngắn đồng thời, làm hàng đợi tích tụ dù mức tải trung bình chưa đạt dung lượng của nhánh. Vì vậy, nhóm đọc các phân vị độ trễ cùng độ dao động giữa các lần lặp, độ trễ lịch phát và bản ghi từ bộ định thời độc lập. Phép thử một luồng, trong đó hai cấu hình cùng đi qua Spine 1, cung cấp mức dao động quan sát được để đối chiếu theo Mục \ref{subsec:evaluation}.
 
-Luật phát hiện dùng các ngưỡng hiệu chỉnh trên chính môi trường thử. Nhóm tính lại cảnh báo v3 trên ma trận đã dùng để đối chiếu, nên kết quả chỉ mô tả hành vi của luật trong điều kiện đã đo. Mỗi tổ hợp có ba lượt. Kết quả hiệu năng giới hạn trong cấu trúc 10 nút, cấu hình HTB và tài nguyên máy ảo thực nghiệm.
+Các ngưỡng cảnh báo được hiệu chỉnh trên chính môi trường thử. Nhóm tính lại cảnh báo v3 trên ma trận đã dùng để đối chiếu, với ba lượt cho mỗi tổ hợp. Do đó, kết quả cho biết luật phản ứng thế nào với tải và đường đi trong nguyên mẫu 10 nút, dưới cấu hình HTB và điều kiện tài nguyên máy ảo đã ghi nhận. Để đánh giá khả năng áp dụng các ngưỡng ở môi trường khác, cần một phép thử độc lập với cấu hình và mức tải tương ứng.
 
 Nhóm chạy toàn bộ ma trận chính thức trên một máy ảo Ubuntu. Thử nghiệm riêng của TV2 ngày 15/12/2026 trên Ubuntu 24.04.4 x86\_64, bản \texttt{e8b2401}, ghi nhận cài đặt, Verify A đạt 8/8 hướng, kiểm tra nhanh bộ sinh tải và phép đo thăm dò. Hai lần chạy bộ kiểm tra hạ tầng đầy đủ của phiên này chưa đạt. Việc tái lập đầy đủ trên máy ảo riêng của các thành viên còn chờ xác nhận.
 
-Nguyên mẫu sử dụng các bảng luồng cố định. Hướng phát triển có thể khảo sát lịch phát biến thiên và phương án đa đường khác trong các thí nghiệm riêng. Các phép đo trên máy khác sẽ giúp đánh giá độ nhạy với tài nguyên và điều kiện ảo hóa.
+Những giới hạn trên cũng gợi ra cách mở rộng phép thử. Thay đổi lịch phát sẽ giúp nhóm đánh giá độ nhạy của hàng đợi với các đợt tải đồng thời. Thử một cơ chế đa đường riêng sẽ cho phép đối chiếu với cách gán đường cố định đang dùng. Chạy lại trên các máy khác sẽ giúp đánh giá mức độ phụ thuộc của các phân vị độ trễ vào tài nguyên và điều kiện ảo hóa.
