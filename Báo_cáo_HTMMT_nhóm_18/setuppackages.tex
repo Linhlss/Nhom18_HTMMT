@@ -1,5 +1,16 @@
 % setup/packages.tex
-\usepackage[utf8]{vietnam}
+% Hỗ trợ đồng thời pdfLaTeX (Overleaf/TeX Live) và XeLaTeX/Tectonic (Unicode OpenType Latin Modern)
+\ifdefined\XeTeXversion
+  \usepackage{fontspec}
+  \renewcommand{\contentsname}{Mục lục}
+  \renewcommand{\listfigurename}{Danh sách hình vẽ}
+  \renewcommand{\listtablename}{Danh sách bảng}
+  \renewcommand{\figurename}{Hình}
+  \renewcommand{\tablename}{Bảng}
+  \renewcommand{\abstractname}{Tóm tắt}
+\else
+  \usepackage[utf8]{vietnam}
+\fi
 \usepackage[left=3.5cm,right=2.5cm,top=2cm,bottom=2cm]{geometry} 
 \setlength{\parindent}{0pt}
 \usepackage{graphicx} 
@@ -67,3 +78,7 @@
 \setlength{\headheight}{15pt}
 \addtolength{\topmargin}{-3pt}
 \renewcommand{\refname}{Tài liệu tham khảo}
+
+% Macro đánh dấu các vị trí chờ người dùng điền số liệu đo thực nghiệm
+\newcommand{\chodulieu}[1]{\textit{[Chờ điền số liệu: #1]}}
+\newcommand{\otrong}{\textemdash}

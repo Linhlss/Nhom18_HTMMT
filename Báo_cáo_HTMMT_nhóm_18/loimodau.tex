@@ -4,22 +4,18 @@
 \vspace{10pt}
 \fontsize{14pt}{21pt}\selectfont
 
-Các dịch vụ suy luận trí tuệ nhân tạo tiếp nhận yêu cầu từ ứng dụng, thực hiện xử lý và trả kết quả cho người dùng. Trong trung tâm dữ liệu, một yêu cầu có thể phải truyền qua nhiều liên kết trước khi đến máy chủ phục vụ. Khi nhiều kết nối cùng hoạt động, hiệu năng quan sát được không chỉ phụ thuộc vào máy chủ mà còn chịu tác động của năng lực đường truyền, hàng đợi và cách phân bố lưu lượng trên các đường đi.
+Thời gian phản hồi của dịch vụ suy luận AI phụ thuộc vào thời gian xử lý tại máy chủ và đường truyền giữa máy khách với máy chủ. Trong mạng trung tâm dữ liệu Spine--Leaf, cách chọn đường có thể dồn nhiều luồng vào cùng một liên kết và làm tăng thời gian xếp hàng. Vì vậy, nhóm cần đo tải đưa vào, đường đi và thời gian phản hồi trong cùng điều kiện để đánh giá tác động của từng cấu hình chuyển tiếp.
 
-Kiến trúc Spine--Leaf cung cấp nhiều đường kết nối giữa các thiết bị leaf, tạo điều kiện mở rộng mạng và tổ chức lưu lượng giữa các máy chủ. Tuy nhiên, việc có nhiều liên kết không tự bảo đảm chia tải hiệu quả hoặc loại bỏ nghẽn mạng. Muốn đánh giá một cấu hình, cần kết hợp thông tin về topology, phương thức chuyển tiếp, tải đưa vào và các chỉ số đo được trong cùng điều kiện thử nghiệm.
+Nhóm 18 thực hiện đề tài \textbf{Nghiên cứu và xây dựng nguyên mẫu (prototype) giám sát, đánh giá cấu hình mạng Data Center Spine-Leaf cho lưu lượng AI Inference}. Nhóm dùng tải yêu cầu--phản hồi giả lập trong môi trường Mininet/Open vSwitch để khảo sát ảnh hưởng của cấu hình mạng. Phạm vi đánh giá giới hạn trong môi trường thử nghiệm này.
 
-Từ yêu cầu đó, Nhóm 18 lựa chọn đề tài \textbf{Nghiên cứu và xây dựng nguyên mẫu (prototype) giám sát, đánh giá cấu hình mạng Data Center Spine--Leaf cho lưu lượng AI Inference}. Đề tài hướng đến một môi trường thử nghiệm (testbed) dùng Mininet và Open vSwitch trong máy ảo Ubuntu, cho phép tạo lưu lượng yêu cầu--phản hồi giả lập, thu thập chỉ số và hỗ trợ người vận hành thử các cấu hình đã định trước. Mọi thao tác áp dụng cấu hình đều cần sự xác nhận và được giới hạn trong môi trường thử nghiệm.
-
-Báo cáo được tổ chức thành hai chương. Chương 1 trình bày cơ sở lý thuyết về Spine--Leaf, đặc điểm lưu lượng suy luận, các chỉ số hiệu năng, phương pháp giám sát và môi trường giả lập mạng (network emulation). Chương 2 trình bày thiết kế hệ thống, các thành phần đã triển khai, kết quả kiểm tra ban đầu và kế hoạch thực nghiệm tiếp theo. Tại lần báo cáo tiến độ thứ hai, nhóm phân biệt rõ kết quả đã có minh chứng với các hạng mục đang thực hiện hoặc dự kiến triển khai.
-
-Lưu lượng giả lập trong đề tài được sử dụng để khảo sát ảnh hưởng của mạng, không được xem là trace vận hành của một doanh nghiệp. Nhóm không triển khai mô hình AI hoặc GPU thật, không tự phục hồi mạng và không suy rộng kết quả của máy ảo thành năng lực của Data Center sản xuất. Các kết luận thực nghiệm chỉ được bổ sung khi có dữ liệu và điều kiện đo có thể kiểm tra lại.
+Chương 1 trình bày kiến trúc Spine--Leaf, đặc điểm tải suy luận và cơ sở đo hiệu năng. Chương 2 mô tả nguyên mẫu, phương pháp thực nghiệm và cách đánh giá hai cấu hình. Phần Kết luận được tổ chức theo ba câu hỏi nghiên cứu.
 
 \phantomsection
 \section*{Bảng phân công công việc}
 \addcontentsline{toc}{section}{Bảng phân công công việc}
 \vspace{10pt}
 
-Nhiệm vụ theo vai trò đã thống nhất trong kế hoạch 12 tuần (TV1--TV4). Mỗi người chịu trách nhiệm chính phần của mình và được một thành viên khác kiểm tra chéo; cột đánh giá đóng góp sẽ được nhóm cập nhật khi tổng kết.
+Bảng dưới đây ghi nhiệm vụ chính của từng thành viên. Nhóm sẽ bổ sung đánh giá khi nghiệm thu.
 
 \begin{table}[H]
     \centering
@@ -29,13 +25,13 @@ Nhiệm vụ theo vai trò đã thống nhất trong kế hoạch 12 tuần (TV1
         \hline
         \textbf{Họ và tên} & \textbf{MSSV} & \textbf{Nhiệm vụ} & \textbf{Đánh giá} \\
         \hline
-        \rule{0pt}{4.8ex} Trần Bùi Tùng Linh & 20227057 & TV1 -- Nhóm trưởng: hạ tầng mạng Mininet/OVS, routing/firewall, profile A/B, Apply có xác nhận; chốt phạm vi và duyệt báo cáo & -- \\
+        \rule{0pt}{4.8ex} Trần Bùi Tùng Linh & 20227057 & TV1 (Nhóm trưởng): hạ tầng mạng Mininet/OVS 10 nút, định tuyến và tường lửa, cấu hình OpenFlow A/B, giao diện điều khiển \texttt{networkctl}, cơ chế áp dụng cấu hình có xác nhận và thử khôi phục khi xảy ra lỗi, chốt phạm vi và duyệt báo cáo & \otrong \\
         \hline
-        \rule{0pt}{4.8ex} Đinh Nghĩa Hải & 20237431 & TV2 -- Workload request/response, runner nhiều luồng, dashboard & -- \\
+        \rule{0pt}{4.8ex} Đinh Nghĩa Hải & 20237431 & TV2: đặc tả và bộ sinh tải \texttt{tcp-binary-v1}, bộ điều phối đa luồng \texttt{runner}, dịch vụ backend FastAPI/Worker và giao diện điều khiển NetLab & \otrong \\
         \hline
-        \rule{0pt}{4.8ex} Nguyễn Văn Duy & 202419049 & TV3 -- Đo lường, phát hiện nghẽn, khuyến nghị, phân tích kết quả & -- \\
+        \rule{0pt}{4.8ex} Nguyễn Văn Duy & 202419049 & TV3: đặc tả chỉ số, đo cơ sở \texttt{ping}/\texttt{iperf3}, bộ thu thập bộ đếm nhân Linux, luật phát hiện nghẽn \texttt{v3}, khuyến nghị cấu hình và công cụ đối chiếu cặp A/B & \otrong \\
         \hline
-        \rule{0pt}{4.8ex} Vương Mạnh Hiếu & 20237332 & TV4 -- Tích hợp, QA, packet capture, theo dõi tiến độ, biên tập báo cáo & -- \\
+        \rule{0pt}{4.8ex} Vương Mạnh Hiếu & 20237332 & TV4: kiểm thử tích hợp và QA, bắt gói kiểm chứng giao thức, đối soát mã băm dữ liệu gốc, quản lý bảng tiến độ và biên tập báo cáo & \otrong \\
         \hline
     \end{tabularx}
     \label{tab:phancong}

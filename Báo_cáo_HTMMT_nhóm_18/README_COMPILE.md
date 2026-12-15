@@ -1,31 +1,24 @@
 # Biên dịch báo cáo HTMMT Nhóm 18
 
-Mở `main.tex` và biên dịch bằng **pdfLaTeX**. Danh mục từ viết tắt nằm trong `00_viettat.tex`. Dự án giữ lớp `article`, bộ font tiếng Việt và bố cục của mẫu cũ.
-
-Trong thư mục này, với MacTeX/TeX Live có các package của mẫu:
+Mở `main.tex` trong thư mục này. Trên TeX Live hoặc MacTeX, chạy lệnh sau để tạo `main.pdf` và cập nhật mục lục, danh sách hình và trích dẫn.
 
 ```bash
 latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 ```
 
-Lệnh tạo `main.pdf` và tự chạy các lượt cần thiết để cập nhật mục lục, trích dẫn và danh sách hình. Trên Overleaf, tải cả thư mục và chọn `main.tex` làm Main document, Compiler là pdfLaTeX.
+Để dùng XeLaTeX, thay `-pdf` bằng `-xelatex`. Trên Overleaf, tải lên cả thư mục, chọn `main.tex` làm Main document và chọn pdfLaTeX hoặc XeLaTeX.
 
-## Bản PDF
+## Bản báo cáo đang dùng
 
-Thư mục chỉ giữ một bản: `main.tex` → `main.pdf` (bản chính). Bản tiến độ lần 2 và bản “những gì đã làm được” đã được gỡ khỏi thư mục (21/11/2026).
+Bản hiện tại tiếp tục từ bản sơ bộ TV4 tại commit `5bbc60e`. Chương 1 trình bày cơ sở lý thuyết. Chương 2 mô tả hệ thống và phương pháp thực nghiệm. Các vị trí chờ số liệu ở Chương 2 và Kết luận dành cho kết quả TV2 và TV3 bàn giao.
 
-## Nội dung hiện tại
+Các ảnh trong `image/evidence/` chụp từ lượt kiểm tra giao diện của nhóm ngày 12/12/2026. [Ảnh gốc và nhật ký lượt kiểm tra](../evidence/qa/2026-12-12/netlab/)
 
-- Chương 1 được viết hoàn chỉnh theo năm mục của kế hoạch, kèm sơ đồ TikZ, bảng, công thức và nguồn tham khảo; văn phong đã viết lại theo thể chủ động và dùng thuật ngữ tiếng Việt (20/11/2026).
-- Chương 2 trình bày thiết kế đã chốt, phần đã triển khai, kết quả kiểm tra ban đầu lấy từ minh chứng trong repository và thứ tự công việc còn lại (biên tập câu chữ ngày 22/11/2026); phần chưa có dữ liệu được trình bày bằng câu hoàn chỉnh về kế hoạch kiểm chứng. Đã làm rõ thao tác của người vận hành trong quy trình Apply, phân biệt chức năng hiện có với thực nghiệm dự kiến và thống nhất cách gọi lượt kiểm tra chức năng. Không thay đổi số liệu thực nghiệm.
-- Thành viên (cập nhật 18/11/2026 theo danh sách lớp): TV1 Trần Bùi Tùng Linh 20227057, TV2 Đinh Nghĩa Hải 20237431, TV3 Nguyễn Văn Duy 202419049, TV4 Vương Mạnh Hiếu 20237332. Cột đánh giá đóng góp còn để trống.
-- Đã xoá các hình và chương của mẫu blockchain cũ cùng các bản sao lưu báo cáo cũ (20/11/2026); thư mục `image/` chỉ còn `hust.png`.
-- Tài liệu tham khảo nằm riêng trong `tailieuthamkhao.tex`; sửa nội dung tại các file `.tex` tương ứng rồi biên dịch lại.
+## Nguồn số liệu và minh chứng
 
-PDF bàn giao đã được biên dịch và kiểm tra bố cục. Chỉ dẫn trong file kế hoạch là tài liệu tham chiếu; cách trình bày của báo cáo này theo mẫu LaTeX cũ đã được lựa chọn.
+- Kết quả ping, iperf3 chẩn đoán và kiểm tra đường đi qua hai spine. [Minh chứng hạ tầng](../evidence/network/README.md) · [Lượt đo TV3 tuần 1](../evidence/tv3-week1/README.md)
+- Kết quả smoke test, các ca lỗi và phát hiện F1/F2 khi kiểm tra log. [Lượt kiểm tra TV2 tuần 1](../evidence/tv2-week1/README.md) · [Biên bản QA tuần 1](../qa/week1-review.md)
+- Dữ liệu A/B, thông tin môi trường, PCAP và minh chứng NetLab. [Bảng kết quả](../results/matrix-final/report.md) · [Chỉ mục QA](../docs/qa-handoff.md)
+- Nhật ký yêu cầu, sửa đổi và kiểm tra khi dùng AI. [AI Prompts & Verification Log](../docs/ai-prompts-verification-log.md)
 
-## Bàn giao cho TV4
-
-Dùng `chuong1.tex` và `chuong2.tex` để tiếp tục biên tập. `main.tex` là tệp biên dịch và `main.pdf` là bản xem trước 57 trang. Giữ bố cục hai chương, mỗi chương năm mục. File kế hoạch cùng thư mục là tài liệu tham khảo về bố cục và phạm vi.
-
-Chương 2 phản ánh tiến độ tháng 11/2026. Khi cập nhật phần triển khai, đối chiếu runner, backend và giao diện trên nhánh `main` với [bản bàn giao tích hợp](../docs/review-main-integration-2026-12-03.md). Dùng [kết quả kiểm tra runtime 04/12](../docs/reviews/runtime-review-2026-12-04.md) và [thư mục minh chứng](../evidence/) để phân biệt kết quả đã đo, lỗi còn mở và phép đo cần thực hiện. Ghi nguồn cho từng số liệu mới và biên dịch lại PDF sau khi sửa nguồn.
+Bản tiến độ trước khi nhận bản TV4 có thể tra lại ở commit `e8b2401`.
