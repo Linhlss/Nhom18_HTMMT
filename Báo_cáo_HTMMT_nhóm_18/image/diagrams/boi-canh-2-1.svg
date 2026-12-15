@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="694" viewBox="0 0 1280 694" role="img" aria-labelledby="title desc" xml:lang="vi">
+<title id="title">Từ phản hồi chậm đến kiểm chứng A/B</title>
+<desc id="desc">Luồng tra cứu của ngân hàng giả định đặt cạnh quy trình kiểm chứng trên testbed Nhóm 18.</desc>
+<rect x="0" y="0" width="1280" height="694" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="46" y="64" fill="#17324A" font-family="Georgia, Times New Roman, serif" font-size="43" font-weight="400" text-anchor="start">Từ phản hồi chậm đến kiểm chứng A/B</text>
+<path d="M48 87H1232" fill="none" stroke="#CCD8DF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M643 112V651" fill="none" stroke="#CCD8DF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(48 112) scale(0.82)">
+<path d="M2 15L17 2L32 15Z" fill="#E8F2F8" stroke="#245F87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 30H30M6 27H28M9 17V26M16.8 17V26M25 17V26" fill="none" stroke="#245F87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="17" cy="10" r="2" fill="#245F87" stroke="none" stroke-width="1.5"/>
+</g>
+<text x="86" y="135" fill="#245F87" font-family="Arial" font-size="28" font-weight="700" text-anchor="start">Ngân hàng giả định</text>
+<text x="48" y="165" fill="#435B6E" font-family="Arial" font-size="20" font-weight="400" text-anchor="start">Tra cứu nghiệp vụ qua trợ lý AI nội bộ</text>
+<text x="671" y="135" fill="#087369" font-family="Arial" font-size="28" font-weight="700" text-anchor="start">Testbed Nhóm 18</text>
+<text x="671" y="165" fill="#435B6E" font-family="Arial" font-size="20" font-weight="400" text-anchor="start">Thử hai profile chuyển tiếp với cùng mức tải</text>
+<rect x="48" y="190" width="566" height="172" rx="9" fill="#F3F7FA" stroke="none" stroke-width="1.5"/>
+<path d="M63 313H599" fill="none" stroke="#DBE6EC" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(53 216) scale(0.81)">
+<path d="M2 95H137" fill="none" stroke="#7299B4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 91V74Q12 61 25 59L43 58Q62 59 65 78L68 91Z" fill="#BDD9EA" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 62L29 52H45L50 63L39 75Z" fill="#F5D6BE" stroke="#245F87" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="36" cy="38" r="17" fill="#F5D6BE" stroke="#245F87" stroke-width="2"/>
+<path d="M20 38Q16 23 27 18Q41 12 52 24V35L47 30Q36 33 28 27L24 39Z" fill="#245F87" stroke="#245F87" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M26 89V77M42 91L61 79L76 80" fill="none" stroke="#245F87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M56 89L69 55H119L110 89Z" fill="#E8F2F8" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M57 89H111L121 94H48Z" fill="#C3D9E7" stroke="#245F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M79 68H107M75 74H94" fill="none" stroke="#7299B4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M13 99L7 112M128 99L133 112" fill="none" stroke="#7299B4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(196 228) scale(0.83)">
+<path d="M15 8H122Q129 8 129 15V81Q129 88 122 88H15Z" fill="#D6CFE9" stroke="#5B5480" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="6" y="2" width="116" height="80" rx="5" fill="#FFFFFF" stroke="#5B5480" stroke-width="2"/>
+<path d="M6 19H122" fill="none" stroke="#5B5480" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="14" cy="11" r="1.5" fill="#5B5480" stroke="none" stroke-width="1.5"/>
+<circle cx="21" cy="11" r="1.5" fill="#5B5480" stroke="none" stroke-width="1.5"/>
+<circle cx="28" cy="11" r="1.5" fill="#5B5480" stroke="none" stroke-width="1.5"/>
+<rect x="17" y="28" width="51" height="14" rx="4" fill="#EEEBF6" stroke="none" stroke-width="1.5"/>
+<rect x="43" y="50" width="67" height="18" rx="4" fill="#DDD5EF" stroke="none" stroke-width="1.5"/>
+<path d="M23 35H60M50 56H100M50 61H89" fill="none" stroke="#5B5480" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 32L78 26L81 32L87 35L81 38L78 44L75 38L69 35Z" fill="#EEEBF6" stroke="#5B5480" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="translate(348 226) scale(0.83)">
+<path d="M4 49L25 29H117L97 49Z" fill="#D3E7F2" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M97 49L117 29V62L97 81Z" fill="#B6D3E5" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 49H97V81H4Z" fill="#FFFFFF" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 39H96" fill="none" stroke="#7299B4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="13" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<rect x="27" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<rect x="41" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<rect x="55" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<rect x="69" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<rect x="83" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<circle cx="85" cy="73" r="2" fill="#087369" stroke="none" stroke-width="1.5"/>
+</g>
+<g transform="translate(506 222) scale(0.86)">
+<path d="M14 16L33 3H101L85 16Z" fill="#E8E2F3" stroke="#5B5480" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M85 16L101 3V86L85 100Z" fill="#CEC8E1" stroke="#5B5480" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="14" y="16" width="71" height="84" rx="2" fill="#FFFFFF" stroke="#5B5480" stroke-width="1.8"/>
+<rect x="21" y="24" width="57" height="17" rx="1.5" fill="#EEEBF6" stroke="#5B5480" stroke-width="1.2"/>
+<path d="M28 30H55M28 34H47" fill="none" stroke="#5B5480" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="69" cy="32.5" r="2.2" fill="#087369" stroke="none" stroke-width="1.5"/>
+<rect x="21" y="47" width="57" height="17" rx="1.5" fill="#EEEBF6" stroke="#5B5480" stroke-width="1.2"/>
+<path d="M28 53H55M28 57H47" fill="none" stroke="#5B5480" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="69" cy="55.5" r="2.2" fill="#087369" stroke="none" stroke-width="1.5"/>
+<rect x="21" y="70" width="57" height="17" rx="1.5" fill="#EEEBF6" stroke="#5B5480" stroke-width="1.2"/>
+<path d="M28 76H55M28 80H47" fill="none" stroke="#5B5480" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="69" cy="78.5" r="2.2" fill="#087369" stroke="none" stroke-width="1.5"/>
+</g>
+<path d="M154 271L193 271" fill="none" stroke="#245F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M187.00 273.94L193 271L187.00 268.06" fill="none" stroke="#245F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M160.00 268.06L154 271L160.00 273.94" fill="none" stroke="#245F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M309 271L337 271" fill="none" stroke="#245F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M331.00 273.94L337 271L331.00 268.06" fill="none" stroke="#245F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M315.00 268.06L309 271L315.00 273.94" fill="none" stroke="#245F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M453 271L503 271" fill="none" stroke="#245F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M497.00 273.94L503 271L497.00 268.06" fill="none" stroke="#245F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M459.00 268.06L453 271L459.00 273.94" fill="none" stroke="#245F87" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="107" y="341" fill="#17324A" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle">Nhân viên</text>
+<text x="253" y="341" fill="#17324A" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle">Trợ lý AI</text>
+<text x="397" y="341" fill="#17324A" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle">Mạng nội bộ</text>
+<text x="560" y="341" fill="#17324A" font-family="Arial" font-size="20" font-weight="700" text-anchor="middle">Máy chủ AI</text>
+<path d="M397 369L397 394" fill="none" stroke="#245F87" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M394.06 388.00L397 394L399.94 388.00" fill="none" stroke="#245F87" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M560 369L560 394" fill="none" stroke="#5B5480" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 4"/>
+<path d="M557.06 388.00L560 394L562.94 388.00" fill="none" stroke="#5B5480" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="397" y="422" fill="#245F87" font-family="Arial" font-size="19" font-weight="700" text-anchor="middle">Vận hành mạng</text>
+<text x="397" y="448" fill="#435B6E" font-family="Arial" font-size="17" font-weight="400" text-anchor="middle">Ping và số đo cổng</text>
+<text x="560" y="422" fill="#5B5480" font-family="Arial" font-size="19" font-weight="700" text-anchor="middle">Đội nền tảng AI</text>
+<text x="560" y="448" fill="#435B6E" font-family="Arial" font-size="17" font-weight="400" text-anchor="middle">Mức sử dụng GPU</text>
+<rect x="48" y="500" width="566" height="137" rx="7" fill="#F8EDE2" stroke="none" stroke-width="1.5"/>
+<g transform="translate(66 519) scale(0.9)">
+<circle cx="24" cy="24" r="19" fill="#FFF9F3" stroke="#9C482F" stroke-width="2"/>
+<path d="M24 12V24L31 29M18 2H30M24 2V5M37 9L40 6" fill="none" stroke="#9C482F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="24" cy="24" r="1.8" fill="#9C482F" stroke="none" stroke-width="1.5"/>
+</g>
+<text x="127" y="542" fill="#9C482F" font-family="Arial" font-size="24" font-weight="700" text-anchor="start">Phản hồi chậm giờ cao điểm</text>
+<text x="127" y="574" fill="#435B6E" font-family="Arial" font-size="20" font-weight="400" text-anchor="start">Số đo mạng và GPU được xem riêng.</text>
+<text x="127" y="603" fill="#17324A" font-family="Arial" font-size="20" font-weight="400" text-anchor="start">Độ trễ nằm ở mạng hay ở dịch vụ AI?</text>
+<rect x="671" y="190" width="561" height="172" rx="9" fill="#E7F4F0" stroke="none" stroke-width="1.5"/>
+<text x="691" y="229" fill="#087369" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Mạng Spine–Leaf</text>
+<text x="691" y="261" fill="#087369" font-family="Arial" font-size="18" font-weight="700" text-anchor="start">A dùng Spine 1</text>
+<text x="691" y="288" fill="#5B5480" font-family="Arial" font-size="18" font-weight="700" text-anchor="start">B đưa c2 qua Spine 2</text>
+<text x="691" y="313" fill="#17324A" font-family="Arial" font-size="17" font-weight="400" text-anchor="start">c1 giữ tuyến Spine 1</text>
+<path d="M935 278L1055 226" fill="none" stroke="#087369" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1175 278L1055 226" fill="none" stroke="#087369" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M935 278L1055 326" fill="none" stroke="#5B5480" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<path d="M1175 278L1055 326" fill="none" stroke="#5B5480" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+<rect x="1039" y="218.0" width="32" height="16" rx="4" fill="#FFFFFF" stroke="#087369" stroke-width="1.45"/>
+<circle cx="1046.36" cy="226" r="1.7777777777777777" fill="#087369" stroke="none" stroke-width="1.5"/>
+<circle cx="1055" cy="226" r="1.7777777777777777" fill="#087369" stroke="none" stroke-width="1.5"/>
+<circle cx="1063.64" cy="226" r="1.7777777777777777" fill="#087369" stroke="none" stroke-width="1.5"/>
+<rect x="1039" y="318.0" width="32" height="16" rx="4" fill="#FFFFFF" stroke="#5B5480" stroke-width="1.45"/>
+<circle cx="1046.36" cy="326" r="1.7777777777777777" fill="#5B5480" stroke="none" stroke-width="1.5"/>
+<circle cx="1055" cy="326" r="1.7777777777777777" fill="#5B5480" stroke="none" stroke-width="1.5"/>
+<circle cx="1063.64" cy="326" r="1.7777777777777777" fill="#5B5480" stroke="none" stroke-width="1.5"/>
+<rect x="919" y="270.0" width="32" height="16" rx="4" fill="#FFFFFF" stroke="#087369" stroke-width="1.45"/>
+<circle cx="926.36" cy="278" r="1.7777777777777777" fill="#087369" stroke="none" stroke-width="1.5"/>
+<circle cx="935" cy="278" r="1.7777777777777777" fill="#087369" stroke="none" stroke-width="1.5"/>
+<circle cx="943.64" cy="278" r="1.7777777777777777" fill="#087369" stroke="none" stroke-width="1.5"/>
+<rect x="1159" y="270.0" width="32" height="16" rx="4" fill="#FFFFFF" stroke="#087369" stroke-width="1.45"/>
+<circle cx="1166.36" cy="278" r="1.7777777777777777" fill="#087369" stroke="none" stroke-width="1.5"/>
+<circle cx="1175" cy="278" r="1.7777777777777777" fill="#087369" stroke="none" stroke-width="1.5"/>
+<circle cx="1183.64" cy="278" r="1.7777777777777777" fill="#087369" stroke="none" stroke-width="1.5"/>
+<text x="1084" y="231" fill="#087369" font-family="Arial" font-size="15" font-weight="400" text-anchor="start">Spine 1</text>
+<text x="1084" y="332" fill="#5B5480" font-family="Arial" font-size="15" font-weight="400" text-anchor="start">Spine 2</text>
+<text x="935" y="310" fill="#087369" font-family="Arial" font-size="15" font-weight="400" text-anchor="middle">Leaf</text>
+<text x="1175" y="310" fill="#087369" font-family="Arial" font-size="15" font-weight="400" text-anchor="middle">Leaf</text>
+<path d="M695 423L695 438" fill="none" stroke="#CCD8DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M692.55 433.00L695 438L697.45 433.00" fill="none" stroke="#CCD8DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M726 431H1231" fill="none" stroke="#E5EDF0" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="695" cy="404" r="17" fill="#E7F4F0" stroke="none" stroke-width="1.5"/>
+<g transform="translate(684 393) scale(0.76)">
+<path d="M1 16H7L11 6L16 24L20 14H28" fill="none" stroke="#087369" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="726" y="410" fill="#087369" font-family="Arial" font-size="19" font-weight="700" text-anchor="start">Sinh tải giả lập</text>
+<text x="934" y="410" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Yêu cầu và phản hồi</text>
+<path d="M695 477L695 492" fill="none" stroke="#CCD8DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M692.55 487.00L695 492L697.45 487.00" fill="none" stroke="#CCD8DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M726 485H1231" fill="none" stroke="#E5EDF0" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="695" cy="458" r="17" fill="#E7F4F0" stroke="none" stroke-width="1.5"/>
+<g transform="translate(684 447) scale(0.76)">
+<path d="M3 3V25H27M7 18L13 12L18 16L25 8" fill="none" stroke="#087369" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="726" y="464" fill="#087369" font-family="Arial" font-size="19" font-weight="700" text-anchor="start">Đối chiếu số đo</text>
+<text x="934" y="464" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Phản hồi, xử lý và bộ đếm cổng</text>
+<path d="M695 531L695 546" fill="none" stroke="#CCD8DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M692.55 541.00L695 546L697.45 541.00" fill="none" stroke="#CCD8DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M726 539H1231" fill="none" stroke="#E5EDF0" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="695" cy="512" r="17" fill="#F8EDE2" stroke="none" stroke-width="1.5"/>
+<g transform="translate(684 501) scale(0.76)">
+<path d="M14 3L27 24H1ZM14 10V15" fill="none" stroke="#9C482F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="14" cy="20" r="1.2" fill="#9C482F" stroke="none" stroke-width="1.5"/>
+</g>
+<text x="726" y="518" fill="#9C482F" font-family="Arial" font-size="19" font-weight="700" text-anchor="start">Cảnh báo</text>
+<text x="934" y="518" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Đề xuất profile B khi phù hợp</text>
+<path d="M695 585L695 600" fill="none" stroke="#CCD8DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M692.55 595.00L695 600L697.45 595.00" fill="none" stroke="#CCD8DF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M726 593H1231" fill="none" stroke="#E5EDF0" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="695" cy="566" r="17" fill="#F8EDE2" stroke="none" stroke-width="1.5"/>
+<g transform="translate(684 555) scale(0.76)">
+<rect x="4" y="4" width="21" height="21" rx="3" fill="none" stroke="#9C482F" stroke-width="1.8"/>
+<path d="M8 15L13 19L22 10" fill="none" stroke="#9C482F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="726" y="572" fill="#9C482F" font-family="Arial" font-size="19" font-weight="700" text-anchor="start">Xác nhận áp dụng</text>
+<text x="934" y="572" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Người vận hành quyết định</text>
+<circle cx="695" cy="620" r="17" fill="#EEEBF6" stroke="none" stroke-width="1.5"/>
+<g transform="translate(684 609) scale(0.76)">
+<path d="M3 25H26M6 22V13H10V22M13 22V7H17V22M20 22V3H24V22" fill="none" stroke="#5B5480" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="726" y="626" fill="#5B5480" font-family="Arial" font-size="19" font-weight="700" text-anchor="start">Kiểm tra lại</text>
+<text x="934" y="626" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Verify và so sánh A/B</text>
+</svg>

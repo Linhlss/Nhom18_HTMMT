@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1460" height="568" viewBox="0 0 1460 568" role="img" aria-labelledby="title desc" xml:lang="vi">
+<title id="title">Phóng to hàng đợi của một cổng ra</title>
+<desc id="desc">Các luồng đi vào switch từ trên xuống. Khung phóng đại cho thấy hàng đợi đầy và gói mới bị hủy.</desc>
+<rect x="0" y="0" width="1460" height="568" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="47" y="63" fill="#17324A" font-family="Georgia, Times New Roman, serif" font-size="43" font-weight="400" text-anchor="start">Phóng to hàng đợi của một cổng ra</text>
+<path d="M49 89H1411" fill="none" stroke="#CCD8DF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M138 114l9 -7h57l-9 7Z M195 114l9 -7v37l-9 7Z" fill="#D9ECFC" stroke="#1F5987" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="138" y="114" width="57" height="37" rx="3" fill="#FFFFFF" stroke="#1F5987" stroke-width="1.65"/>
+<rect x="145" y="121" width="43" height="22" rx="2" fill="#D9ECFC" stroke="none" stroke-width="1.5"/>
+<path d="M152 129h27m-27 7h19M166 152v8m-13 0h26" fill="none" stroke="#1F5987" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="167" y="183" fill="#1F5987" font-family="Arial" font-size="19" font-weight="700" text-anchor="middle">Luồng 1</text>
+<path d="M271 114l9 -7h57l-9 7Z M328 114l9 -7v37l-9 7Z" fill="#CEF0E7" stroke="#076D63" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="271" y="114" width="57" height="37" rx="3" fill="#FFFFFF" stroke="#076D63" stroke-width="1.65"/>
+<rect x="278" y="121" width="43" height="22" rx="2" fill="#CEF0E7" stroke="none" stroke-width="1.5"/>
+<path d="M285 129h27m-27 7h19M299 152v8m-13 0h26" fill="none" stroke="#076D63" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="300" y="183" fill="#076D63" font-family="Arial" font-size="19" font-weight="700" text-anchor="middle">Luồng 2</text>
+<path d="M404 114l9 -7h57l-9 7Z M461 114l9 -7v37l-9 7Z" fill="#E9DDF8" stroke="#64458E" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="404" y="114" width="57" height="37" rx="3" fill="#FFFFFF" stroke="#64458E" stroke-width="1.65"/>
+<rect x="411" y="121" width="43" height="22" rx="2" fill="#E9DDF8" stroke="none" stroke-width="1.5"/>
+<path d="M418 129h27m-27 7h19M432 152v8m-13 0h26" fill="none" stroke="#64458E" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="433" y="183" fill="#64458E" font-family="Arial" font-size="19" font-weight="700" text-anchor="middle">Luồng N</text>
+<path d="M93 239l78 -51h547l-78 51Z" fill="#C4DEEE" stroke="#1F5987" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M640 239l78 -51v86l-78 64Z" fill="#9DBED5" stroke="#1F5987" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="93" y="239" width="547" height="99" rx="5" fill="#E4F0F9" stroke="#1F5987" stroke-width="2"/>
+<path d="M472 202l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M485 202l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M498 202l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M511 202l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M524 202l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 202l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M472 211l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M485 211l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M498 211l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M511 211l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M524 211l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 211l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M472 220l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M485 220l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M498 220l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M511 220l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M524 220l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M537 220l7 -4" fill="none" stroke="#6F9AB6" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="123" y="270" width="53" height="36" rx="3" fill="#C4DCEB" stroke="#1F5987" stroke-width="1.8"/>
+<path d="M129 278h40v15h-13v6h-15v-6h-12Z" fill="#FBFDFF" stroke="#1F5987" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M134 283h31" fill="none" stroke="#1F5987" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="150" cy="314" r="2.5" fill="#1F5987" stroke="none" stroke-width="1.5"/>
+<rect x="198" y="270" width="53" height="36" rx="3" fill="#C4DCEB" stroke="#1F5987" stroke-width="1.8"/>
+<path d="M204 278h40v15h-13v6h-15v-6h-12Z" fill="#FBFDFF" stroke="#1F5987" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M209 283h31" fill="none" stroke="#1F5987" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="225" cy="314" r="2.5" fill="#1F5987" stroke="none" stroke-width="1.5"/>
+<rect x="273" y="270" width="53" height="36" rx="3" fill="#C4DCEB" stroke="#1F5987" stroke-width="1.8"/>
+<path d="M279 278h40v15h-13v6h-15v-6h-12Z" fill="#FBFDFF" stroke="#1F5987" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M284 283h31" fill="none" stroke="#1F5987" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="300" cy="314" r="2.5" fill="#1F5987" stroke="none" stroke-width="1.5"/>
+<rect x="348" y="270" width="53" height="36" rx="3" fill="#C4DCEB" stroke="#1F5987" stroke-width="1.8"/>
+<path d="M354 278h40v15h-13v6h-15v-6h-12Z" fill="#FBFDFF" stroke="#1F5987" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M359 283h31" fill="none" stroke="#1F5987" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="375" cy="314" r="2.5" fill="#1F5987" stroke="none" stroke-width="1.5"/>
+<rect x="423" y="270" width="53" height="36" rx="3" fill="#C4DCEB" stroke="#1F5987" stroke-width="1.8"/>
+<path d="M429 278h40v15h-13v6h-15v-6h-12Z" fill="#FBFDFF" stroke="#1F5987" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M434 283h31" fill="none" stroke="#1F5987" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="450" cy="314" r="2.5" fill="#1F5987" stroke="none" stroke-width="1.5"/>
+<rect x="498" y="270" width="53" height="36" rx="3" fill="#CEF0E7" stroke="#076D63" stroke-width="1.8"/>
+<path d="M504 278h40v15h-13v6h-15v-6h-12Z" fill="#FBFDFF" stroke="#076D63" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M509 283h31" fill="none" stroke="#076D63" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="525" cy="314" r="2.5" fill="#076D63" stroke="none" stroke-width="1.5"/>
+<circle cx="106" cy="324" r="2" fill="#1F5987" stroke="none" stroke-width="1.5"/>
+<circle cx="626" cy="324" r="2" fill="#1F5987" stroke="none" stroke-width="1.5"/>
+<path d="M167 193L167 224L150 224L150 258" fill="none" stroke="#1F5987" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M146.57 251.00L150 258L153.43 251.00" fill="none" stroke="#1F5987" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M300 193L300 258" fill="none" stroke="#076D63" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296.57 251.00L300 258L303.43 251.00" fill="none" stroke="#076D63" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M433 193L433 224L450 224L450 258" fill="none" stroke="#64458E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M446.57 251.00L450 258L453.43 251.00" fill="none" stroke="#64458E" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="94" y="375" fill="#17324A" font-family="Arial" font-size="29" font-weight="700" text-anchor="start">Switch</text>
+<text x="94" y="404" fill="#435B6E" font-family="Arial" font-size="21" font-weight="400" text-anchor="start">Nhiều luồng dùng chung một cổng ra</text>
+<rect x="490" y="258" width="70" height="67" rx="5" fill="none" stroke="#076D63" stroke-width="2"/>
+<text x="548" y="367" fill="#076D63" font-family="Arial" font-size="20" font-weight="700" text-anchor="start">Cổng ra</text>
+<path d="M560 258L755 126M560 325L755 419" fill="none" stroke="#A4BCC9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<rect x="755" y="116" width="658" height="302" rx="11" fill="#EEF8F5" stroke="#8EB9AF" stroke-width="1.55"/>
+<text x="783" y="156" fill="#076D63" font-family="Arial" font-size="28" font-weight="700" text-anchor="start">Bên trong hàng đợi cổng ra</text>
+<rect x="1246" y="135" width="140" height="31" rx="5" fill="#FBE1D9" stroke="none" stroke-width="1.5"/>
+<text x="1316" y="156" fill="#A34433" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle">Bộ đệm đầy</text>
+<path d="M783 177H1386" fill="none" stroke="#C5DBD5" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="907" y="210" width="360" height="62" rx="6" fill="#FFFFFF" stroke="#076D63" stroke-width="1.6"/>
+<rect x="916" y="219" width="81" height="44" rx="3" fill="#E9DDF8" stroke="#64458E" stroke-width="1.5"/>
+<path d="M932.2 234.84h48.6m-48.6 11.440000000000001h32.4" fill="none" stroke="#64458E" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1003" y="219" width="81" height="44" rx="3" fill="#D9ECFC" stroke="#1F5987" stroke-width="1.5"/>
+<path d="M1019.2 234.84h48.6m-48.6 11.440000000000001h32.4" fill="none" stroke="#1F5987" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1090" y="219" width="81" height="44" rx="3" fill="#CEF0E7" stroke="#076D63" stroke-width="1.5"/>
+<path d="M1106.2 234.84h48.6m-48.6 11.440000000000001h32.4" fill="none" stroke="#076D63" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1177" y="219" width="81" height="44" rx="3" fill="#D9ECFC" stroke="#1F5987" stroke-width="1.5"/>
+<path d="M1193.2 234.84h48.6m-48.6 11.440000000000001h32.4" fill="none" stroke="#1F5987" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="912" y="207" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Đuôi hàng</text>
+<text x="1259" y="207" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="end">Đầu hàng</text>
+<rect x="809" y="228" width="47" height="32" rx="3" fill="#FBE1D9" stroke="#A34433" stroke-width="1.5"/>
+<path d="M818.4 239.52h28.2m-28.2 8.32h18.8" fill="none" stroke="#A34433" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M863 244L893 244L893 315L935 315" fill="none" stroke="#A34433" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M927.00 318.92L935 315L927.00 311.08" fill="none" stroke="#A34433" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="946" y="322" fill="#A34433" font-family="Arial" font-size="22" font-weight="700" text-anchor="start">Hủy gói mới đến</text>
+<text x="946" y="351" fill="#435B6E" font-family="Arial" font-size="20" font-weight="400" text-anchor="start">Các gói đã xếp hàng vẫn chờ truyền.</text>
+<path d="M1273 242L1366 242" fill="none" stroke="#076D63" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1358.00 245.92L1366 242L1358.00 238.08" fill="none" stroke="#076D63" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1320" y="223" fill="#076D63" font-family="Arial" font-size="18" font-weight="400" text-anchor="middle">Truyền tiếp</text>
+<text x="783" y="390" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="start">Minh họa logic của hàng đợi</text>
+<path d="M526 331L526 439L681 439L681 481L1262 481" fill="none" stroke="#1F5987" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1254.00 484.92L1262 481L1254.00 477.08" fill="none" stroke="#1F5987" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="887" y="452" width="233" height="22" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="1003" y="471" fill="#1F5987" font-family="Arial" font-size="22" font-weight="700" text-anchor="middle">Liên kết dung lượng C</text>
+<g transform="translate(1290 434) scale(0.83)">
+<path d="M14 16L33 3H101L85 16Z" fill="#E8E2F3" stroke="#5B5480" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M85 16L101 3V86L85 100Z" fill="#CEC8E1" stroke="#5B5480" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="14" y="16" width="71" height="84" rx="2" fill="#FFFFFF" stroke="#5B5480" stroke-width="1.8"/>
+<rect x="21" y="24" width="57" height="17" rx="1.5" fill="#EEEBF6" stroke="#5B5480" stroke-width="1.2"/>
+<path d="M28 30H55M28 34H47" fill="none" stroke="#5B5480" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="69" cy="32.5" r="2.2" fill="#087369" stroke="none" stroke-width="1.5"/>
+<rect x="21" y="47" width="57" height="17" rx="1.5" fill="#EEEBF6" stroke="#5B5480" stroke-width="1.2"/>
+<path d="M28 53H55M28 57H47" fill="none" stroke="#5B5480" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="69" cy="55.5" r="2.2" fill="#087369" stroke="none" stroke-width="1.5"/>
+<rect x="21" y="70" width="57" height="17" rx="1.5" fill="#EEEBF6" stroke="#5B5480" stroke-width="1.2"/>
+<path d="M28 76H55M28 80H47" fill="none" stroke="#5B5480" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="69" cy="78.5" r="2.2" fill="#087369" stroke="none" stroke-width="1.5"/>
+</g>
+<text x="1339" y="543" fill="#64458E" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">Máy nhận</text>
+</svg>

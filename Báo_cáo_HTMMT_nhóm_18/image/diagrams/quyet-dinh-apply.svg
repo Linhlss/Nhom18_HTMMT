@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="481" viewBox="0 0 1280 481" role="img" aria-labelledby="title desc" xml:lang="vi">
+<title id="title">Quyết định áp dụng khuyến nghị</title>
+<desc id="desc">Người vận hành có thể bỏ qua hoặc xác nhận Apply. Kết quả Verify quyết định chạy Compare hay thử khôi phục.</desc>
+<rect x="0" y="0" width="1280" height="481" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="46" y="64" fill="#17324A" font-family="Georgia, Times New Roman, serif" font-size="43" font-weight="400" text-anchor="start">Quyết định áp dụng khuyến nghị</text>
+<path d="M48 87H1232" fill="none" stroke="#CCD8DF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="48" y="132" width="240" height="90" rx="7" fill="#E8F2F8" stroke="none" stroke-width="1.5"/>
+<circle cx="76" cy="176" r="18" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<g transform="translate(65 164) scale(0.78)">
+<path d="M1 16H7L11 6L16 24L20 14H28" fill="none" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="103" y="170" fill="#245F87" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Phát tải</text>
+<text x="103" y="198" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Thu số đo</text>
+<rect x="330" y="132" width="244" height="90" rx="7" fill="#E7F4F0" stroke="none" stroke-width="1.5"/>
+<circle cx="358" cy="176" r="18" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<g transform="translate(347 164) scale(0.78)">
+<path d="M3 3V25H27M7 18L13 12L18 16L25 8" fill="none" stroke="#087369" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="385" y="170" fill="#087369" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Phát hiện</text>
+<text x="385" y="198" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Đưa ra khuyến nghị</text>
+<rect x="616" y="132" width="283" height="90" rx="7" fill="#F8EDE2" stroke="none" stroke-width="1.5"/>
+<circle cx="644" cy="176" r="18" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<g transform="translate(633 164) scale(0.78)">
+<rect x="4" y="4" width="21" height="21" rx="3" fill="none" stroke="#9C482F" stroke-width="1.8"/>
+<path d="M8 15L13 19L22 10" fill="none" stroke="#9C482F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="671" y="170" fill="#9C482F" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Người vận hành</text>
+<text x="671" y="198" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Xem xét khuyến nghị</text>
+<rect x="991" y="132" width="241" height="90" rx="7" fill="#EEEBF6" stroke="none" stroke-width="1.5"/>
+<circle cx="1019" cy="176" r="18" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<g transform="translate(1008 164) scale(0.78)">
+<path d="M14 3L27 24H1ZM14 10V15" fill="none" stroke="#5B5480" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="14" cy="20" r="1.2" fill="#5B5480" stroke="none" stroke-width="1.5"/>
+</g>
+<text x="1046" y="170" fill="#5B5480" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Ghi quyết định</text>
+<text x="1046" y="198" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Giữ cấu hình hiện tại</text>
+<path d="M296 177L322 177" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M315.00 180.43L322 177L315.00 173.57" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M582 177L608 177" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M601.00 180.43L608 177L601.00 173.57" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M907 177L983 177" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M976.00 180.43L983 177L976.00 173.57" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="945" y="159" fill="#5B5480" font-family="Arial" font-size="18" font-weight="400" text-anchor="middle">Bỏ qua</text>
+<path d="M758 229L758 277" fill="none" stroke="#9C482F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M754.08 269.00L758 277L761.92 269.00" fill="none" stroke="#9C482F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="775" y="257" fill="#9C482F" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Xác nhận</text>
+<rect x="616" y="287" width="283" height="90" rx="7" fill="#F8EDE2" stroke="none" stroke-width="1.5"/>
+<circle cx="644" cy="331" r="18" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<g transform="translate(633 319) scale(0.78)">
+<rect x="4" y="4" width="21" height="21" rx="3" fill="none" stroke="#9C482F" stroke-width="1.8"/>
+<path d="M8 15L13 19L22 10" fill="none" stroke="#9C482F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="671" y="325" fill="#9C482F" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Nạp luật và Verify</text>
+<text x="671" y="353" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Sau khi kiểm tra điều kiện</text>
+<path d="M607 332L579 332L579 402L507 402" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M515.00 398.08L507 402L515.00 405.92" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M908 332L944 332L944 402L978 402" fill="none" stroke="#9C482F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<path d="M970.00 405.92L978 402L970.00 398.08" fill="none" stroke="#9C482F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="541" y="385" fill="#087369" font-family="Arial" font-size="18" font-weight="400" text-anchor="middle">Đạt</text>
+<text x="957" y="380" fill="#9C482F" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Lỗi</text>
+<rect x="245" y="357" width="252" height="90" rx="7" fill="#E7F4F0" stroke="none" stroke-width="1.5"/>
+<circle cx="273" cy="401" r="18" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<g transform="translate(262 389) scale(0.78)">
+<path d="M3 25H26M6 22V13H10V22M13 22V7H17V22M20 22V3H24V22" fill="none" stroke="#087369" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="300" y="395" fill="#087369" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Chạy lại cùng tải</text>
+<text x="300" y="423" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Đối chiếu với Compare</text>
+<rect x="988" y="357" width="244" height="90" rx="7" fill="#F8EDE2" stroke="none" stroke-width="1.5"/>
+<circle cx="1016" cy="401" r="18" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<g transform="translate(1005 389) scale(0.78)">
+<path d="M14 3L27 24H1ZM14 10V15" fill="none" stroke="#9C482F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="14" cy="20" r="1.2" fill="#9C482F" stroke="none" stroke-width="1.5"/>
+</g>
+<text x="1043" y="395" fill="#9C482F" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Thử khôi phục</text>
+<text x="1043" y="423" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Cấu hình trước đó</text>
+</svg>

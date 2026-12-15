@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="433" viewBox="0 0 1280 433" role="img" aria-labelledby="title desc" xml:lang="vi">
+<title id="title">Môi trường giả lập trong máy ảo</title>
+<desc id="desc">Máy tính Windows hoặc macOS cấp tài nguyên cho Ubuntu. Mininet và ngăn xếp Python cùng chạy trong máy ảo.</desc>
+<rect x="0" y="0" width="1280" height="433" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="46" y="64" fill="#17324A" font-family="Georgia, Times New Roman, serif" font-size="43" font-weight="400" text-anchor="start">Môi trường giả lập trong máy ảo</text>
+<path d="M48 87H1232" fill="none" stroke="#CCD8DF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(73 149) scale(1)">
+<path d="M16 105V22Q16 15 24 15H179Q187 15 187 22V105Z" fill="#E8F2F8" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="25" y="25" width="153" height="72" rx="2" fill="#FFFFFF" stroke="#245F87" stroke-width="1.5"/>
+<path d="M16 105H187L202 119H2Z" fill="#C1D7E6" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M73 111H133" fill="none" stroke="#245F87" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M52 49H151M52 62H132M52 75H115" fill="none" stroke="#7299B4" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="173" y="309" fill="#245F87" font-family="Arial" font-size="26" font-weight="700" text-anchor="middle">Máy tính vật lý</text>
+<text x="173" y="340" fill="#17324A" font-family="Arial" font-size="22" font-weight="400" text-anchor="middle">Windows hoặc macOS</text>
+<text x="173" y="367" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">CPU, RAM và phần mềm ảo hóa</text>
+<path d="M280 204L429 204" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M421.00 207.92L429 204L421.00 200.08" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="352" y="183" fill="#245F87" font-family="Arial" font-size="18" font-weight="400" text-anchor="middle">Cấp tài nguyên</text>
+<rect x="441" y="113" width="789" height="281" rx="9" fill="#F5F8FA" stroke="#A3BECE" stroke-width="1.55"/>
+<text x="468" y="152" fill="#17324A" font-family="Arial" font-size="28" font-weight="700" text-anchor="start">Máy ảo Ubuntu Linux</text>
+<text x="468" y="183" fill="#435B6E" font-family="Arial" font-size="20" font-weight="400" text-anchor="start">Hạt nhân Linux, quyền quản trị và tài nguyên được cấp</text>
+<path d="M468 204H1205" fill="none" stroke="#CCD8DF" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(605 234) scale(0.66)">
+<path d="M4 49L25 29H117L97 49Z" fill="#D3E7F2" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M97 49L117 29V62L97 81Z" fill="#B6D3E5" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M4 49H97V81H4Z" fill="#FFFFFF" stroke="#245F87" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M24 39H96" fill="none" stroke="#7299B4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="13" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<rect x="27" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<rect x="41" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<rect x="55" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<rect x="69" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<rect x="83" y="58" width="10" height="9" rx="1.5" fill="#E8F2F8" stroke="#245F87" stroke-width="1.2"/>
+<circle cx="85" cy="73" r="2" fill="#087369" stroke="none" stroke-width="1.5"/>
+</g>
+<path d="M972 243l11 -8h86l-11 8Z" fill="#E7F4F0" stroke="#087369" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1058 243l11 -8v46l-11 8Z" fill="#E7F4F0" stroke="#087369" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="972" y="243" width="86" height="46" rx="3" fill="#FFFFFF" stroke="#087369" stroke-width="1.7"/>
+<path d="M982 278h65M982 254v24" fill="none" stroke="#CCD8DF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M988 271l12 -6l10 3l11 -12l9 4l12 -8" fill="none" stroke="#087369" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1000" cy="265" r="1.65" fill="#087369" stroke="none" stroke-width="1.5"/>
+<circle cx="1010" cy="268" r="1.65" fill="#087369" stroke="none" stroke-width="1.5"/>
+<circle cx="1021" cy="256" r="1.65" fill="#087369" stroke="none" stroke-width="1.5"/>
+<circle cx="1030" cy="260" r="1.65" fill="#087369" stroke="none" stroke-width="1.5"/>
+<path d="M709 271L954 271" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M946.00 274.92L954 271L946.00 267.08" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M717.00 267.08L709 271L717.00 274.92" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="644" y="319" fill="#245F87" font-family="Arial" font-size="24" font-weight="700" text-anchor="middle">Mininet + Open vSwitch</text>
+<text x="644" y="348" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">namespace, veth, tc HTB</text>
+<text x="644" y="374" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">và bảng luồng</text>
+<text x="1010" y="319" fill="#087369" font-family="Arial" font-size="24" font-weight="700" text-anchor="middle">Python và công cụ đo</text>
+<text x="1010" y="348" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">Sinh tải, thu bộ đếm</text>
+<text x="1010" y="374" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">API/UI và CSV</text>
+</svg>
