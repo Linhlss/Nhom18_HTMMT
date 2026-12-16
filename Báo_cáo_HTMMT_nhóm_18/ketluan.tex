@@ -8,7 +8,7 @@ Kết quả từ 24 lượt hợp lệ và 12 cặp A/B ở Mục \ref{subsec:ev
 
 \begin{itemize}[leftmargin=1.2cm]
   \item \textbf{RQ1, hiệu năng theo tải.} Trên Profile A, \(P_{95}\) phản hồi tăng từ \(34{,}7\) lên \(208{,}0\) ms khi tăng từ 1 lên 8 luồng. Ở mức 8 luồng, goodput phản hồi vẫn đạt \(20{,}97\) Mbit/s, trong khi mức sử dụng trung bình Spine 1 đạt \(85{,}89\%\). Qua đó, có thể thấy goodput và thời gian phản hồi phản ánh hai mặt của hiệu năng.
-  \item \textbf{RQ2, nhận diện điểm nghẽn.} Khi áp dụng lại luật v3 lên dữ liệu gốc, nhóm ghi nhận cảnh báo nghi nghẽn ở cả ba lượt A tại mức 8 luồng, trên hai liên kết của Spine 1 theo chiều máy chủ về máy khách. Chênh lệch thời gian truyền so với mức tham chiếu và 446 gói rơi tại \texttt{spine1-leaf2} củng cố nhận định này. Luật không phát cảnh báo trong 21 lượt còn lại.
+  \item \textbf{RQ2, nhận diện điểm nghẽn.} Khi áp dụng lại luật phát hiện phiên bản 3 lên dữ liệu gốc, nhóm ghi nhận cảnh báo nghi nghẽn ở cả ba lượt A tại mức 8 luồng, trên hai liên kết của Spine 1 theo chiều máy chủ về máy khách. Chênh lệch thời gian truyền so với mức tham chiếu và 446 gói rơi tại liên kết Spine 1--Leaf 2 củng cố nhận định này. Luật không phát cảnh báo trong 21 lượt còn lại.
   \item \textbf{RQ3, tác động của cấu hình B.} Ở 8 luồng, \(P_{95}\) giảm từ \(208{,}0\) xuống \(100{,}4\) ms, tương đương \(51{,}7\%\), trong khi goodput ở cả hai cấu hình đạt \(20{,}97\) Mbit/s. Xu hướng giảm \(P_{95}\) lặp lại ở cả ba cặp tại từng mức 2, 4 và 8 luồng. Với 1 luồng, A và B cùng đi qua Spine 1 và chênh lệch không cùng chiều qua các cặp. Kết quả giảm \(P_{95}\) nhất quán ở các mức tải mà B thực sự tách lưu lượng.
 \end{itemize}
 

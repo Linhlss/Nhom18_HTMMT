@@ -51,7 +51,7 @@
 <rect x="4" y="4" width="21" height="21" rx="3" fill="none" stroke="#9C482F" stroke-width="1.8"/>
 <path d="M8 15L13 19L22 10" fill="none" stroke="#9C482F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="671" y="325" fill="#9C482F" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Nạp luật và Verify</text>
+<text x="671" y="325" fill="#9C482F" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Nạp luật và kiểm tra</text>
 <text x="671" y="353" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Sau khi kiểm tra điều kiện</text>
 <path d="M607 332L579 332L579 402L507 402" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M515.00 398.08L507 402L515.00 405.92" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
@@ -65,7 +65,7 @@
 <path d="M3 25H26M6 22V13H10V22M13 22V7H17V22M20 22V3H24V22" fill="none" stroke="#087369" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="300" y="395" fill="#087369" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Chạy lại cùng tải</text>
-<text x="300" y="423" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Đối chiếu với Compare</text>
+<text x="300" y="423" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Đối chiếu kết quả A/B</text>
 <rect x="988" y="357" width="244" height="90" rx="7" fill="#F8EDE2" stroke="none" stroke-width="1.5"/>
 <circle cx="1016" cy="401" r="18" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
 <g transform="translate(1005 389) scale(0.78)">
@@ -74,7 +74,7 @@
 </g>
 <text x="1043" y="385" fill="#9C482F" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Thử khôi phục</text>
 <text x="1043" y="410" fill="#435B6E" font-family="Arial" font-size="18" text-anchor="start">Nạp cấu hình cũ</text>
-<text x="1043" y="433" fill="#435B6E" font-family="Arial" font-size="18" text-anchor="start">và Verify lại</text>
+<text x="1043" y="433" fill="#435B6E" font-family="Arial" font-size="18" text-anchor="start">và kiểm tra lại</text>
 <path d="M1110 454V477H818V502M813 494L818 502L823 494" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1110 477V502" fill="none" stroke="#9C482F" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="6 4"/>
 <path d="M1105 494L1110 502L1115 494" fill="none" stroke="#9C482F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>

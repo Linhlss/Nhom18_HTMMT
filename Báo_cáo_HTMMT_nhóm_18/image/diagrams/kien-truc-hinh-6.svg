@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="817" viewBox="0 0 1280 817" role="img" aria-labelledby="title desc" xml:lang="vi">
 <title id="title">Kiến trúc hệ thống NetLab</title>
-<desc id="desc">Lệnh từ trình duyệt qua FastAPI tới Worker. Worker điều phối phép chạy trong Mininet và ghi hồ sơ. Kết quả quay về qua API.</desc>
+<desc id="desc">Trình duyệt gửi yêu cầu qua dịch vụ điều khiển. Bộ điều phối thực hiện phép đo trong Mininet và gửi kết quả về giao diện.</desc>
 <rect x="0" y="0" width="1280" height="817" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
 <text x="46" y="64" fill="#17324A" font-family="Georgia, Times New Roman, serif" font-size="43" font-weight="400" text-anchor="start">Kiến trúc hệ thống NetLab</text>
 <path d="M48 87H1232" fill="none" stroke="#CCD8DF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -39,14 +39,14 @@
 <circle cx="149.7" cy="68" r="1.25" fill="#087369" stroke="none" stroke-width="1.5"/>
 </g>
 <text x="71" y="338" fill="#17324A" font-family="Arial" font-size="22" font-weight="700" text-anchor="start">Trình duyệt NetLab</text>
-<text x="71" y="366" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Xác nhận Apply</text>
+<text x="71" y="366" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Xác nhận áp dụng</text>
 <text x="71" y="390" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">hoặc bỏ qua</text>
 <path d="M472 192l12 -9h229l-12 9Z" fill="#E8F2F8" stroke="#245F87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M701 192l12 -9v96l-12 9Z" fill="#E8F2F8" stroke="#245F87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="472" y="192" width="229" height="96" rx="4" fill="#FFFFFF" stroke="#245F87" stroke-width="1.7"/>
 <rect x="487" y="222" width="44" height="34" rx="3" fill="#FFFFFF" stroke="#245F87" stroke-width="1.65"/>
 <path d="M502 231l-7 8l7 8m16 -16l7 8l-7 8m-5 -16l-6 17" fill="none" stroke="#245F87" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="543" y="232" fill="#17324A" font-family="Arial" font-size="27" font-weight="700" text-anchor="start">FastAPI</text>
+<text x="543" y="232" fill="#17324A" font-family="Arial" font-size="27" font-weight="700" text-anchor="start">Dịch vụ</text>
 <text x="543" y="260" fill="#245F87" font-family="Arial" font-size="17" font-weight="400" text-anchor="start">Không đặc quyền</text>
 <circle cx="488" cy="275" r="1.45" fill="#245F87" stroke="none" stroke-width="1.5"/>
 <circle cx="499" cy="275" r="1.45" fill="#245F87" stroke="none" stroke-width="1.5"/>
@@ -63,27 +63,27 @@
 <path d="M914 230h6m33 0h6" fill="none" stroke="#9C482F" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M914 239h6m33 0h6" fill="none" stroke="#9C482F" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M914 248h6m33 0h6" fill="none" stroke="#9C482F" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="970" y="232" fill="#17324A" font-family="Arial" font-size="27" font-weight="700" text-anchor="start">Worker</text>
-<text x="970" y="260" fill="#9C482F" font-family="Arial" font-size="17" font-weight="400" text-anchor="start">Quyền root</text>
+<text x="970" y="232" fill="#17324A" font-family="Arial" font-size="27" font-weight="700" text-anchor="start">Điều phối</text>
+<text x="970" y="260" fill="#9C482F" font-family="Arial" font-size="17" font-weight="400" text-anchor="start">Có quyền cấu hình</text>
 <circle cx="915" cy="275" r="1.45" fill="#9C482F" stroke="none" stroke-width="1.5"/>
 <circle cx="926" cy="275" r="1.45" fill="#9C482F" stroke="none" stroke-width="1.5"/>
 <circle cx="937" cy="275" r="1.45" fill="#9C482F" stroke="none" stroke-width="1.5"/>
 <circle cx="948" cy="275" r="1.45" fill="#9C482F" stroke="none" stroke-width="1.5"/>
-<text x="472" y="321" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Xác thực, SQLite và hàng đợi</text>
-<text x="899" y="321" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Điều phối và ghi nhật ký tác vụ</text>
+<text x="472" y="321" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Tiếp nhận yêu cầu vận hành</text>
+<text x="899" y="321" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Chạy đo và đổi cấu hình</text>
 <path d="M248 232L461 232" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M453.00 235.92L461 232L453.00 228.08" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="343" y="198" fill="#245F87" font-family="Arial" font-size="17" font-weight="400" text-anchor="start">HTTP + Bearer</text>
-<text x="343" y="219" fill="#245F87" font-family="Arial" font-size="17" font-weight="400" text-anchor="start">qua hầm SSH</text>
+<text x="343" y="198" fill="#245F87" font-family="Arial" font-size="17" font-weight="400" text-anchor="start">Yêu cầu</text>
+<text x="343" y="219" fill="#245F87" font-family="Arial" font-size="17" font-weight="400" text-anchor="start">vận hành</text>
 <path d="M462 273L248 273" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
 <path d="M256.00 269.08L248 273L256.00 276.92" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="343" y="296" fill="#087369" font-family="Arial" font-size="16" font-weight="400" text-anchor="start">SSE và kết quả</text>
+<text x="343" y="296" fill="#087369" font-family="Arial" font-size="16" font-weight="400" text-anchor="start">Kết quả đo</text>
 <path d="M718 226L888 226" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M880.00 229.92L888 226L880.00 222.08" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="802" y="214" fill="#245F87" font-family="Arial" font-size="17" font-weight="400" text-anchor="middle">Unix RPC nội bộ</text>
+<text x="802" y="214" fill="#245F87" font-family="Arial" font-size="17" font-weight="400" text-anchor="middle">Lệnh nội bộ</text>
 <path d="M888 272L719 272" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
 <path d="M727.00 268.08L719 272L727.00 275.92" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="802" y="297" fill="#087369" font-family="Arial" font-size="17" font-weight="400" text-anchor="middle">Sự kiện tác vụ</text>
+<text x="802" y="297" fill="#087369" font-family="Arial" font-size="17" font-weight="400" text-anchor="middle">Trạng thái</text>
 <path d="M1120 289V302H1164V351H517" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="517" cy="351" r="3.3" fill="#245F87" stroke="none" stroke-width="1.5"/>
 <path d="M517 351L517 376" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
@@ -125,8 +125,8 @@
 <rect x="1024" y="408" width="11" height="13" rx="1.5" fill="#EEEBF6" stroke="#5B5480" stroke-width="1.05"/>
 <circle cx="1029.5" cy="427" r="1.45" fill="#5B5480" stroke="none" stroke-width="1.5"/>
 <text x="1004" y="471" fill="#5B5480" font-family="Arial" font-size="23" font-weight="700" text-anchor="middle">Điều khiển</text>
-<text x="1004" y="497" fill="#435B6E" font-family="Arial" font-size="17" font-weight="400" text-anchor="middle">networkctl</text>
-<text x="1004" y="518" fill="#435B6E" font-family="Arial" font-size="17" font-weight="400" text-anchor="middle">Apply / Verify</text>
+<text x="1004" y="497" fill="#435B6E" font-family="Arial" font-size="17" font-weight="400" text-anchor="middle">Đổi cấu hình</text>
+<text x="1004" y="518" fill="#435B6E" font-family="Arial" font-size="17" font-weight="400" text-anchor="middle">và kiểm tra lại</text>
 <path d="M517 520L517 557" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M513.08 549.00L517 557L520.92 549.00" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M761 557L761 529" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
@@ -183,12 +183,12 @@
 <circle cx="43" cy="45" r="1.35" fill="#087369" stroke="none" stroke-width="1.5"/>
 </g>
 <text x="530" y="705" fill="#087369" font-family="Arial" font-size="23" font-weight="700" text-anchor="start">Hồ sơ thực nghiệm</text>
-<text x="530" y="729" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Dữ liệu đo, cảnh báo và tệp minh chứng</text>
+<text x="530" y="729" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Số đo và kết quả phân tích</text>
 <path d="M1148 258L1194 258L1194 708L1155 708" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
 <path d="M1163.00 704.08L1155 708L1163.00 711.92" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M446 710L394 710L394 314L456 314L456 285L464 285" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
 <path d="M456.00 288.92L464 285L456.00 281.08" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="1125" y="716" fill="#087369" font-family="Arial" font-size="17" font-weight="400" text-anchor="end">API chỉ đọc</text>
+<text x="1125" y="716" fill="#087369" font-family="Arial" font-size="17" font-weight="400" text-anchor="end">Kết quả đo</text>
 <path d="M454 789L499 789" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M491.00 792.92L499 789L491.00 785.08" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="512" y="795" fill="#245F87" font-family="Arial" font-size="17" font-weight="400" text-anchor="start">Luồng lệnh</text>

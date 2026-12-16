@@ -153,7 +153,7 @@ Trên một kết nối đã thiết lập, máy khách gửi yêu cầu đến 
 
 Thông điệp suy luận thuộc tầng ứng dụng. Ứng dụng có thể dùng giao thức truyền siêu văn bản (Hypertext Transfer Protocol, HTTP) để trao đổi các thông điệp này \cite{rfc9110}. Giao thức điều khiển truyền vận (Transmission Control Protocol, TCP) cung cấp luồng byte tin cậy và giữ thứ tự \cite{rfc9293}. TCP có thể chia một bản tin thành nhiều phân đoạn (\textit{segments}), nên ứng dụng phải tự định nghĩa ranh giới bản tin thay vì coi mỗi lần đọc là một yêu cầu hoàn chỉnh. Nhóm dùng giao thức nhị phân \texttt{tcp-binary-v1} để kiểm soát số byte của từng yêu cầu và phản hồi (Mục \ref{subsec:design}).
 
-Dưới TCP, giao thức liên mạng (Internet Protocol, IP) chuyển gói giữa các mạng, còn Ethernet truyền khung (\textit{frame}) qua từng liên kết lớp 2 \cite{kurose}. Bộ định tuyến nối các mạng con và dùng địa chỉ IP đích để chọn chặng kế tiếp. Giao thức phân giải địa chỉ (Address Resolution Protocol, ARP) tìm địa chỉ MAC (Media Access Control) của chặng kế tiếp trên Ethernet. Tường lửa có trạng thái (\textit{stateful firewall}) theo dõi kết nối để phân biệt gói thuộc một phiên hợp lệ với gói cần kiểm tra theo luật. Trên máy Linux chuyển tiếp gói, chuỗi \texttt{FORWARD} của \texttt{iptables} áp dụng cho lưu lượng đi xuyên qua máy \cite{iptables}.
+Dưới TCP, giao thức liên mạng (Internet Protocol, IP) chuyển gói giữa các mạng, còn Ethernet truyền khung (\textit{frame}) qua từng liên kết lớp 2 \cite{kurose}. Bộ định tuyến nối các mạng con và dùng địa chỉ IP đích để chọn chặng kế tiếp. Giao thức phân giải địa chỉ (Address Resolution Protocol, ARP) tìm địa chỉ MAC (Media Access Control) của chặng kế tiếp trên Ethernet. Tường lửa có trạng thái (\textit{stateful firewall}) theo dõi kết nối để phân biệt gói thuộc một phiên hợp lệ với gói cần kiểm tra theo luật \cite{iptables}.
 
 Một kết nối TCP có thể chở nhiều yêu cầu nối tiếp và một máy khách có thể mở nhiều kết nối đồng thời. Trong báo cáo, mức đồng thời (\textit{concurrency}) là số kết nối TCP mở đồng thời. Ví dụ, mức 8 luồng tương ứng với 8 kết nối TCP do các máy khách mở, không phải 8 máy khách.
 
@@ -253,7 +253,7 @@ Giá trị \(d_{\mathrm{trans}}\) là thời gian truyền lý thuyết trên m�
 RTT = t_{\mathrm{recv}} - t_{\mathrm{send}}.
 \label{eq:rtt}
 \end{equation}
-Hai mốc RTT dùng cùng đồng hồ tại một điểm đo, nên kết quả phản ánh thời gian khứ hồi và không tách riêng được từng chiều. RFC 2330 xem cách đo là một phần của định nghĩa chỉ số, vì vậy nhóm ghi giao thức, kích thước gói và phương pháp lấy mốc \cite{rfc2330}. Đồng hồ thực (\textit{wall clock}) cho biết ngày giờ và có thể nhảy khi hệ thống đồng bộ thời gian. Các tiến trình tạo tải trong nguyên mẫu dùng chung đồng hồ đơn điệu (\textit{monotonic clock}, \texttt{CLOCK\_MONOTONIC}) của máy ảo để đo khoảng thời gian. Đồng hồ này tránh bước nhảy do chỉnh giờ, dù tần số có thể được hiệu chỉnh \cite{clockgettime}. Nhóm dùng nhãn UTC để đối chiếu sự kiện giữa các nhật ký.
+Hai mốc RTT dùng cùng đồng hồ tại một điểm đo, nên kết quả phản ánh thời gian khứ hồi và không tách riêng được từng chiều. RFC 2330 xem cách đo là một phần của định nghĩa chỉ số, vì vậy nhóm ghi giao thức, kích thước gói và phương pháp lấy mốc \cite{rfc2330}. Đồng hồ thực (\textit{wall clock}) cho biết thời điểm theo lịch và có thể thay đổi đột ngột khi hệ thống đồng bộ thời gian. Các tiến trình tạo tải trong nguyên mẫu dùng chung đồng hồ đơn điệu (\textit{monotonic clock}) của máy ảo để đo khoảng thời gian. Đồng hồ này tránh bước nhảy do chỉnh giờ, dù tần số có thể được hiệu chỉnh \cite{clockgettime}. Nhóm dùng nhãn UTC để đối chiếu sự kiện giữa các nhật ký.
 
 \subsubsection{Thông lượng, mức sử dụng liên kết, tỷ lệ mất gói và phân vị độ trễ đuôi}
 
@@ -271,7 +271,7 @@ Cách chọn \(\Delta B\) quyết định ý nghĩa của phép đo trong công 
 {C_l \Delta t} \times 100\%.
 \label{eq:utilization}
 \end{equation}
-Với chiều nhận (\texttt{rx}), nhóm thay bộ đếm gửi bằng bộ đếm nhận tương ứng. Công thức (\ref{eq:utilization}) chỉ áp dụng trong cửa sổ \(\Delta t\) khi giao diện không khởi tạo lại và bộ đếm 64 bit không bị đặt lại. Với phép thử thăm dò, nhóm tính tỷ lệ mất gói đầu cuối từ số gói phát \(N_{\mathrm{sent}} > 0\) và số gói nhận \(N_{\mathrm{received}}\).
+Với chiều nhận, nhóm thay bộ đếm gửi bằng bộ đếm nhận tương ứng. Công thức (\ref{eq:utilization}) chỉ áp dụng trong cửa sổ \(\Delta t\) khi giao diện không khởi tạo lại và bộ đếm 64 bit không bị đặt lại. Với phép thử thăm dò, nhóm tính tỷ lệ mất gói đầu cuối từ số gói phát \(N_{\mathrm{sent}} > 0\) và số gói nhận \(N_{\mathrm{received}}\).
 \begin{equation}
 P_{\mathrm{loss}} =
 \frac{N_{\mathrm{sent}} - N_{\mathrm{received}}}{N_{\mathrm{sent}}}
@@ -356,7 +356,7 @@ Nhật ký ứng dụng & Định danh yêu cầu, thời gian xử lý máy ch�
 
 Mức tham chiếu (\textit{baseline}) là bộ số đo trong điều kiện được xác định trước, chẳng hạn khi mạng rảnh hoặc khi chỉ có một luồng tải nhẹ. Nhóm lấy mức này làm mốc khi tăng tải hoặc đổi cấu hình, đồng thời ghi kích thước bản tin, cấu hình và phiên bản công cụ để có thể đối chiếu. Cửa sổ lấy mẫu (\textit{sampling window}) là khoảng giữa hai mốc dùng để tính chênh lệch bộ đếm. Chu kỳ đọc cần đủ ngắn để quan sát một đợt sử dụng cao, đồng thời tránh truy vấn quá thường xuyên làm tăng tải CPU của máy thử.
 
-Nhật ký cảnh báo cần nêu liên kết, chiều truyền, thời gian, mức sử dụng và tín hiệu hỗ trợ. Nhóm đối chiếu các thông tin này với số gói bị loại tại hàng đợi và tệp gốc có mã băm SHA-256. Khi giao diện đổi \texttt{ifindex}, bộ đếm giảm hoặc thời gian đọc vượt ngưỡng, nhóm đánh dấu cửa sổ không hợp lệ. Nếu thiếu mức tham chiếu, nhóm ghi rõ tín hiệu đó chưa đủ dữ liệu.
+Nhật ký cảnh báo cần nêu liên kết, chiều truyền, thời gian, mức sử dụng và tín hiệu hỗ trợ. Nhóm đối chiếu các thông tin này với số gói bị loại tại hàng đợi trong dữ liệu đo. Khi mã định danh giao diện thay đổi, bộ đếm giảm hoặc thời gian đọc vượt ngưỡng, nhóm đánh dấu cửa sổ không hợp lệ. Nếu thiếu mức tham chiếu, nhóm ghi rõ tín hiệu đó chưa đủ dữ liệu.
 
 \subsubsection{Logic khuyến nghị cấu hình theo luật và cơ chế người vận hành xác nhận}
 
@@ -376,7 +376,7 @@ Spine 2 đang bận, liên kết truy cập vượt ngưỡng sàng lọc hoặc
 \hline
 Thời gian phản hồi ứng dụng tăng cao nhưng mức sử dụng mọi liên kết mạng đều thấp. & Có thể có thêm thời gian chờ tại máy chủ, ngăn xếp hệ điều hành hoặc bộ lập lịch. & Kiểm tra thời gian xử lý máy chủ và độ trễ lịch phát tại máy khách trước khi can thiệp cấu hình mạng. \\
 \hline
-Mức sử dụng đã đạt ngưỡng, các tín hiệu hỗ trợ chưa đạt và còn thiếu dữ liệu để đánh giá. & Chưa đủ bằng chứng để nhận định nghi nghẽn. & Ghi trạng thái thiếu dữ liệu (\texttt{insufficient\_data}) và chưa đề xuất đổi cấu hình. \\
+Mức sử dụng đã đạt ngưỡng, các tín hiệu hỗ trợ chưa đạt và còn thiếu dữ liệu để đánh giá. & Chưa đủ bằng chứng để nhận định nghi nghẽn. & Ghi trạng thái thiếu dữ liệu và chưa đề xuất đổi cấu hình. \\
 \hline
 \end{tabularx}
 \caption{Ma trận chẩn đoán tín hiệu giám sát và điều kiện phát khuyến nghị}
@@ -400,30 +400,11 @@ Mininet đặt mỗi máy đầu cuối hoặc bộ định tuyến vào một k
 
 Giao diện \texttt{veth} có thể báo tốc độ danh định 10 Gbit/s. Trong nguyên mẫu, \texttt{tc} dùng HTB (Hierarchical Token Bucket) để cấu hình tốc độ, còn \texttt{netem} đặt độ trễ và giới hạn hàng đợi \cite{tchtb}. Vì vậy, nhóm lấy dung lượng \(C_l\) trong công thức (\ref{eq:utilization}) từ cấu hình HTB của giao diện.
 
-Open vSwitch (OVS) là switch phần mềm có thể hoạt động ở nhiều lớp. Nguyên mẫu dùng OpenFlow 1.3 để chuyển tiếp gói theo bảng luồng (\textit{flow table}) \cite{ovs,openflow2008}. Mỗi luật có điều kiện khớp (\textit{match}), độ ưu tiên, hành động (\textit{action}) và bộ đếm. Khi gói đến, switch chọn luật khớp có độ ưu tiên cao nhất, rồi thực hiện hành động của luật đó. Bảng \ref{tab:openflow} minh họa cách một luật chọn cổng ra cho gói tin.
+Open vSwitch (OVS) là switch phần mềm có thể hoạt động ở nhiều lớp. Nguyên mẫu dùng OpenFlow 1.3 để chuyển tiếp gói theo bảng luồng (\textit{flow table}) \cite{ovs,openflow2008}. Mỗi luật có điều kiện khớp (\textit{match}), độ ưu tiên, hành động (\textit{action}) và bộ đếm. Khi gói đến, switch thực hiện hành động của luật khớp có độ ưu tiên cao nhất. Chẳng hạn, trong cấu hình phân luồng, hai mạng con máy khách khớp hai luật chọn hai nhánh spine khác nhau.
 
-Nhóm tách mặt phẳng điều khiển (\textit{control plane}), nơi đặt hoặc sửa luật, khỏi mặt phẳng dữ liệu (\textit{data plane}), nơi chuyển tiếp theo luật đã cài. Nhóm dùng \texttt{ovs-vsctl} qua OVSDB để tạo cầu nối (\textit{bridge}), gán mã định danh mặt phẳng dữ liệu (Datapath Identifier, DPID), gắn cổng \texttt{veth} và đặt \texttt{fail\_mode=secure}. \texttt{ovs-ofctl} dùng để thay luật (\texttt{replace-flows}) và đọc bộ đếm theo từng luật (\texttt{dump-flows}) \cite{ovsofctl}. Bộ đếm theo luật giúp kiểm tra gói nào thực sự đi qua đường đã cấu hình.
+Mặt phẳng điều khiển (\textit{control plane}) đặt hoặc sửa luật, còn mặt phẳng dữ liệu (\textit{data plane}) chuyển tiếp gói theo các luật đã cài. Bộ đếm của từng luật cho biết lưu lượng đã khớp luật nào và giúp nhóm kiểm tra tuyến chuyển tiếp thực tế \cite{ovsofctl}.
 
-\begin{table}[H]
-\centering
-\fontsize{12pt}{16pt}\selectfont
-\renewcommand{\arraystretch}{1.12}
-\begin{tabularx}{\textwidth}{|P{2.2cm}|Y|P{4.6cm}|}
-\hline
-\textbf{Độ ưu tiên} & \textbf{Điều kiện khớp gói (Match)} & \textbf{Hành động (Action)} \\
-\hline
-100 & Khung mang gói IPv4 vào cổng 1 có địa chỉ nguồn thuộc mạng con của máy khách \texttt{c1} & Xuất ra cổng nối lên Spine 1 \\
-\hline
-100 & Khung mang gói IPv4 vào cổng 1 có địa chỉ nguồn thuộc mạng con của máy khách \texttt{c2} & Xuất ra cổng nối lên Spine 2 \\
-\hline
-0 & Mọi khung tin không khớp các luật ưu tiên cao hơn (table-miss) & Loại bỏ gói (\texttt{drop}) \\
-\hline
-\end{tabularx}
-\caption{Cấu trúc minh họa các mục luật ưu tiên và luật table-miss trong bảng luồng OpenFlow}
-\label{tab:openflow}
-\end{table}
-
-\subsubsection{Kiến trúc triển khai qua máy ảo Ubuntu và ngăn xếp công cụ phần mềm}
+\subsubsection{Môi trường giả lập trên máy ảo Ubuntu}
 
 Không gian tên mạng, điều khiển lưu lượng và Open vSwitch cần môi trường Linux cùng quyền quản trị thích hợp. Nhóm chạy các thành phần đó trong máy ảo Ubuntu có kiến trúc phù hợp với máy chủ vật lý, như Hình \ref{fig:environment}. Môi trường ARM64 và AMD64 dùng cùng nhánh Ubuntu 24.04 và cùng kịch bản cài đặt. Nhóm ghi lại phiên bản gói thực tế của từng phiên thử.
 
@@ -434,33 +415,8 @@ Không gian tên mạng, điều khiển lưu lượng và Open vSwitch cần m�
 \label{fig:environment}
 \end{figure}
 
-Nhóm dùng Python để điều phối phép đo và lưu dữ liệu. Giao diện lập trình ứng dụng (Application Programming Interface, API) viết bằng FastAPI tiếp nhận yêu cầu vận hành, còn SQLite lưu trạng thái tác vụ \cite{fastapi,pythonsqlite}. Bảng \ref{tab:tools} trình bày vai trò của các công cụ và những yếu tố có thể ảnh hưởng đến phép đo.
-
-\begin{table}[H]
-\centering
-\fontsize{12pt}{16pt}\selectfont
-\renewcommand{\arraystretch}{1.1}
-\begin{tabularx}{\textwidth}{|P{2.8cm}|Y|Y|}
-\hline
-\textbf{Thành phần} & \textbf{Chức năng trong hệ thống} & \textbf{Giới hạn kỹ thuật cần kiểm soát} \\
-\hline
-Máy ảo Ubuntu Linux & Cung cấp hạt nhân Linux thực thi namespace, \texttt{iptables}, \texttt{tc} và OVS. & Chịu ảnh hưởng lập lịch CPU, dung lượng RAM cấp phát và trạng thái tạm dừng của máy vật lý. \\
-\hline
-Mininet và \texttt{tc} HTB & Khởi tạo nút, cặp \texttt{veth}, áp giới hạn tốc độ, độ trễ và độ dài hàng đợi. & Tất cả các nút chia sẻ chung tài nguyên xử lý; không phản ánh thông lượng phần cứng chuyên dụng. \\
-\hline
-Open vSwitch (OpenFlow 1.3) & Chuyển mạch khung theo bảng luồng tường minh và đếm số gói khớp luật. & Khởi động lại dịch vụ OVS có thể làm mất bảng luồng đang nạp nếu không kiểm tra lại trạng thái datapath. \\
-\hline
-Python, FastAPI, SQLite & Sinh tải mở, thu thập bộ đếm, kiểm tra luật, lưu nhật ký giao dịch và xuất CSV. & Sai số lập lịch luồng và hàm ngủ (\texttt{sleep}) của hệ điều hành ảnh hưởng đến độ chính xác thời gian cỡ mili giây. \\
-\hline
-\texttt{ping}, \texttt{iperf3}, \texttt{tcpdump} & Đo RTT nền, kiểm tra trần dung lượng kênh truyền và bắt gói xác minh đường đi. & Bắt gói có thể tăng tải CPU và I/O. Phép đo chủ động có thể chiếm thêm băng thông nếu chạy cùng lượt đo chính. \\
-\hline
-\end{tabularx}
-\caption{Chức năng và giới hạn kỹ thuật của các công cụ trong môi trường triển khai}
-\label{tab:tools}
-\end{table}
+Ubuntu cung cấp ngăn xếp mạng dùng chung cho các nút giả lập. Lịch cấp CPU của máy vật lý và máy ảo có thể làm sai lệch thời điểm phát tải. Phép đo chủ động cũng có thể chiếm một phần băng thông, còn việc bắt gói làm tăng tải CPU và I/O. Nhóm dùng các phép này để thiết lập mức tham chiếu và kiểm chứng đường đi trong các phiên riêng với phép đo chính.
 
 \subsubsection{Nhiễu đo trên máy ảo và điều kiện tái lập}
 
-Tranh chấp CPU và bộ nhớ có thể làm máy khách chậm lịch phát. Tiến trình chuyển mạch, tiến trình đọc bộ đếm và tác vụ nền cũng dùng chung tài nguyên máy ảo. Độ trễ phát so với lịch giúp nhận diện lượt thay đổi tải thực tế. Độ trễ của bộ định thời độc lập cung cấp dấu hiệu bổ sung về lập lịch của máy ảo.
-
-Vì những yếu tố trên có thể ảnh hưởng đến lịch phát, nhóm lưu phiên bản mã nguồn, phiên mạng, lần khởi động, cấu hình tải và mã băm tệp gốc. Nhờ vậy, người đọc có thể lần từ kết quả về đúng điều kiện đo. Chương 2 áp dụng nguyên tắc này khi thiết kế ma trận A/B và kiểm tra đường đi của từng lượt.
+Các nút giả lập, tiến trình đo và tác vụ nền chia sẻ CPU và bộ nhớ. Khi tài nguyên bị tranh chấp, máy khách có thể phát tải chậm so với lịch. Nhóm đo độ trễ phát và dùng một bộ định thời độc lập để nhận diện nhiễu lập lịch. Chương 2 trình bày cách áp dụng các chỉ số này để kiểm soát điều kiện đo và đánh giá khả năng tái lập.

@@ -48,9 +48,9 @@
 <path d="M946.00 274.92L954 271L946.00 267.08" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M717.00 267.08L709 271L717.00 274.92" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="644" y="319" fill="#245F87" font-family="Arial" font-size="24" font-weight="700" text-anchor="middle">Mininet + Open vSwitch</text>
-<text x="644" y="348" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">namespace, veth, tc HTB</text>
-<text x="644" y="374" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">và bảng luồng</text>
-<text x="1010" y="319" fill="#087369" font-family="Arial" font-size="24" font-weight="700" text-anchor="middle">Python và công cụ đo</text>
-<text x="1010" y="348" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">Sinh tải, thu bộ đếm</text>
-<text x="1010" y="374" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">API và xuất CSV</text>
+<text x="644" y="348" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">Nút ảo, liên kết</text>
+<text x="644" y="374" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">và giới hạn băng thông</text>
+<text x="1010" y="319" fill="#087369" font-family="Arial" font-size="24" font-weight="700" text-anchor="middle">Bộ sinh tải và đo lường</text>
+<text x="1010" y="348" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">Phát tải, thu số liệu</text>
+<text x="1010" y="374" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">và tổng hợp</text>
 </svg>
