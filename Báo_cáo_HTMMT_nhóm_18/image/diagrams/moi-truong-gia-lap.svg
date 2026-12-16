@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="433" viewBox="0 0 1280 433" role="img" aria-labelledby="title desc" xml:lang="vi">
 <title id="title">Môi trường giả lập trong máy ảo</title>
-<desc id="desc">Máy tính Windows hoặc macOS cấp tài nguyên cho Ubuntu. Mininet và ngăn xếp Python cùng chạy trong máy ảo.</desc>
+<desc id="desc">Máy tính Windows hoặc macOS mở NetLab trong trình duyệt. Ubuntu chạy Mininet, Open vSwitch, các công cụ đo và API.</desc>
 <rect x="0" y="0" width="1280" height="433" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
 <text x="46" y="64" fill="#17324A" font-family="Georgia, Times New Roman, serif" font-size="43" font-weight="400" text-anchor="start">Môi trường giả lập trong máy ảo</text>
 <path d="M48 87H1232" fill="none" stroke="#CCD8DF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -14,6 +14,7 @@
 <text x="173" y="309" fill="#245F87" font-family="Arial" font-size="26" font-weight="700" text-anchor="middle">Máy tính vật lý</text>
 <text x="173" y="340" fill="#17324A" font-family="Arial" font-size="22" font-weight="400" text-anchor="middle">Windows hoặc macOS</text>
 <text x="173" y="367" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">CPU, RAM và phần mềm ảo hóa</text>
+<text x="173" y="393" fill="#245F87" font-family="Arial" font-size="19" font-weight="700" text-anchor="middle">Trình duyệt NetLab</text>
 <path d="M280 204L429 204" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M421.00 207.92L429 204L421.00 200.08" fill="none" stroke="#245F87" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="352" y="183" fill="#245F87" font-family="Arial" font-size="18" font-weight="400" text-anchor="middle">Cấp tài nguyên</text>
@@ -51,5 +52,5 @@
 <text x="644" y="374" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">và bảng luồng</text>
 <text x="1010" y="319" fill="#087369" font-family="Arial" font-size="24" font-weight="700" text-anchor="middle">Python và công cụ đo</text>
 <text x="1010" y="348" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">Sinh tải, thu bộ đếm</text>
-<text x="1010" y="374" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">API/UI và CSV</text>
+<text x="1010" y="374" fill="#435B6E" font-family="Arial" font-size="19" font-weight="400" text-anchor="middle">API và xuất CSV</text>
 </svg>

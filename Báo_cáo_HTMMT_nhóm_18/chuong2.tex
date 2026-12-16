@@ -98,35 +98,35 @@ Nhóm đặt giả thuyết rằng chia tải qua hai nhánh có thể giảm th
 
 \subsubsection{Yêu cầu chức năng}
 
-Từ các câu hỏi nghiên cứu, nhóm xác định những chức năng cần có để tạo tải, quan sát tuyến và đối chiếu kết quả. Bảng \ref{tab:functional} liên kết từng yêu cầu F01--F08 với phần triển khai và minh chứng tương ứng. Kết quả thực nghiệm ở Mục \ref{subsec:evaluation} là căn cứ để đọc cột minh chứng trong bảng này.
+Từ các câu hỏi nghiên cứu, nhóm xác định tám chức năng cần có để tạo tải, giám sát và đối chiếu hai cấu hình. Bảng \ref{tab:functional} nêu bằng chứng dùng để nghiệm thu từng yêu cầu.
 
 \begin{table}[H]
 \centering
-\fontsize{10.5pt}{13pt}\selectfont
-\setlength{\tabcolsep}{4.5pt}
-\renewcommand{\arraystretch}{1.08}
-\begin{tabularx}{\textwidth}{|P{0.95cm}|P{3.8cm}|P{3.5cm}|Y|}
+\fontsize{11pt}{14pt}\selectfont
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{|P{1.05cm}|P{5.7cm}|Y|}
 \hline
-\textbf{Mã} & \textbf{Nội dung yêu cầu} & \textbf{Bằng chứng nghiệm thu} & \textbf{Hiện trạng mã nguồn và dữ liệu} \\
+\textbf{Mã} & \textbf{Nội dung yêu cầu} & \textbf{Bằng chứng nghiệm thu} \\
 \hline
-F01 & Khởi tạo tô-pô 10 nút, 10 liên kết có giới hạn băng thông HTB, định tuyến tĩnh và tường lửa & Trạng thái \texttt{networkctl verify}, cấu hình \texttt{tc}, \texttt{ping} theo 8 hướng & \path{topology/} và \path{control/}. Bảng~\ref{tab:initial} ghi 33/33 ca Verify hạ tầng đạt. \\
+F01 & Khởi tạo tô-pô 10 nút, 10 liên kết có giới hạn băng thông HTB, định tuyến tĩnh và tường lửa & Kết quả Verify hạ tầng, cấu hình \texttt{tc} và \texttt{ping} theo 8 hướng (Bảng~\ref{tab:initial}). \\
 \hline
-F02 & Sinh tải yêu cầu--phản hồi \texttt{tcp-binary-v1} ở các mức 1, 2, 4, 8 luồng đồng thời & Tệp \texttt{requests.csv}, \texttt{server-\allowbreak{}events.jsonl}, cờ \texttt{load\_\allowbreak{}sustained} & \path{workload/} gồm bộ gửi, bộ nhận và bộ điều phối. Nhóm thu được 24 lượt hợp lệ ở bốn mức tải. Xem Mục~\ref{subsec:evaluation}. \\
+F02 & Sinh tải yêu cầu--phản hồi \texttt{tcp-binary-v1} ở các mức 1, 2, 4, 8 luồng đồng thời & Nhật ký \texttt{requests.csv}, \texttt{server-events.jsonl} và cờ \texttt{load\_\allowbreak{}sustained} của các lượt đo (Mục~\ref{subsec:evaluation}). \\
 \hline
-F03 & Thu thập RTT nền, goodput ứng dụng, thông lượng và mức sử dụng từng chiều của 10 liên kết & Tệp \texttt{ping-\allowbreak{}summary.csv}, \texttt{kernel-\allowbreak{}counters.json}, \texttt{metrics.json} & \texttt{baseline.py} và \texttt{link\_monitor.py}. Bảng~\ref{tab:initial} ghi RTT nền. Bảng~\ref{tab:rq1_profile_a} và \ref{tab:rq3_profile_b} tổng hợp goodput và mức sử dụng. \\
+F03 & Thu thập RTT nền, goodput ứng dụng, thông lượng và mức sử dụng từng chiều của 10 liên kết & Tệp \texttt{ping-summary.csv}, \texttt{kernel-counters.json} và \texttt{metrics.json}. Bảng~\ref{tab:initial} ghi RTT nền, Bảng~\ref{tab:rq1_profile_a} và \ref{tab:rq3_profile_b} tổng hợp goodput và mức sử dụng. \\
 \hline
-F04 & Đánh dấu và phân loại dấu hiệu nghi nghẽn theo luật đa tín hiệu qua các cửa sổ lấy mẫu liên tiếp & Bản ghi cảnh báo \texttt{alerts.json}, kiểm thử ca tải cao và ca tải thấp & \texttt{measurement/detect.py} áp dụng luật v3. Bảng~\ref{tab:rq2_alerts} đối chiếu các lượt có cảnh báo và các ca đối chứng. \\
+F04 & Đánh dấu và phân loại dấu hiệu nghi nghẽn theo luật đa tín hiệu qua các cửa sổ lấy mẫu liên tiếp & Bản ghi \texttt{alerts.json} và kết quả đối chiếu các ca tải cao, tải thấp (Bảng~\ref{tab:rq2_alerts}). \\
 \hline
-F05 & Sinh khuyến nghị chuyển cấu hình có điều kiện kèm lý do định lượng & Bản ghi \texttt{recommendations\allowbreak{}.json}, kiểm thử ca chặn khi nhánh phụ bận & \texttt{detect.py} kiểm tra ngưỡng sàng lọc trên hai nhánh spine và các liên kết truy cập. Bảng~\ref{tab:rq2_alerts} ghi đề xuất thử B và ca chặn đề xuất khi Spine 2 bận. \\
+F05 & Sinh khuyến nghị chuyển cấu hình có điều kiện kèm lý do định lượng & Bản ghi \texttt{recommendations.json} và kết quả kiểm tra khi nhánh phụ đang bận (Bảng~\ref{tab:rq2_alerts}). \\
 \hline
-F06 & Thực thi quyết định Apply hoặc Ignore sau xác nhận của người vận hành, thử khôi phục khi kiểm tra thất bại & Nhật ký \texttt{apply.jsonl}, trạng thái giao dịch trên CLI và giao diện NetLab & \texttt{networkctl}, FastAPI/Worker và NetLab thực thi quyết định. Bảng~\ref{tab:operator_rejected} ghi chu trình T03. Bảng~\ref{tab:initial} ghi kiểm thử khôi phục. \\
+F06 & Áp dụng cấu hình (Apply) sau xác nhận của người vận hành. Khi chọn bỏ qua (Ignore), giữ cấu hình hiện tại. Thử khôi phục nếu kiểm tra sau Apply thất bại. & Nhật ký \texttt{apply.jsonl}, kết quả thử khôi phục và chu trình thao tác trên NetLab (Bảng~\ref{tab:initial} và \ref{tab:operator_rejected}). \\
 \hline
-F07 & Kiểm tra lại đường đi sau chuyển đổi và đối chiếu cặp lượt đo A/B cùng mức tải & Kết quả \texttt{compare.json}, bảng \texttt{pairs.csv}, \texttt{comparison.csv} và biểu đồ & \path{analysis/pairs.py} kiểm tra điều kiện ghép cặp. Nhóm đối chiếu 12 cặp ở Bảng~\ref{tab:rq3_comparison} và kiểm chứng đường đi ở Bảng~\ref{tab:pcapcheck}. \\
+F07 & Kiểm tra lại đường đi sau chuyển đổi và đối chiếu cặp lượt đo A/B cùng mức tải & PCAP kiểm chứng đường đi và các tệp \texttt{compare.json}, \texttt{pairs.csv}, \texttt{comparison.csv} (Bảng~\ref{tab:pcapcheck} và \ref{tab:rq3_comparison}). \\
 \hline
-F08 & Đóng gói dữ liệu gốc kèm mã băm SHA-256, mã phiên và hướng dẫn tái lập độc lập & Gói dữ liệu thô, \texttt{manifest.json}, \texttt{RELEASE\_\allowbreak{}SHA}, kịch bản cài đặt & Nhóm lưu manifest, bản phát hành và SHA-256 của ma trận. GitHub Actions đã chạy thử quy trình cài đặt. Mục~\ref{subsec:limitations} ghi phạm vi tái lập. \\
+F08 & Đóng gói dữ liệu gốc kèm mã băm SHA-256, mã phiên và hướng dẫn tái lập độc lập & Gói dữ liệu gốc, \texttt{manifest.json}, \texttt{RELEASE\_SHA} và kịch bản cài đặt (Mục~\ref{subsec:implementation}). \\
 \hline
 \end{tabularx}
-\caption{Danh mục yêu cầu chức năng F01 - F08 và hiện trạng trong dự án}
+\caption{Yêu cầu chức năng và bằng chứng nghiệm thu}
 \label{tab:functional}
 \end{table}
 
@@ -306,7 +306,9 @@ Hình \ref{fig:topology} trình bày 10 nút của môi trường thử. Hai má
 \draw[fast] (l2) -- node[right]{100} (a2);
 \end{tikzpicture}%
 }
-\caption{Topo mạng 10 nút đã triển khai; nhãn trên cạnh là dung lượng HTB mỗi chiều (Mbit/s) và độ trễ}
+\par\smallskip
+{\small Các liên kết 100 Mbit/s có độ trễ cấu hình 0 ms.\par}
+\caption{Tô-pô mạng 10 nút với dung lượng HTB (Mbit/s) và độ trễ mỗi chiều}
 \label{fig:topology}
 \end{figure}
 
@@ -559,7 +561,7 @@ Nhóm dùng RTT ICMP khi mạng rảnh để ghi độ trễ nền. Lượt hi�
 
 \subsubsection{Kết quả kiểm tra chẩn đoán hạ tầng, mức tham chiếu và bắt gói giao thức}
 
-Phép đo mạng rảnh thu đủ 480/480 gói ICMP qua bốn cặp máy. Bảng \ref{tab:initial} trình bày hai cặp được dùng để phát tải ứng dụng. Mỗi cặp có ba lượt cho từng cấu hình. Các khoảng \(P_{50}\) và \(P_{95}\) cho thấy kết quả dao động thế nào giữa ba lượt đo.
+Ở mỗi lượt đo mạng rảnh, nhóm dùng \texttt{ping} gửi 20 gói với 56 byte dữ liệu ICMP mỗi gói và khoảng cách phát \(0{,}2\) giây. Phép đo thu đủ 480/480 gói qua bốn cặp máy. Bảng \ref{tab:initial} trình bày hai cặp được dùng để phát tải ứng dụng. Mỗi cặp có ba lượt cho từng cấu hình. Các khoảng \(P_{50}\) và \(P_{95}\) cho thấy kết quả dao động thế nào giữa ba lượt đo.
 
 Phép đo \texttt{iperf3} dùng tám kết nối TCP, chia đều cho hai máy khách, thời lượng cấu hình 5 s và bỏ 1 s đầu. Kết quả này mô tả dung lượng chẩn đoán. Hiệu năng tải ứng dụng được trình bày ở các mục tiếp theo.
 
@@ -588,7 +590,7 @@ Hiệu chỉnh \(P_{50}\) thời gian truyền một chiều (A, 1 luồng, 150 
 
 Kho minh chứng của nhóm lưu \href{https://github.com/Linhlss/Nhom18_HTMMT/blob/main/evidence/qa/2026-12-10/verify-network/result.json}{log Verify}, \href{https://github.com/Linhlss/Nhom18_HTMMT/tree/main/evidence/qa/2026-12-10/verify-network}{nhật ký chẩn đoán TCP} và \href{https://github.com/Linhlss/Nhom18_HTMMT/blob/main/measurement/response_reference.json}{hồ sơ hiệu chỉnh}. Gói nội bộ \path{TV2-Nhom18-Results.zip} lưu nhật ký CLI \path{20261215T155422217743Z-tv2-e09} và CSV của lượt NetLab.
 
-Bảng \ref{tab:pcapcheck} ghi số gói TCP/8000 bắt được tại hai cổng máy khách và hai cổng spine trong phiên QA ngày 12/12/2026, bản \texttt{a3c01eb}. Hai lượt dùng cùng cấu hình 8 luồng. Mỗi điểm bắt tối đa 2.500 gói trong tối đa 6 giây. Ở Profile A, bản bắt tại Spine 2 đọc được và có 0 gói khớp bộ lọc trong cửa sổ quan sát.
+Bảng \ref{tab:pcapcheck} ghi số gói TCP/8000 bắt được tại hai cổng máy khách và hai cổng spine trong phiên QA ngày 12/12/2026, bản \texttt{a3c01eb}. Hai lượt dùng cùng cấu hình 8 luồng. Mỗi điểm bắt tối đa 2.500 gói trong tối đa 6 giây và lưu 96 byte đầu mỗi gói để đối chiếu địa chỉ và cổng TCP. Ở Profile A, bản bắt tại Spine 2 đọc được và có 0 gói khớp bộ lọc trong cửa sổ quan sát.
 
 \begin{table}[H]
 \centering
@@ -612,7 +614,7 @@ Bốn mã băm trong mỗi ô lần lượt tương ứng với \texttt{c1}, \te
 
 \subsubsection{Kết quả biến thiên hiệu năng theo mức tải trên Profile A (Trả lời RQ1)}
 
-Bảng \ref{tab:rq1_profile_a} cho thấy hai thay đổi đồng thời trên Profile A. Khi tăng từ 1 lên 8 luồng, goodput phản hồi tăng từ \(2{,}62\) lên \(20{,}97\) Mbit/s, còn thời gian phản hồi trung bình tăng từ \(31{,}4\) lên \(176{,}1\) ms. Ở 8 luồng, mức sử dụng trung bình Spine 1 đạt \(85{,}89\%\), bộ đếm bắt đầu ghi nhận gói rơi trong các mức tải khảo sát, và \(P_{95}\) dao động từ \(185{,}0\) đến \(232{,}3\) ms qua ba lượt. Nói cách khác, ứng dụng vẫn nhận được lượng dữ liệu tương ứng với tải đưa vào, nhưng một số phản hồi mất nhiều thời gian hơn để tới đích.
+Bảng \ref{tab:rq1_profile_a} cho thấy hai thay đổi đồng thời trên Profile A. Khi tăng từ 1 lên 8 luồng, goodput phản hồi tăng từ \(2{,}62\) lên \(20{,}97\) Mbit/s, còn thời gian phản hồi trung bình tăng từ \(31{,}4\) lên \(176{,}1\) ms. Ở 8 luồng, mức sử dụng trung bình Spine 1 đạt \(85{,}89\%\), bộ đếm bắt đầu ghi nhận gói rơi trong các mức tải khảo sát, và \(P_{95}\) dao động từ \(185{,}0\) đến \(232{,}3\) ms qua ba lượt. Tải phản hồi theo cấu hình là \(20{,}97\) Mbit/s, thấp hơn dung lượng \(25\) Mbit/s của nhánh Spine 1. Do các luồng phát theo lịch cố định, nhiều phản hồi có thể cùng dồn tới một cổng ra trong khoảng ngắn và phải xếp hàng. Cơ chế này giải thích vì sao thời gian phản hồi có thể tăng dù goodput trung bình vẫn theo kịp tải đưa vào.
 
 Để xem phần thời gian tăng thêm tập trung ở đâu, nhóm đọc kết quả tại máy chủ cùng với thời gian phản hồi. Ở mức 8 luồng trên A, thời gian đo tại máy chủ trung bình là \(5{,}50\) ms, còn phần dư trung bình là \(170{,}61\) ms. Phần dư chỉ cho biết thời gian ngoài khoảng xử lý đã đo, trong đó có cả chi phí socket và lập lịch theo công thức (\ref{eq:residual}). Nhóm vì thế dùng thêm đường đi và bộ đếm hàng đợi khi diễn giải. Số liệu trong bảng lấy từ \path{aggregate.csv}. Cột số mẫu chỉ tính yêu cầu hợp lệ trong cửa sổ đo của từng lượt. Bảng \ref{tab:initial} ghi RTT ICMP khi mạng rảnh.
 
@@ -642,7 +644,7 @@ Với mỗi cửa sổ, nhóm dùng mức sử dụng lớn hơn của hai chi�
 
 \subsubsection{Kết quả chẩn đoán điểm nghẽn và sinh khuyến nghị có điều kiện (Trả lời RQ2)}
 
-Để kiểm tra nhận định ở RQ1, nhóm xem xét đường đi và các chỉ số cùng chiều, cùng khoảng thời gian. Bộ thu ghi 29 cửa sổ hợp lệ cho mỗi liên kết trong mỗi lượt. Khi phân tích lại bằng luật \texttt{v3}, cả ba lượt A ở 8 luồng đều có cảnh báo nghi nghẽn trên hai liên kết nối tiếp thuộc Spine 1 ở chiều máy chủ về máy khách. \(P_{50}\) thời gian truyền bản tin theo chiều này cao khoảng 7 lần mức tham chiếu, đồng thời bộ đếm ghi 446 gói rơi tại \texttt{spine1-leaf2} qua ba lượt. Đường đi, độ trễ và bộ đếm cùng củng cố nhận định rằng nhánh Spine 1 có dấu hiệu nghẽn trong điều kiện đo. Luật không phát cảnh báo trong 21 lượt còn lại.
+Để kiểm tra nhận định ở RQ1, nhóm xem xét đường đi và các chỉ số cùng chiều, cùng khoảng thời gian. Bộ thu ghi 29 cửa sổ hợp lệ cho mỗi liên kết trong mỗi lượt. Khi phân tích lại bằng luật \texttt{v3}, cả ba lượt A ở 8 luồng đều có cảnh báo nghi nghẽn trên hai liên kết nối tiếp thuộc Spine 1 ở chiều máy chủ về máy khách. \(P_{50}\) thời gian truyền bản tin theo chiều này cao khoảng 7 lần mức tham chiếu. Tại \texttt{spine1-leaf2}, bộ đếm ghi 446 gói rơi trong toàn bộ các cửa sổ đo hợp lệ của ba lượt, trong đó 430 gói nằm trong các đoạn cảnh báo. Đường đi, độ trễ và bộ đếm cùng củng cố nhận định rằng nhánh Spine 1 có dấu hiệu nghẽn trong điều kiện đo. Luật không phát cảnh báo trong 21 lượt còn lại.
 
 Bảng \ref{tab:rq2_alerts} dùng \path{alerts.csv} tính lại theo luật \texttt{v3}. Ba khuyến nghị của ma trận lấy từ nhật ký gốc theo luật \texttt{v2}, mỗi lượt A 8 luồng có một đề xuất thử B và cần người vận hành xác nhận. Hai ca biên lấy từ phiên QA riêng ở \path{evidence/qa/2026-12-12/pcap/report.json}.
 
@@ -676,7 +678,11 @@ Trước khi so sánh thời gian phản hồi, nhóm kiểm tra xem cấu hình
 
 Bảng \ref{tab:rq3_profile_b} dùng \path{aggregate.csv}. Bảng \ref{tab:rq3_comparison} dùng \path{comparison.csv} và \path{pairs.csv}. Với mỗi chỉ số, cột đối chứng ghi giá trị tuyệt đối lớn nhất của chênh lệch tương đối qua ba cặp một luồng. Ở mức này, cả A và B đều đi qua Spine 1 và các cặp không cùng chiều thay đổi về \(P_{95}\).
 
-Ở 8 luồng, Profile B chia tải gần đều qua hai nhánh spine và \(P_{95}\) giảm từ \(47{,}1\%\) đến \(54{,}4\%\) qua cả ba cặp A/B. Mức giảm này vượt chênh lệch tuyệt đối lớn nhất quan sát được ở đối chứng một luồng (\(10{,}83\%\)). Trong khi đó, hai cấu hình đều đạt goodput phản hồi \(20{,}97\) Mbit/s. Hai kết quả trả lời hai câu hỏi khác nhau: trong cửa sổ đo, ứng dụng nhận được cùng lượng dữ liệu hữu ích, còn thời gian hoàn tất của các phản hồi chậm giảm khi tải được tách qua hai nhánh. Cùng với số đo mức sử dụng và gói rơi, kết quả ủng hộ giả thuyết chia tải giúp giảm thời gian phản hồi trong điều kiện thử nghiệm của nhóm. Bảng \ref{tab:operator_rejected} ghi các lượt bị loại theo \path{attempts.csv}.
+Ở 8 luồng, Profile B chia tải gần đều qua hai nhánh spine và \(P_{95}\) giảm từ \(47{,}1\%\) đến \(54{,}4\%\) qua cả ba cặp A/B. Mức giảm này vượt chênh lệch tuyệt đối lớn nhất quan sát được ở đối chứng một luồng (\(10{,}83\%\)). Trong khi đó, hai cấu hình đều đạt goodput phản hồi \(20{,}97\) Mbit/s. Hai kết quả trả lời hai câu hỏi khác nhau: trong cửa sổ đo, ứng dụng nhận được cùng lượng dữ liệu hữu ích, còn thời gian hoàn tất của các phản hồi chậm giảm khi tải được tách qua hai nhánh. Cùng với số đo mức sử dụng và gói rơi, kết quả ủng hộ giả thuyết chia tải giúp giảm thời gian phản hồi trong điều kiện thử nghiệm của nhóm.
+
+Ở mức 2 luồng, \(P_{95}\) trung bình giảm từ \(53{,}9\) xuống \(33{,}2\) ms, trong khi \(P_{99}\) trung bình tăng từ \(67{,}0\) lên \(82{,}3\) ms. Độ lệch chuẩn của \(P_{99}\) qua ba lượt mỗi cấu hình tăng từ \(21{,}9\) lên \(72{,}4\) ms. Vì vậy, ở mức tải này, cần đọc mức giảm \(P_{95}\) cùng với độ dao động của \(P_{99}\) giữa các lượt.
+
+Bảng \ref{tab:operator_rejected} ghi các lượt bị loại theo \path{attempts.csv}.
 
 \begin{table}[H]
 \centering
@@ -805,7 +811,7 @@ Ngày 15/12/2026, TV2 chạy một lượt cho mỗi tổ hợp A/B ở 1, 2, 4 
 \subsubsection{Giới hạn và hướng phát triển}
 \label{subsec:limitations}
 
-Khi áp dụng các kết quả trên, cần xem lại cách nhóm tạo tải. Các luồng phát theo lịch cố định có thể tạo ra những đợt gửi ngắn đồng thời, làm hàng đợi tích tụ dù mức tải trung bình chưa đạt dung lượng của nhánh. Vì vậy, nhóm đọc các phân vị độ trễ cùng độ dao động giữa các lần lặp, độ trễ lịch phát và bản ghi từ bộ định thời độc lập. Phép thử một luồng, trong đó hai cấu hình cùng đi qua Spine 1, cung cấp mức dao động quan sát được để đối chiếu theo Mục \ref{subsec:evaluation}.
+Lịch phát cố định là một điều kiện của phép đo. Nếu thay đổi nhịp phát, mức độ dồn tải vào hàng đợi và các phân vị độ trễ có thể thay đổi theo. Khi đọc kết quả, nhóm xem xét các phân vị độ trễ cùng độ dao động giữa các lần lặp, độ trễ lịch phát và bản ghi từ bộ định thời độc lập. Phép thử một luồng, trong đó hai cấu hình cùng đi qua Spine 1, cung cấp mức dao động quan sát được để đối chiếu theo Mục \ref{subsec:evaluation}.
 
 Các ngưỡng cảnh báo được hiệu chỉnh trên chính môi trường thử. Nhóm tính lại cảnh báo v3 trên ma trận đã dùng để đối chiếu, với ba lượt cho mỗi tổ hợp. Do đó, kết quả cho biết luật phản ứng thế nào với tải và đường đi trong nguyên mẫu 10 nút, dưới cấu hình HTB và điều kiện tài nguyên máy ảo đã ghi nhận. Để đánh giá khả năng áp dụng các ngưỡng ở môi trường khác, cần một phép thử độc lập với cấu hình và mức tải tương ứng.
 

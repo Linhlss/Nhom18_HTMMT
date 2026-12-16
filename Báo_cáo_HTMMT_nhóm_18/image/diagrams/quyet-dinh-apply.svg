@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="481" viewBox="0 0 1280 481" role="img" aria-labelledby="title desc" xml:lang="vi">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="607" viewBox="0 0 1280 607" role="img" aria-labelledby="title desc" xml:lang="vi">
 <title id="title">Quyết định áp dụng khuyến nghị</title>
-<desc id="desc">Người vận hành có thể bỏ qua hoặc xác nhận Apply. Kết quả Verify quyết định chạy Compare hay thử khôi phục.</desc>
-<rect x="0" y="0" width="1280" height="481" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<desc id="desc">Người vận hành có thể bỏ qua hoặc xác nhận Apply. Khi Apply hoặc Verify gặp lỗi, hệ thống thử nạp cấu hình cũ và Verify lại. Nếu khôi phục thất bại, hệ thống chặn lượt chạy mới và báo người vận hành.</desc>
+<rect x="0" y="0" width="1280" height="607" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
 <text x="46" y="64" fill="#17324A" font-family="Georgia, Times New Roman, serif" font-size="43" font-weight="400" text-anchor="start">Quyết định áp dụng khuyến nghị</text>
 <path d="M48 87H1232" fill="none" stroke="#CCD8DF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="48" y="132" width="240" height="90" rx="7" fill="#E8F2F8" stroke="none" stroke-width="1.5"/>
@@ -17,7 +17,8 @@
 <path d="M3 3V25H27M7 18L13 12L18 16L25 8" fill="none" stroke="#087369" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="385" y="170" fill="#087369" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Phát hiện</text>
-<text x="385" y="198" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Đưa ra khuyến nghị</text>
+<text x="385" y="193" fill="#435B6E" font-family="Arial" font-size="18" text-anchor="start">Khuyến nghị khi đủ</text>
+<text x="385" y="213" fill="#435B6E" font-family="Arial" font-size="18" text-anchor="start">điều kiện</text>
 <rect x="616" y="132" width="283" height="90" rx="7" fill="#F8EDE2" stroke="none" stroke-width="1.5"/>
 <circle cx="644" cy="176" r="18" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
 <g transform="translate(633 164) scale(0.78)">
@@ -71,6 +72,18 @@
 <path d="M14 3L27 24H1ZM14 10V15" fill="none" stroke="#9C482F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="14" cy="20" r="1.2" fill="#9C482F" stroke="none" stroke-width="1.5"/>
 </g>
-<text x="1043" y="395" fill="#9C482F" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Thử khôi phục</text>
-<text x="1043" y="423" fill="#435B6E" font-family="Arial" font-size="18" font-weight="400" text-anchor="start">Cấu hình trước đó</text>
+<text x="1043" y="385" fill="#9C482F" font-family="Arial" font-size="21" font-weight="700" text-anchor="start">Thử khôi phục</text>
+<text x="1043" y="410" fill="#435B6E" font-family="Arial" font-size="18" text-anchor="start">Nạp cấu hình cũ</text>
+<text x="1043" y="433" fill="#435B6E" font-family="Arial" font-size="18" text-anchor="start">và Verify lại</text>
+<path d="M1110 454V477H818V502M813 494L818 502L823 494" fill="none" stroke="#087369" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1110 477V502" fill="none" stroke="#9C482F" stroke-width="2.1" stroke-linecap="round" stroke-dasharray="6 4"/>
+<path d="M1105 494L1110 502L1115 494" fill="none" stroke="#9C482F" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="916" y="467" fill="#087369" font-family="Arial" font-size="18" text-anchor="middle">Đạt</text>
+<text x="1128" y="487" fill="#9C482F" font-family="Arial" font-size="18" text-anchor="start">Lỗi</text>
+<rect x="677" y="510" width="282" height="72" rx="7" fill="#E7F4F0"/>
+<text x="818" y="539" fill="#087369" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">Giữ cấu hình cũ</text>
+<text x="818" y="565" fill="#435B6E" font-family="Arial" font-size="18" text-anchor="middle">Ghi nhận đã khôi phục</text>
+<rect x="988" y="510" width="244" height="72" rx="7" fill="#F8EDE2"/>
+<text x="1110" y="539" fill="#9C482F" font-family="Arial" font-size="21" font-weight="700" text-anchor="middle">Chặn lượt chạy mới</text>
+<text x="1110" y="565" fill="#435B6E" font-family="Arial" font-size="18" text-anchor="middle">Báo người vận hành</text>
 </svg>
