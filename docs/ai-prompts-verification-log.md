@@ -532,3 +532,20 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 
 - TV1 yêu cầu cập nhật README sau khi gộp các nhánh vào `main`. Codex đối chiếu hướng dẫn cài VM, kết nối NetLab, ma trận A/B, workflow tái lập Ubuntu và các issue đang mở trên GitHub.
 - Xác minh 34 liên kết nội bộ, kiểm tra cú pháp các đoạn Bash và chạy thử máy chủ giao diện trên localhost. Trang NetLab trả HTTP 200 và có hộp kết nối backend.
+
+
+## 15/12/2026 — Chỉnh báo cáo theo góp ý giảng viên
+
+- TV1 yêu cầu hai agent làm việc độc lập. Agent soạn sửa hai chương theo góp ý của giảng viên, chuẩn hóa thuật ngữ, rút nội dung lặp và thêm Kết luận riêng. Các bảng số liệu và nhận định định lượng vẫn chờ TV2 và TV3 bàn giao.
+- Agent rà soát đọc toàn bài và yêu cầu sửa những chỗ mô tả quá mức về phát hiện nghẽn, Apply và khôi phục, trình bày các ca kiểm thử và bố cục nhóm hình. Agent này kiểm tra lại và duyệt bản đã sửa.
+- Kiểm tra bản phát hành báo cáo trên macOS bằng pdfLaTeX và XeLaTeX. Hai bản dựng đều có 61 trang, mỗi chương có năm mục, Kết luận đứng trước Tài liệu tham khảo. Không có tham chiếu thiếu hoặc hộp vượt lề. Ba ảnh trong báo cáo khớp SHA-256 với ảnh gốc. [Minh chứng NetLab](../evidence/qa/2026-12-12/netlab/)
+
+## 16/12/2026 — Minh họa và biên dịch báo cáo
+
+- TV1 duyệt hai bản minh họa và yêu cầu đưa vào LaTeX, đồng bộ hình còn lại, giữ TikZ ở các sơ đồ kỹ thuật cần nhãn chính xác.
+- Codex chèn năm hình PDF vector kèm nguồn SVG, phóng to năm sơ đồ TikZ và giữ bốn ảnh kiểm thử NetLab. Đối chiếu các bảng, ảnh minh chứng, trang bìa và Kết luận với bản đang sửa trên máy.
+- Biên dịch bằng pdfLaTeX và XeLaTeX trên macOS. Cả hai tạo PDF A4 63 trang với 14 mục trong Danh sách hình, không có tham chiếu chưa xác định hoặc hộp tràn lề.
+
+- TV1 yêu cầu mở rộng Hình 4. Codex bổ sung máy gửi, các gói trong bộ đệm, cổng ra, máy nhận và nhánh hủy gói. Hình rộng 16,7 cm trong LaTeX. Bản pdfLaTeX A4 có 64 trang, Hình 4 ở trang 17.
+- TV1 yêu cầu tăng màu Hình 4. Codex phân biệt ba luồng bằng xanh lam, xanh ngọc và tím, dùng vàng cho liên kết dung lượng C và cam đỏ cho nhánh hủy gói. Bản pdfLaTeX vẫn có 64 trang, Hình 4 ở trang 17.
+- TV1 chọn phương án 2 cho Hình 4 sau khi xem ba bản thử trong LaTeX. Codex thay nguồn SVG và PDF vector bằng bản switch có ô phóng đại cổng ra. Bản pdfLaTeX có 64 trang, Hình 4 ở trang 17.
