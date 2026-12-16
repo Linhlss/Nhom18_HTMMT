@@ -10,7 +10,7 @@ NetLab là hệ thống thực nghiệm giám sát mạng trung tâm dữ liệu
 | Xem kiến trúc và luồng xử lý | [Sơ đồ HTML](Nhom18_So_do_he_thong.html) · [Bàn giao hạ tầng](docs/network-handoff.md) |
 | Xem kết quả A/B và minh chứng | [Kết quả chính thức](results/matrix-final/report.md) · [Chỉ mục QA](docs/qa-handoff.md) |
 | Trình diễn hệ thống | [Kịch bản demo](docs/demo-script.md) · [Slide](slides/README.md) · [Ảnh demo](evidence/qa/2026-12-12/netlab/) |
-| Hoàn thiện báo cáo | [Mã nguồn LaTeX và cách biên dịch](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md) · [PDF bản thảo](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/main.pdf) |
+| Hoàn thiện báo cáo | [Mã nguồn LaTeX và cách biên dịch](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md) · [PDF báo cáo cuối kỳ](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/Nh%C3%B3m%2018%20CK%20MMT.pdf) |
 
 Để mở sơ đồ tương tác, tải file HTML bằng **Download raw file** trên GitHub rồi mở trong trình duyệt. Phần tiến độ trong sơ đồ là ảnh chụp ngày 10/12/2026. [Sơ đồ HTML](Nhom18_So_do_he_thong.html)
 
