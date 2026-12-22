@@ -1,0 +1,1124 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[
+  color=blue,
+  font=lato,
+  titlefont=avantgarde,
+  footerlogo=mark,
+  bar=thin,
+  titlepage=cover,
+  sectionpage=none,
+  numbering=fraction,
+  progressbar=on,
+  dateaddress=on,
+  address={Hà Nội},
+  logolayout=2,
+  logo2image=fami-shield.png,
+  logo2vn={KHOA TOÁN - TIN},
+  logo2en={Faculty of Mathematics and Informatics},
+  logo2color=famiblue,
+  logo2layout=1,
+  headerlogo=fami-shield.png,
+  framebg=on,
+  footermeta=on,
+  footerdate={12/2026}
+]{source/beamerthemeHUST}
+
+\def\hustnomathextra{}
+\def\hustnocode{}
+\makeatletter
+\expandafter\def\csname ver@wrapfig2.sty\endcsname{2022/01/01}
+\expandafter\def\csname ver@wrapstuff.sty\endcsname{2022/01/01}
+\makeatother
+\input{source/hust-setup}
+\usetikzlibrary{positioning, shapes.geometric, fit, backgrounds}
+
+\graphicspath{{assets/}{./assets/}{../../results/matrix-final/}{../../evidence/qa/2026-12-12/netlab/}}
+
+%% Academic palette & booktabs rule weights
+\definecolor{dividergray}{HTML}{E5E7EB}
+\definecolor{crimsonbar}{HTML}{B91C1C}
+
+\setlength{\heavyrulewidth}{0.09em}
+\setlength{\lightrulewidth}{0.045em}
+\setlength{\aboverulesep}{2.5pt}
+\setlength{\belowrulesep}{3.0pt}
+
+%% Minimalist top navigation bar: smaller font, no boxes/fills, active section bold + thin crimson underline
+\makeatletter
+\newdimen\hust@minprog@h
+\setlength{\hust@minprog@h}{11.5pt}
+
+\renewcommand{\hust@eval@progh}{%
+  \hust@cur@progh=0pt\relax
+  \ifx\hust@progressbar\hust@opt@on
+    \hust@cur@progh=\hust@minprog@h
+    \ifnum\c@section=0\relax
+      \hust@cur@progh=0pt\relax
+    \fi
+    \ifhust@framenoprogressbar
+      \hust@cur@progh=0pt\relax
+    \fi
+  \fi
+}
+
+\renewcommand{\hust@render@secloop}{%
+  \ifnum\hust@sec@idx>\hust@sec@total\else
+    \ifcsname hust@nav@secshort@\the\hust@sec@idx\endcsname
+      \expandafter\let\expandafter\hust@cur@stitle\csname hust@nav@secshort@\the\hust@sec@idx\endcsname
+    \else
+      \def\hust@cur@stitle{}%
+    \fi
+    \ifcsname hust@nav@secpage@\the\hust@sec@idx\endcsname
+      \expandafter\let\expandafter\hust@cur@spage\csname hust@nav@secpage@\the\hust@sec@idx\endcsname
+    \else
+      \def\hust@cur@spage{}%
+    \fi
+    \ifnum\hust@sec@idx=\c@section\relax
+      \setbox\hust@prog@lblbox=\hbox{%
+        \fontsize{5.0pt}{5.8pt}\selectfont\bfseries\color{hustmain}%
+        \husttruncateto{\dimexpr\hust@sec@w - 8pt\relax}{\fontsize{5.0pt}{5.8pt}\selectfont\bfseries}{\hust@cur@stitle}%
+      }%
+    \else
+      \setbox\hust@prog@lblbox=\hbox{%
+        \fontsize{5.0pt}{5.8pt}\selectfont\mdseries\color{hustblack!55}%
+        \husttruncateto{\dimexpr\hust@sec@w - 8pt\relax}{\fontsize{5.0pt}{5.8pt}\selectfont\mdseries}{\hust@cur@stitle}%
+      }%
+    \fi
+    \edef\hust@cur@lblw{\the\wd\hust@prog@lblbox}%
+    \hbox to \hust@sec@w{%
+      \rlap{\textcolor{white}{\vrule width \hust@sec@w height \hust@minprog@h depth 0pt}}%
+      \ifnum\hust@sec@idx=\c@section\relax
+        \rlap{\raise 1.7pt\hbox to \hust@sec@w{\hfil\textcolor{crimsonbar}{\vrule width \hust@cur@lblw height 0.85pt depth 0pt}\hfil}}%
+      \fi
+      \rlap{\raise 4.2pt\hbox to \hust@sec@w{\hfil\box\hust@prog@lblbox\hfil}}%
+      \ifx\hust@cur@spage\@empty\else
+        \rlap{\hyperlink{Navigation\hust@cur@spage}{\phantom{\rule{\hust@sec@w}{\hust@minprog@h}}}}%
+      \fi
+      \hfil
+    }%
+    \advance\hust@sec@idx by 1\relax
+    \expandafter\hust@render@secloop
+  \fi
+}
+
+\renewcommand{\hust@render@progressbar}{%
+  \ifnum\hust@nav@totalsecs=0\relax
+    \hust@read@nav
+  \fi
+  \hust@sec@total=\hust@nav@totalsecs\relax
+  \ifnum\hust@sec@total>0\relax
+    \edef\hust@prog@wantkey{min:\the\c@section:\the\hust@sec@total:\the\hust@minprog@h}%
+    \ifx\hust@prog@wantkey\hust@prog@cachekey\else
+      \setlength{\hust@sec@w}{\dimexpr\paperwidth / \hust@sec@total\relax}%
+      \global\setbox\hust@prog@cachebox=\hbox to \paperwidth{%
+        \hust@sec@idx=1\relax
+        \hust@render@secloop
+        \hss
+      }%
+      \global\let\hust@prog@cachekey\hust@prog@wantkey
+    \fi
+    \copy\hust@prog@cachebox
+  \fi
+}
+\makeatother
+
+%% Typography & de-boxed layout helpers
+\newcommand{\code}[1]{\texttt{\textcolor{hustmain}{#1}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\colhead}[1]{%
+  {\footnotesize\bfseries\color{hustmain}#1\par}\vspace{3pt}%
+}
+
+\newcommand{\hdivider}{%
+  \par\vspace{6pt}\noindent{\color{dividergray}\hrule height 0.75pt}\vspace{6pt}\par
+}
+
+\newsavebox{\colboxL}
+\newsavebox{\colboxR}
+\newdimen\colmaxht
+\newdimen\colmaxdp
+
+\newcommand{\twocolrule}[4]{%
+  \par\noindent
+  \sbox{\colboxL}{\begin{minipage}[t]{#1}\vspace{0pt}\raggedright #3\par\end{minipage}}%
+  \sbox{\colboxR}{\begin{minipage}[t]{#2}\vspace{0pt}\raggedright #4\par\end{minipage}}%
+  \colmaxht=\ht\colboxL
+  \ifdim\ht\colboxR>\colmaxht \colmaxht=\ht\colboxR\fi
+  \colmaxdp=\dp\colboxL
+  \ifdim\dp\colboxR>\colmaxdp \colmaxdp=\dp\colboxR\fi
+  \hbox to \textwidth{%
+    \usebox{\colboxL}\hfil
+    \textcolor{dividergray}{\vrule width 0.75pt height \colmaxht depth \colmaxdp}\hfil
+    \usebox{\colboxR}%
+  }\par
+}
+
+\newcommand{\fourgrid}[4]{%
+  \twocolrule{0.462\textwidth}{0.462\textwidth}{#1}{#2}%
+  \vspace{7pt}%
+  \noindent{\color{dividergray}\hrule height 0.75pt}%
+  \vspace{7pt}%
+  \twocolrule{0.462\textwidth}{0.462\textwidth}{#3}{#4}%
+}
+
+%% Technical-report bottom callout: no background fill, 3pt #B91C1C left bar + bold lead-in
+\newsavebox{\calloutbox}
+\newcommand{\bottomnote}[2]{%
+  \par\vspace{6pt}\noindent
+  \sbox{\calloutbox}{%
+    \begin{minipage}{\dimexpr\linewidth-12pt\relax}
+      \raggedright\scriptsize\setlength{\baselineskip}{9.6pt}%
+      \textbf{\textcolor{hustblack}{#1}} #2\par
+    \end{minipage}%
+  }%
+  \hbox{%
+    \textcolor{crimsonbar}{\vrule width 3pt height \ht\calloutbox depth \dp\calloutbox}%
+    \hspace{8pt}%
+    \usebox{\calloutbox}%
+  }\par
+}
+
+\title[Giám sát, đánh giá mạng Spine-Leaf cho AI Inference]{{\scriptsize BÁO CÁO CUỐI KỲ: HỆ THỐNG VÀ MẠNG MÁY TÍNH}\\[2pt]
+{\small Nghiên cứu và xây dựng nguyên mẫu \mbox{(prototype)} giám sát, đánh giá cấu hình mạng Data Center Spine-Leaf cho lưu lượng AI \mbox{Inference}}}
+\subtitle{Giả lập Mininet / Open vSwitch 10 nút trên máy ảo Ubuntu 24.04}
+\author[Nhóm 18 - MI4060]{Nhóm 18 - MI4060 \texorpdfstring{\quad|\quad}{ | } GVHD: TS. Ngô Thị Hiền}
+\institute{Trần Bùi Tùng Linh (20227057) $\cdot$ Đinh Nghĩa Hải (20237431)\\
+Nguyễn Văn Duy (202419049) $\cdot$ Vương Mạnh Hiếu (20237332)}
+\date{\hustdate[Hà Nội]{17}{12}{2026}}
+
+\begin{document}
+
+%% =====================================================================
+%% TRANG BÌA (Không đánh số)
+%% =====================================================================
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+%% =====================================================================
+%% SLIDE 1/25: MỤC LỤC VÀ PHÂN CÔNG CÔNG VIỆC
+%% =====================================================================
+\begin{frame}[noprogressbar]
+  \frametitle{Cấu trúc báo cáo và phân công thực hiện}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.39\textwidth}
+      \vspace{-6pt}
+      {\footnotesize\tableofcontents[hideallsubsections]}
+      \vspace{-4pt}
+    \end{column}
+    \begin{column}{0.58\textwidth}
+      {\scriptsize
+      \setlength{\tabcolsep}{4.5pt}
+      \renewcommand{\arraystretch}{1.12}
+      \begin{tabularx}{\linewidth}{@{}L{2.25cm} r Y@{}}
+        \toprule
+        \textbf{Thành viên} & \textbf{MSSV} & \textbf{Phạm vi phụ trách} \\
+        \midrule
+        \textbf{Trần Bùi Tùng Linh} \newline {\tiny Nhóm trưởng} & 20227057 & Hạ tầng Mininet/OVS 10 nút, định tuyến, tường lửa, OpenFlow A/B, \code{networkctl}, áp dụng có xác nhận và khôi phục. \\
+        \addlinespace[2pt]
+        \textbf{Đinh Nghĩa Hải} & 20237431 & Đặc tả và bộ sinh tải \code{tcp-binary-v1}, điều phối thực nghiệm ma trận và giao diện NetLab. \\
+        \addlinespace[2pt]
+        \textbf{Nguyễn Văn Duy} & 202419049 & Đặc tả chỉ số, mức tham chiếu, thu bộ đếm liên kết, luật phát hiện nghi nghẽn, khuyến nghị và đối chiếu cặp A/B. \\
+        \addlinespace[2pt]
+        \textbf{Vương Mạnh Hiếu} & 20237332 & Kiểm thử tích hợp, kiểm soát chất lượng, bắt gói PCAP giao thức, kiểm định dữ liệu đo và biên tập báo cáo. \\
+        \bottomrule
+      \end{tabularx}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% =====================================================================
+%% MỤC 1: ĐẶT VẤN ĐỀ VÀ MỤC TIÊU (4 SLIDES: 2/25 -> 5/25)
+%% =====================================================================
+\section[1. Đặt vấn đề]{Đặt vấn đề và mục tiêu}
+\subsection{Tình huống vận hành và vấn đề kỹ thuật}
+
+%% SLIDE 2/25
+\begin{frame}
+  \frametitle{Tình huống vận hành giả định và khoảng trống giám sát}
+  {\scriptsize\setlength{\baselineskip}{10pt}
+  Ngân hàng khoảng 3.000 nhân viên vận hành trợ lý AI nội bộ tra cứu nghiệp vụ. Ở giai đoạn thử nghiệm ít người dùng, thời gian phản hồi ổn định; khi mở truy cập giờ cao điểm (08:30 đến 09:30), phản hồi chậm dần và phát sinh yêu cầu quá hạn chờ.\par}
+
+  \vspace{6pt}
+  {\scriptsize
+  \setlength{\tabcolsep}{5pt}
+  \renewcommand{\arraystretch}{1.22}
+  \begin{tabularx}{\textwidth}{@{}L{2.75cm} Y L{4.15cm}@{}}
+    \toprule
+    \textbf{Bộ phận vận hành} & \textbf{Chỉ số đang theo dõi} & \textbf{Nhận định sơ bộ} \\
+    \midrule
+    \textbf{AI Platform} & Mức sử dụng GPU trung bình quanh ngưỡng 40\% (giả định tình huống). & Nghi ngờ nghẽn tại hạ tầng truyền dẫn mạng nội bộ. \\
+    \addlinespace[2pt]
+    \textbf{Network Operations} & Phép thử \code{ping} không mất gói; mức sử dụng trung bình dài hạn trên cổng switch thấp. & Nghi ngờ độ trễ phát sinh tại tầng dịch vụ suy luận. \\
+    \bottomrule
+  \end{tabularx}}
+
+  \vspace{4pt}
+  \bottomnote{Khoảng trống chẩn đoán:}{Số liệu tách rời chưa xác định được yêu cầu bị chậm đi qua nhánh chuyển mạch nào, liên kết nào đang chịu tải tức thời và phần trễ tăng thêm nằm tại máy chủ hay trên đường truyền.}
+\end{frame}
+
+%% SLIDE 3/25
+\begin{frame}
+  \frametitle{Bốn vấn đề kỹ thuật khi đánh giá tải suy luận trên Spine-Leaf}
+  \vspace{2pt}
+  \fourgrid{%
+    \colhead{01. Lệch kích thước yêu cầu và phản hồi}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Bản tin phản hồi lớn hơn nhiều lần bản tin yêu cầu khiến lưu lượng dồn về chiều máy chủ tới máy khách. Nhiều phản hồi đến cùng cổng ra trong khoảng ngắn phải xếp hàng chờ, dù gói ICMP \code{ping} nhỏ vẫn đi qua bình thường.\par}%
+  }{%
+    \colhead{02. Giới hạn của phép đo luồng byte liên tục}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Công cụ \code{iperf3} bơm dữ liệu liên tục để đo dung lượng kênh truyền, chưa phản ánh lịch gửi theo nhịp cố định, tỷ lệ bất đối xứng hai chiều và thời gian chờ xử lý tại máy chủ ứng dụng.\par}%
+  }{%
+    \colhead{03. Hiện tượng dồn nhánh trên mạng đa đường}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Kiến trúc Spine-Leaf có nhiều tuyến song song nhưng hiệu quả phụ thuộc luật chọn đường. Hàm băm theo \code{5-tuple} của ECMP có thể xếp vài luồng lớn vào cùng một nhánh spine khi nhánh còn lại đang rảnh.\par}%
+  }{%
+    \colhead{04. Rủi ro thử cấu hình trên mạng đang chạy}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Sửa bảng luồng trực tiếp trên hạ tầng đang phục vụ dễ làm đứt kết nối. Vận hành thực tế cần môi trường tái lập để tách thời gian máy chủ, xác minh đường đi và đối chiếu cấu hình A/B cùng mức tải.\par}%
+  }
+\end{frame}
+
+\subsection{Câu hỏi nghiên cứu, mục tiêu và phạm vi}
+
+%% SLIDE 4/25
+\begin{frame}
+  \frametitle{Câu hỏi nghiên cứu và giả thuyết kiểm chứng}
+  \vspace{2pt}
+  \noindent\begin{minipage}[t]{2.55cm}\raggedright\scriptsize\bfseries\color{hustmain}RQ1 $\cdot$ Theo mức tải\end{minipage}\hfill
+  \begin{minipage}[t]{\dimexpr\textwidth-2.80cm\relax}\raggedright\scriptsize\setlength{\baselineskip}{9.8pt}Khi tăng từ 1 lên 2, 4 và 8 luồng trên cấu hình một đường (Profile A), thời gian phản hồi (trung bình, $P_{50}, P_{95}, P_{99}$), goodput và mức sử dụng liên kết biến thiên thế nào? Dấu hiệu nghẽn xuất hiện từ mức tải nào?\end{minipage}\par
+  \hdivider
+  \noindent\begin{minipage}[t]{2.55cm}\raggedright\scriptsize\bfseries\color{hustmain}RQ2 $\cdot$ Khoanh vùng\end{minipage}\hfill
+  \begin{minipage}[t]{\dimexpr\textwidth-2.80cm\relax}\raggedright\scriptsize\setlength{\baselineskip}{9.8pt}Kết hợp mức sử dụng kéo dài, thời gian truyền một chiều và tỷ lệ goodput trên tải đưa vào giúp khoanh vùng liên kết nghi nghẽn ra sao? Bộ đếm OpenFlow và bản bắt gói PCAP xác nhận được gì về đường đi?\end{minipage}\par
+  \hdivider
+  \noindent\begin{minipage}[t]{2.55cm}\raggedright\scriptsize\bfseries\color{hustmain}RQ3 $\cdot$ Đối chiếu A/B\end{minipage}\hfill
+  \begin{minipage}[t]{\dimexpr\textwidth-2.80cm\relax}\raggedright\scriptsize\setlength{\baselineskip}{9.8pt}Ở cùng mức tải và trong cùng phiên mạng, Profile A và Profile B chênh lệch bao nhiêu về thời gian phản hồi, goodput và mức sử dụng liên kết?\end{minipage}\par
+
+  \vspace{4pt}
+  \bottomnote{Giả thuyết kiểm chứng:}{Tách lưu lượng qua hai nhánh spine làm giảm thời gian phản hồi khi tải đang dồn trên một nhánh. Với cơ chế gán đường tĩnh theo mạng con máy khách của Profile B, hiệu quả này cần đồng thời hai điều kiện: cả hai mạng con cùng phát tải và nhánh spine thứ hai còn đủ dung lượng.}
+\end{frame}
+
+%% SLIDE 5/25
+\begin{frame}
+  \frametitle{Mục tiêu nguyên mẫu và phạm vi nghiên cứu}
+  \vspace{2pt}
+  \twocolrule{0.475\textwidth}{0.455\textwidth}{%
+    \colhead{Mục tiêu kỹ thuật trong đồ án}
+    {\scriptsize
+    \begin{itemize}[leftmargin=1.15em, itemsep=4.5pt, topsep=2pt]
+      \item Dựng testbed Spine-Leaf \textbf{10 nút, 10 liên kết} bằng Mininet và Open vSwitch trên Ubuntu 24.04; định hình băng thông hai chiều bằng \code{tc} HTB.
+      \item Xây dựng bộ sinh tải nhị phân \code{tcp-binary-v1} vòng hở qua \code{TCP/8000}, đo riêng thời gian xếp hàng và xử lý giả lập tại máy chủ.
+      \item Thu bộ đếm cổng và hàng đợi mỗi \textbf{1,0 s}; phát hiện liên kết nghi nghẽn đa tín hiệu và đề xuất cấu hình theo luật.
+      \item Triển khai chu trình người vận hành xác nhận (\emph{Confirm / Ignore $\rightarrow$ Apply $\rightarrow$ Verify / Khôi phục $\rightarrow$ Compare}) trên giao diện NetLab.
+    \end{itemize}}
+  }{%
+    \colhead{Giới hạn phạm vi nghiên cứu}
+    {\scriptsize
+    \begin{itemize}[leftmargin=1.15em, itemsep=4.5pt, topsep=2pt]
+      \item Khảo sát 2 cấu hình OpenFlow tĩnh (Profile A, Profile B) ở \textbf{1, 2, 4, 8 kết nối TCP} từ hai máy khách \code{c1}, \code{c2}.
+      \item Tải giả lập không dùng GPU, không chạy LLM thật, không gom lô động (\emph{batching}) và không phát luồng từng phần (\emph{streaming}).
+      \item Tách riêng phiên đo \code{iperf3} chẩn đoán, không trộn vào lượt chạy tải ứng dụng.
+      \item \textbf{Không tự động chữa lỗi} (\emph{no self-healing}) khi đứt liên kết; không suy rộng trực tiếp số đo máy ảo ra hạ tầng sản xuất.
+    \end{itemize}}
+  }
+\end{frame}
+
+%% =====================================================================
+%% MỤC 2: CƠ SỞ LÝ THUYẾT (4 SLIDES: 6/25 -> 9/25)
+%% =====================================================================
+\section[2. Cơ sở lý thuyết]{Cơ sở lý thuyết}
+\subsection{Kiến trúc Spine-Leaf và điều khiển chuyển tiếp}
+
+%% SLIDE 6/25
+\begin{frame}
+  \frametitle{Kiến trúc Spine-Leaf và tỷ lệ Oversubscription}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.41\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        scale=0.72, transform shape,
+        sw/.style={draw=hustmain, fill=white, rounded corners=1.5pt, minimum width=1.85cm, minimum height=0.55cm, font=\scriptsize\bfseries},
+        host/.style={draw=hustblack!60, fill=white, rounded corners=1.5pt, minimum width=1.85cm, minimum height=0.52cm, font=\scriptsize},
+        lnk/.style={draw=hustblack!75, line width=0.8pt}
+      ]
+        \node[sw] (s1) at (0, 2.45) {Spine 1};
+        \node[sw] (s2) at (3.1, 2.45) {Spine 2};
+        \node[sw] (l1) at (0, 1.22) {Leaf 1};
+        \node[sw] (l2) at (3.1, 1.22) {Leaf 2};
+        \node[host] (ha) at (0, 0) {Máy chủ A};
+        \node[host] (hb) at (3.1, 0) {Máy chủ B};
+
+        \draw[lnk, hustmain, line width=1.05pt] (s1.south) -- (l1.north);
+        \draw[lnk, hustmain, line width=1.05pt] (s1.south) -- (l2.north);
+        \draw[lnk, hustaccent, line width=1.05pt] (s2.south) -- (l1.north);
+        \draw[lnk, hustaccent, line width=1.05pt] (s2.south) -- (l2.north);
+        \draw[lnk] (l1.south) -- (ha.north);
+        \draw[lnk] (l2.south) -- (hb.north);
+      \end{tikzpicture}
+
+      \vspace{5pt}
+      {\color{dividergray}\hrule height 0.75pt}
+      \vspace{5pt}
+      \raggedright
+      {\scriptsize\setlength{\baselineskip}{9.5pt}
+      \textbf{\textcolor{hustmain}{Tỷ lệ Oversubscription tại Leaf:}}
+      \[
+        O = \frac{C_{\mathrm{down}}}{C_{\mathrm{up}}}
+      \]
+      Tính theo cùng chiều truyền. Khi $O > 1$, tổng băng thông hướng lên nhỏ hơn hướng xuống; ngay cả khi $O = 1:1$, lệch phân bố luồng vẫn gây nghẽn cục bộ trên một nhánh.\par}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      {\scriptsize
+      \setlength{\tabcolsep}{4.5pt}
+      \renewcommand{\arraystretch}{1.16}
+      \begin{tabularx}{\linewidth}{@{}L{1.80cm} Y Y@{}}
+        \toprule
+        \textbf{Tiêu chí} & \textbf{Ba tầng truyền thống} & \textbf{Spine-Leaf hai tầng (RFC 7938)} \\
+        \midrule
+        \textbf{Cấu trúc} & Truy cập, tập hợp và lõi theo hình cây. & Leaf nối máy trạm/máy chủ; Spine nối đầy đủ các Leaf. \\
+        \addlinespace[2pt]
+        \textbf{Số chặng} & Thay đổi theo vị trí nhánh truy cập. & Cố định qua đúng 1 Spine với mọi cặp khác Leaf (3 switch). \\
+        \addlinespace[2pt]
+        \textbf{Mở rộng} & Nâng cấp năng lực tại tầng tập hợp và lõi. & Thêm Leaf khi tăng cổng biên; thêm Spine khi tăng băng thông trục. \\
+        \addlinespace[2pt]
+        \textbf{Đa đường} & Giao thức STP lớp 2 có thể khóa nhánh dự phòng. & Nhiều tuyến song song qua các Spine; phụ thuộc luật phân luồng. \\
+        \addlinespace[2pt]
+        \textbf{Điểm dễ nghẽn} & Cổng hội tụ từ tầng tập hợp lên tầng lõi. & Liên kết \code{leaf-spine} khi $O > 1$ hoặc khi các luồng lớn dồn nhánh. \\
+        \bottomrule
+      \end{tabularx}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% SLIDE 7/25
+\begin{frame}
+  \frametitle{Va chạm băm ECMP và điều khiển đường đi bằng OpenFlow 1.3}
+  \vspace{2pt}
+  \twocolrule{0.465\textwidth}{0.465\textwidth}{%
+    \colhead{Va chạm hàm băm trong ECMP (RFC 2992)}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Switch băm bộ năm trường (\code{5-tuple}: IP nguồn/đích, cổng nguồn/đích, giao thức) để giữ nguyên thứ tự gói của từng kết nối TCP. Khi số luồng lớn ít, phép băm tĩnh vẫn dễ ánh xạ trùng nhiều luồng vào một nhánh spine.\par}
+    \vspace{6pt}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.80, transform shape,
+        fl/.style={draw=hustblack!60, fill=white, rounded corners=1.2pt, minimum width=1.3cm, minimum height=0.40cm, font=\scriptsize},
+        bx/.style={draw=hustmain, fill=white, rounded corners=1.5pt, align=center, minimum width=2.0cm, minimum height=0.82cm, font=\scriptsize\bfseries},
+        spA/.style={draw=crimsonbar, fill=white, line width=0.9pt, rounded corners=1.5pt, minimum width=1.55cm, minimum height=0.50cm, font=\scriptsize\bfseries},
+        spB/.style={draw=hustblack!60, fill=white, rounded corners=1.5pt, minimum width=1.55cm, minimum height=0.50cm, font=\scriptsize},
+        arr/.style={-{Stealth[length=4pt]}, line width=0.7pt}
+      ]
+        \node[fl] (f1) at (0, 1.35) {Luồng 1};
+        \node[fl] (f2) at (0, 0.80) {Luồng 2};
+        \node[fl] (f3) at (0, 0.25) {Luồng 3};
+        \node[fl] (f4) at (0, -0.30) {Luồng 4};
+        \node[bx] (lf) at (2.42, 0.52) {Leaf 1\\{\normalfont\tiny Băm 5-tuple}};
+        \node[spA] (s1) at (5.45, 1.08) {Spine 1};
+        \node[spB] (s2) at (5.45, -0.02) {Spine 2};
+
+        \foreach \n in {f1,f2,f3,f4} \draw[arr, hustblack!70] (\n.east) -- (lf.west);
+        \draw[arr, crimsonbar, line width=1.25pt] (lf.east) -- node[above=1pt, sloped, pos=0.54, font=\tiny\bfseries, text=crimsonbar]{luồng 1, 2, 4} (s1.west);
+        \draw[arr, hustblack!70] (lf.east) -- node[below=0.5pt, sloped, pos=0.54, font=\tiny]{luồng 3} (s2.west);
+      \end{tikzpicture}
+    \end{center}
+  }{%
+    \colhead{Gán đường xác định bằng OpenFlow 1.3}
+    {\scriptsize
+    \begin{itemize}[leftmargin=1.15em, itemsep=4.5pt, topsep=2pt]
+      \item \textbf{Tách điều khiển và chuyển tiếp:} Trình điều khiển nạp luật vào Open vSwitch; mặt phẳng dữ liệu khớp gói và chuyển tiếp theo bảng luồng.
+      \item \textbf{Cấu trúc mục luật:} Gồm trường khớp (\code{match}), độ ưu tiên (\code{priority}), hành động (\code{action}) và bộ đếm gói/byte tích lũy theo từng luật.
+      \item \textbf{Gán đường theo mạng con máy khách:} Luật IPv4 chọn nhánh spine cố định ở cả hai chiều (không dùng ECMP), cho phép kiểm chứng trực tiếp tuyến đi qua bộ đếm luật.
+      \item \textbf{Ngăn vòng lặp lớp 2:} Gói quảng bá ARP chỉ đi theo một cây cố định qua \code{Spine 1}.
+    \end{itemize}}
+  }
+\end{frame}
+
+\subsection{Mô hình tải yêu cầu - phản hồi, hàng đợi và hệ chỉ số}
+
+%% SLIDE 8/25
+\begin{frame}
+  \frametitle{Mô hình tải vòng hở và bốn mốc thời gian yêu cầu}
+  \vspace{2pt}
+  \twocolrule{0.495\textwidth}{0.435\textwidth}{%
+    \colhead{Lập lịch phát vòng hở và công thức tải đưa vào}
+    {\scriptsize
+    \begin{itemize}[leftmargin=1.15em, itemsep=4pt, topsep=2pt]
+      \item \textbf{Giả lập xử lý tại máy chủ:} Thay thời gian suy luận bằng khoảng chờ cố định $d_{\mathrm{srv}}$ để giữ điều kiện tải lặp lại giữa các lượt đo.
+      \item \textbf{Vòng hở so với vòng kín:} Vòng kín chờ phản hồi mới gửi tiếp nên tự giảm nhịp phát khi mạng trễ; vòng hở phát theo lịch cố định $t_k = t_0 + k/\lambda_{\mathrm{flow}}$.
+      \item \textbf{Tải ứng dụng đưa vào (bit/s) với $N$ kết nối TCP:}
+    \end{itemize}
+    \vspace{1pt}
+    {\footnotesize
+    \[
+      A_{\mathrm{c2s}} = 8 N \lambda_{\mathrm{flow}} S_{\mathrm{req}}, \qquad
+      A_{\mathrm{s2c}} = 8 N \lambda_{\mathrm{flow}} S_{\mathrm{res}}
+    \]}\par
+    \vspace{1pt}
+    {\scriptsize Kích thước $S_{\mathrm{req}}, S_{\mathrm{res}}$ tính ở tầng ứng dụng, chưa cộng tiêu đề TCP/IPv4/Ethernet, gói ACK và phân đoạn truyền lại.\par}}
+  }{%
+    \colhead{Phân rã bốn mốc thời gian đầu cuối}
+    \begin{center}
+      \begin{tikzpicture}[scale=0.80, transform shape, font=\scriptsize]
+        \node[draw=hustmain, fill=white, rounded corners=1.5pt, minimum width=1.75cm, minimum height=0.44cm, font=\scriptsize\bfseries] (c) at (0, 2.65) {Máy khách};
+        \node[draw=hustmain, fill=white, rounded corners=1.5pt, minimum width=1.95cm, minimum height=0.44cm, font=\scriptsize\bfseries] (s) at (3.5, 2.65) {Máy chủ};
+        \draw[dashed, hustblack!45] (0, 2.38) -- (0, 0.12);
+        \draw[dashed, hustblack!45] (3.5, 2.38) -- (3.5, 0.12);
+
+        \draw[-{Stealth[length=4pt]}, hustmain, thick] (0, 2.12) -- node[above, sloped, font=\tiny]{Yêu cầu ($S_{\mathrm{req}}$)} (3.5, 1.62);
+        \draw[hustaccent, line width=1.5pt] (3.5, 1.62) -- node[right, align=left, font=\tiny, text=hustblack]{Xếp hàng\\\& xử lý} (3.5, 0.94);
+        \draw[-{Stealth[length=4pt]}, hustmain, thick] (3.5, 0.94) -- node[below, sloped, font=\tiny]{Phản hồi ($S_{\mathrm{res}}$)} (0, 0.38);
+
+        \node[left, font=\tiny\bfseries] at (0, 2.12) {$t_0$};
+        \node[right, font=\tiny\bfseries] at (3.5, 1.62) {$t_1$};
+        \node[right, font=\tiny\bfseries] at (3.5, 0.94) {$t_2$};
+        \node[left, font=\tiny\bfseries] at (0, 0.38) {$t_3$};
+        \draw[<->, crimsonbar, thick] (-0.55, 0.38) -- node[above, sloped, font=\tiny\bfseries, text=crimsonbar]{$T_{\mathrm{resp}} = t_3 - t_0$} (-0.55, 2.12);
+      \end{tikzpicture}
+    \end{center}
+    \vspace{-4pt}
+    {\scriptsize
+    \[
+      T_{\mathrm{resp}} = T_{\mathrm{req,path}} + T_{\mathrm{queue,srv}} + T_{\mathrm{service}} + T_{\mathrm{res,path}}
+    \]}
+  }
+\end{frame}
+
+%% SLIDE 9/25
+\begin{frame}
+  \frametitle{Cơ chế hàng đợi, độ trễ nút và hệ chỉ số đo}
+  \vspace{2pt}
+  \twocolrule{0.465\textwidth}{0.465\textwidth}{%
+    \colhead{Hàng đợi cổng ra, TCP và độ trễ nút}
+    {\scriptsize
+    \begin{itemize}[leftmargin=1.15em, itemsep=3.5pt, topsep=2pt]
+      \item \textbf{Tranh chấp bộ đệm:} Ngay cả khi tải trung bình $A < C$, các đợt gói đến trùng pha vẫn làm đầy hàng đợi và gây rơi gói cuối hàng (\emph{tail drop}).
+      \item \textbf{Điều khiển tắc nghẽn TCP:} Giai đoạn khởi động chậm và co cửa sổ khi rơi gói làm biến thiên thông lượng đầu lượt; cần tách bỏ khoảng khởi động (\emph{warmup}).
+      \item \textbf{Độ trễ tại nút chuyển mạch:}
+        \[
+          d_{\mathrm{node}} = d_{\mathrm{proc}} + d_{\mathrm{queue}} + d_{\mathrm{trans}} + d_{\mathrm{prop}}, \quad d_{\mathrm{trans}} = \frac{L}{R}
+        \]
+      \item \textbf{Nguồn thời gian:} Đo khoảng trễ bằng đồng hồ đơn điệu (\emph{monotonic}); dùng nhãn UTC để khớp nhật ký.
+    \end{itemize}}
+  }{%
+    \colhead{Goodput, mức sử dụng và phân vị độ trễ đuôi}
+    {\scriptsize
+    \begin{itemize}[leftmargin=1.15em, itemsep=3.5pt, topsep=2pt]
+      \item \textbf{Goodput và thông lượng cổng:} Goodput chỉ đếm byte ứng dụng hoàn tất sau khởi động; bộ đếm cổng gồm cả tiêu đề L2-L4, gói ACK và gói truyền lại.
+      \item \textbf{Mức sử dụng một chiều liên kết $l$ (RFC 2863):}
+        \[
+          \widehat{U}_l(t) = \frac{8\,[B_{\mathrm{tx},l}(t) - B_{\mathrm{tx},l}(t-\Delta t)]}{C_l\,\Delta t}\times 100\%
+        \]
+        Mốc $C_l$ lấy theo băng thông \code{tc} HTB, không lấy tốc độ danh định 10 Gbit/s của giao diện \code{veth}.
+      \item \textbf{Phân vị hạng gần nhất (RFC 2330, không nội suy):}
+        \[
+          P_p = x_{(\lceil pn/100 \rceil)} \quad (P_{50}, P_{95}, P_{99}\text{ kèm cỡ mẫu } n)
+        \]
+    \end{itemize}}
+  }
+\end{frame}
+
+%% =====================================================================
+%% MỤC 3: THIẾT KẾ HỆ THỐNG (6 SLIDES: 10/25 -> 15/25)
+%% =====================================================================
+\section[3. Thiết kế hệ thống]{Thiết kế hệ thống}
+\subsection{Kiến trúc tách quyền, tô-pô 10 nút và bảng luồng A/B}
+
+%% SLIDE 10/25
+\begin{frame}
+  \frametitle{Kiến trúc nguyên mẫu hai lớp và cơ chế tách quyền}
+  \centering
+  \begin{tikzpicture}[
+    scale=0.84, transform shape,
+    box/.style={draw=hustblack!55, fill=white, rounded corners=2pt, align=center, font=\scriptsize, inner sep=4pt},
+    hdr/.style={draw=hustmain, fill=white, line width=0.85pt, rounded corners=2pt, align=center, font=\scriptsize\bfseries, inner sep=4pt},
+    rootbx/.style={draw=crimsonbar, fill=white, line width=0.85pt, rounded corners=2pt, align=center, font=\scriptsize\bfseries, inner sep=4pt},
+    modbx/.style={draw=hustmain!70, fill=white, rounded corners=1.5pt, align=center, font=\scriptsize, minimum width=3.1cm, minimum height=0.86cm},
+    cmd/.style={-{Stealth[length=4.5pt]}, draw=hustmain, line width=0.8pt},
+    dat/.style={-{Stealth[length=4.5pt]}, draw=hustblack!60, dashed, line width=0.7pt}
+  ]
+    \node[hdr, minimum width=2.8cm, minimum height=1.50cm] (ui) at (0, 2.2) {Trình duyệt NetLab\\{\normalfont\tiny Máy người vận hành}\\{\normalfont\tiny Hầm SSH cục bộ}\\{\normalfont\tiny Xác nhận / Bỏ qua}};
+
+    \draw[draw=dividergray, line width=1.0pt, rounded corners=3pt] (2.05, -1.12) rectangle (12.95, 3.32);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=hustmain] at (2.2, 3.24) {Máy ảo Ubuntu 24.04 LTS};
+
+    \node[hdr, minimum width=3.3cm, minimum height=1.22cm] (api) at (4.2, 2.2) {Dịch vụ API (FastAPI)\\{\normalfont\tiny Không đặc quyền (127.0.0.1:8080)}\\{\normalfont\tiny Bearer token, SQLite, SSE}};
+    \node[rootbx, minimum width=3.8cm, minimum height=1.22cm] (wrk) at (9.6, 2.2) {Tiến trình Điều phối (Worker)\\{\normalfont\tiny Quyền cấu hình qua Unix socket}\\{\normalfont\tiny \texttt{journal.json}, \texttt{process\_guard}}};
+
+    \node[modbx] (wl) at (3.85, 0.72) {\textbf{Bộ sinh tải (\texttt{runner.py})}\\{\tiny Yêu cầu - phản hồi \texttt{TCP/8000}}};
+    \node[modbx] (mon) at (7.45, 0.72) {\textbf{Giám sát (\texttt{link\_monitor})}\\{\tiny Bộ đếm 1 s, luật v3, đề xuất}};
+    \node[modbx] (ctl) at (11.05, 0.72) {\textbf{Điều khiển (\texttt{networkctl})}\\{\tiny Nạp luật OVS, Verify, khôi phục}};
+
+    \node[box, minimum width=6.4cm, minimum height=0.76cm] (mn) at (5.55, -0.55) {\textbf{Testbed Mininet / Open vSwitch 10 nút}\\{\tiny 6 Linux namespaces, 4 switch OVS, 10 liên kết HTB}};
+    \node[box, minimum width=3.2cm, minimum height=0.76cm] (art) at (11.05, -0.55) {\textbf{Hồ sơ thực nghiệm}\\{\tiny JSON/CSV, PCAP, \texttt{apply.jsonl}}};
+
+    \draw[cmd] (ui.east) ++(0, 0.2) -- node[above, font=\tiny]{HTTP} ([yshift=0.2cm]api.west);
+    \draw[dat] ([yshift=-0.2cm]api.west) -- node[below, font=\tiny]{JSON / SSE} ([yshift=-0.2cm]ui.east);
+    \draw[cmd] ([yshift=0.2cm]api.east) -- node[above, font=\tiny]{Unix socket IPC} ([yshift=0.2cm]wrk.west);
+    \draw[dat] ([yshift=-0.2cm]wrk.west) -- node[below, font=\tiny]{Trạng thái} ([yshift=-0.2cm]api.east);
+
+    \draw[cmd] (wrk.south) -- (7.45, 1.16);
+    \draw[cmd] (wrk.south west) -- (3.85, 1.16);
+    \draw[cmd] (wrk.south east) -- (11.05, 1.16);
+
+    \draw[cmd] (wl.south) -- (3.85, -0.16);
+    \draw[dat] (7.45, -0.16) -- node[right, font=\tiny]{Bộ đếm} (mon.south);
+    \draw[cmd] (ctl.south) -- (8.3, -0.16);
+    \draw[dat] (ctl.south) -- (art.north);
+    \draw[dat] (mon.south east) -- (art.north west);
+  \end{tikzpicture}
+\end{frame}
+
+%% SLIDE 11/25
+\begin{frame}
+  \frametitle{Tô-pô 10 nút, định hình băng thông HTB và tường lửa}
+  \vspace{2pt}
+  \twocolrule{0.51\textwidth}{0.43\textwidth}{%
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.69, transform shape,
+        ep/.style={draw=hustblack!65, fill=white, rounded corners=1.5pt, minimum width=2.05cm, minimum height=0.54cm, font=\scriptsize\bfseries},
+        rt/.style={draw=hustaccent!90!black, fill=white, rounded corners=1.5pt, minimum width=1.55cm, minimum height=0.54cm, font=\scriptsize\bfseries},
+        sw/.style={draw=hustmain, fill=white, line width=0.85pt, rounded corners=1.5pt, minimum width=1.72cm, minimum height=0.54cm, font=\scriptsize\bfseries},
+        edgeL/.style={draw=hustblack!70, line width=0.8pt},
+        fabL/.style={draw=hustmain, line width=1.15pt}
+      ]
+        \node[ep] (c1) at (0, 3.2) {c1: 10.18.1.10/24};
+        \node[ep] (c2) at (0, 2.0) {c2: 10.18.2.10/24};
+        \node[rt] (gw) at (2.42, 2.6) {gw};
+        \node[rt] (fw) at (4.35, 2.6) {fw};
+        \node[sw] (l1) at (6.45, 2.6) {Leaf 1};
+
+        \node[sw] (s1) at (5.25, 1.3) {Spine 1};
+        \node[sw] (s2) at (7.65, 1.3) {Spine 2};
+        \node[sw] (l2) at (6.45, 0.0) {Leaf 2};
+
+        \node[ep] (a1) at (4.65, -1.2) {a1: 10.18.3.11/24};
+        \node[ep] (a2) at (8.25, -1.2) {a2: 10.18.3.12/24};
+
+        \draw[edgeL] (c1.east) -- node[above, sloped, font=\tiny]{100M, 0ms} (gw.north west);
+        \draw[edgeL] (c2.east) -- node[below, sloped, font=\tiny]{100M, 0ms} (gw.south west);
+        \draw[edgeL] (gw.east) -- node[above, font=\tiny]{100M} (fw.west);
+        \draw[edgeL] (fw.east) -- node[above, font=\tiny]{100M} (l1.west);
+
+        \draw[fabL] (l1.south west) -- node[left, font=\tiny\bfseries, text=hustmain]{25M, 1ms} (s1.north);
+        \draw[fabL] (l1.south east) -- node[right, font=\tiny\bfseries, text=hustmain]{25M, 1ms} (s2.north);
+        \draw[fabL] (s1.south) -- node[left, font=\tiny\bfseries, text=hustmain]{25M, 1ms} (l2.north west);
+        \draw[fabL] (s2.south) -- node[right, font=\tiny\bfseries, text=hustmain]{25M, 1ms} (l2.north east);
+
+        \draw[edgeL] (l2.south west) -- node[left, font=\tiny]{100M, 0ms} (a1.north);
+        \draw[edgeL] (l2.south east) -- node[right, font=\tiny]{100M, 0ms} (a2.north);
+      \end{tikzpicture}
+    \end{center}
+  }{%
+    \colhead{Hợp đồng thông số hạ tầng mạng}
+    {\scriptsize
+    \begin{itemize}[leftmargin=1.15em, itemsep=4pt, topsep=2pt]
+      \item \textbf{10 nút, 10 liên kết:} 6 nút Linux network namespace (\code{c1, c2, gw, fw, a1, a2}) và 4 switch OVS với 20 đầu giao diện \code{veth}.
+      \item \textbf{Định hình \code{tc} HTB + \code{netem}:} 6 liên kết biên \textbf{100 Mbit/s, 0 ms}; 4 liên kết trục \code{leaf-spine} \textbf{25 Mbit/s, 1 ms}; hàng đợi tối đa \textbf{100 gói}/chiều.
+      \item \textbf{Tỷ lệ Oversubscription:} Tại \code{Leaf 1} bằng $100/(25+25) = \mathbf{2:1}$; tại \code{Leaf 2} bằng $(100+100)/(25+25) = \mathbf{4:1}$.
+      \item \textbf{Định tuyến và tường lửa \code{fw}:} Định tuyến IPv4 tĩnh giữ nguyên IP nguồn (không NAT). Chuỗi \code{iptables FORWARD} có trạng thái chỉ mở ICMP, TCP cổng \textbf{8000} và \textbf{5201-5208}.
+    \end{itemize}}
+  }
+\end{frame}
+
+%% SLIDE 12/25
+\begin{frame}
+  \frametitle{Quy tắc chuyển tiếp OpenFlow 1.3 của Profile A và Profile B}
+  {\scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{@{}L{2.20cm} Y L{4.35cm}@{}}
+    \toprule
+    \textbf{Cấu hình} & \textbf{Quy tắc cài đặt trên bốn switch OVS} & \textbf{Hệ quả đường đi trong thực nghiệm} \\
+    \midrule
+    \textbf{Quy tắc chung} \newline {\tiny \code{cookie=0x1818}} & Đặt \code{fail\_mode=secure}; luật mặc định ưu tiên thấp nhất loại gói không khớp. Khung ARP quảng bá đi theo cây cố định qua \code{Spine 1}; \code{Leaf 2} chọn cổng xuống \code{a1, a2} theo IP đích. & Chặn vòng lặp lớp 2 và không tự quay về chế độ học MAC thông thường khi lỗi. \\
+    \addlinespace[2pt]
+    \textbf{Profile A} \newline {\tiny Một nhánh trục} & Lưu lượng IPv4 của cả \code{10.18.1.0/24} (\code{c1}) và \code{10.18.2.0/24} (\code{c2}) đi qua \code{Spine 1} ở cả hai chiều; \code{Spine 2} không mang tải ứng dụng. & Toàn bộ kết nối dùng chung một tuyến trục \textbf{25 Mbit/s} (\code{Leaf 1 - Spine 1 - Leaf 2}). \\
+    \addlinespace[2pt]
+    \textbf{Profile B} \newline {\tiny Phân luồng tĩnh} & Luật OpenFlow gán cố định mạng con \code{c1} qua \code{Spine 1} và mạng con \code{c2} qua \code{Spine 2} ở cả hai chiều (\textbf{không dùng ECMP}). & Khai thác hai tuyến \textbf{25 Mbit/s} khi cả \code{c1, c2} phát tải; ở mức \textbf{1 luồng từ \code{c1}}, A và B cùng đi qua \code{Spine 1}. \\
+    \bottomrule
+  \end{tabularx}}
+
+  \vspace{3pt}
+  \bottomnote{Cô lập phiên OVSDB trên máy ảo dùng chung:}{Mỗi phiên mạng gắn nhãn \code{external\_ids:nhom18-session}. Công cụ \code{networkctl} chỉ sửa hoặc thu hồi bridge thuộc phiên hiện hành qua giao dịch kiểm tra UUID nguyên tử, tuyệt đối không gọi \code{mn -c} xóa testbed khác.}
+\end{frame}
+
+\subsection{Giao thức tải, phát hiện nghi nghẽn và điều khiển cấu hình}
+
+%% SLIDE 13/25
+\begin{frame}
+  \frametitle{Giao thức \texttt{tcp-binary-v1} và phân tách thời gian máy chủ}
+  \begin{center}
+    \begin{tikzpicture}[scale=0.86, transform shape, font=\scriptsize]
+      \draw[draw=hustmain, fill=white, line width=0.8pt] (0,0) rectangle (2.2,0.60) node[pos=.5, align=center]{\textbf{meta\_len} (4 B)};
+      \draw[draw=hustmain, fill=white, line width=0.8pt] (2.2,0) rectangle (4.3,0.60) node[pos=.5, align=center]{\textbf{pad\_len} (4 B)};
+      \draw[draw=hustmain, fill=white, line width=0.8pt] (4.3,0) rectangle (10.2,0.60) node[pos=.5, align=center]{\textbf{JSON UTF-8 metadata} {\tiny (\texttt{run\_id, req\_id}, mốc ns)}};
+      \draw[draw=hustaccent!90!black, fill=white, line width=0.8pt] (10.2,0) rectangle (14.1,0.60) node[pos=.5, align=center]{\textbf{Padding \texttt{'X'}} (đủ $S_{\mathrm{req}} / S_{\mathrm{res}}$)};
+    \end{tikzpicture}
+  \end{center}
+
+  \vspace{2pt}
+  \twocolrule{0.50\textwidth}{0.43\textwidth}{%
+    \colhead{Ba đại lượng thời gian mỗi yêu cầu (ms)}
+    {\scriptsize
+    \vspace{-6pt}
+    \begin{align*}
+      T_{\mathrm{app}} &= \frac{t_{\mathrm{recv}}^{\mathrm{cli}} - t_{\mathrm{send}}^{\mathrm{cli}}}{10^6}, \qquad \widehat{T}_{\mathrm{res}} = T_{\mathrm{app}} - T_{\mathrm{srv}} \\
+      T_{\mathrm{srv}} &= \frac{t_{\mathrm{send}}^{\mathrm{srv}} - t_{\mathrm{recv}}^{\mathrm{srv}}}{10^6} = T_{\mathrm{queue,srv}} + T_{\mathrm{service,srv}}
+    \end{align*}
+    \vspace{-6pt}
+    \begin{itemize}[leftmargin=1.15em, itemsep=3pt]
+      \item Máy chủ xử lý tuần tự theo hàng đợi FIFO trên từng kết nối TCP.
+      \item Phần dư $\widehat{T}_{\mathrm{res}}$ phản ánh thời gian truyền trên mạng cùng chi phí socket và lập lịch hệ điều hành.
+    \end{itemize}}
+  }{%
+    \colhead{Phân bổ kết nối và điều kiện duy trì tải}
+    {\scriptsize
+    \begin{itemize}[leftmargin=1.15em, itemsep=4pt, topsep=2pt]
+      \item \textbf{Ghép cặp luân phiên:} Luồng chẵn nối \code{c1 $\rightarrow$ a1}, luồng lẻ nối \code{c2 $\rightarrow$ a2} qua cổng \code{TCP/8000}.
+      \item \textbf{Tách luồng gửi và đọc:} Mỗi kết nối dùng hai luồng độc lập để việc chờ phản hồi không cản lịch phát vòng hở.
+      \item \textbf{Kiểm tra \code{load\_sustained}:} Sau khởi động, mỗi luồng cần đạt $\ge \mathbf{95\%}$ nhịp phát mục tiêu và $P_{95}$ độ trễ lịch gửi không quá $500/\lambda_{\mathrm{flow}}$ ms.
+    \end{itemize}}
+  }
+\end{frame}
+
+%% SLIDE 14/25
+\begin{frame}
+  \frametitle{Thu thập bộ đếm chu kỳ 1 s và luật phát hiện nghi nghẽn v3}
+  {\scriptsize\setlength{\baselineskip}{9.8pt}
+  Bộ giám sát đọc bộ đếm giao diện và hàng đợi mỗi \textbf{1,0 s}; chụp cấu hình HTB, bảng luồng, \code{boot\_id} ở đầu và cuối lượt đo. Cửa sổ bị loại nếu thao tác đọc $> \mathbf{300\text{ ms}}$, chu kỳ $> \mathbf{1{,}6\text{ s}}$, đổi mã giao diện hoặc bộ đếm lùi; hai đầu liên kết khớp mẫu lệch tối đa \textbf{100 ms}.\par}
+
+  \vspace{5pt}
+  {\scriptsize
+  \setlength{\tabcolsep}{4.5pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{@{}L{2.65cm} L{4.55cm} Y@{}}
+    \toprule
+    \textbf{Thành phần luật v3} & \textbf{Ngưỡng định lượng (từng chiều)} & \textbf{Vai trò và quy tắc kết luận} \\
+    \midrule
+    \textbf{Tín hiệu bắt buộc} \newline {\tiny Mức sử dụng HTB} & Sử dụng một chiều $\ge \mathbf{80\%}$ dung lượng HTB liên tiếp trong $\ge \mathbf{3}$ cửa sổ hợp lệ. & Mở đoạn xét cảnh báo trên liên kết và chiều tương ứng; dưới ngưỡng không cảnh báo. \\
+    \addlinespace[2pt]
+    \textbf{Tín hiệu hỗ trợ 1} \newline {\tiny Trễ truyền 1 chiều} & Có $\ge \mathbf{20}$ bản tin nằm trọn trong đoạn xét; trung vị $P_{50} \ge \mathbf{2{,}0}$ lần mốc tham chiếu cùng cỡ gói. & Xác nhận độ trễ truyền bản tin theo chiều đang xét tăng đồng thời với mức sử dụng cao. \\
+    \addlinespace[2pt]
+    \textbf{Tín hiệu hỗ trợ 2} \newline {\tiny Tỷ lệ goodput} & Lịch phát $\ge \mathbf{20}$ bản tin; goodput thực nhận $< \mathbf{90\%}$ tải đưa vào và hụt quá 1 đợt phát đồng thời. & Xác nhận lưu lượng hoàn tất bị sụt giảm vượt sai số biên tại ranh giới cửa sổ. \\
+    \addlinespace[2pt]
+    \textbf{Ba nhãn đầu ra} & \textbf{Nghi nghẽn} $\cdot$ \textbf{Chỉ sử dụng cao} $\cdot$ \textbf{Thiếu dữ liệu} & \emph{Nghi nghẽn}: đạt bắt buộc + $\ge 1$ hỗ trợ; \emph{Chỉ sử dụng cao}: đủ mẫu 2 hỗ trợ nhưng dưới ngưỡng; còn lại ghi \emph{Thiếu dữ liệu}. \\
+    \bottomrule
+  \end{tabularx}}
+\end{frame}
+
+%% SLIDE 15/25
+\begin{frame}
+  \frametitle{Điều kiện khuyến nghị Profile B, quy trình áp dụng và ghép cặp}
+  \vspace{2pt}
+  \twocolrule{0.455\textwidth}{0.485\textwidth}{%
+    \colhead{5 điều kiện đồng thời đề xuất Profile B}
+    {\scriptsize
+    \begin{enumerate}[leftmargin=1.35em, itemsep=2.2pt, topsep=1pt]
+      \item Testbed đang chạy ở \textbf{Profile A}.
+      \item Nhánh \code{Spine 1} phát sinh cảnh báo \textbf{Nghi nghẽn}.
+      \item Cả hai máy khách \code{c1} và \code{c2} cùng phát tải.
+      \item Đỉnh sử dụng hai liên kết \code{Spine 2} $< \mathbf{50\%}$.
+      \item Mỗi liên kết truy cập máy khách $< \mathbf{20\%}$ của 100 Mbit/s.
+    \end{enumerate}}
+
+    \hdivider
+
+    \colhead{Hợp đồng ghép cặp A/B (\texttt{pairs.py})}
+    {\scriptsize\setlength{\baselineskip}{9.5pt}
+    Chỉ ghép cặp hai lượt A và B khi trùng cấu hình tải, cùng phiên mạng và \code{boot\_id}, khớp băng thông HTB, đủ mẫu hoàn thành, đúng bằng chứng đường đi và tốc độ gửi thực tế mỗi luồng lệch $\le \mathbf{10\%}$.\par}
+  }{%
+    \colhead{Chu trình xác nhận của người vận hành}
+    \vspace{2pt}
+    \begin{center}
+      \begin{tikzpicture}[
+        scale=0.64, transform shape,
+        st/.style={draw=hustmain, fill=white, rounded corners=1.5pt, align=center, font=\scriptsize, minimum width=2.45cm, minimum height=0.68cm},
+        op/.style={draw=hustaccent!90!black, fill=white, line width=0.85pt, rounded corners=1.5pt, align=center, font=\scriptsize\bfseries, minimum width=2.55cm, minimum height=0.72cm},
+        ok/.style={draw=hustblack!70, fill=white, rounded corners=1.5pt, align=center, font=\scriptsize, minimum width=2.45cm, minimum height=0.68cm},
+        er/.style={draw=crimsonbar, fill=white, rounded corners=1.5pt, align=center, font=\scriptsize, minimum width=2.55cm, minimum height=0.68cm},
+        ar/.style={-{Stealth[length=4pt]}, line width=0.75pt, draw=hustmain}
+      ]
+        \node[st] (run) at (0, 3.3) {\textbf{Phát tải \& Giám sát}\\{\tiny Phát hiện, khuyến nghị}};
+        \node[op] (usr) at (3.6, 3.3) {Người vận hành\\{\normalfont\tiny Xác nhận / Bỏ qua}};
+        \node[st] (ign) at (7.1, 3.3) {\textbf{Giữ cấu hình cũ}\\{\tiny Ghi \texttt{apply.jsonl}}};
+
+        \node[st] (app) at (3.6, 1.9) {\textbf{Nạp luật \& Verify}\\{\tiny Rảnh tải, HTB, ping 8/8}};
+        \node[ok] (cmp) at (0, 1.9) {\textbf{Đo lại cùng tải}\\{\tiny Đối chiếu cặp A/B}};
+        \node[er] (rbk) at (7.1, 1.9) {\textbf{Tự khôi phục cũ}\\{\tiny Nạp lại luật cũ \& Verify}};
+
+        \node[ok] (rok) at (5.3, 0.5) {\textbf{Giữ cấu hình cũ}\\{\tiny Ghi nhận đã khôi phục}};
+        \node[er] (blk) at (8.5, 0.5) {\textbf{Khóa lượt chạy mới}\\{\tiny Báo kiểm tra thủ công}};
+
+        \draw[ar] (run) -- (usr);
+        \draw[ar] (usr) -- node[above, font=\tiny]{Bỏ qua} (ign);
+        \draw[ar] (usr) -- node[right, font=\tiny]{Xác nhận} (app);
+        \draw[ar] (app) -- node[above, font=\tiny]{Đạt} (cmp);
+        \draw[ar, draw=crimsonbar] (app) -- node[above, font=\tiny]{Lỗi} (rbk);
+        \draw[ar] (rbk.south west) -- node[left, font=\tiny]{Đạt} (rok.north);
+        \draw[ar, draw=crimsonbar] (rbk.south east) -- node[right, font=\tiny]{Lỗi} (blk.north);
+      \end{tikzpicture}
+    \end{center}
+  }
+\end{frame}
+
+%% =====================================================================
+%% MỤC 4: TRIỂN KHAI VÀ THỰC NGHIỆM (4 SLIDES: 16/25 -> 19/25)
+%% =====================================================================
+\section[4. Triển khai \& TN]{Triển khai và thực nghiệm}
+\subsection{Môi trường thực nghiệm và kiểm chứng trước đo}
+
+%% SLIDE 16/25
+\begin{frame}
+  \frametitle{Môi trường thực nghiệm và giao diện vận hành NetLab}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      {\scriptsize
+      \setlength{\tabcolsep}{4.5pt}
+      \renewcommand{\arraystretch}{1.24}
+      \begin{tabularx}{\linewidth}{@{}L{2.10cm} Y@{}}
+        \toprule
+        \textbf{Hạng mục} & \textbf{Cấu hình và phiên bản thực nghiệm} \\
+        \midrule
+        \textbf{Máy vật lý} & Mac Apple Silicon (hồ sơ môi trường ghi macOS 26.7.3). \\
+        \addlinespace[2pt]
+        \textbf{Trình ảo hóa} & UTM 4.7.4 với QEMU ARM64, bật tăng tốc phần cứng. \\
+        \addlinespace[2pt]
+        \textbf{Máy ảo đo chính} & Ubuntu 24.04.5 LTS ARM64, kernel \code{6.8.0-155-generic}, \textbf{4 vCPU, 4 GiB RAM}, đĩa 32 GiB. \\
+        \addlinespace[2pt]
+        \textbf{Phần mềm mạng} & Python \code{3.12.3}, Mininet \code{2.3.0-1.1}, Open vSwitch \code{3.3.9}, \code{iperf3 3.16}, \code{tcpdump 4.99.4}. \\
+        \addlinespace[2pt]
+        \textbf{Tái lập độc lập} & Kiểm tra cài đặt sạch, 8 hướng ping, 20 đầu HTB và chạy 2 cặp A/B trên máy ảo Ubuntu 24.04 \code{x86\_64}. \\
+        \bottomrule
+      \end{tabularx}}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.63\textheight,keepaspectratio]{03-recommendation-a.png}\par\vspace{4pt}
+      {\tiny\color{hustblack}\textbf{Giao diện NetLab qua hầm SSH cục bộ:} Màn hình \emph{Giám sát} ghi nhận cảnh báo nghi nghẽn hai liên kết \code{Spine 1} và hiển thị đề xuất thử Profile B ở mức 8 luồng.\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% SLIDE 17/25
+\begin{frame}
+  \frametitle{Bốn nhóm kiểm chứng kỹ thuật trước khi đo ma trận}
+  \vspace{2pt}
+  \fourgrid{%
+    \colhead{01. Hạ tầng và chuyển tiếp (\texttt{verify-network.py})}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Tự động kiểm tra \textbf{33 mục}: số nút, liên kết, tham số HTB trên 20 đầu giao diện, thông suốt 8 hướng ping, nhánh đi của gói trên hai spine, luật tường lửa \code{fw} (mở cổng \code{8000}, chặn cổng đối chứng) và tự khôi phục về A khi giả lập lỗi trên \code{Spine 2}.\par}%
+  }{%
+    \colhead{02. Bộ sinh tải và bắt gói giao thức}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Chạy kiểm thử nhanh \code{c1 $\rightarrow$ a1} (1 luồng, 10 yêu cầu, \code{1024/4096 B}) cùng \textbf{3 ca lỗi chủ đích} (sai mã định danh, thiếu byte, máy chủ tắt). Bắt gói \code{tcpdump} cổng \code{TCP/8000} tại \code{c1, c2, spine1, spine2} để xác minh tuyến truyền.\par}%
+  }{%
+    \colhead{03. Hiệu chỉnh mốc tham chiếu mạng rảnh}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Đo RTT ICMP lúc rảnh tải (20 gói/lượt, 56 B dữ liệu, chu kỳ 0,2 s) tách biệt trước phiên chẩn đoán \code{iperf3} 8 luồng TCP. Chạy lượt hiệu chỉnh 1 luồng (\code{1024/65536 B}, 5 yêu cầu/s, 150 mẫu) lấy mốc $P_{50}$ một chiều.\par}%
+  }{%
+    \colhead{04. Thao tác xác nhận và hai kịch bản biên}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Kiểm tra nhánh \emph{Bỏ qua} giữ nguyên bảng luồng và nhánh \emph{Xác nhận} nạp luật kèm Verify. Khảo sát riêng 2 ca biên của luật v3: (a) thiếu mốc tham chiếu cùng cỡ gói; (b) nhánh \code{Spine 2} đang bận vượt ngưỡng sàng lọc 50\%.\par}%
+  }
+\end{frame}
+
+\subsection{Thiết kế ma trận A/B và kiểm soát nhiễu đo}
+
+%% SLIDE 18/25
+\begin{frame}
+  \frametitle{Tham số cố định và quy hoạch ma trận 24 lượt đo}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.51\textwidth}
+      {\scriptsize
+      \setlength{\tabcolsep}{4pt}
+      \renewcommand{\arraystretch}{1.20}
+      \begin{tabularx}{\linewidth}{@{}L{2.55cm} r Y@{}}
+        \toprule
+        \textbf{Tham số cố định} & \textbf{Giá trị} & \textbf{Đơn vị / Ghi chú} \\
+        \midrule
+        Kích thước yêu cầu $S_{\mathrm{req}}$ & 1024 & byte / yêu cầu \\
+        Kích thước phản hồi $S_{\mathrm{res}}$ & 65536 & byte (gấp 64 lần $S_{\mathrm{req}}$) \\
+        Nhịp phát $\lambda_{\mathrm{flow}}$ & 5,0 & yêu cầu/s/luồng ($\tau = 200$ ms) \\
+        Xử lý giả lập $d_{\mathrm{srv}}$ & 5,0 & ms tại máy chủ \\
+        Khởi động / Đo chính & 10 / 30 & s (\code{seed = 42}) \\
+        Thời hạn chờ (timeout) & 5000 & ms \\
+        Mốc $P_{50}$ một chiều & 2,52 / 23,86 & ms (yêu cầu / phản hồi) \\
+        \bottomrule
+      \end{tabularx}}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      {\scriptsize
+      \setlength{\tabcolsep}{4pt}
+      \renewcommand{\arraystretch}{1.20}
+      \begin{tabularx}{\linewidth}{@{}r r r r Y@{}}
+        \toprule
+        \textbf{Luồng} & \textbf{Mẫu} & \textbf{$A_{\mathrm{c2s}}$} & \textbf{$A_{\mathrm{s2c}}$} & \textbf{Nguồn phát} \\
+        \midrule
+        1 & 150 & 0,04 & \textbf{2,62} & chỉ \code{c1} \\
+        2 & 300 & 0,08 & \textbf{5,24} & \code{c1, c2} \\
+        4 & 600 & 0,16 & \textbf{10,49} & \code{c1, c2} \\
+        8 & 1200 & 0,33 & \textbf{20,97} & \code{c1, c2} \\
+        \bottomrule
+      \end{tabularx}}
+      \vspace{2pt}
+      {\tiny\color{hustblack!80}Đơn vị $A_{\mathrm{c2s}}, A_{\mathrm{s2c}}$: Mbit/s tải ứng dụng đưa vào.\par}
+
+      \bottomnote{Quy hoạch ma trận:}{2 cấu hình (A, B) $\times$ 4 mức đồng thời (1, 2, 4, 8 luồng) $\times$ 3 lần lặp = \textbf{24 lượt hợp lệ} (\textbf{12 cặp đối chiếu A/B}), tách biệt với phiên kiểm chứng giao diện NetLab.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% SLIDE 19/25
+\begin{frame}
+  \frametitle{Kiểm soát nhiễu lập lịch máy ảo và tiêu chí loại lượt thử}
+  \vspace{2pt}
+  \fourgrid{%
+    \colhead{01. Đảo thứ tự chạy giữa các lần lặp}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Lần lặp thứ hai đảo ngược thứ tự cấu hình và mức tải so với lần lặp thứ nhất và thứ ba nhằm giảm sai lệch theo thời gian chạy. Trước mỗi cụm lượt đo của một cấu hình, hệ thống đo lại RTT ICMP lúc mạng rảnh.\par}%
+  }{%
+    \colhead{02. Ngưỡng cứng độ trễ lịch phát (100 ms)}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Ngoài điều kiện đạt $\ge 95\%$ tốc độ mục tiêu sau khởi động, bộ điều phối kiểm tra độ trễ gửi (\code{send\_lag\_ms}) trên từng yêu cầu kể cả trong 10 s đầu. Với chu kỳ 200 ms, lượt có yêu cầu trễ quá \textbf{100 ms} bị loại và đo lại.\par}%
+  }{%
+    \colhead{03. Bộ định thời độc lập chu kỳ 20 ms}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Một luồng định thời nền (\emph{heartbeat}) thức dậy mỗi \textbf{20 ms} để ghi độ trễ lập lịch CPU của máy ảo độc lập với luồng socket mạng, cung cấp bằng chứng đối chiếu khách quan khi loại lượt thử bị nghẽn CPU.\par}%
+  }{%
+    \colhead{04. Mốc đối chứng nhiễu nền từ cặp 1 luồng}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Ở mức 1 luồng (chỉ \code{c1 $\rightarrow$ a1}), cả Profile A và B đều đi qua \code{Spine 1}. Độ lệch tương đối tuyệt đối lớn nhất qua 3 cặp 1 luồng được dùng làm ngưỡng nhiễu nền khi đánh giá mức cải thiện tại 2, 4 và 8 luồng.\par}%
+  }
+\end{frame}
+
+%% =====================================================================
+%% MỤC 5: ĐÁNH GIÁ VÀ KẾT LUẬN (6 SLIDES: 20/25 -> 25/25)
+%% =====================================================================
+\section[5. Đánh giá \& KL]{Đánh giá và kết luận}
+\subsection{Kết quả chẩn đoán cơ sở, RQ1 và RQ2}
+
+%% SLIDE 20/25
+\begin{frame}
+  \frametitle{Kết quả chẩn đoán cơ sở và bằng chứng bắt gói PCAP}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.50\textwidth}
+      {\scriptsize
+      \setlength{\tabcolsep}{4.5pt}
+      \renewcommand{\arraystretch}{1.20}
+      \begin{tabularx}{\linewidth}{@{}L{2.30cm} Y@{}}
+        \toprule
+        \textbf{Phép đo cơ sở} & \textbf{Kết quả ghi nhận} \\
+        \midrule
+        \textbf{Trễ truyền $L/R$} & Yêu cầu 1024 B: \textbf{0,082 ms} (100M), \textbf{0,328 ms} (25M). \newline Phản hồi 65536 B: \textbf{5,243 ms} (100M), \textbf{20,972 ms} (25M). \\
+        \addlinespace[2pt]
+        \textbf{Kiểm tra hạ tầng} & Đạt \textbf{33/33 mục} (ping, 20 đầu HTB, tường lửa, khôi phục). \\
+        \addlinespace[2pt]
+        \textbf{\code{ping} mạng rảnh} & Thu đủ \textbf{480/480 gói}; trung vị $P_{50}$ từ \textbf{4,36 đến 4,46 ms}. \\
+        \addlinespace[2pt]
+        \textbf{\code{iperf3} (8 luồng)} & Profile A: \textbf{23,76 Mbit/s} (31 truyền lại). \newline Profile B: \textbf{41,23 Mbit/s} (26 truyền lại). \\
+        \addlinespace[2pt]
+        \textbf{Giao thức tải} & Đạt \textbf{4/4 ca} (10/10 yêu cầu hợp lệ và 3 ca lỗi chủ đích). \\
+        \bottomrule
+      \end{tabularx}}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      {\scriptsize
+      \setlength{\tabcolsep}{3.8pt}
+      \renewcommand{\arraystretch}{1.22}
+      \begin{tabularx}{\linewidth}{@{}L{1.25cm} r r r r Y@{}}
+        \toprule
+        \textbf{Cấu hình} & \textbf{\code{c1}} & \textbf{\code{c2}} & \textbf{S1} & \textbf{S2} & \textbf{Nguồn trên Spine} \\
+        \midrule
+        \textbf{Profile A} & 2500 & 2500 & 2500 & \textbf{0} & \code{c1, c2} qua S1 \\
+        \textbf{Profile B} & 2500 & 2500 & 2500 & 2500 & \code{c1}: S1; \code{c2}: S2 \\
+        \bottomrule
+      \end{tabularx}}
+      \vspace{2pt}
+      {\tiny\color{hustblack!80}Số gói \code{TCP/8000} bắt trong 6 s ở mức 8 luồng (giới hạn 2500 gói/điểm, cắt 96 byte đầu).\par}
+
+      \bottomnote{Đối chứng đường đi:}{Bản ghi PCAP và bộ đếm luật OpenFlow khớp nhau hoàn toàn: Profile A dồn cả hai nguồn qua \code{Spine 1}, trong khi Profile B tách riêng mạng con \code{c1} qua \code{Spine 1} và \code{c2} qua \code{Spine 2}.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% SLIDE 21/25
+\begin{frame}
+  \frametitle{Hiệu năng Profile A theo số luồng (RQ1)}
+  {\scriptsize
+  \setlength{\tabcolsep}{0pt}
+  \renewcommand{\arraystretch}{1.24}
+  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} r r r r r r r r r r r @{}}
+    \toprule
+    \textbf{Luồng} & \textbf{Mẫu} & \textbf{Tải S2C} & \textbf{Goodput} & \textbf{TB (ms)} & \textbf{$P_{50}$ (ms)} & \textbf{$P_{95}$ (ms)} & \textbf{$P_{99}$ (ms)} & \textbf{S1 TB (\%)} & \textbf{S1 Đỉnh (\%)} & \textbf{Gói rơi} \\
+    \midrule
+    1 & 150 & 2,62 & $2{,}62 \pm 0$ & $31{,}4 \pm 0{,}9$ & $30{,}2 \pm 0{,}4$ & $34{,}7 \pm 2{,}2$ & 71,5 & 10,53 & 10,82 & $0{,}0 \pm 0$ \\
+    2 & 300 & 5,24 & $5{,}24 \pm 0$ & $51{,}0 \pm 0{,}8$ & $51{,}2 \pm 0{,}5$ & $53{,}9 \pm 1{,}0$ & 67,0 & 21,17 & 21,50 & $0{,}0 \pm 0$ \\
+    4 & 600 & 10,49 & $10{,}49 \pm 0$ & $91{,}7 \pm 0{,}4$ & $93{,}0 \pm 0{,}6$ & $97{,}3 \pm 0{,}3$ & 131,9 & 42,90 & 43,11 & $0{,}0 \pm 0$ \\
+    \textbf{8} & \textbf{1200} & \textbf{20,97} & $\mathbf{20{,}97 \pm 0}$ & $\mathbf{176{,}1 \pm 2{,}9}$ & $\mathbf{176{,}6 \pm 1{,}1}$ & $\mathbf{208{,}0 \pm 23{,}7}$ & \textbf{293,3} & \textbf{85,89} & \textbf{92,99} & $\mathbf{148{,}7 \pm 10{,}1}$ \\
+    \bottomrule
+  \end{tabular*}}
+  \vspace{2pt}
+  {\tiny\color{hustblack!75}Trung bình $\pm$ độ lệch chuẩn mẫu qua 3 lần lặp; đơn vị Tải S2C và Goodput: Mbit/s; S1 là nhánh \code{Spine 1} chiều phản hồi.\par}
+
+  \vspace{5pt}
+  \twocolrule{0.475\textwidth}{0.455\textwidth}{%
+    \colhead{Cơ chế gây trễ cao dù goodput vẫn đạt 20,97 Mbit/s}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Ở 8 luồng, tải phản hồi 20,97 Mbit/s vẫn thấp hơn ngưỡng 25 Mbit/s của nhánh \code{Spine 1}. Tuy nhiên, nhiều phản hồi 65536 B phát theo lịch cố định dồn tới cổng ra cùng lúc làm hàng đợi tích tụ và gây rơi trung bình \textbf{148,7 gói/lượt}.\par}
+  }{%
+    \colhead{Phân tách thời gian tại mức 8 luồng}
+    {\scriptsize\setlength{\baselineskip}{9.6pt}
+    Thời gian xử lý và xếp hàng tại máy chủ trung bình chỉ chiếm \textbf{5,50 ms}, trong khi phần dư $\widehat{T}_{\mathrm{res}}$ tăng lên \textbf{170,61 ms}. Đối chiếu cùng bộ đếm rơi gói cho thấy độ trễ tăng thêm tập trung trên nhánh mạng \code{Spine 1}.\par}
+  }
+\end{frame}
+
+%% SLIDE 22/25
+\begin{frame}
+  \frametitle{Kết quả khoanh vùng liên kết nghi nghẽn và ca biên (RQ2)}
+  {\scriptsize
+  \setlength{\tabcolsep}{3.6pt}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{@{}L{2.35cm} L{2.15cm} r r r L{1.55cm} Y@{}}
+    \toprule
+    \textbf{Tổ hợp / Ca thử} & \textbf{Liên kết (chiều)} & \textbf{Cửa sổ} & \textbf{Sử dụng (\%)} & \textbf{$P_{50}$ 1 chiều (ms)} & \textbf{Kết luận v3} & \textbf{Đề xuất B} \\
+    \midrule
+    \textbf{Profile A}, 1/2/4 luồng (9 lượt) & Không phát sinh & 0 & $< 80{,}0$ & Không xét & Không cảnh báo & Không \\
+    \addlinespace[1.5pt]
+    \textbf{Profile A, 8 luồng} (3 lượt) & \code{L1-S1, S1-L2} (S2C) & 10-18 & \textbf{86,1-93,7} & \textbf{165,3-171,3} & \textbf{\textcolor{crimsonbar}{Nghi nghẽn}} & \textbf{3/3 lượt} \\
+    \addlinespace[1.5pt]
+    \textbf{Profile B}, 1/2/4/8 luồng (12 lượt) & Không phát sinh & 0 & $\le 43{,}6$ & Không xét & Không cảnh báo & Không \\
+    \addlinespace[1.5pt]
+    \textbf{Ca biên 1:} Thiếu mốc $P_{50}$ & Hai liên kết S1 (S2C) & 16 & 85,5 & Thiếu mốc & \textbf{Thiếu dữ liệu} & Không \\
+    \addlinespace[1.5pt]
+    \textbf{Ca biên 2:} \code{Spine 2} bận & Hai liên kết S1 (S2C) & 3-7 & 83,4-86,6 & 182,4-579,0 & \textbf{\textcolor{crimsonbar}{Nghi nghẽn}} & \textbf{Không} {\tiny (S2 63,2\%)} \\
+    \bottomrule
+  \end{tabularx}}
+  \vspace{2pt}
+  {\tiny\color{hustblack!75}Mỗi lượt 30 s thu 29 cửa sổ hợp lệ/liên kết; mốc tham chiếu $P_{50}$ chiều phản hồi 65536 B là 23,86 ms (mức 8 luồng ở Profile A tăng xấp xỉ 7 lần mốc).\par}
+
+  \bottomnote{Đối soát bộ đếm rơi gói hàng đợi:}{Qua 3 lượt Profile A ở 8 luồng, liên kết \code{Spine 1 - Leaf 2} ghi nhận tổng cộng \textbf{446 gói rơi} trong các cửa sổ hợp lệ, với \textbf{430/446 gói rơi} nằm đúng trong các đoạn cảnh báo nghi nghẽn; cả 21 lượt còn lại trong ma trận đều có 0 cảnh báo.}
+\end{frame}
+
+\subsection{Đối chiếu cặp A/B, giới hạn và kết luận}
+
+%% SLIDE 23/25
+\begin{frame}
+  \frametitle{Đối chiếu Profile A và Profile B trên 12 cặp cùng tải (RQ3)}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.58\textwidth}
+      {\tiny
+      \setlength{\tabcolsep}{2.8pt}
+      \renewcommand{\arraystretch}{1.12}
+      \begin{tabularx}{\linewidth}{@{}r L{1.78cm} r r r r Y@{}}
+        \toprule
+        \textbf{Luồng} & \textbf{Chỉ số} & \textbf{TB A} & \textbf{TB B} & \textbf{$(B-A)/A$} & \textbf{Mốc 1L} & \textbf{Xu hướng qua 3 cặp} \\
+        \midrule
+        1 & Phản hồi $P_{95}$ (ms) & 34,73 & 34,18 & $-1{,}60\%$ & 10,83\% & Dao động nền \\
+          & Đỉnh sử dụng (\%) & 10,82 & 10,96 & $+1{,}30\%$ & 7,90\% & Dao động nền \\
+        \addlinespace[3.5pt]
+        2 & Phản hồi TB (ms) & 50,96 & 32,11 & $-36{,}99\%$ & 6,07\% & Giảm cả 3 cặp \\
+          & Phản hồi $P_{95}$ (ms) & 53,91 & 33,18 & $-38{,}45\%$ & 10,83\% & Giảm cả 3 cặp \\
+        \addlinespace[3.5pt]
+        4 & Phản hồi TB (ms) & 91,74 & 48,81 & $-46{,}79\%$ & 6,07\% & Giảm cả 3 cặp \\
+          & Phản hồi $P_{95}$ (ms) & 97,29 & 54,42 & $-44{,}06\%$ & 10,83\% & Giảm cả 3 cặp \\
+        \addlinespace[3.5pt]
+        \textbf{8} & Phản hồi TB (ms) & 176,12 & 91,55 & $\mathbf{-48{,}02\%}$ & 6,07\% & \textbf{Giảm cả 3 cặp} \\
+          & Phản hồi $P_{95}$ (ms) & \textbf{208,03} & \textbf{100,38} & $\mathbf{-51{,}75\%}$ & 10,83\% & \textbf{Giảm 47,1-54,4\%} \\
+          & Goodput (Mbit/s) & 20,97 & 20,97 & $0{,}00\%$ & 0,03\% & Không đổi \\
+          & Đỉnh sử dụng (\%) & 92,99 & 43,64 & $\mathbf{-53{,}07\%}$ & 7,90\% & \textbf{Gói rơi về 0} \\
+        \bottomrule
+      \end{tabularx}}
+      \par\vspace{4pt}
+      {\tiny\color{hustblack}Tại 8 luồng, Profile B chia đều mức sử dụng trung bình giữa \code{Spine 1} (\textbf{42,85\%}) và \code{Spine 2} (\textbf{42,85\%}). Tại 2 luồng, $P_{95}$ giảm rõ nhưng $P_{99}$ dao động lớn ($67{,}0 \pm 21{,}9$ so với $82{,}3 \pm 72{,}4$ ms).\par}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{response_p95_ms.png}\\[3pt]
+      \includegraphics[width=\linewidth,height=0.36\textheight,keepaspectratio]{busiest_util_peak_pct.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% SLIDE 24/25
+\begin{frame}
+  \frametitle{Chu trình xác nhận trên NetLab, lọc nhiễu và phép thử quá tải}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.50\textwidth}
+      \colhead{Chu trình xác nhận của người vận hành}
+      {\scriptsize\setlength{\baselineskip}{9.2pt}
+      Trên NetLab, chọn \emph{Bỏ qua} giữ nguyên Profile A; chọn \emph{Xác nhận} nạp Profile B đạt \textbf{8/8 hướng ping}, giảm $P_{95}$ cặp 8 luồng từ \textbf{184,8 xuống 97,2 ms} ở cùng goodput \textbf{20,97 Mbit/s}.\par}
+
+      \par\vspace{4pt}\noindent{\color{dividergray}\hrule height 0.75pt}\vspace{4pt}\par
+
+      \colhead{Loại 2 lượt nhiễu trên tổng 26 lượt chạy}
+      {\scriptsize\setlength{\baselineskip}{9.2pt}
+      \begin{itemize}[leftmargin=1.15em, itemsep=1.5pt, topsep=0pt]
+        \item \code{r3-A-f8} (lần 1): lỗi đọc giám sát (\code{Errno 11}), thiếu cửa sổ liên kết.
+        \item \code{r3-B-f8} (lần 1): gửi trễ \textbf{158 ms} ($> 100$ ms); định thời 20 ms trễ \textbf{178 ms}.
+      \end{itemize}}
+
+      \par\vspace{4pt}\noindent{\color{dividergray}\hrule height 0.75pt}\vspace{4pt}\par
+
+      \colhead{Phép thử bổ sung ở nhịp quá tải 10 yêu cầu/s/luồng}
+      {\scriptsize\setlength{\baselineskip}{9.2pt}
+      Tải phản hồi 8 luồng đạt \textbf{41,94 Mbit/s} ($> 25$ Mbit/s nhánh đơn). Trong 30 s, Profile A hoàn thành \textbf{646/1200} yêu cầu (4 luồng) và \textbf{0/2400} (8 luồng); Profile B hoàn thành đủ \textbf{2400/2400}.\par}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \centering
+      \vspace{2pt}
+      \includegraphics[width=\linewidth,height=0.67\textheight,keepaspectratio]{09-compare.png}\par\vspace{4pt}
+      {\tiny\color{hustblack}\textbf{Màn hình So sánh A/B trên NetLab:} Đối chiếu hai lượt 8 luồng cùng điều kiện tải sau khi xác nhận chuyển sang Profile B.\par}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%% SLIDE 25/25
+\begin{frame}
+  \frametitle{Kết luận theo ba câu hỏi nghiên cứu và giới hạn thực nghiệm}
+  \colhead{Tổng hợp kết quả trên 24 lượt hợp lệ (12 cặp đối chiếu A/B)}
+  {\scriptsize
+  \begin{itemize}[leftmargin=1.15em, itemsep=3pt, topsep=1pt]
+    \item \textbf{RQ1 (Theo mức tải):} Trên Profile A, khi tăng từ 1 lên 8 luồng, goodput vẫn đạt \textbf{20,97 Mbit/s} nhưng $P_{95}$ tăng từ \textbf{34,7 lên 208,0 ms}, sử dụng trung bình \code{Spine 1} lên \textbf{85,89\%} và rơi trung bình \textbf{148,7 gói/lượt}; chỉ theo dõi goodput không phát hiện được nghẽn hàng đợi.
+    \item \textbf{RQ2 (Khoanh vùng nghi nghẽn):} Luật v3 cảnh báo đúng \textbf{3/3 lượt Profile A ở 8 luồng} trên hai liên kết \code{Spine 1} chiều phản hồi ($P_{50}$ gấp gần 7 lần mốc, \textbf{430/446 gói rơi} nằm trong đoạn cảnh báo), 0 cảnh báo giả ở 21 lượt còn lại và phân loại đúng 2 ca biên.
+    \item \textbf{RQ3 (Đối chiếu A/B):} Ở 8 luồng, Profile B giảm $P_{95}$ từ \textbf{208,0 xuống 100,4 ms} (\textbf{51,75\%}) ở cùng goodput \textbf{20,97 Mbit/s} và đưa gói rơi về \textbf{0}; mức giảm lặp lại tại 2, 4, 8 luồng khi cả hai mạng con phát tải, còn ở 1 luồng chênh lệch nằm trong dao động nền.
+  \end{itemize}}
+
+  \hdivider
+
+  \twocolrule{0.475\textwidth}{0.455\textwidth}{%
+    \colhead{Giới hạn của kết quả thực nghiệm}
+    {\scriptsize\setlength{\baselineskip}{9.5pt}
+    Số đo gắn với lịch phát cố định 5 yêu cầu/s/luồng, cỡ gói \code{1024/65536 B}, ngưỡng hiệu chỉnh trên mạng 10 nút và máy ảo ARM64. Máy ảo \code{x86\_64} sạch tái lập đạt 2 cặp A/B; một máy ảo cục bộ khác đạt ping 8/8 nhưng 2 lần kiểm tra hạ tầng đầy đủ chưa đạt.\par}
+  }{%
+    \colhead{Hướng phát triển tiếp theo}
+    {\scriptsize\setlength{\baselineskip}{9.5pt}
+    Thử nghiệm quá trình đến theo đợt ngẫu nhiên để đo độ nhạy bộ đệm; đối chiếu gán đường tĩnh theo mạng con với cơ chế phân luồng đa đường theo luồng; lặp lại ma trận trên nhiều nền tảng phần cứng độc lập.\par}
+  }
+\end{frame}
+
+%% =====================================================================
+%% TRANG KẾT THÚC (Không đánh số)
+%% =====================================================================
+\begin{hustdarkframe}
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=center, text width=0.78\paperwidth, align=center] at ([yshift=0.03\paperheight]current page.center) {
+      {\LARGE\bfseries\color{white} TRÂN TRỌNG CẢM ƠN!}\\[8pt]
+      {\normalsize\color{hustsubyellow}\bfseries Rất mong nhận được ý kiến nhận xét và câu hỏi trao đổi của Cô và các bạn}\\[14pt]
+      {\footnotesize\color{white!90}
+        \textbf{Đề tài:} Nghiên cứu và xây dựng nguyên mẫu giám sát, đánh giá cấu hình mạng\\
+        Data Center Spine-Leaf cho lưu lượng AI Inference\\[6pt]
+        \textbf{GVHD:} TS. Ngô Thị Hiền \quad|\quad \textbf{Thực hiện:} Nhóm 18 - MI4060\\[4pt]
+        Trần Bùi Tùng Linh $\cdot$ Đinh Nghĩa Hải $\cdot$ Nguyễn Văn Duy $\cdot$ Vương Mạnh Hiếu
+      }
+    };
+  \end{tikzpicture}
+\end{hustdarkframe}
+
+\end{document}

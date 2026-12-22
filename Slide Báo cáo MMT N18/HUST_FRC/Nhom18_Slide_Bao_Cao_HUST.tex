@@ -1,0 +1,933 @@
+% !TeX program = pdflatex
+\documentclass[t,aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{vietnam}
+\usepackage{amsmath,amssymb,lmodern}
+\usepackage{booktabs,tabularx,array}
+\usepackage{pgfplots}
+
+% Lề và bố cục theo Slide_HUST.tex của mẫu FRC.
+\def\slideContentLeftMargin{0.5cm}
+\def\slideContentRightMargin{1cm}
+\def\hustHeaderHeight{1cm}
+\usepackage[blue,169]{beamerthemeHUST}
+\graphicspath{{images/}{assets/}}
+\usetikzlibrary{positioning,shapes.geometric,fit,backgrounds,arrows.meta,calc}
+\pgfplotsset{compat=1.18}
+
+\colorlet{hustmain}{hustprimary}
+\colorlet{hustblack}{black}
+\definecolor{hustred}{HTML}{CE1628}
+\colorlet{hustaccent}{hustred}
+\definecolor{dividergray}{HTML}{E5E7EB}
+\colorlet{crimsonbar}{hustred}
+
+\title[NetLab]{NetLab. Nghiên cứu và xây dựng nguyên mẫu giám sát, đánh giá mạng Spine-Leaf cho lưu lượng suy luận AI}
+\subtitle{Báo cáo cuối kỳ Hệ thống và Mạng máy tính}
+\author[Nhóm 18]{Trần Bùi Tùng Linh, Đinh Nghĩa Hải, Nguyễn Văn Duy, Vương Mạnh Hiếu}
+\institute{Nhóm 18, MI4060. Giảng viên: TS. Ngô Thị Hiền}
+
+\newcommand{\code}[1]{\texttt{\textcolor{hustmain}{#1}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\newcommand{\colhead}[1]{%
+  {\footnotesize\bfseries\color{hustmain}#1\par}\vspace{3pt}%
+}
+
+\newcommand{\hdivider}{%
+  \par\vspace{6pt}\noindent{\color{dividergray}\hrule height 0.75pt}\vspace{6pt}\par
+}
+
+\newsavebox{\colboxL}
+\newsavebox{\colboxR}
+\newdimen\colmaxht
+\newdimen\colmaxdp
+
+\newcommand{\twocolrule}[4]{%
+  \par\noindent
+  \sbox{\colboxL}{\begin{minipage}[t]{#1}\vspace{0pt}\raggedright #3\par\end{minipage}}%
+  \sbox{\colboxR}{\begin{minipage}[t]{#2}\vspace{0pt}\raggedright #4\par\end{minipage}}%
+  \colmaxht=\ht\colboxL
+  \ifdim\ht\colboxR>\colmaxht \colmaxht=\ht\colboxR\fi
+  \colmaxdp=\dp\colboxL
+  \ifdim\dp\colboxR>\colmaxdp \colmaxdp=\dp\colboxR\fi
+  \hbox to \textwidth{%
+    \usebox{\colboxL}\hfil
+    \textcolor{dividergray}{\vrule width 0.75pt height \colmaxht depth \colmaxdp}\hfil
+    \usebox{\colboxR}%
+  }\par
+}
+
+\newcommand{\fourgrid}[4]{%
+  \twocolrule{0.462\textwidth}{0.462\textwidth}{#1}{#2}%
+  \vspace{7pt}%
+  \noindent{\color{dividergray}\hrule height 0.75pt}%
+  \vspace{7pt}%
+  \twocolrule{0.462\textwidth}{0.462\textwidth}{#3}{#4}%
+}
+
+%% Technical-report bottom callout: no background fill, 3pt #B91C1C left bar + bold lead-in
+\newsavebox{\calloutbox}
+\newcommand{\bottomnote}[2]{%
+  \par\vspace{6pt}\noindent
+  \sbox{\calloutbox}{%
+    \begin{minipage}{\dimexpr\linewidth-12pt\relax}
+      \raggedright\scriptsize\setlength{\baselineskip}{9.6pt}%
+      \textbf{\textcolor{hustblack}{#1}} #2\par
+    \end{minipage}%
+  }%
+  \hbox{%
+    \textcolor{crimsonbar}{\vrule width 3pt height \ht\calloutbox depth \dp\calloutbox}%
+    \hspace{8pt}%
+    \usebox{\calloutbox}%
+  }\par
+}
+
+
+
+% Ảnh gốc trong assets. Các vùng hiển thị chỉ cắt tại thời điểm dàn trang.
+\newcommand{\netlabsource}[1]{{\scriptsize\color{black!72}#1\par}}
+
+\begin{document}
+
+% Biên dịch với \def\SoDoNetLab{1} để xuất riêng sơ đồ khi phản biện.
+\ifdefined\SoDoNetLab
+\useThickBar
+\useStyleLogoOnly
+\hidePageNumber
+\begin{frame}
+  \frametitle{Kiến trúc NetLab và quyền thay đổi cấu hình}
+  \vspace{0.35cm}
+  \centering
+  \begin{tikzpicture}[
+    scale=0.95, transform shape,
+    box/.style={draw=hustblack!55, fill=white, rounded corners=2pt, align=center, font=\scriptsize, inner sep=4pt},
+    hdr/.style={draw=hustmain, fill=white, line width=0.85pt, rounded corners=2pt, align=center, font=\scriptsize\bfseries, inner sep=4pt},
+    rootbx/.style={draw=crimsonbar, fill=white, line width=0.85pt, rounded corners=2pt, align=center, font=\scriptsize\bfseries, inner sep=4pt},
+    modbx/.style={draw=hustmain!70, fill=white, rounded corners=1.5pt, align=center, font=\scriptsize, minimum width=3.1cm, minimum height=0.86cm},
+    cmd/.style={-{Stealth[length=4.5pt]}, draw=hustmain, line width=0.8pt},
+    dat/.style={-{Stealth[length=4.5pt]}, draw=hustblack!60, dashed, line width=0.7pt}
+  ]
+    \node[hdr, minimum width=2.8cm, minimum height=1.50cm] (ui) at (0, 2.2) {Trình duyệt NetLab\\{\normalfont\tiny Máy người vận hành}\\{\normalfont\tiny Hầm SSH cục bộ}\\{\normalfont\tiny Xác nhận / Bỏ qua}};
+
+    \draw[draw=dividergray, line width=1.0pt, rounded corners=3pt] (2.05, -1.12) rectangle (12.95, 3.32);
+    \node[anchor=north west, font=\scriptsize\bfseries, text=hustmain] at (2.2, 3.24) {Máy ảo Ubuntu 24.04 LTS};
+
+    \node[hdr, minimum width=3.3cm, minimum height=1.22cm] (api) at (4.2, 2.2) {Dịch vụ API (FastAPI)\\{\normalfont\tiny Không đặc quyền (127.0.0.1:8080)}\\{\normalfont\tiny Tiếp nhận yêu cầu vận hành}};
+    \node[rootbx, minimum width=3.8cm, minimum height=1.22cm] (wrk) at (9.6, 2.2) {Tiến trình điều phối (Worker)\\{\normalfont\tiny Quyền thay đổi cấu hình}\\{\normalfont\tiny Điều phối lượt chạy và đo}};
+
+    \node[modbx] (wl) at (3.85, 0.72) {\textbf{Bộ sinh tải}\\{\tiny Yêu cầu - phản hồi \texttt{TCP/8000}}};
+    \node[modbx] (mon) at (7.45, 0.72) {\textbf{Giám sát}\\{\tiny Bộ đếm 1 s, luật v3, đề xuất}};
+    \node[modbx] (ctl) at (11.05, 0.72) {\textbf{Điều khiển mạng}\\{\tiny Nạp luật OVS, Verify, khôi phục}};
+
+    \node[box, minimum width=6.4cm, minimum height=0.76cm] (mn) at (5.55, -0.55) {\textbf{Testbed Mininet / Open vSwitch 10 nút}\\{\tiny 6 Linux namespaces, 4 switch OVS, 10 liên kết HTB}};
+    \node[box, minimum width=3.2cm, minimum height=0.76cm] (art) at (11.05, -0.55) {\textbf{Hồ sơ thực nghiệm}\\{\tiny Số đo, cảnh báo và kết quả}};
+
+    \draw[cmd] (ui.east) ++(0, 0.2) -- node[above, font=\tiny]{HTTP} ([yshift=0.2cm]api.west);
+    \draw[dat] ([yshift=-0.2cm]api.west) -- node[below, font=\tiny]{JSON / SSE} ([yshift=-0.2cm]ui.east);
+    \draw[cmd] ([yshift=0.2cm]api.east) -- node[above, font=\tiny]{Unix socket IPC} ([yshift=0.2cm]wrk.west);
+    \draw[dat] ([yshift=-0.2cm]wrk.west) -- node[below, font=\tiny]{Trạng thái} ([yshift=-0.2cm]api.east);
+
+    \draw[cmd] (wrk.south) -- (7.45, 1.16);
+    \draw[cmd] (wrk.south west) -- (3.85, 1.16);
+    \draw[cmd] (wrk.south east) -- (11.05, 1.16);
+
+    \draw[cmd] (wl.south) -- (3.85, -0.16);
+    \draw[dat] (7.45, -0.16) -- node[right, font=\tiny]{Bộ đếm} (mon.south);
+    \draw[cmd] (ctl.south) -- (8.3, -0.16);
+    \draw[dat] (ctl.south) -- (art.north);
+    \draw[dat] (mon.south east) -- (art.north west);
+  \end{tikzpicture}
+  \par\medskip
+  \raggedright
+  {\small Chỉ tiến trình điều phối có quyền đổi cấu hình sau khi tải đã dừng và người vận hành đã xác nhận. Nếu người vận hành chọn \textbf{Bỏ qua}, mạng giữ nguyên đường đi.\par}
+  \note{Người vận hành có thể xem cảnh báo mà chưa cần thay đổi đường đi. Chỉ tiến trình điều phối mới có quyền thực thi thay đổi trên mạng thử nghiệm.\\[4pt]
+  Nguồn tham khảo\par Báo cáo Nhóm 18, phần kiến trúc hệ thống và quy trình áp dụng cấu hình.}
+\end{frame}
+\else
+
+% Nền của mẫu FRC, với khối chữ riêng cho trang bìa.
+{
+  \setbeamertemplate{background}{%
+    \includegraphics[width=\paperwidth,height=\paperheight]{\hustbg{title}}%
+    \drawHustPageNum
+  }
+  \begin{frame}[plain]
+    \begin{tikzpicture}[remember picture,overlay]
+      \node[anchor=north west,inner sep=0pt,text width=12cm] at
+        ([xshift=0.70cm,yshift=-2.01cm]current page.north west) {%
+        \raggedright
+        {\fontsize{9}{11}\selectfont\bfseries\color{black!72}%
+          BÁO CÁO CUỐI KỲ MÔN HỆ THỐNG VÀ MẠNG MÁY TÍNH\par}
+        \vspace{0.30cm}
+        {\fontsize{11}{14}\selectfont\color{black!75}%
+          Nghiên cứu và xây dựng nguyên mẫu \textbf{\color{hustprimary}NetLab}\par}
+        \vspace{0.07cm}
+        {\fontsize{20}{24}\selectfont\bfseries\color{hustprimary}%
+          Giám sát, đánh giá mạng Spine-Leaf\\
+          cho lưu lượng suy luận AI\par}
+        \vspace{0.38cm}
+        {\fontsize{10}{13}\selectfont
+          \textbf{Nhóm 18 (MI4060)}\hspace{1.0em} Giảng viên: TS. Ngô Thị Hiền\par}
+        \vspace{0.20cm}
+        {\fontsize{9.5}{13}\selectfont
+          \begin{tabular}{@{}l@{\hspace{1.3em}}l@{}}
+            Trần Bùi Tùng Linh \textcolor{black!70}{(20227057)} &
+            Đinh Nghĩa Hải \textcolor{black!70}{(20237431)} \\
+            Nguyễn Văn Duy \textcolor{black!70}{(202419049)} &
+            Vương Mạnh Hiếu \textcolor{black!70}{(20237332)}
+          \end{tabular}\par}
+      };
+    \end{tikzpicture}
+  \end{frame}
+}
+
+\begin{frame}{Nội dung trình bày}
+  \vspace{0.30cm}
+  {\large\bfseries\color{hustmain}Khi nào kỹ sư mạng nên chuyển bớt lưu lượng sang nhánh khác?\par}
+  \vspace{0.16cm}
+  \tableofcontents[hideallsubsections]
+  \note{Theo dõi một quyết định của người vận hành, từ lúc người dùng báo chậm đến khi đo lại sau thay đổi.}
+\end{frame}
+
+% Chân trang dùng số slide Beamer. Trang ngăn cách có nhãn PDF riêng.
+\patchcmd{\drawHustPageNum}{\insertpagenumber}{\insertframenumber}%
+  {}{\PackageError{Nhom18}{Khong doi duoc bo dem trang HUST}{}}
+\let\netlabclosing\hustcontactpage
+\patchcmd{\hustcontactpage}{[plain]}{[plain,noframenumbering]}%
+  {}{\PackageError{Nhom18}{Khong dat duoc trang ngan cach}{}}
+\AtBeginSection[]{%
+  \begingroup
+    \hidePageNumber
+    \hustcontactpage{%
+      \thispdfpagelabel{Phần \thesection}%
+      \begin{minipage}[t]{\linewidth}
+        \raggedright
+        \vspace*{2.35cm}%
+        {\small PHẦN \thesection}\\[8pt]
+        {\LARGE \insertsectionhead}%
+      \end{minipage}%
+    }{}%
+  \endgroup
+}
+
+\showPageNumber
+\useThinBar
+\useStyleHustFull
+
+\section{Bài toán và nguyên mẫu NetLab}
+
+\begin{frame}{Vì sao trợ lý AI trả lời chậm lúc 8 giờ 30?}
+  \vspace{0.22cm}
+  {\small\bfseries\color{hustmain}Tình huống giả định tại một ngân hàng có 3.000 nhân viên\par}
+  \vspace{0.24cm}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.50\textwidth}
+      \raggedright
+      {\large\bfseries “Hồ sơ vay thế chấp\\cần những giấy tờ gì?”\par}
+      \medskip
+      {\small Khi vài người dùng thử, trợ lý trả lời ngay. Đến giờ mở cửa, nhiều chi nhánh cùng tra cứu. Một số yêu cầu hết thời gian chờ.\par}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth,trim=32bp 248bp 495bp 138bp,clip]{boi-canh-2-1.pdf}
+    \end{column}
+  \end{columns}
+  \hdivider
+  \twocolrule{0.46\textwidth}{0.48\textwidth}{%
+    \colhead{Số liệu của nhóm AI}
+    {\small Mức sử dụng GPU trung bình chỉ khoảng 40\%.\par}
+  }{%
+    \colhead{Số liệu của nhóm mạng}
+    {\small Ping thành công. Mức sử dụng trung bình của các cổng vẫn thấp.\par}
+  }
+  \vspace{0.34cm}
+  {\normalsize\bfseries\color{hustmain}Liệu một cổng có thể bị nghẽn dù mức sử dụng trung bình vẫn thấp?\par}
+  \note{Chỉ với hai số trung bình và một lần thử kết nối, kỹ sư chưa thể biết cổng nào bận đúng lúc nhiều phản hồi cùng về. Chậm ở máy chủ và chậm trên đường truyền đều là khả năng cần kiểm tra.\\[4pt]
+  Nguồn tham khảo\par Báo cáo cuối kỳ Nhóm 18, mục 2.1.1. Quy mô ngân hàng, khung giờ và mức dùng GPU đều là giả định.}
+\end{frame}
+
+\begin{frame}{Một nhánh có thể nghẽn khi nhánh kia còn rảnh}
+  \vspace{0.23cm}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.29\textwidth}
+      {\LARGE\bfseries\color{hustmain}Khoảng 1/3\par}
+      {\small số lần đo tại Google\par}
+    \end{column}
+    \begin{column}{0.67\textwidth}
+      \raggedright\small
+      \textbf{Cổng bận nhất và cổng rảnh nhất trên cùng một switch chênh nhau hơn 10 điểm phần trăm về mức sử dụng.} Google theo dõi các cổng lên của hơn 1.000 switch có tải cao trong một ngày.
+    \end{column}
+  \end{columns}
+  \hdivider
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth,trim=26bp 10bp 23bp 73bp,clip]{hang-doi-cong-xuat.pdf}
+    \end{column}
+    \begin{column}{0.405\textwidth}
+      \raggedright
+      \colhead{Giả thuyết cần kiểm tra}
+      {\small Nhiều phản hồi lớn cùng ra một cổng khiến các gói đến sau phải chờ. Khi bộ đệm đầy, cổng có thể bỏ gói.\par}
+      \smallskip
+      {\small Kỹ sư cần tìm cổng bận và kiểm tra xem nhánh kia còn đủ chỗ cho các phản hồi này không.\par}
+    \end{column}
+  \end{columns}
+  \vspace{0.3cm}
+  {\normalsize\bfseries\color{hustmain}Dựa vào đâu để đề xuất đổi đường và kiểm tra xem người dùng có bớt chờ?\par}
+  \vspace{0.32cm}
+  {\scriptsize\color{black!72}Nguồn số liệu tại Google\enspace
+    \href{https://doi.org/10.1145/3544216.3544226}{\textcolor{hustmain}{Qureshi và cộng sự, \emph{PLB}, ACM SIGCOMM 2022, mục 2.1, Hình 1.}}\par}
+  \note{Google ghi nhận tải lệch giữa các đường song song trong mạng trung tâm dữ liệu. Để biết hiện tượng đó có thể làm chậm phản hồi trong ví dụ ngân hàng hay không, ta cần tái hiện tải và quan sát từng đường truyền.\\[4pt]
+  Nguồn tham khảo\par Qureshi và cộng sự, PLB, SIGCOMM 2022, mục 2.1 và Hình 1, trước khi triển khai PLB. Độ chênh tính giữa mức sử dụng lớn nhất và nhỏ nhất của các uplink trên từng switch. Hình hàng đợi lấy từ báo cáo Nhóm 18, Chương 1.}
+\end{frame}
+
+\begin{frame}{Khi nào chia tải giúp người dùng bớt chờ?}
+  \vspace{0.30cm}
+  {\small Nhóm thử hai cách phân luồng cho lưu lượng suy luận AI giả lập trên mạng Spine–Leaf. Với \textbf{A}, hai máy khách dùng chung một nhánh. Với \textbf{B}, mỗi máy khách dùng một nhánh riêng.\par}
+  \vspace{0.32cm}
+  {\small
+  \setlength{\tabcolsep}{6pt}
+  \renewcommand{\arraystretch}{1.17}
+  \begin{tabularx}{\linewidth}{@{}L{0.478\linewidth}Y@{}}
+    \toprule
+    \textbf{\color{hustmain}Câu hỏi nghiên cứu} &
+    \textbf{\color{hustmain}Chức năng cần có của NetLab} \\
+    \midrule
+    \textbf{\color{hustmain}RQ1.} Trên một nhánh, thời gian chờ thay đổi thế nào khi số luồng tăng?
+    & Tăng dần số luồng trên A và đo \(P_{95}\), goodput cùng mức sử dụng nhánh. \\
+    \midrule
+    \textbf{\color{hustmain}RQ2.} Khi phản hồi chậm, dấu hiệu nào giúp khoanh vùng liên kết nghi nghẽn?
+    & Đối chiếu tải từng chiều với thời gian truyền và goodput để cảnh báo theo liên kết. \\
+    \midrule
+    \textbf{\color{hustmain}RQ3.} Với cùng lượng yêu cầu, B có giảm thời gian chờ và tải đỉnh mà vẫn giữ được goodput không?
+    & Tạo hai lượt có cùng lịch gửi, xác minh đường đi và so sánh kết quả theo từng cặp A/B. \\
+    \bottomrule
+  \end{tabularx}\par}
+  \vspace{0.08cm}
+  \bottomnote{\(P_{95}\)}{là mốc thời gian mà ít nhất 95\% yêu cầu đã hoàn tất. \textbf{Goodput} là lượng dữ liệu hữu ích nhận được mỗi giây.}
+  \note{Nhóm nghiên cứu ảnh hưởng của cách phân luồng đến hiệu năng mạng khi nhiều phản hồi lớn cùng trở về. RQ1 dùng các lượt A. RQ2 cần thêm số liệu theo chiều và theo cổng. RQ3 cần các cặp cùng tải. Từ đó nhóm xây dựng nguyên mẫu có thể tạo tải, giám sát và so sánh sau khi đổi tuyến.\\[4pt]
+  Nguồn tham khảo\par Báo cáo Nhóm 18, Chương 2, câu hỏi nghiên cứu và mục tiêu của nguyên mẫu.}
+\end{frame}
+
+\begin{frame}{Nhóm chọn thông số mô phỏng cho NetLab thế nào?}
+  \vspace{0.12cm}
+  {\small NetLab tự sinh lưu lượng trên mạng \textbf{10~nút} gồm 2 máy khách ảo, 2 máy chủ giả lập và 6 nút mạng.\par
+  Nhóm đặt \textbf{25~Mbit/s mỗi nhánh} để quan sát nghẽn trước khi các liên kết biên \textbf{100~Mbit/s} bão hòa.\par}
+  \vspace{0.11cm}
+  \twocolrule{0.47\textwidth}{0.47\textwidth}{%
+    {\small\bfseries\color{hustmain}Đầu vào do nhóm giả định\par}
+    \smallskip
+    {\small Yêu cầu \textbf{1~KiB} giữ tải chiều đi thấp.\par
+    Phản hồi \textbf{64~KiB} tạo tải lớn ở chiều về.\par
+    Máy chủ chờ \textbf{5~ms} ở cả A và B.\par}
+  }{%
+    {\small\bfseries\color{hustmain}Đầu ra của NetLab\par}
+    \smallskip
+    {\small Số đo \(P_{95}\), goodput và tải từng liên kết.\par
+    Cảnh báo liên kết nghi nghẽn và đề xuất thử B.\par
+    Kết quả so sánh A/B ở cùng mức tải.\par}
+  }
+  \hdivider
+  {\small \textbf{\color{hustmain}Chạy thử A với 8 luồng.} Ở mức 10 yêu cầu/giây mỗi luồng, tải phản hồi dự kiến là 41,94~Mbit/s.\par
+  Tính cả khởi động, chỉ \textbf{512/1.360} yêu cầu thành công. Nhóm giảm còn \textbf{5 yêu cầu/giây mỗi luồng}.\par}
+  \vspace{0.14cm}
+  {\small\renewcommand{\arraystretch}{1.05}
+    \setlength{\tabcolsep}{2pt}
+    \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+      \toprule
+      \textbf{Số luồng TCP trong thí nghiệm chính} & \textbf{1} & \textbf{2} & \textbf{4} & \textbf{8} \\
+      \midrule
+      Tải phản hồi dự kiến (Mbit/s) & 2,62 & 5,24 & 10,49 & \textbf{20,97} \\
+      Tỷ lệ so với nhánh 25~Mbit/s ở A & 10,5\% & 21,0\% & 41,9\% & \textbf{83,9\%} \\
+      \bottomrule
+    \end{tabular*}\par}
+  \smallskip
+  {\footnotesize \textbf{Thí nghiệm chính ngày 10/12} có 24 lượt hợp lệ (12 cặp A/B), 13.500 yêu cầu hoàn tất và 6.960 mẫu đo tải.\par}
+  \note{Ngân hàng giả định chỉ là bối cảnh. NetLab tự sinh lưu lượng trên mạng ảo. Nhóm đặt giới hạn trên từng liên kết Leaf--Spine ở 25 Mbit/s mỗi chiều và 100 Mbit/s ở biên. Tại Leaf 2, hai đường từ máy chủ có tổng dung lượng 200 Mbit/s trong khi hai nhánh lên spine có tổng dung lượng 50 Mbit/s. Cấu hình này giúp quan sát hiện tượng dồn tải khi nhiều phản hồi cùng đi qua một cổng. Nhóm đặt dung lượng trước rồi chọn nhịp gửi. Chưa có phép đo nào xác định 25 Mbit/s là tối ưu hay đại diện cho ngân hàng.\\[3pt]
+  Ba thông số 1 KiB, 64 KiB và 5 ms là giả định được giữ từ lượt chạy thử. Nhóm đo thời gian thực tế tại máy chủ cho từng yêu cầu. NetLab cảnh báo và đề xuất thử B khi các điều kiện thỏa mãn. Kỹ sư xác nhận trước khi thay đổi cấu hình.\\[3pt]
+  Khi thử A với tám luồng ở 10 yêu cầu/giây mỗi luồng, 160 yêu cầu thành công khi khởi động và 352 yêu cầu thành công trong 15 giây đo. Kết quả 512/1.360 chỉ thuộc lượt thử. Nhóm chọn 5 yêu cầu/giây mỗi luồng để so sánh độ trễ khi vẫn nhận đủ phản hồi. Mỗi luồng tạo \(5 \times 65\,536 \times 8 = 2\,621\,440\) bit/s ở chiều về. Tám luồng tạo 20,97 Mbit/s, bằng 83,9\% dung lượng một nhánh. Tải dự kiến tính theo bản tin ứng dụng.\\[3pt]
+  Thí nghiệm chính ngày 10/12 có 24 lượt hợp lệ, 12 cặp A/B, 13.500 yêu cầu hoàn tất và 6.960 mẫu đo tải. Nguồn tham khảo\par Báo cáo Nhóm 18, Chương 2. Xem topology/model.py, docs/network-interface-contract.md, docs/experiment-plan.md, docs/workload-spec.md, workload/server.py, results/matrix-final/summary.csv.}
+\end{frame}
+
+\begin{frame}{Kỹ sư thấy gì trên màn hình Giám sát của NetLab?}
+  \vspace{0.22cm}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.47\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,trim=0bp 343bp 716bp 0bp,clip]{03-recommendation-a.png}\par
+      \smallskip
+      \netlabsource{Màn hình Giám sát của nguyên mẫu NetLab, ngày 12/12.}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \raggedright
+      {\normalsize\bfseries\color{hustmain}8 luồng cùng đi qua Spine~1\par}
+      \smallskip
+      {\small Với cấu hình A, ứng dụng nhận đủ \textbf{20,97~Mbit/s} như dự kiến. Tuy vậy, \(P_{95}\) của thời gian phản hồi lên tới \textbf{184,8~ms}.\par}
+      \medskip
+      {\normalsize\bfseries\color{hustmain}Hai liên kết có dấu hiệu nghẽn\par}
+      \smallskip
+      {\small NetLab đối chiếu thời gian truyền với tải từng chiều và cảnh báo trên cả hai chặng qua Spine~1. Nhánh qua Spine~2 vẫn còn dư dung lượng.\par}
+    \end{column}
+  \end{columns}
+  \hdivider
+  {\small \textbf{“Cân nhắc thử Profile B”} là khuyến nghị từ lượt A. Kỹ sư có thể bỏ qua. NetLab chỉ đổi tuyến và kiểm tra kết nối sau khi tải đã dừng và kỹ sư xác nhận.\par}
+  \note{Chỉ hai dòng cảnh báo theo chiều máy chủ về máy khách và dòng khuyến nghị trong ảnh. Dữ liệu của A đủ để đề xuất B. Muốn biết mức cải thiện, kỹ sư cần đo lại cùng tải trên B. Trang 20 dùng đúng cặp ngày 12/12. Cặp này độc lập với 12 cặp của thí nghiệm chính ngày 10/12.\\[4pt]
+  Nguồn tham khảo\par Ảnh gốc 03-recommendation-a.png và browser-result.json trong evidence/qa/2026-12-12/netlab. Luật trong measurement/detect.py và điều kiện áp dụng trong topology/runtime.py.}
+\end{frame}
+
+\useThickBar
+\useStyleLogoOnly
+\section{Thiết kế phép đo trên NetLab}
+
+\begin{frame}{Kỹ sư thiết lập một lượt đo trên NetLab ra sao?}
+  \vspace{0.41cm}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.36\textwidth}
+      \centering
+      \includegraphics[width=\linewidth,trim=16bp 576bp 435bp 202bp,clip]{02-luot-A.jpg}\par
+      \smallskip
+      {\footnotesize\color{black!75}Ảnh minh họa trên NetLab ngày 10/12.\\Thời lượng đo trong ảnh là \textbf{15 giây}.\par}
+    \end{column}
+    \begin{column}{0.59\textwidth}
+      \raggedright
+      {\large\bfseries\color{hustmain}8 luồng tạo 40 yêu cầu mỗi giây\par}
+      \medskip
+      {\small Ở màn hình \textbf{Thực nghiệm}, kỹ sư chọn 8 luồng, mỗi luồng gửi 5 yêu cầu mỗi giây. Khi chuyển từ A sang B, kỹ sư dùng lại cùng cấu hình tải.\par}
+      \hdivider
+      {\small\bfseries\color{hustmain}Thí nghiệm chính đo trong 30 giây\par}
+      \smallskip
+      {\small Sau 10 giây khởi động, mỗi luồng gửi \textbf{150 yêu cầu} trong 30 giây đo. NetLab ghi lúc gửi và nhận từng bản tin. Cứ khoảng một giây, hệ thống đọc các bộ đếm cổng.\par}
+      \medskip
+      {\small\bfseries\color{hustmain}Phản hồi chậm có làm thay đổi nhịp gửi?\par}
+    \end{column}
+  \end{columns}
+  \note{Cấu hình minh họa demo-f8 đo 15 giây. Thí nghiệm chính dùng các cấu hình matrix-final với 10 giây khởi động, 30 giây đo. Với tám luồng, mỗi lượt có 1\,200 yêu cầu trong phần đo. Cặp A/B cùng tải giúp tách ảnh hưởng của việc đổi đường khỏi việc giảm nhịp gửi.\\[4pt]
+  Nguồn tham khảo\par 02-luot-A.jpg, docs/experiment-plan.md và results/matrix-final/summary.csv.}
+\end{frame}
+
+\begin{frame}{NetLab giữ nhịp gửi ngay cả khi phản hồi về chậm}
+  \vspace{0.27cm}
+  \twocolrule{0.46\textwidth}{0.48\textwidth}{%
+    \colhead{Nếu đợi phản hồi mới gửi tiếp}
+    {\large\bfseries Phản hồi mất 250~ms\par}
+    \smallskip
+    {\small Trong ví dụ này, yêu cầu thứ hai sẽ muộn 50~ms. Cấu hình chậm hơn sẽ nhận ít yêu cầu hơn.\par}
+  }{%
+    \colhead{Với lịch gửi vòng hở của NetLab}
+    {\large\bfseries\color{hustmain}Cứ 200~ms gửi một yêu cầu\par}
+    \smallskip
+    {\small Máy khách gửi theo lịch của từng luồng, ngay cả khi phản hồi trước chưa về.\par}
+  }
+  \hdivider
+  {\small\bfseries\color{hustmain}Ở mỗi mốc, cả 8 luồng đều có lịch gửi yêu cầu\par}
+  \vspace{0.12cm}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm, font=\small]
+    \draw[black!55, line width=0.8pt,-{Stealth[length=4pt]}] (0,0)--(13.45,0);
+    \foreach \x/\t in {1.15/0,6.55/200,11.95/400} {
+      \draw[hustmain,line width=1.2pt] (\x,-0.12)--(\x,0.18);
+      \fill[hustmain] (\x,0) circle (2.3pt);
+      \node[above=3pt,text=hustmain,font=\small\bfseries] at (\x,0.05) {8 yêu cầu};
+      \node[below=3pt] at (\x,0) {\t~ms};
+    }
+    \fill[hustred] (7.9,0) circle (2.3pt);
+    \draw[hustred,thick] (7.9,0)--(7.9,-0.83)--(7.64,-0.83);
+    \node[anchor=east,font=\footnotesize\bfseries,text=hustred] at (7.64,-0.83) {Phản hồi đầu tiên về ở mốc 250~ms};
+  \end{tikzpicture}\par
+  \raggedright
+  {\small Trung bình có \textbf{40 yêu cầu mỗi giây}, nhưng các phản hồi có thể về cùng đợt. Một đợt 8 phản hồi mang \textbf{512~KiB} dữ liệu. Cả đợt sẽ đi qua cổng nào?\par}
+  \note{Tám luồng có cùng mốc hẹn gửi. Thời điểm phát thực tế có thể lệch lịch. Mốc phản hồi 250 ms chỉ là ví dụ để giải thích vòng hở. Với 8 phản hồi cùng cỡ 64 KiB, tổng dữ liệu trong một đợt là 512 KiB. Mô hình lưu lượng theo đợt này là một điều kiện thí nghiệm.\\[4pt]
+  Nguồn tham khảo\par workload/client.py và cột scheduled\_send\_mono\_ns của requests.csv trong các lượt đo chính.}
+\end{frame}
+
+\begin{frame}{Khi nào cấu hình B thực sự dùng cả hai nhánh?}
+  \vspace{0.25cm}
+  {\small Với \textbf{A}, cả c1 và c2 đều qua Spine~1. Với \textbf{B}, luật OpenFlow tĩnh theo mạng con chuyển \textbf{c2 qua Spine~2} ở cả hai chiều. Máy c1 vẫn qua Spine~1.\par}
+  \vspace{0.18cm}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.45\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        scale=0.68, transform shape,
+        ep/.style={draw=hustblack!65, minimum width=1.1cm, minimum height=0.61cm, font=\small\bfseries},
+        rt/.style={draw=hustblack!65, minimum width=1.32cm, minimum height=0.61cm, font=\small},
+        sw/.style={draw=hustmain, line width=0.85pt, minimum width=1.72cm, minimum height=0.61cm, font=\small\bfseries},
+        edgeL/.style={draw=hustblack!70, line width=0.8pt},
+        fabL/.style={draw=hustmain, line width=1.15pt}
+      ]
+        \node[ep] (c1) at (0, 3.6) {c1};
+        \node[ep] (c2) at (0, 2.4) {c2};
+        \node[rt] (gw) at (1.8, 3) {GW};
+        \node[rt] (fw) at (3.7, 3) {FW};
+        \node[sw] (l1) at (5.9, 3) {Leaf 1};
+        \node[sw] (s1) at (4.40, 1.45) {Spine 1};
+        \node[sw] (s2) at (7.40, 1.45) {Spine 2};
+        \node[sw] (l2) at (5.9, -0.1) {Leaf 2};
+        \node[ep] (a1) at (4.40, -1.45) {a1};
+        \node[ep] (a2) at (7.40, -1.45) {a2};
+
+        \draw[edgeL] (c1.east) -- (gw.north west);
+        \draw[edgeL] (c2.east) -- (gw.south west);
+        \draw[edgeL] (gw.east) -- (fw.west);
+        \draw[edgeL] (fw.east) -- (l1.west);
+
+        \draw[fabL] (l1.south west) -- (s1.north);
+        \draw[fabL] (l1.south east) -- (s2.north);
+        \draw[fabL,draw=hustred,-{Stealth[length=5pt]}] (l2.north west) -- node[left=2pt,font=\small\bfseries,text=hustred]{25 Mbit/s} (s1.south);
+        \draw[fabL] (s2.south) -- (l2.north east);
+
+        \draw[edgeL] (l2.south west) -- (a1.north);
+        \draw[edgeL] (l2.south east) -- (a2.north);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.515\textwidth}
+      \raggedright
+      {\small\bfseries\color{hustmain}Tải phản hồi dự kiến theo nhánh (Mbit/s)\par}
+      \smallskip
+      {\footnotesize
+        \renewcommand{\arraystretch}{1.15}
+        \setlength{\tabcolsep}{1pt}
+        \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}crrrr@{}}
+          \toprule
+          & \multicolumn{2}{c}{\textbf{Cấu hình A}} & \multicolumn{2}{c}{\textbf{\color{hustmain}Cấu hình B}} \\
+          \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+          Luồng & Spine 1 & Spine 2 & Spine 1 & Spine 2 \\
+          \midrule
+          1 & 2,62 & 0 & 2,62 & 0 \\
+          2 & 5,24 & 0 & 2,62 & 2,62 \\
+          4 & 10,49 & 0 & 5,24 & 5,24 \\
+          \textbf{8} & \textbf{20,97} & \textbf{0} & \textbf{\color{hustmain}10,49} & \textbf{\color{hustmain}10,49} \\
+          \bottomrule
+        \end{tabular*}\par}
+      \smallskip
+      {\small Với \textbf{1 luồng}, chỉ c1 gửi. Ở \textbf{2, 4 và 8 luồng}, mỗi máy khách phát một nửa tải.\par}
+    \end{column}
+  \end{columns}
+  \vspace{0.28cm}
+  {\small Với 8 phản hồi, A dồn \textbf{512~KiB} vào một cổng của Leaf~2. Với B, mỗi cổng chuyển \textbf{256~KiB}.\par}
+  \note{Nhóm đặt giới hạn 25 Mbit/s cho từng nhánh ở mỗi chiều. Cột tải chỉ tính dữ liệu phản hồi của ứng dụng. Các số làm tròn riêng từng cột. Chia 20,97152 Mbit/s cho hai được 10,48576 Mbit/s mỗi nhánh. Nếu 8 phản hồi cùng sẵn sàng, riêng dữ liệu của một đợt cần khoảng 168 ms để qua một cổng 25 Mbit/s. Khi chia đều hai cổng, mỗi cổng cần khoảng 84 ms. Đây là thời gian truyền lý thuyết của cả đợt.\\[4pt]
+  Nguồn tham khảo\par topology/model.py, workload/runner.py và results/matrix-final/summary.csv.}
+\end{frame}
+
+\begin{frame}{NetLab tách thời gian xử lý tại máy chủ như thế nào?}
+  \vspace{0.34cm}
+  {\small Máy khách và máy chủ trên cùng máy ảo dùng chung đồng hồ. NetLab ghép bốn mốc thời gian theo \textbf{mã yêu cầu} để tách thời gian tại máy chủ khỏi tổng thời gian chờ.\par}
+  \vspace{0.35cm}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.47\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=1.14, transform shape, font=\scriptsize]
+        \node[draw=hustmain, fill=white, rounded corners=1.5pt, minimum width=1.75cm, minimum height=0.44cm, font=\scriptsize\bfseries] (c) at (0, 2.65) {Máy khách};
+        \node[draw=hustmain, fill=white, rounded corners=1.5pt, minimum width=1.95cm, minimum height=0.44cm, font=\scriptsize\bfseries] (s) at (3.5, 2.65) {Máy chủ};
+        \draw[dashed, hustblack!45] (0, 2.38) -- (0, 0.12);
+        \draw[dashed, hustblack!45] (3.5, 2.38) -- (3.5, 0.12);
+
+        \draw[-{Stealth[length=4pt]}, hustmain, thick] (0, 2.12) -- node[above, sloped, font=\scriptsize]{Yêu cầu 1 KiB} (3.5, 1.62);
+        \draw[hustaccent, line width=1.5pt] (3.5, 1.62) -- node[right=5pt, align=left, font=\scriptsize, text=hustblack]{Chờ và\\xử lý} (3.5, 0.94);
+        \draw[-{Stealth[length=4pt]}, hustmain, thick] (3.5, 0.94) -- node[below, sloped, font=\scriptsize]{Phản hồi 64 KiB} (0, 0.38);
+
+        \node[left, font=\scriptsize\bfseries] at (0, 2.12) {$t_0$};
+        \node[right, font=\scriptsize\bfseries] at (3.5, 1.62) {$t_1$};
+        \node[right, font=\scriptsize\bfseries] at (3.5, 0.94) {$t_2$};
+        \node[left, font=\scriptsize\bfseries] at (0, 0.38) {$t_3$};
+        \draw[<->, crimsonbar, thick] (-0.65, 0.38) -- node[above, sloped, font=\scriptsize\bfseries, text=crimsonbar]{$t_3 - t_0$} (-0.65, 2.12);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \raggedright
+      \colhead{Máy khách chờ bao lâu?}
+      {\small \(t_3-t_0\) tính từ lúc gửi yêu cầu đến khi nhận đủ phản hồi. Nhóm tính \(P_{95}\) từ các khoảng thời gian này.\par}
+      \medskip
+      \colhead{Máy chủ mất bao lâu?}
+      {\small \(t_2-t_1\) gồm cả thời gian xếp hàng và xử lý. Nhóm đo từng yêu cầu vì thời gian thực tế có thể vượt mức giả lập 5~ms.\par}
+    \end{column}
+  \end{columns}
+  \hdivider
+  {\small\textbf{Phần dư mỗi yêu cầu \(\boldsymbol{(t_3-t_0)-(t_2-t_1)}\)} gồm cả thời gian truyền và chi phí phần mềm. NetLab đối chiếu riêng khoảng \(t_3-t_2\) với tải ở từng cổng trên đường về.\par}
+  \note{Nếu trừ thẳng 5 ms cho mọi phản hồi, ta có thể tính nhầm thời gian chờ ở máy chủ vào phần của mạng. Vì thế nhóm đo cả hai khoảng trên cùng một yêu cầu. Số đo ở máy khách cho biết trải nghiệm của người dùng, còn bộ đếm giúp kiểm tra giả thuyết về vị trí nghẽn.\\[4pt]
+  Nguồn tham khảo\par Báo cáo Nhóm 18, Chương 2, công thức thời gian phản hồi và phần dư.}
+\end{frame}
+
+\begin{frame}{Nhóm chọn những cặp A/B nào để phân tích?}
+  \vspace{0.23cm}
+  {\small Nhóm chạy cả A và B ở \textbf{4 mức tải}, mỗi mức \textbf{3 lần}, kể cả khi NetLab chưa đề xuất đổi tuyến.\par}
+  \vspace{0.23cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.475\textwidth}
+      \raggedright
+      {\small\bfseries\color{hustmain}NetLab kiểm tra điều kiện so sánh\par}
+      \smallskip
+      {\small Hai lượt phải cùng cấu hình tải, cùng phiên mạng và đi đúng đường. Mỗi luồng phải đạt ít nhất \textbf{95\%} nhịp gửi mục tiêu sau khởi động.\par}
+      \medskip
+      \includegraphics[width=\linewidth,trim=36bp 777bp 145bp 222bp,clip]{10-tu-choi-cap-khac-cau-hinh.jpg}\par
+      \includegraphics[width=0.63\linewidth,trim=38bp 750bp 559bp 333bp,clip]{10-tu-choi-cap-khac-cau-hinh.jpg}\par
+      \smallskip
+      \includegraphics[width=\linewidth,trim=36bp 777bp 145bp 222bp,clip]{12-so-sanh-cap-chinh-thuc.jpg}\par
+      \includegraphics[width=0.63\linewidth,trim=38bp 750bp 559bp 333bp,clip]{12-so-sanh-cap-chinh-thuc.jpg}\par
+    \end{column}
+    \begin{column}{0.475\textwidth}
+      \raggedright
+      {\small\bfseries\color{hustmain}Nhóm kiểm tra thêm chất lượng từng lượt\par}
+      \smallskip
+      {\small Trong thí nghiệm chính, nhóm loại cả lượt nếu có yêu cầu gửi muộn quá \textbf{100~ms} so với lịch, kể cả lúc khởi động. Đây là nửa khoảng cách giữa hai lần gửi.\par}
+      \hdivider
+      {\small\bfseries\color{hustmain}26 lượt chạy, 24 lượt hợp lệ\par}
+      \smallskip
+      {\small Nhóm chạy lại hai lượt. Một lượt A thiếu số đo liên kết. Một lượt B có yêu cầu gửi muộn 158~ms.\par}
+      \medskip
+      {\small Ghép A với B theo mức tải và lần lặp, nhóm thu được \textbf{12 cặp}.\par}
+    \end{column}
+  \end{columns}
+  \note{NetLab kiểm tra hai lượt đã hoàn thành, cấu hình và phiên mạng, điều kiện đường đi, số mẫu và tốc độ thực tế. Ở 5 yêu cầu/giây, 100 ms là nửa khoảng gửi. Tiêu chí của ma trận chính xét chậm nhất trên toàn bộ yêu cầu, ngoài kiểm tra duy trì tải của NetLab. Ảnh trên là một ca kiểm tra riêng, ảnh dưới là cặp hợp lệ của thí nghiệm chính.\\[3pt]
+  Nguồn tham khảo\par measurement/tv3\_provider.py, workload/client.py, scripts/run-matrix.py, results/matrix-final/attempts.csv.}
+\end{frame}
+
+\section{Cảnh báo và điều chỉnh mạng}
+
+\begin{frame}{RQ1. Trên một nhánh, thời gian chờ thay đổi ra sao?}
+  \vspace{0.32cm}
+  {\small Với A, ứng dụng \textbf{nhận đủ lượng dữ liệu dự kiến} ở cả 4 mức tải. Tuy vậy, khi nhiều luồng cùng dùng một nhánh, người dùng phải đợi lâu hơn.\par}
+  \vspace{0.30cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.545\textwidth}
+      \colhead{Kết quả trung bình của 3 lượt ở mỗi mức tải}
+      {\small\renewcommand{\arraystretch}{1.30}
+      \setlength{\tabcolsep}{2pt}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrr@{}}
+        \toprule
+        Luồng & \(P_{95}\) (ms) & Goodput (Mbit/s) & Spine 1 (\%) \\
+        \midrule
+        1 & 34,7 & 2,62 & 10,53 \\
+        2 & 53,9 & 5,24 & 21,17 \\
+        4 & 97,3 & 10,49 & 42,90 \\
+        \textbf{8} & \textbf{208,0} & \textbf{20,97} & \textbf{85,89} \\
+        \bottomrule
+      \end{tabular*}\par}
+      \smallskip
+      {\scriptsize \(P_{95}\) tính cho toàn bộ thời gian phản hồi. Cột cuối là mức sử dụng trung bình của nhánh Spine~1.\par}
+    \end{column}
+    \begin{column}{0.415\textwidth}
+      \raggedright
+      \colhead{\(P_{95}\) thời gian chờ của máy khách}
+      {\Large\bfseries\color{hustmain}Tăng gần 6 lần\par}
+      \smallskip
+      {\small Từ 1 lên 8 luồng, \(P_{95}\) tăng từ 34,7 lên 208,0~ms. Chỉ ở 8 luồng nhóm mới ghi nhận gói rơi.\par}
+      \medskip
+      \colhead{Thời gian trung bình thay đổi ra sao?}
+      {\small Thời gian tại máy chủ giảm từ 6,45 xuống 5,50~ms. Phần dư tăng từ 24,95 lên 170,61~ms.\par}
+    \end{column}
+  \end{columns}
+  \bottomnote{Phần tăng chủ yếu nằm ngoài khâu xử lý tại máy chủ.}{Cần kiểm tra tải từng cổng trên đường về.}
+  \note{Đây là goodput trung bình trong thời gian đo. Thời gian tại máy chủ trung bình không tăng theo tải. Các số trung bình bên phải và phân vị trong bảng là hai phép thống kê khác nhau.\\[4pt]
+  Nguồn tham khảo\par results/matrix-final/aggregate.csv và requests.csv sau khởi động của ba lượt hợp lệ ở mỗi mức 1 và 8 luồng trên A.}
+\end{frame}
+
+\begin{frame}{Khi nào NetLab phát cảnh báo nghi nghẽn?}
+  \vspace{0.27cm}
+  {\small \(P_{95}\) là mốc thời gian mà ít nhất 95\% yêu cầu đã hoàn tất. Để tìm cổng cần kiểm tra, NetLab xem những bản tin đi qua \textbf{cùng liên kết, cùng chiều, cùng khoảng thời gian}.\par}
+  \vspace{0.27cm}
+  \twocolrule{0.425\textwidth}{0.52\textwidth}{%
+    \colhead{Điều kiện bắt buộc ở cổng}
+    {\large\bfseries\color{hustmain}Tải cao kéo dài\par}
+    \medskip
+    {\small Mức sử dụng một chiều phải đạt \textbf{80\% dung lượng trở lên} trong ít nhất \textbf{3 cửa sổ liên tiếp}. Mỗi cửa sổ dài khoảng 1 giây.\par}
+    \medskip
+    {\small Nếu cổng chỉ bận thoáng qua, NetLab chưa báo nghi nghẽn.\par}
+  }{%
+    \colhead{Cần thêm ít nhất một dấu hiệu ở ứng dụng}
+    {\small\bfseries\color{hustmain}Truyền chậm\par}
+    \smallskip
+    {\small Trung vị (\(P_{50}\)) thời gian truyền một chiều đạt ít nhất \textbf{gấp đôi} mốc một luồng cùng cỡ bản tin. Chỉ số này cho biết mức chậm có phổ biến hay không.\par}
+    \medskip
+    {\small\bfseries\color{hustmain}Nhận thiếu\par}
+    \smallskip
+    {\small Goodput dưới \textbf{90\% tải dự kiến} và số bản tin thiếu vượt quá một đợt gửi đồng thời.\par}
+  }
+  \hdivider
+  {\small Mỗi dấu hiệu cần ít nhất \textbf{20 mẫu}. Khi đủ dữ liệu mà cả hai dấu hiệu đều chưa đạt, NetLab chỉ ghi nhận tải cao. Nếu chưa thể kết luận, hệ thống báo thiếu dữ liệu.\par}
+  \note{P95 lấy trên toàn bộ thời gian chờ của từng yêu cầu. P50 ở đây đo một chiều giữa hai đầu ứng dụng, không đo thời gian chờ riêng tại từng cổng. Với phản hồi, xét t3 trừ t2. Mỗi dấu hiệu có tập mẫu riêng. Chỉ một dấu hiệu xác nhận hợp lệ cùng chuỗi tải cao là đủ để báo nghi nghẽn.\\[4pt]
+  Nguồn tham khảo\par docs/thresholds.md và measurement/detect.py.}
+\end{frame}
+
+\begin{frame}{Vì sao phản hồi chậm chưa đủ để báo nghẽn?}
+  \vspace{0.29cm}
+  {\small\bfseries\color{hustmain}Cấu hình A với 4 luồng trong thí nghiệm chính\par}
+  \vspace{0.21cm}
+  \twocolrule{0.46\textwidth}{0.48\textwidth}{%
+    {\large\bfseries\color{hustmain}\(P_{50}\) chiều về khoảng 85~ms\par}
+    \smallskip
+    {\small Mốc tham chiếu cho phản hồi 64~KiB là 23,86~ms. Trung vị ở 4 luồng vượt ngưỡng gấp đôi mốc này là \textbf{47,72~ms}.\par}
+  }{%
+    {\large\bfseries\color{hustmain}Tải đỉnh chỉ khoảng 43\%\par}
+    \smallskip
+    {\small Ngay cả lúc bận nhất, nhánh vẫn dưới \textbf{80\% dung lượng}. Các phản hồi có thể phải chờ nhau trong một đợt rồi cổng lại rảnh.\par}
+  }
+  \vspace{0.20cm}
+  {\small\bfseries Ở 4 luồng, phản hồi đã chậm nhưng chưa đủ điều kiện để NetLab báo nghi nghẽn.\par}
+  \hdivider
+  \colhead{Nhóm chọn các ngưỡng từ những lượt chạy thử}
+  {\small \textbf{Tải liên kết.} Với 8 luồng, tải đỉnh của B ở mức 43–48\%, của A ở mức 88–98\%. Nhóm chọn 80\% giữa hai vùng và yêu cầu 3 cửa sổ liên tiếp để lọc các đợt tăng ngắn.\par}
+  \smallskip
+  {\small \textbf{Goodput.} Khi chưa quá tải, ứng dụng nhận 93–111\% lượng dự kiến trong từng khoảng 3 giây. Nhóm đặt ngưỡng dưới 90\% và cho phép một đợt về muộn sang khoảng sau.\par}
+  \note{Thời gian một chiều giữa hai đầu ứng dụng ở 4 luồng trên A có trung bình các trung vị mỗi lượt là 84,73 ms. Tải đỉnh trung bình là 43,11 phần trăm. Đây là số liệu chính. Khoảng tải để giải thích cách chọn ngưỡng phía dưới thuộc các lượt thử riêng. Mốc P50 hiệu chỉnh ở một luồng là 2,52 ms cho yêu cầu và 23,859 ms cho phản hồi. Các ngưỡng là lựa chọn thực nghiệm, chưa được tối ưu cho mạng khác.\\[3pt]
+  Nguồn tham khảo\par docs/thresholds.md, measurement/response\_reference.json và nhật ký hai đầu của ba lượt A ở bốn luồng.}
+\end{frame}
+
+\begin{frame}{RQ2. Hai chặng cùng có cảnh báo, kiểm tra cổng nào trước?}
+  \vspace{0.34cm}
+  \twocolrule{0.46\textwidth}{0.48\textwidth}{%
+    \colhead{Trong 24 lượt của thí nghiệm chính}
+    {\large\bfseries\color{hustmain}3 lượt A ở 8 luồng có cảnh báo\par}
+    \smallskip
+    {\small Cả hai chặng qua Spine~1 đều có cảnh báo ở chiều về. 9 lượt A khác và 12 lượt B đều không có cảnh báo.\par}
+  }{%
+    \colhead{\(P_{50}\) thời gian truyền một chiều về máy khách}
+    {\large\bfseries\color{hustmain}Gần 7 lần mốc một luồng\par}
+    \smallskip
+    {\small Trong các đoạn cảnh báo, \(P_{50}\) đạt 165,3–171,3~ms so với mốc 23,86~ms. Goodput vẫn đạt ít nhất 90\% tải dự kiến.\par}
+  }
+  \hdivider
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.48\textwidth}
+      \colhead{Tổng số gói rơi trong cả 3 lượt A ở 8 luồng}
+      {\small\renewcommand{\arraystretch}{1.35}\setlength{\tabcolsep}{2pt}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+        \toprule
+        Chặng trên đường về & Số gói rơi \\
+        \midrule
+        Leaf 2 $\rightarrow$ Spine 1 & \textbf{446} \\
+        Spine 1 $\rightarrow$ Leaf 1 & 0 \\
+        \bottomrule
+      \end{tabular*}\par}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \raggedright
+      \colhead{Cổng nào cần kiểm tra trước?}
+      {\small Hai chặng cùng mang các phản hồi chậm. Chỉ chặng đầu có gói rơi. Nhóm ưu tiên kiểm tra \textbf{cổng ra của Leaf~2 hướng tới Spine~1}.\par}
+    \end{column}
+  \end{columns}
+  \vspace{0.22cm}
+  {\footnotesize\color{black!80}Nhóm dùng luật v3 phân tích lại dữ liệu đã thu với v2. Cần thêm dữ liệu độc lập để đánh giá độ chính xác.\par}
+  \note{Trên đường về, phản hồi đi từ Leaf 2 qua Spine 1 rồi tới Leaf 1. Hai liên kết có chung các bản tin và do đó có thể cùng cảnh báo. Gói rơi là bằng chứng đối chiếu riêng, giúp chọn cổng cần kiểm tra trước. Sáu đoạn trên mỗi liên kết tạo thành 12 bản ghi, không tương ứng với 12 sự cố độc lập.\\[4pt]
+  Nguồn tham khảo\par results/matrix-final/alerts.csv và các cửa sổ liên kết ở r1-A-f8, r2-A-f8, r3-A-f8-attempt2.}
+\end{frame}
+
+\begin{frame}{Khi nào NetLab đề xuất chuyển bớt tải sang Spine 2?}
+  \vspace{0.32cm}
+  {\small Trên A, khi c1 và c2 cùng phát tải và có cảnh báo nghi nghẽn qua Spine~1, NetLab kiểm tra thêm \textbf{hai điều kiện} trước khi đề xuất thử B.\par}
+  \vspace{0.24cm}
+  \twocolrule{0.45\textwidth}{0.49\textwidth}{%
+    \colhead{Nhánh thay thế có đang bận?}
+    {\small Đỉnh tải trên \textbf{từng liên kết qua Spine~2} phải dưới \textbf{50\%}. Mỗi liên kết 25~Mbit/s khi đó còn dư hơn 12,5~Mbit/s ở đỉnh tải đo được.\par}
+  }{%
+    \colhead{Mỗi máy khách sẽ đưa bao nhiêu tải lên nhánh?}
+    {\small Đỉnh tải của \textbf{mỗi máy khách} phải dưới \textbf{20\%} đường 100~Mbit/s. Mốc 20~Mbit/s này bằng 80\% dung lượng một nhánh.\par}
+  }
+  \medskip
+  {\small\renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\textwidth}{@{}L{5.65cm}Y L{3.3cm}@{}}
+    \toprule
+    \textbf{\color{hustmain}Tình huống trên A} & \textbf{\color{hustmain}Đánh giá Spine 1} & \textbf{\color{hustmain}Khuyến nghị} \\
+    \midrule
+    Cả hai điều kiện tải đều đạt & Nghi nghẽn & \textbf{Cân nhắc thử B} \\
+    Spine 2 có liên kết đạt 63,21\% & Nghi nghẽn & Không đề xuất B \\
+    Thiếu mốc đo, goodput vẫn đủ & Thiếu dữ liệu & Không đề xuất B \\
+    \bottomrule
+  \end{tabularx}\par}
+  \smallskip
+  \netlabsource{Ba ca kiểm tra riêng trên NetLab. Hai ngưỡng giúp sàng lọc phương án. Cần đo lại trên B để biết tải thực tế.}
+
+  \note{Đối chiếu hai hàng đầu. Cùng cảnh báo trên Spine 1 nhưng quyết định đề xuất phụ thuộc vào tải ở nhánh thay thế. Không có khuyến nghị không có nghĩa là mạng hết nghẽn.\\[4pt]
+  Nguồn tham khảo\par measurement/detect.py, docs/thresholds.md và evidence/qa/2026-12-12/pcap/report.json, ba ca kiểm tra số 13.}
+\end{frame}
+
+\begin{frame}{Ai quyết định đổi tuyến trên NetLab?}
+  \vspace{0.32cm}
+  {\small Kỹ sư có thể chọn \textbf{Bỏ qua} để giữ A. Để thử B, kỹ sư phải dừng tải và chọn \textbf{Xác nhận \& Apply}. NetLab cài luật OpenFlow rồi kiểm tra kết nối.\par}
+  \vspace{0.42cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.478\textwidth}
+      \colhead{NetLab chặn Apply khi còn lượt chạy}
+      \includegraphics[width=\linewidth,trim=403bp 262bp 403bp 369bp,clip]{08-apply-during-run.png}\par
+      \smallskip
+      {\small Dù đã đánh dấu xác nhận, kỹ sư vẫn phải đợi lượt đo kết thúc. Nhờ vậy, mỗi lượt chỉ dùng một cấu hình mạng.\par}
+    \end{column}
+    \begin{column}{0.478\textwidth}
+      \colhead{NetLab xác minh cấu hình B sau khi đổi}
+      \includegraphics[width=0.93\linewidth,trim=405bp 417bp 495bp 264bp,clip]{07-verify-b.png}\par
+      \includegraphics[width=0.93\linewidth,trim=405bp 252bp 495bp 429bp,clip]{07-verify-b.png}\par
+      \smallskip
+      {\small \textbf{8/8 hướng ping thành công.} Nếu kiểm tra thất bại, NetLab thử khôi phục cấu hình cũ.\par}
+    \end{column}
+  \end{columns}
+  \hdivider
+  {\small\bfseries\color{hustmain}Ping thành công. Làm sao biết các gói của c2 thực sự đi qua Spine~2?\par}
+  \smallskip
+  \netlabsource{Hai ca kiểm tra riêng trên NetLab ngày 12/12. Ảnh bên phải trích hai vùng của cùng màn hình xác minh.}
+  \note{Bên trái là phép thử khóa Apply khi mạng đang có tải. Bên phải là hai dòng hiển thị cấu hình hiện hành và trạng thái xác minh. Kết quả tám hướng ping lấy từ nhật ký kiểm tra. Hai ảnh mô tả hai phép kiểm tra riêng.\\[4pt]
+  Nguồn tham khảo\par topology/runtime.py, evidence/qa/2026-12-12/netlab, ảnh 08 và 07 cùng browser-result.json.}
+\end{frame}
+
+\section{Kiểm chứng hiệu quả phân luồng}
+
+\begin{frame}{Sau khi áp dụng B, c2 có đi đúng nhánh không?}
+  \vspace{0.33cm}
+  {\small Ping thành công cho biết các máy liên lạc được. Để kiểm tra đường đi của ứng dụng, nhóm xem bộ đếm OpenFlow trong 24 lượt chính và bắt gói TCP qua cổng 8000 trong \textbf{một cặp 8 luồng riêng}.\par}
+  \vspace{0.30cm}
+  \begin{columns}[c,totalwidth=\textwidth]
+    \begin{column}{0.55\textwidth}
+      \colhead{Máy khách xuất hiện trong bản bắt gói}
+      {\small\renewcommand{\arraystretch}{1.56}\setlength{\tabcolsep}{2pt}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+        \toprule
+        Cấu hình & Spine 1 & Spine 2 \\
+        \midrule
+        A & c1 và c2 & Không có gói \\
+        B & c1 & \textbf{c2} \\
+        \bottomrule
+      \end{tabular*}\par}
+      \medskip
+      {\scriptsize Mỗi điểm dừng khi bắt đủ 2.500 gói hoặc sau 6 giây. Nhóm dùng địa chỉ trong gói để xác nhận đường đi.\par}
+    \end{column}
+    \begin{column}{0.41\textwidth}
+      \raggedright
+      \colhead{Kết quả sau khi áp dụng B}
+      {\small Với B, cả yêu cầu lẫn phản hồi của \textbf{c2 chỉ qua Spine~2}. Gói của c1 vẫn qua Spine~1.\par}
+      \medskip
+      {\small Kết quả này khớp với bộ đếm chuyển tiếp của các lượt có cả hai máy khách.\par}
+    \end{column}
+  \end{columns}
+  \hdivider
+  {\normalsize\bfseries\color{hustmain}Đường đi đã thay đổi. Người dùng có nhận phản hồi sớm hơn không?\par}
+  \note{Điều cần nhìn là địa chỉ máy khách trên từng nhánh. Hai số 2.500 là trần bắt gói. Muốn so sánh mức sử dụng phải quay lại bộ đếm liên kết. Cấu hình B gán tĩnh đường đi theo mạng con máy khách.\\[4pt]
+  Nguồn tham khảo\par evidence/qa/2026-12-12/pcap/report.json, bộ đếm OpenFlow của ma trận chính và báo cáo Nhóm 18, Chương 2.}
+\end{frame}
+
+\begin{frame}{\(P_{95}\) giảm 47,4\% trong cặp minh họa ngày 12/12}
+  \vspace{0.26cm}
+  {\small Trên màn hình \textbf{So sánh A/B}, nhóm đối chiếu \textbf{lượt A ở trang 7} với lượt B cùng tải. Cặp 8 luồng này nằm ngoài 12 cặp của thí nghiệm chính.\par}
+  \vspace{0.23cm}
+  \centering
+  \includegraphics[width=0.94\textwidth,trim=204bp 0bp 20bp 460bp,clip]{09-compare.png}\par
+  \vspace{0.17cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.445\textwidth}
+      \raggedright
+      {\large\bfseries\color{hustmain}Goodput giữ ở 20,97~Mbit/s\par}
+      \smallskip
+      {\small Ứng dụng vẫn nhận đủ lượng dữ liệu theo lịch ở cả hai cấu hình.\par}
+    \end{column}
+    \begin{column}{0.445\textwidth}
+      \raggedright
+      {\large\bfseries\color{hustmain}\(P_{95}\) từ 184,8 xuống 97,2~ms\par}
+      \smallskip
+      {\small Sau khi chuyển c2 sang Spine~2, thời gian chờ giảm và lượt B không còn cảnh báo.\par}
+    \end{column}
+  \end{columns}
+  \note{Chỉ các cột goodput trước rồi mới đọc P95. Đây là hai đồ thị gốc trên màn hình So sánh A/B ngày 12/12. Kết quả của một cặp kiểm chứng tách biệt với 51,75 phần trăm tính từ ba cặp chính ở 8 luồng. Minh chứng trong netlab/browser-result.json.}
+\end{frame}
+
+\begin{frame}{RQ3. Chia tải làm giảm \(P_{95}\) ở 2, 4 và 8 luồng}
+  \vspace{0.26cm}
+  {\small \textbf{Thí nghiệm chính ngày 10/12 gồm 12 cặp A/B.} Mỗi điểm là trung bình \(P_{95}\) của 3 lượt.\par}
+  \vspace{0.20cm}
+  \begin{columns}[T,totalwidth=\textwidth]
+    \begin{column}{0.59\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          width=\linewidth,height=4.65cm,
+          xlabel={Số luồng đồng thời},ylabel={$P_{95}$ (ms)},
+          symbolic x coords={1,2,4,8},xtick=data,
+          ymin=0,ymax=235,ytick={0,50,100,150,200},
+          enlarge x limits=0.13,ymajorgrids,
+          grid style={draw=black!12},
+          axis line style={black!55},
+          tick label style={font=\small},label style={font=\small},
+          legend style={at={(0.03,0.97)},anchor=north west,draw=none,font=\small},
+        ]
+          \addplot+[hustprimary,thick,mark=*] coordinates {(1,34.73) (2,53.91) (4,97.29) (8,208.03)};
+          \addlegendentry{A qua một nhánh}
+          \addplot+[hustred,thick,mark=square*] coordinates {(1,34.18) (2,33.18) (4,54.42) (8,100.38)};
+          \addlegendentry{B chia theo mạng con}
+          \node[anchor=west,font=\footnotesize\bfseries,text=hustmain] at (axis cs:1,112) {Cùng đường};
+          \draw[->,thick,hustmain] (axis cs:1,105) -- (axis cs:1,45);
+        \end{axis}
+      \end{tikzpicture}
+
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \raggedright
+      \colhead{Mức giảm \(P_{95}\) của B so với A}
+      {\footnotesize\renewcommand{\arraystretch}{1.23}
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+        \toprule
+        1 luồng & Chưa nhất quán \\
+        2 luồng & 38,45\% \\
+        4 luồng & 44,06\% \\
+        \textbf{8 luồng} & \textbf{51,75\%} \\
+        \bottomrule
+      \end{tabular*}\par}
+      \medskip
+      {\small Với \textbf{3 cặp ở 8 luồng}, \(P_{95}\) trung bình giảm từ \textbf{208,03 xuống 100,38~ms}. Tải đỉnh trung bình giảm từ 92,99\% xuống 43,64\%.\par}
+    \end{column}
+  \end{columns}
+  \hdivider
+  {\small\textbf{Ở 2 và 4 luồng, cả 6 cặp đều có \(P_{95}\) thấp hơn trên B dù A chưa có cảnh báo.} Ở cả 9 cặp mà B dùng hai nhánh, goodput giữ nguyên.\par}
+  \note{Ở 8 luồng, trung bình mức sử dụng đỉnh giảm từ 92,99\% xuống 43,64\%. Mức giảm P95 trong ba cặp là 47,1\%, 52,9\% và 54,4\%. Con số 51,75\% tính từ trung bình P95 của A và B. Ở 2 luồng, P99 trung bình tăng từ 67,0 lên 82,3 ms, nên kết luận về P95 không đại diện cho mọi phân vị.\\[4pt]
+  Nguồn tham khảo\par results/matrix-final/comparison.csv, pairs.csv và aggregate.csv.}
+\end{frame}
+
+\begin{frame}{Kết luận, hạn chế và hướng phát triển}
+  \vspace{0.27cm}
+  {\large\bfseries\color{hustmain}Nếu giao dịch viên phải chờ lúc 8 giờ 30, kỹ sư nên kiểm tra gì?\par}
+  \medskip
+  {\small Đo thời gian tại máy chủ và kiểm tra từng cổng trên đường phản hồi. Trong thí nghiệm, số gói rơi trên NetLab giúp nhóm ưu tiên kiểm tra \textbf{cổng ra từ Leaf~2 tới Spine~1}.\par}
+  \medskip
+  {\small Với \textbf{3 cặp ở 8 luồng}, chia tải giúp \(P_{95}\) giảm \textbf{51,75\%} và giữ goodput ở \textbf{20,97~Mbit/s}. Nhóm chưa có dữ liệu ngân hàng để dự báo mức cải thiện thực tế.\par}
+  \hdivider
+  \twocolrule{0.46\textwidth}{0.48\textwidth}{%
+    {\normalsize\bfseries\color{hustmain}Hạn chế\par}
+    \smallskip
+    {\small Mạng thử nghiệm có \textbf{10 nút}, mỗi nhánh \textbf{25~Mbit/s}. Tải giả lập đến theo đợt. Luật v3 chưa có tập kiểm chứng độc lập.\par}
+    \medskip
+    {\small NetLab phân tích sau mỗi lượt đo. Kỹ sư phải dừng tải và xác nhận trước khi đổi tuyến.\par}
+  }{%
+    {\normalsize\bfseries\color{hustmain}Hướng phát triển\par}
+    \smallskip
+    {\small Thử thêm các mức băng thông và lịch gửi khác nhau. Đo thời gian xếp hàng, kiểm tra luật trên dữ liệu mới đã biết vị trí nghẽn.\par}
+    \medskip
+    {\small Thử giám sát liên tục và đánh giá khả năng tự đổi tuyến khi đang có tải trên mạng thử nghiệm.\par}
+  }
+  \note{Trở lại quầy giao dịch. Chỉ có thể khẳng định mức cải thiện cho ba cặp chính ở tám luồng. Ở hai và bốn luồng, việc giảm P95 khi không có cảnh báo gợi ý cần khảo sát thêm các đợt dồn tải ngắn. Khả năng tự đổi tuyến trong lúc có tải là hướng nghiên cứu.\\[4pt]
+  Nguồn tham khảo\par Báo cáo Nhóm 18, Chương 2 và Kết luận. results/matrix-final/comparison.csv và docs/thresholds.md.}
+\end{frame}
+
+\setbeamertemplate{bibliography item}[text]
+\begin{frame}{Tài liệu tham khảo}
+  \vspace{0.35cm}
+  \small
+  \begin{thebibliography}{9}
+    \bibitem{report} Nhóm 18, \emph{Báo cáo cuối kỳ Hệ thống và Mạng máy tính}, 2026.\\
+    Chương 2. Thiết kế NetLab, luật cảnh báo và quy trình điều chỉnh mạng.
+    \bibitem{data} Nhóm 18, \emph{Ma trận thực nghiệm ngày 10/12/2026}.\\
+    24 lượt hợp lệ, 12 cặp A/B và kết quả phân tích lại bằng luật v3.
+    \bibitem{plb} M. A. Qureshi và cộng sự, \href{https://doi.org/10.1145/3544216.3544226}{\emph{PLB: Congestion Signals are Simple and Effective for Network Load Balancing}}, ACM SIGCOMM 2022, mục 2.1, Hình 1.
+    \bibitem{qa} Nhóm 18, \emph{Hồ sơ kiểm chứng NetLab}, tháng 12/2026.\\
+    Ảnh giao diện ngày 10/12 và 12/12, nhật ký đổi tuyến, bộ đếm và bản bắt gói TCP.
+    \bibitem{spine} P. Lapukhov và cộng sự, \href{https://www.rfc-editor.org/rfc/rfc7938}{\emph{Use of BGP for Routing in Large-Scale Data Centers}}. RFC 7938, 2016.
+    \bibitem{openflow} N. McKeown và cộng sự, \emph{OpenFlow: Enabling Innovation in Campus Networks}, 2008.
+  \end{thebibliography}
+\end{frame}
+
+% Dùng bản có đánh số cho trang cảm ơn.
+\netlabclosing{%
+  \begin{minipage}[t]{\linewidth}
+    \raggedright\vspace*{2.15cm}
+    {\LARGE Cảm ơn cô và các bạn!}\\[10pt]
+    {\normalsize\normalfont\color{black}Nhóm 18 xin mời cô và các bạn đặt câu hỏi về NetLab.}
+  \end{minipage}%
+}{}%
+\fi
+\end{document}
