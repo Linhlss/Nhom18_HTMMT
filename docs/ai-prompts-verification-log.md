@@ -688,4 +688,5 @@ TV1 yêu cầu thử trên VM, sửa lỗi còn lại và xem hạ tầng đã s
 - Bỏ mã RQ khỏi tiêu đề, rút gọn trang 14, ghi rõ A chung đường và B chia đường, dùng một kiểu trang cho cả bốn phần. Lý do hai lượt bị loại chuyển sang phần phản biện.
 - Viết lại trang 13 và 15–19 theo yêu cầu nêu ý nghĩa trước con số. Giữ nguyên số đo và điều kiện luật. Căn cứ chọn ngưỡng, luật phiên bản 2 và 3, số mẫu tối thiểu chỉ còn ở ghi chú và phản biện.
 - Soát cuối 27 trang, đối chiếu P95, goodput và mức sử dụng với aggregate.csv và comparison.csv, kiểm tra liên kết trong kịch bản. Đổi từ nhánh thành đường trên slide và lời nói để không lẫn với chi nhánh.
-- Thời lượng tăng khoảng 1 phút 55 giây là ước tính, chưa bấm giờ. Chưa commit, chờ nhóm duyệt. Không sửa mã hệ thống hoặc số liệu.
+- Thời lượng tăng khoảng 1 phút 55 giây là ước tính, chưa bấm giờ. Đã đẩy lên nhánh `codex/nhom18-netlab-slides`, chờ TV1 duyệt vào main. Không sửa mã hệ thống hoặc số liệu.
+- Thành viên nhóm yêu cầu xóa hai bộ slide cũ để tránh tải nhầm, gồm bản gốc trước bản HUST (PDF và LaTeX) và bản 8 slide PowerPoint. Liên kết trong README và slides/README.md trỏ về bản HUST. Các bản cũ còn trong lịch sử Git.

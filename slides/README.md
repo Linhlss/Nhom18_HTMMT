@@ -1,13 +1,13 @@
 # Trình bày và demo NetLab
 
-[Mở bộ 8 slide](Nhom18-NetLab.pptx). Bật Presenter View để xem gợi ý trình bày và nguồn số liệu.
+[Mở slide 27 trang](../Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Nhom18_Slide_Bao_Cao_HUST.pdf) · [Kịch bản và câu hỏi phản biện](../Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Kich_ban_trinh_bay_Nhom18.md)
 
-| Người trình bày | Phần đề xuất |
-|---|---|
-| TV1 | Mục tiêu và đường đi qua hai spine |
-| TV2 | Workload, biến kiểm soát và cách ghép cặp |
-| TV3 | Luật cảnh báo, khuyến nghị và kết quả A/B |
-| TV4 | Demo, đối chiếu minh chứng và giới hạn |
+| Người trình bày | Slide | Nội dung |
+|---|---|---|
+| TV1 | 1–8 | Bài toán ngân hàng và nguyên mẫu NetLab |
+| TV2 | 9–14 | Thiết kế phép đo |
+| TV3 | 15–20 | Cảnh báo và điều chỉnh mạng |
+| TV4 | 21–27 | Kiểm chứng hiệu quả và kết luận |
 
 Dùng [kịch bản demo](../docs/demo-script.md) và [ảnh chạy trình duyệt](../evidence/qa/2026-12-12/netlab/). Các biểu đồ trong slide lấy từ [ma trận chính thức](../results/matrix-final/report.md).
 
