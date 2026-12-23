@@ -341,6 +341,8 @@ Phần trình bày của Nhóm 18 xin kết thúc tại đây. Chúng em cảm �
 
 ## Dự phòng khi phản biện
 
+*Để luyện nhanh, dùng [bộ câu hỏi bảo vệ](Bo_cau_hoi_bao_ve_Nhom18.md) trước. Phần dưới đây dành cho câu hỏi kỹ thuật sâu.*
+
 *Chỉ mở nội dung liên quan đến câu hỏi. Các số trang dưới đây theo số trên slide, bỏ qua 4 trang ngăn cách.*
 
 ### TV1 · Bài toán và nguyên mẫu

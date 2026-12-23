@@ -1,6 +1,6 @@
 # Trình bày và demo NetLab
 
-[Mở slide 27 trang](../Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Nhom18_Slide_Bao_Cao_HUST.pdf) · [Kịch bản và câu hỏi phản biện](../Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Kich_ban_trinh_bay_Nhom18.md)
+[Mở slide 27 trang](../Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Nhom18_Slide_Bao_Cao_HUST.pdf) · [Kịch bản và câu hỏi phản biện](../Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Kich_ban_trinh_bay_Nhom18.md) · [Bộ câu hỏi bảo vệ](../Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Bo_cau_hoi_bao_ve_Nhom18.md)
 
 | Người trình bày | Slide | Nội dung |
 |---|---|---|
