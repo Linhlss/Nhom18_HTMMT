@@ -176,6 +176,8 @@ Mỗi người chuẩn bị một câu về phần của mình và một câu v�
 
 Các nhóm thường hỏi từ góc nhìn đề tài của họ. Giữ thái độ cởi mở, trả lời ngắn, không so hơn kém.
 
+## B1. Câu ngắn
+
 ### ⭐ 30. Sao không dùng học máy để phát hiện nghẽn?
 
 > Vì mạng nhỏ và nhóm em chưa có dữ liệu có nhãn để huấn luyện. Luật ngưỡng thì giải thích được ngay cho kỹ sư vì sao có cảnh báo. Khi có nhiều dữ liệu hơn, học máy là hướng đáng thử.
@@ -234,10 +236,34 @@ Các nhóm thường hỏi từ góc nhìn đề tài của họ. Giữ thái đ
 
 > Ở 1 luồng, hai bên đi cùng đường nên có lúc A nhanh hơn, có lúc B nhanh hơn. Ở 2 luồng, P99 trung bình của B cao hơn A. Ngoài ra, nếu Spine 2 đang bận thì chuyển sang chưa chắc có lợi, nên NetLab không đề xuất.
 
+## B2. Câu dài, hỏi xoáy
+
+Đáp án nói khoảng 30–45 giây. Nhắc lại ý chính của câu hỏi trước khi đáp, và công nhận phần đúng của người hỏi.
+
+### 44. Hải · Chạy A rồi mới chạy B trên cùng một máy ảo, làm sao biết B nhanh hơn là nhờ chia đường mà không phải vì lúc đó máy ảo rảnh hơn?
+
+> Nhóm mình kiểm soát bằng bốn cách. Một, A và B dùng cùng cấu hình tải, cùng phiên mạng, có 10 giây khởi động trước khi đo. Hai, lặp ba lần và đảo thứ tự ở lần thứ hai. Ba, lượt nào có yêu cầu gửi muộn quá 100 ms thì loại cả lượt. Bốn, dùng mức 1 luồng làm đối chứng, vì khi đó A và B đi cùng đường. Ở mức đó, chênh lệch lớn nhất là 10,83%. Còn ở 8 luồng, cả ba cặp đều giảm từ 47% đến 54%, vượt xa mức dao động đó.
+
+### 45. Duy · NetLab cảnh báo cả hai đoạn Leaf 2 → Spine 1 và Spine 1 → Leaf 1, dựa vào đâu nói phải kiểm tra đoạn đầu trước?
+
+> Dựa vào gói rơi: 446 gói ở đoạn đầu và 0 ở đoạn sau. Điều này cũng hợp lý về cấu trúc. Hai máy chủ đổ vào Leaf 2 bằng hai đường 100 Mbit/s, nhưng cổng ra chỉ 25, nên dữ liệu dồn lại ở đó. Sang Spine 1, dữ liệu vào đã bị giới hạn ở 25 và đi ra cũng 25, nên ít phải xếp hàng. Nhóm mình chỉ nói "ưu tiên kiểm tra", vì chưa đo trực tiếp thời gian gói nằm trong hàng đợi.
+
+### 46. Duy · Ở 4 luồng NetLab không cảnh báo, nhưng sang B thì P95 vẫn giảm 44%. Vậy luật có bỏ sót nghẽn không?
+
+> Có lợi khi chia đường và có nghẽn kéo dài là hai chuyện khác nhau. Ở 4 luồng, lúc bận nhất đường mới khoảng 43% và không có gói rơi. Câu trả lời chậm có thể vì về cùng đợt nên phải chờ nhau trong chốc lát. Luật của nhóm nhắm vào nghẽn kéo dài, nên không báo là đúng thiết kế. Bạn nói đúng một điểm: nếu người dùng vẫn kêu chậm, kỹ sư có thể chủ động thử B. Nhóm mình cũng chưa có dữ liệu độc lập để tính tỷ lệ bỏ sót.
+
+### 47. Hiếu · Tám câu trả lời, mỗi câu 21 ms, chung đường là 168 ms, chia đôi là 84 ms. Tính tay đã ra giảm một nửa, vậy đo làm gì?
+
+> Phép tính đó cho biết kết quả đo có hợp lý không, và nó khá khớp: thời gian chờ trung bình đo được là 176 ms ở A và 92 ms ở B. Nhưng tính tay bỏ sót nhiều thứ. Nó không cho biết P95 của A dao động từ 185 đến 232 ms giữa các lần chạy, có 446 gói rơi, hay ở 2 luồng P99 trung bình của B lại tăng từ 67 lên 82 ms. Ngoài ra, thực tế kỹ sư không biết trước có bao nhiêu câu trả lời về cùng lúc, nên phải đo.
+
+### 48. Hải · Người dùng thật đợi có câu trả lời rồi mới hỏi tiếp. Sao lại gửi đều 200 ms một lần? Như vậy có làm A trông tệ hơn thực tế không?
+
+> Một người thì đúng là đợi, nhưng nhiều người thì không đợi nhau. Mỗi luồng của nhóm mình không phải một người, mà là một dòng yêu cầu gộp lại. Nếu bắt chờ, khi A chậm thì máy khách sẽ tự gửi ít đi, tức là A được giảm việc và trông tốt hơn thật. Gửi theo lịch giữ cho A và B nhận cùng lượng việc. Hạn chế là các luồng gửi cùng thời điểm nên tải dồn thành đợt, khá nặng. Thử cho các luồng gửi lệch giờ nhau là hướng phát triển của nhóm.
+
 ---
 
 # Cách luyện
 
 1. **Mỗi người học trước 12 câu có dấu ⭐** và bảy con số.
-2. **Hỏi chéo:** một người đóng vai cô, chọn ngẫu nhiên 5 câu. Trả lời quá 30 giây là quá dài.
+2. **Hỏi chéo:** một người đóng vai cô, chọn ngẫu nhiên 5 câu. Trả lời quá 30 giây là quá dài, riêng câu 44–48 được tới 45 giây.
 3. **Luyện câu bí:** cố ý hỏi một câu không có trong bộ này, tập nói "nhóm em chưa đo phần đó" thật bình tĩnh.
