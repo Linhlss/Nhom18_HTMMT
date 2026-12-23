@@ -9,7 +9,7 @@ NetLab là hệ thống thực nghiệm giám sát mạng trung tâm dữ liệu
 | Mở NetLab và kết nối VM | [Chạy NetLab](#chạy-netlab) · [Hướng dẫn giao diện](docs/netlab-handoff.md) |
 | Xem kiến trúc và luồng xử lý | [Sơ đồ HTML](Nhom18_So_do_he_thong.html) · [Bàn giao hạ tầng](docs/network-handoff.md) |
 | Xem kết quả A/B và minh chứng | [Kết quả chính thức](results/matrix-final/report.md) · [Chỉ mục QA](docs/qa-handoff.md) |
-| Thuyết trình cuối kỳ | [Bản HUST, 24 slide và 4 trang ngăn phần](Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Nhom18_Slide_Bao_Cao_HUST.pdf) · [Kịch bản chung và câu hỏi phản biện](Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Kich_ban_trinh_bay_Nhom18.md) · [Mã nguồn LaTeX](Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Nhom18_Slide_Bao_Cao_HUST.tex) |
+| Thuyết trình cuối kỳ | [Bản HUST, 27 slide và 4 trang ngăn phần](Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Nhom18_Slide_Bao_Cao_HUST.pdf) · [Kịch bản chung và câu hỏi phản biện](Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Kich_ban_trinh_bay_Nhom18.md) · [Mã nguồn LaTeX](Slide%20B%C3%A1o%20c%C3%A1o%20MMT%20N18/HUST_FRC/Nhom18_Slide_Bao_Cao_HUST.tex) |
 | Trình diễn hệ thống | [Kịch bản demo](docs/demo-script.md) · [Bản demo 8 slide](slides/README.md) · [Ảnh demo](evidence/qa/2026-12-12/netlab/) |
 | Hoàn thiện báo cáo | [Mã nguồn LaTeX và cách biên dịch](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/README_COMPILE.md) · [PDF báo cáo cuối kỳ](B%C3%A1o_c%C3%A1o_HTMMT_nh%C3%B3m_18/Nh%C3%B3m%2018%20CK%20MMT.pdf) |
 

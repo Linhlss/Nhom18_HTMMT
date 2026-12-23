@@ -1,0 +1,116 @@
+{
+ "release": "78301a062dfce7ec1a4b58baf3dbcc210302b62b",
+ "boot": "97dec4f8-9f53-4664-a734-f02d527bb3e2",
+ "at": "2026-12-23T14:49:32Z",
+ "config": {
+  "schema_version": 1,
+  "config_id": "overload_10rps_f8",
+  "description": "Phep thu qua tai: 8 luong x 10 yeu cau/s",
+  "run_kind": "benchmark",
+  "protocol": "tcp-binary-v1",
+  "network": {
+   "clients": [
+    {
+     "name": "c1",
+     "ip": "10.18.1.10"
+    },
+    {
+     "name": "c2",
+     "ip": "10.18.2.10"
+    }
+   ],
+   "servers": [
+    {
+     "name": "a1",
+     "ip": "10.18.3.11",
+     "port": 8000
+    },
+    {
+     "name": "a2",
+     "ip": "10.18.3.12",
+     "port": 8000
+    }
+   ],
+   "client_assignment": "round_robin"
+  },
+  "workload": {
+   "req_size_bytes": 1024,
+   "resp_size_bytes": 65536,
+   "rate_rps_per_flow": 10.0,
+   "concurrency": 8,
+   "service_delay_ms": 5.0
+  },
+  "execution": {
+   "warmup_sec": 5,
+   "duration_sec": 30,
+   "max_requests_per_flow": null,
+   "timeout_ms": 5000,
+   "seed": 42
+  }
+ },
+ "runs": [
+  {
+   "rep": 1,
+   "profile": "A",
+   "run_id": "a99aad7415b8428fbb5425f4fd573b48",
+   "state": "failed",
+   "counts": {
+    "(None, 'OK')": 568,
+    "(None, 'TIMEOUT')": 2232
+   },
+   "header": "run_id,config_id,profile,run_kind,is_warmup,flow_id,client_host,server_host,server_ip,server_port,src_port,req_id,seq,scheduled_send_mono_ns,send_mono_ns,recv_mono_ns,send_utc,recv_utc,send_lag_ms,req_bytes_sent,resp_bytes_expected,resp_bytes_received,app_response_ms,server_queue_ms,server_service_m"
+  },
+  {
+   "rep": 1,
+   "profile": "B",
+   "run_id": "b87c39d94f89439aae3b0f3bdbccaf5f",
+   "state": "succeeded",
+   "counts": {
+    "(None, 'OK')": 2800
+   },
+   "header": "run_id,config_id,profile,run_kind,is_warmup,flow_id,client_host,server_host,server_ip,server_port,src_port,req_id,seq,scheduled_send_mono_ns,send_mono_ns,recv_mono_ns,send_utc,recv_utc,send_lag_ms,req_bytes_sent,resp_bytes_expected,resp_bytes_received,app_response_ms,server_queue_ms,server_service_m"
+  },
+  {
+   "rep": 2,
+   "profile": "B",
+   "run_id": "94eebbe1531b4cb08e69fa73901c11ed",
+   "state": "succeeded",
+   "counts": {
+    "(None, 'OK')": 2800
+   },
+   "header": "run_id,config_id,profile,run_kind,is_warmup,flow_id,client_host,server_host,server_ip,server_port,src_port,req_id,seq,scheduled_send_mono_ns,send_mono_ns,recv_mono_ns,send_utc,recv_utc,send_lag_ms,req_bytes_sent,resp_bytes_expected,resp_bytes_received,app_response_ms,server_queue_ms,server_service_m"
+  },
+  {
+   "rep": 2,
+   "profile": "A",
+   "run_id": "e02ccb9f5bc54306959f8d562be2fd54",
+   "state": "failed",
+   "counts": {
+    "(None, 'OK')": 549,
+    "(None, 'TIMEOUT')": 2251
+   },
+   "header": "run_id,config_id,profile,run_kind,is_warmup,flow_id,client_host,server_host,server_ip,server_port,src_port,req_id,seq,scheduled_send_mono_ns,send_mono_ns,recv_mono_ns,send_utc,recv_utc,send_lag_ms,req_bytes_sent,resp_bytes_expected,resp_bytes_received,app_response_ms,server_queue_ms,server_service_m"
+  },
+  {
+   "rep": 3,
+   "profile": "A",
+   "run_id": "f39a21623cfb4bab85e9a11a4536bd8e",
+   "state": "failed",
+   "counts": {
+    "(None, 'OK')": 580,
+    "(None, 'TIMEOUT')": 2220
+   },
+   "header": "run_id,config_id,profile,run_kind,is_warmup,flow_id,client_host,server_host,server_ip,server_port,src_port,req_id,seq,scheduled_send_mono_ns,send_mono_ns,recv_mono_ns,send_utc,recv_utc,send_lag_ms,req_bytes_sent,resp_bytes_expected,resp_bytes_received,app_response_ms,server_queue_ms,server_service_m"
+  },
+  {
+   "rep": 3,
+   "profile": "B",
+   "run_id": "0a9ea88c1a74438a90fd5a9bd2197854",
+   "state": "succeeded",
+   "counts": {
+    "(None, 'OK')": 2800
+   },
+   "header": "run_id,config_id,profile,run_kind,is_warmup,flow_id,client_host,server_host,server_ip,server_port,src_port,req_id,seq,scheduled_send_mono_ns,send_mono_ns,recv_mono_ns,send_utc,recv_utc,send_lag_ms,req_bytes_sent,resp_bytes_expected,resp_bytes_received,app_response_ms,server_queue_ms,server_service_m"
+  }
+ ]
+}
